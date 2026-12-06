@@ -46,7 +46,7 @@ flowchart LR
 
   subgraph CRE["Creative & Visual"]
     DRW["drawing-mcp<br/>(MCP 페인트 스튜디오 · Public)"]
-    FPS["fewshot-ai-photo-sorter<br/>(퓨샷 사진 분류 · 🔒 Private)"]
+    FPS["fewshot-ai-photo-sorter<br/>(퓨샷 사진 분류 · Public)"]
   end
 
   SCM -->|"학술 인사이트·인용"| AOM
@@ -75,7 +75,7 @@ flowchart LR
 | **Ontology & Agent Core** | **ontology-anything** | 다양한 도메인의 개인·프로젝트 데이터를 온톨로지로 구조화하는 확장 도구 | 🔒 Private |
 | **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | 작업 중 대화를 Git 브랜치로 분리하고 온톨로지 기반으로 재작업·병합을 결정하는 에이전트 | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
 | **Creative & Visual** | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | 레이어, 브러시, 대칭, SVG 내보내기, 애니메이션을 지원하는 AI 에이전트용 MCP 페인트 스튜디오 | [Public Repo ↗](https://github.com/gogoymh/drawing-mcp) |
-| **Creative & Visual** | **fewshot-ai-photo-sorter** | 퓨샷(Few-shot) AI 기반으로 사진과 시각 자료를 자동 분류하는 도구 | 🔒 Private |
+| **Creative & Visual** | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | 퓨샷(Few-shot) AI 기반으로 사진과 시각 자료를 자동 분류하는 도구 | [Public Repo ↗](https://github.com/gogoymh/fewshot-ai-photo-sorter) |
 | **Language & Scholar** | **sentence-monster** | 문장 표현과 언어 학습을 돕는 서비스 | 🔒 Private |
 | **Language & Scholar** | **scholar-monster** | 논문 읽기, 학술 리서치 정리 및 학습을 돕는 서비스 | 🔒 Private |
 

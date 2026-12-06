@@ -46,7 +46,7 @@ flowchart LR
 
   subgraph CRE["Creative & Visual"]
     DRW["drawing-mcp<br/>(MCP Paint Studio · Public)"]
-    FPS["fewshot-ai-photo-sorter<br/>(Few-Shot Photo Sorter · 🔒 Private)"]
+    FPS["fewshot-ai-photo-sorter<br/>(Few-Shot Photo Sorter · Public)"]
   end
 
   SCM -->|"Insights & citations"| AOM
@@ -75,7 +75,7 @@ flowchart LR
 | **Ontology & Agent Core** | **ontology-anything** | Domain-agnostic tool for turning diverse personal & project data into structured ontologies | 🔒 Private |
 | **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Mid-task conversational agent where requests become Git branches and an ontology decides what to redo and how to merge | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
 | **Creative & Visual** | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | Procreate-inspired MCP paint studio for AI agents with layers, brushes, symmetry, SVG export, and animation | [Public Repo ↗](https://github.com/gogoymh/drawing-mcp) |
-| **Creative & Visual** | **fewshot-ai-photo-sorter** | Few-shot AI image and photo classification tool for organizing visual collections | 🔒 Private |
+| **Creative & Visual** | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | Few-shot AI image and photo classification tool for organizing visual collections | [Public Repo ↗](https://github.com/gogoymh/fewshot-ai-photo-sorter) |
 | **Language & Scholar** | **sentence-monster** | Sentence and language learning service for building expressive fluency | 🔒 Private |
 | **Language & Scholar** | **scholar-monster** | Academic paper reading, research synthesis, and scholarly learning service | 🔒 Private |
 
