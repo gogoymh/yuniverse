@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/yuniverse-icon.svg" alt="Yuniverse 아이콘" width="96">
+
 ![Yuniverse — AI 에이전트, 온톨로지, 창작·학습 도구의 연결된 세계관](assets/yuniverse-hero.svg)
 
 <p>
@@ -120,6 +122,32 @@ flowchart LR
 - **분류:** `fewshot-ai-photo-sorter`로 레퍼런스 이미지와 사진을 자동 정리합니다.
 - **연결:** 분류된 시각 데이터를 온톨로지 개념과 연결합니다.
 - **창작:** `drawing-mcp`를 통해 일러스트, 레이어 아트워크, 다이어그램, SVG를 생성합니다.
+
+---
+
+## 브랜드 아이콘
+
+<p>
+  <img src="assets/yuniverse-icon.svg" alt="Yuniverse 아이콘" width="72" align="left">
+  행성 궤도 안에 놓인 Y자 별자리입니다. 따로 떨어진 프로젝트들이 하나의 세계관으로 이어진다는 뜻을 담았습니다.
+  Yuniverse의 모든 프로젝트에는 이 아이콘과 허브로 돌아오는 배지가 함께 들어갑니다.
+</p>
+<br clear="left">
+
+[![Part of Yuniverse](assets/yuniverse-badge.svg)](https://github.com/gogoymh/yuniverse)
+
+다른 프로젝트 레포에는 한 줄로 넣을 수 있습니다.
+
+```bash
+scripts/add-yuniverse-icon.sh ../drawing-mcp ../auto-ontology-mcp
+```
+
+`yuniverse-icon.svg`와 `yuniverse-badge.svg`를 `assets/yuniverse/`에 복사하고, `README.md`와 `README.ko.md` 끝에 배지를 붙입니다. 다시 실행해도 배지가 중복되지 않고 기존 블록이 갱신됩니다.
+
+| 자산 | 용도 |
+| --- | --- |
+| [`assets/yuniverse-icon.svg`](assets/yuniverse-icon.svg) | 앱 아이콘, 프로필 이미지, 소셜 미리보기 (512 × 512) |
+| [`assets/yuniverse-badge.svg`](assets/yuniverse-badge.svg) | README용 "Part of Yuniverse" 배지 |
 
 ---
 

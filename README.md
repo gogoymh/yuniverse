@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/yuniverse-icon.svg" alt="Yuniverse icon" width="96">
+
 ![Yuniverse — A Connected Universe of AI Agents, Ontology & Creative Tools](assets/yuniverse-hero.svg)
 
 <p>
@@ -120,6 +122,32 @@ flowchart LR
 - **Curate:** Automatically group visual references and photos with `fewshot-ai-photo-sorter`.
 - **Connect:** Link visual categories with semantic concepts in the Ontology Core.
 - **Create:** Generate illustrations, layered artwork, diagrams, and SVGs via `drawing-mcp`.
+
+---
+
+## Brand Icon
+
+<p>
+  <img src="assets/yuniverse-icon.svg" alt="Yuniverse icon" width="72" align="left">
+  A Y-shaped constellation inside a planetary orbit: separate projects, linked into one universe.
+  Every project in the Yuniverse carries this icon and a badge that leads back here.
+</p>
+<br clear="left">
+
+[![Part of Yuniverse](assets/yuniverse-badge.svg)](https://github.com/gogoymh/yuniverse)
+
+Add it to any project repository in one line:
+
+```bash
+scripts/add-yuniverse-icon.sh ../drawing-mcp ../auto-ontology-mcp
+```
+
+This copies `yuniverse-icon.svg` and `yuniverse-badge.svg` into `assets/yuniverse/` and appends the badge to `README.md` and `README.ko.md`. Running it again updates the block instead of duplicating it.
+
+| Asset | Use |
+| --- | --- |
+| [`assets/yuniverse-icon.svg`](assets/yuniverse-icon.svg) | App icon, avatar, social preview (512 × 512) |
+| [`assets/yuniverse-badge.svg`](assets/yuniverse-badge.svg) | "Part of Yuniverse" badge for READMEs |
 
 ---
 
