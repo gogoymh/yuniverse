@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
+  <title id="title">Yuniverse</title>
+  <desc id="desc">Yuniverse icon: a Y-shaped constellation of linked stars inside a planetary orbit.</desc>
+  <defs>
+    <linearGradient id="yuBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090D1A"/>
+      <stop offset="55%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#17153B"/>
+    </linearGradient>
+    <radialGradient id="yuNebula" cx="50%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.30"/>
+      <stop offset="60%" stop-color="#38BDF8" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="yuLine" gradientUnits="userSpaceOnUse" x1="0" y1="120" x2="0" y2="400">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#F472B6"/>
+    </linearGradient>
+    <linearGradient id="yuOrbit" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="452" y2="0">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#A78BFA" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#F472B6" stop-opacity="0.9"/>
+    </linearGradient>
+    <radialGradient id="yuStar" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="35%" stop-color="#E0F2FE"/>
+      <stop offset="100%" stop-color="#E0F2FE" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="yuFront">
+      <rect x="0" y="268" width="512" height="200"/>
+    </clipPath>
+  </defs>
+
+  <!-- Card -->
+  <rect x="8" y="8" width="496" height="496" rx="112" fill="url(#yuBg)" stroke="#334155" stroke-opacity="0.8" stroke-width="4"/>
+  <rect x="8" y="8" width="496" height="496" rx="112" fill="url(#yuNebula)"/>
+
+  <!-- Distant stars -->
+  <g fill="#E2E8F0">
+    <circle cx="96" cy="104" r="3" opacity="0.55"/>
+    <circle cx="420" cy="92" r="2.5" opacity="0.5"/>
+    <circle cx="438" cy="300" r="3" opacity="0.45"/>
+    <circle cx="78" cy="330" r="2.5" opacity="0.4"/>
+    <circle cx="140" cy="430" r="2" opacity="0.4"/>
+    <circle cx="372" cy="432" r="2.5" opacity="0.5"/>
+    <circle cx="256" cy="64" r="2" opacity="0.35"/>
+  </g>
+
+  <!-- Orbit, back half -->
+  <ellipse cx="256" cy="268" rx="196" ry="62" fill="none" stroke="url(#yuOrbit)" stroke-width="6" stroke-opacity="0.45" transform="rotate(-18 256 268)"/>
+
+  <!-- Y constellation -->
+  <g fill="none" stroke="url(#yuLine)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M150 128 L256 262 L362 128"/>
+    <path d="M256 262 L256 398"/>
+  </g>
+
+  <!-- Orbit, front half drawn over the constellation -->
+  <g transform="rotate(-18 256 268)">
+    <ellipse cx="256" cy="268" rx="196" ry="62" fill="none" stroke="url(#yuOrbit)" stroke-width="6" clip-path="url(#yuFront)"/>
+    <circle cx="452" cy="268" r="10" fill="#F472B6"/>
+  </g>
+
+  <!-- Star nodes -->
+  <g>
+    <circle cx="150" cy="128" r="34" fill="url(#yuStar)" opacity="0.55"/>
+    <circle cx="362" cy="128" r="34" fill="url(#yuStar)" opacity="0.55"/>
+    <circle cx="256" cy="262" r="44" fill="url(#yuStar)" opacity="0.7"/>
+    <circle cx="256" cy="398" r="30" fill="url(#yuStar)" opacity="0.5"/>
+    <circle cx="150" cy="128" r="15" fill="#38BDF8" stroke="#F8FAFC" stroke-width="5"/>
+    <circle cx="362" cy="128" r="15" fill="#A78BFA" stroke="#F8FAFC" stroke-width="5"/>
+    <circle cx="256" cy="262" r="20" fill="#F8FAFC"/>
+    <circle cx="256" cy="398" r="13" fill="#F472B6" stroke="#F8FAFC" stroke-width="5"/>
+  </g>
+</svg>
