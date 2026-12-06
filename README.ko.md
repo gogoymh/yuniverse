@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="assets/yuniverse-icon.svg" alt="Yuniverse 아이콘" width="96">
-
-![Yuniverse — AI 에이전트, 온톨로지, 창작·학습 도구의 연결된 세계관](assets/yuniverse-hero.svg)
+<img src="assets/yuniverse-banner.svg" alt="Yuniverse — AI 에이전트, 온톨로지, 창작·학습 도구의 연결된 세계관" width="100%">
 
 <p>
   <a href="README.md">English</a> &nbsp;|&nbsp; <strong>한국어</strong>
@@ -125,29 +123,32 @@ flowchart LR
 
 ---
 
-## 브랜드 아이콘
+## 브랜드 배너와 아이콘
 
 <p>
   <img src="assets/yuniverse-icon.svg" alt="Yuniverse 아이콘" width="72" align="left">
   행성 궤도 안에 놓인 Y자 별자리입니다. 따로 떨어진 프로젝트들이 하나의 세계관으로 이어진다는 뜻을 담았습니다.
-  Yuniverse의 모든 프로젝트에는 이 아이콘과 허브로 돌아오는 배지가 함께 들어갑니다.
+  맨 위의 8비트 애니메이션 배너가 이 아이콘을 품고 있고, Yuniverse의 모든 프로젝트에 이 배너가 들어갑니다.
 </p>
 <br clear="left">
 
-[![Part of Yuniverse](assets/yuniverse-badge.svg)](https://github.com/gogoymh/yuniverse)
+다른 프로젝트 README에 아래 코드를 붙이면 됩니다. 배너는 이 레포에서 바로 불러오므로, 배너를 고치면 모든 프로젝트에 자동으로 반영됩니다.
 
-다른 프로젝트 레포에는 한 줄로 넣을 수 있습니다.
+```html
+<a href="https://github.com/gogoymh/yuniverse"><img src="https://raw.githubusercontent.com/gogoymh/yuniverse/main/assets/yuniverse-banner.svg" alt="Part of Yuniverse" width="100%"></a>
+```
+
+여러 레포에 한 번에 넣을 수도 있습니다. `README.md`와 `README.ko.md` 끝에 블록을 붙이고, 다시 실행하면 중복 없이 갱신합니다.
 
 ```bash
 scripts/add-yuniverse-icon.sh ../drawing-mcp ../auto-ontology-mcp
 ```
 
-`yuniverse-icon.svg`와 `yuniverse-badge.svg`를 `assets/yuniverse/`에 복사하고, `README.md`와 `README.ko.md` 끝에 배지를 붙입니다. 다시 실행해도 배지가 중복되지 않고 기존 블록이 갱신됩니다.
-
 | 자산 | 용도 |
 | --- | --- |
+| [`assets/yuniverse-banner.svg`](assets/yuniverse-banner.svg) | 아이콘이 들어간 8비트 애니메이션 배너 (1200 × 320), `scripts/build-banner.py`로 생성 |
 | [`assets/yuniverse-icon.svg`](assets/yuniverse-icon.svg) | 앱 아이콘, 프로필 이미지, 소셜 미리보기 (512 × 512) |
-| [`assets/yuniverse-badge.svg`](assets/yuniverse-badge.svg) | README용 "Part of Yuniverse" 배지 |
+| [`assets/yuniverse-badge.svg`](assets/yuniverse-badge.svg) | 작은 "Part of Yuniverse" 배지 |
 
 ---
 
