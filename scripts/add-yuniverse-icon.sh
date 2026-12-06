@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
-# Add the Yuniverse icon and "Part of Yuniverse" badge to another project's repository.
-# Usage: scripts/add-yuniverse-icon.sh <path-to-repo> [<path-to-repo> ...]
+# Add the animated Yuniverse banner (with the brand icon inside) to other projects' READMEs.
+# The banner is referenced by URL from this hub repo, so every project shows the latest version
+# and nothing is copied. Usage: scripts/add-yuniverse-icon.sh <path-to-repo> [<path-to-repo> ...]
 # Safe to run again: the README block is replaced, never duplicated.
 set -euo pipefail
 
 HUB_URL="https://github.com/gogoymh/yuniverse"
-SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../assets" && pwd)"
+BANNER_URL="https://raw.githubusercontent.com/gogoymh/yuniverse/main/assets/yuniverse-banner.svg"
 START="<!-- yuniverse:start -->"
 END="<!-- yuniverse:end -->"
 
-log() { printf '[yuniverse-icon] %s\n' "$*"; }
+log() { printf '[yuniverse-banner] %s\n' "$*"; }
 
 [ "$#" -ge 1 ] || { echo "usage: $0 <path-to-repo> [...]" >&2; exit 2; }
 
@@ -28,23 +29,19 @@ add_block() {
 
 $START
 <p align="center">
-  <a href="$HUB_URL"><img src="assets/yuniverse/yuniverse-badge.svg" alt="Part of Yuniverse" height="32"></a>
+  <a href="$HUB_URL"><img src="$BANNER_URL" alt="Part of Yuniverse" width="100%"></a>
 </p>
 $END
 BLOCK
   mv "$tmp" "$readme"
-  log "badge block written: $readme"
+  log "banner block written: $readme"
 }
 
 for repo in "$@"; do
   if [ ! -d "$repo" ]; then log "skip, not a directory: $repo"; continue; fi
-  dest="$repo/assets/yuniverse"
-  mkdir -p "$dest"
-  cp "$SRC_DIR/yuniverse-icon.svg" "$SRC_DIR/yuniverse-badge.svg" "$dest/"
-  log "icon and badge copied: $dest"
   found=0
   for readme in "$repo/README.md" "$repo/README.ko.md"; do
     if [ -f "$readme" ]; then add_block "$readme"; found=1; fi
   done
-  [ "$found" -eq 1 ] || log "no README.md or README.ko.md in $repo; assets only"
+  [ "$found" -eq 1 ] || log "no README.md or README.ko.md in $repo; nothing to do"
 done

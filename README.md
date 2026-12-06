@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="assets/yuniverse-icon.svg" alt="Yuniverse icon" width="96">
-
-![Yuniverse — A Connected Universe of AI Agents, Ontology & Creative Tools](assets/yuniverse-hero.svg)
+<img src="assets/yuniverse-banner.svg" alt="Yuniverse — A Connected Universe of AI Agents, Ontology & Creative Tools" width="100%">
 
 <p>
   <strong>English</strong> &nbsp;|&nbsp; <a href="README.ko.md">한국어</a>
@@ -125,29 +123,32 @@ flowchart LR
 
 ---
 
-## Brand Icon
+## Brand Banner & Icon
 
 <p>
   <img src="assets/yuniverse-icon.svg" alt="Yuniverse icon" width="72" align="left">
   A Y-shaped constellation inside a planetary orbit: separate projects, linked into one universe.
-  Every project in the Yuniverse carries this icon and a badge that leads back here.
+  The animated 8-bit banner at the top carries this icon, and every project in the Yuniverse shows it.
 </p>
 <br clear="left">
 
-[![Part of Yuniverse](assets/yuniverse-badge.svg)](https://github.com/gogoymh/yuniverse)
+Paste this into any project README. The banner is served from this repo, so every project picks up changes automatically:
 
-Add it to any project repository in one line:
+```html
+<a href="https://github.com/gogoymh/yuniverse"><img src="https://raw.githubusercontent.com/gogoymh/yuniverse/main/assets/yuniverse-banner.svg" alt="Part of Yuniverse" width="100%"></a>
+```
+
+Or add it to several repos at once (appends the block to `README.md` and `README.ko.md`; running it again updates the block instead of duplicating it):
 
 ```bash
 scripts/add-yuniverse-icon.sh ../drawing-mcp ../auto-ontology-mcp
 ```
 
-This copies `yuniverse-icon.svg` and `yuniverse-badge.svg` into `assets/yuniverse/` and appends the badge to `README.md` and `README.ko.md`. Running it again updates the block instead of duplicating it.
-
 | Asset | Use |
 | --- | --- |
+| [`assets/yuniverse-banner.svg`](assets/yuniverse-banner.svg) | Animated 8-bit banner with the icon inside (1200 × 320), built by `scripts/build-banner.py` |
 | [`assets/yuniverse-icon.svg`](assets/yuniverse-icon.svg) | App icon, avatar, social preview (512 × 512) |
-| [`assets/yuniverse-badge.svg`](assets/yuniverse-badge.svg) | "Part of Yuniverse" badge for READMEs |
+| [`assets/yuniverse-badge.svg`](assets/yuniverse-badge.svg) | Small "Part of Yuniverse" badge |
 
 ---
 
