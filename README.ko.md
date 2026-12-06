@@ -1,0 +1,135 @@
+<div align="center">
+
+![Yuniverse — AI 에이전트, 온톨로지, 창작·학습 도구의 연결된 세계관](assets/yuniverse-hero.svg)
+
+<p>
+  <a href="README.md">English</a> &nbsp;|&nbsp; <strong>한국어</strong>
+</p>
+
+<p>
+  <a href="https://github.com/gogoymh"><img src="https://img.shields.io/badge/GitHub-gogoymh-181717?style=flat-square&logo=github" alt="GitHub"></a>
+  <a href="https://scholar.google.com/citations?user=JtqCb5kAAAAJ&hl=en"><img src="https://img.shields.io/badge/Google_Scholar-Minhyeong_Yu-4285F4?style=flat-square&logo=google-scholar&logoColor=white" alt="Google Scholar"></a>
+  <a href="https://www.linkedin.com/in/gogoymh/"><img src="https://img.shields.io/badge/LinkedIn-gogoymh-0A66C2?style=flat-square&logo=linkedin&logoColor=white" alt="LinkedIn"></a>
+  <a href="https://goyodrive.com"><img src="https://img.shields.io/badge/GoyoDrive-goyodrive.com-0F172A?style=flat-square&logo=google-chrome&logoColor=white" alt="GoyoDrive"></a>
+</p>
+
+</div>
+
+---
+
+## Yuniverse란?
+
+**Yuniverse**는 **Minhyeong Yu**의 이름에서 영감을 받아 만든, AI 에이전트·MCP 서버·온톨로지 엔진·창작 및 학습 서비스를 하나로 연결하는 개인 생태계 허브입니다.
+
+각 프로젝트를 따로 떨어진 도구로 두지 않고, **지식·언어 학습 → 온톨로지 구조화 → 안전한 에이전트 협업·제어 → 시각 창작 및 산출물 생성**으로 이어지는 하나의 순환 세계관으로 연결합니다.
+
+---
+
+## 세계관 지도 (Universe Map)
+
+```mermaid
+flowchart LR
+  subgraph HUB["Command & Hub"]
+    PRE["preconquer<br/>(워크스페이스 허브 · 🔒 Private)"]
+  end
+
+  subgraph ONT["Ontology & Agent Core"]
+    AOM["auto-ontology-mcp<br/>(시맨틱 레이어 MCP · Public)"]
+    OAN["ontology-anything<br/>(도메인 온톨로지 · 🔒 Private)"]
+    GOA["git-ontology-agent<br/>(브랜치·병합 에이전트 · Public)"]
+  end
+
+  subgraph SCH["Language & Scholar"]
+    SCM["scholar-monster<br/>(논문·학술 리서치 · 🔒 Private)"]
+    SNM["sentence-monster<br/>(문장·언어 학습 · 🔒 Private)"]
+  end
+
+  subgraph CRE["Creative & Visual"]
+    DRW["drawing-mcp<br/>(MCP 페인트 스튜디오 · Public)"]
+    FPS["fewshot-ai-photo-sorter<br/>(퓨샷 사진 분류 · 🔒 Private)"]
+  end
+
+  SCM -->|"학술 인사이트·인용"| AOM
+  SNM -->|"언어 표현·패턴"| OAN
+  OAN -->|"구조화된 스키마"| AOM
+
+  PRE <-->|"MCP 컨텍스트·메모리"| AOM
+  PRE <-->|"작업 중 브랜치 제어"| GOA
+  AOM -->|"의사결정 온톨로지"| GOA
+
+  FPS -->|"분류된 시각 데이터"| OAN
+  AOM -->|"구조화된 개념"| DRW
+  PRE -->|"시각 산출물 생성"| DRW
+```
+
+---
+
+## 4개 영역(성좌)과 8개 서비스
+
+> 공개 저장소는 GitHub로 바로 연결되며, 비공개 서비스는 **`🔒 Private`**으로 표기합니다.
+
+| 영역 (Constellation) | 서비스 | 역할 | 공개 상태 |
+| --- | --- | --- | --- |
+| **Command & Hub** | **preconquer** | 내장 브라우저와 함께 AI 에이전트 세션을 통합 실행·관리하는 macOS 워크스페이스 허브 | 🔒 Private |
+| **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | 시맨틱 레이어와 개인 지식 베이스를 MCP 서버로 제공하는 지식 코어 | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
+| **Ontology & Agent Core** | **ontology-anything** | 다양한 도메인의 개인·프로젝트 데이터를 온톨로지로 구조화하는 확장 도구 | 🔒 Private |
+| **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | 작업 중 대화를 Git 브랜치로 분리하고 온톨로지 기반으로 재작업·병합을 결정하는 에이전트 | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
+| **Creative & Visual** | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | 레이어, 브러시, 대칭, SVG 내보내기, 애니메이션을 지원하는 AI 에이전트용 MCP 페인트 스튜디오 | [Public Repo ↗](https://github.com/gogoymh/drawing-mcp) |
+| **Creative & Visual** | **fewshot-ai-photo-sorter** | 퓨샷(Few-shot) AI 기반으로 사진과 시각 자료를 자동 분류하는 도구 | 🔒 Private |
+| **Language & Scholar** | **sentence-monster** | 문장 표현과 언어 학습을 돕는 서비스 | 🔒 Private |
+| **Language & Scholar** | **scholar-monster** | 논문 읽기, 학술 리서치 정리 및 학습을 돕는 서비스 | 🔒 Private |
+
+---
+
+## 대표 연계 시나리오 (Connected Workflows)
+
+### 1. 리서치·언어 학습 → 온톨로지 축적
+논문에서 얻은 인사이트와 학습한 문장 표현이 흩어지지 않고 재사용 가능한 개인 지식 그래프로 축적됩니다.
+
+```mermaid
+flowchart LR
+  A["scholar-monster / sentence-monster"] --> B["ontology-anything"] --> C["auto-ontology-mcp"]
+```
+
+- **수집:** `scholar-monster`에서 논문 개념을 정리하고 `sentence-monster`에서 핵심 문장을 학습합니다.
+- **구조화:** `ontology-anything`으로 개념과 관계를 일관된 온톨로지 스키마로 정리합니다.
+- **활용:** `auto-ontology-mcp`를 통해 어떤 MCP 클라이언트에서도 개인 지식 베이스를 바로 조회합니다.
+
+### 2. 허브 중심 에이전트 협업 & Git 온톨로지 제어
+복잡한 작업도 하나의 워크스페이스에서 실행하고, 중간 방향 수정은 Git 브랜치와 온톨로지 규칙으로 안전하게 제어합니다.
+
+```mermaid
+flowchart LR
+  A["preconquer"] <--> B["auto-ontology-mcp"]
+  A <--> C["git-ontology-agent"]
+  B --> C
+```
+
+- **오케스트레이션:** `preconquer`에서 여러 에이전트 세션을 한눈에 관리합니다.
+- **컨텍스트 주입:** `auto-ontology-mcp`에서 프로젝트와 개인 지식 컨텍스트를 공급합니다.
+- **브랜치·병합 제어:** `git-ontology-agent`로 작업 중 요청을 브랜치 단위로 나누고 온톨로지 기준으로 병합합니다.
+
+### 3. 시각 데이터 분류·지식 구조화 → 창작·시각화
+분류된 사진 컬렉션과 구조화된 개념이 AI 기반 시각 창작의 재료로 이어집니다.
+
+```mermaid
+flowchart LR
+  A["fewshot-ai-photo-sorter"] --> B["Ontology Core"] --> C["drawing-mcp"]
+```
+
+- **분류:** `fewshot-ai-photo-sorter`로 레퍼런스 이미지와 사진을 자동 정리합니다.
+- **연결:** 분류된 시각 데이터를 온톨로지 개념과 연결합니다.
+- **창작:** `drawing-mcp`를 통해 일러스트, 레이어 아트워크, 다이어그램, SVG를 생성합니다.
+
+---
+
+## 창작자 (Creator)
+
+**Minhyeong Yu** — AI Researcher, Builder & Founder of GoyoDrive
+
+| 채널 | 링크 |
+| --- | --- |
+| **GitHub** | [github.com/gogoymh](https://github.com/gogoymh) |
+| **Google Scholar** | [scholar.google.com/citations?user=JtqCb5kAAAAJ](https://scholar.google.com/citations?user=JtqCb5kAAAAJ&hl=en) |
+| **LinkedIn** | [linkedin.com/in/gogoymh](https://www.linkedin.com/in/gogoymh/) |
+| **GoyoDrive** | [goyodrive.com](https://goyodrive.com) |

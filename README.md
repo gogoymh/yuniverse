@@ -1,0 +1,135 @@
+<div align="center">
+
+![Yuniverse — A Connected Universe of AI Agents, Ontology & Creative Tools](assets/yuniverse-hero.svg)
+
+<p>
+  <strong>English</strong> &nbsp;|&nbsp; <a href="README.ko.md">한국어</a>
+</p>
+
+<p>
+  <a href="https://github.com/gogoymh"><img src="https://img.shields.io/badge/GitHub-gogoymh-181717?style=flat-square&logo=github" alt="GitHub"></a>
+  <a href="https://scholar.google.com/citations?user=JtqCb5kAAAAJ&hl=en"><img src="https://img.shields.io/badge/Google_Scholar-Minhyeong_Yu-4285F4?style=flat-square&logo=google-scholar&logoColor=white" alt="Google Scholar"></a>
+  <a href="https://www.linkedin.com/in/gogoymh/"><img src="https://img.shields.io/badge/LinkedIn-gogoymh-0A66C2?style=flat-square&logo=linkedin&logoColor=white" alt="LinkedIn"></a>
+  <a href="https://goyodrive.com"><img src="https://img.shields.io/badge/GoyoDrive-goyodrive.com-0F172A?style=flat-square&logo=google-chrome&logoColor=white" alt="GoyoDrive"></a>
+</p>
+
+</div>
+
+---
+
+## What is Yuniverse?
+
+**Yuniverse** — inspired by **Minhyeong Yu** — is a connected ecosystem of personal AI agents, MCP servers, ontology engines, creative studios, and scholarly learning tools.
+
+Rather than treating each project as an isolated utility, Yuniverse connects them into one coherent loop: **learn and gather knowledge → structure it as an ontology → orchestrate agents safely → create visual and practical outputs.**
+
+---
+
+## Universe Map
+
+```mermaid
+flowchart LR
+  subgraph HUB["Command & Hub"]
+    PRE["preconquer<br/>(Workspace Hub · 🔒 Private)"]
+  end
+
+  subgraph ONT["Ontology & Agent Core"]
+    AOM["auto-ontology-mcp<br/>(Semantic Layer MCP · Public)"]
+    OAN["ontology-anything<br/>(Domain Ontology · 🔒 Private)"]
+    GOA["git-ontology-agent<br/>(Branch & Merge Agent · Public)"]
+  end
+
+  subgraph SCH["Language & Scholar"]
+    SCM["scholar-monster<br/>(Research & Papers · 🔒 Private)"]
+    SNM["sentence-monster<br/>(Language & Sentences · 🔒 Private)"]
+  end
+
+  subgraph CRE["Creative & Visual"]
+    DRW["drawing-mcp<br/>(MCP Paint Studio · Public)"]
+    FPS["fewshot-ai-photo-sorter<br/>(Few-Shot Photo Sorter · 🔒 Private)"]
+  end
+
+  SCM -->|"Insights & citations"| AOM
+  SNM -->|"Language patterns"| OAN
+  OAN -->|"Structured schemas"| AOM
+
+  PRE <-->|"MCP context & memory"| AOM
+  PRE <-->|"Mid-task branching"| GOA
+  AOM -->|"Decision ontology"| GOA
+
+  FPS -->|"Sorted visual datasets"| OAN
+  AOM -->|"Structured concepts"| DRW
+  PRE -->|"Visual generation"| DRW
+```
+
+---
+
+## The 4 Constellations & 8 Services
+
+> Public repositories link directly to GitHub. Non-public services are marked **`🔒 Private`**.
+
+| Constellation | Service | Role | Visibility |
+| --- | --- | --- | --- |
+| **Command & Hub** | **preconquer** | macOS workspace hub that runs AI coding/agent sessions with an integrated in-window browser | 🔒 Private |
+| **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Semantic layer and personal knowledge base exposed as an MCP server for AI clients | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
+| **Ontology & Agent Core** | **ontology-anything** | Domain-agnostic tool for turning diverse personal & project data into structured ontologies | 🔒 Private |
+| **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Mid-task conversational agent where requests become Git branches and an ontology decides what to redo and how to merge | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
+| **Creative & Visual** | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | Procreate-inspired MCP paint studio for AI agents with layers, brushes, symmetry, SVG export, and animation | [Public Repo ↗](https://github.com/gogoymh/drawing-mcp) |
+| **Creative & Visual** | **fewshot-ai-photo-sorter** | Few-shot AI image and photo classification tool for organizing visual collections | 🔒 Private |
+| **Language & Scholar** | **sentence-monster** | Sentence and language learning service for building expressive fluency | 🔒 Private |
+| **Language & Scholar** | **scholar-monster** | Academic paper reading, research synthesis, and scholarly learning service | 🔒 Private |
+
+---
+
+## Connected Workflows
+
+### 1. Research & Language Learning → Ontology Memory
+Academic insights and language expressions don't stay trapped in notes—they feed directly into a reusable personal knowledge graph.
+
+```mermaid
+flowchart LR
+  A["scholar-monster / sentence-monster"] --> B["ontology-anything"] --> C["auto-ontology-mcp"]
+```
+
+- **Capture:** Extract paper concepts in `scholar-monster` and curated expressions in `sentence-monster`.
+- **Structure:** Normalize concepts and relationships with `ontology-anything`.
+- **Recall:** Query the semantic layer from any MCP-compatible AI client via `auto-ontology-mcp`.
+
+### 2. Hub-Driven Agent Collaboration & Git-Ontology Control
+Complex multi-step tasks run inside a unified workspace where mid-task direction changes are handled safely through Git and ontology rules.
+
+```mermaid
+flowchart LR
+  A["preconquer"] <--> B["auto-ontology-mcp"]
+  A <--> C["git-ontology-agent"]
+  B --> C
+```
+
+- **Orchestrate:** Launch and monitor agent sessions in `preconquer`.
+- **Ground:** Inject personal and project ontology context from `auto-ontology-mcp`.
+- **Branch & Merge:** Steer agents mid-task with `git-ontology-agent` so every request maps to a clean Git branch with ontology-guided merging.
+
+### 3. Visual Sorting & Knowledge → Creative Output
+Organized photo libraries and structured concepts become direct inputs for AI-assisted visual creation.
+
+```mermaid
+flowchart LR
+  A["fewshot-ai-photo-sorter"] --> B["Ontology Core"] --> C["drawing-mcp"]
+```
+
+- **Curate:** Automatically group visual references and photos with `fewshot-ai-photo-sorter`.
+- **Connect:** Link visual categories with semantic concepts in the Ontology Core.
+- **Create:** Generate illustrations, layered artwork, diagrams, and SVGs via `drawing-mcp`.
+
+---
+
+## Creator
+
+**Minhyeong Yu** — AI Researcher, Builder & Founder of GoyoDrive
+
+| Channel | Link |
+| --- | --- |
+| **GitHub** | [github.com/gogoymh](https://github.com/gogoymh) |
+| **Google Scholar** | [scholar.google.com/citations?user=JtqCb5kAAAAJ](https://scholar.google.com/citations?user=JtqCb5kAAAAJ&hl=en) |
+| **LinkedIn** | [linkedin.com/in/gogoymh](https://www.linkedin.com/in/gogoymh/) |
+| **GoyoDrive** | [goyodrive.com](https://goyodrive.com) |
