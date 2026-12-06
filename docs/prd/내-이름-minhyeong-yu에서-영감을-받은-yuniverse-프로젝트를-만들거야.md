@@ -17,7 +17,7 @@
 ## 사용자 흐름
 
 1. **진입 (Discovery)**
-   - 외부 방문자(개발자, 연구자, 채용/협업 관계자)가 GitHub 프로필(`gogoymh`) 또는 개별 Public 레포(`auto-ontology-mcp`, `git-ontology-agent`, `drawing-mcp`)에서 `gogoymh/yuniverse`로 진입한다.
+   - 외부 방문자(개발자, 연구자, 채용/협업 관계자)가 GitHub 프로필(`gogoymh`) 또는 개별 Public 레포(`auto-ontology-mcp`, `git-ontology-agent`, `drawing-mcp`, `fewshot-ai-photo-sorter`)에서 `gogoymh/yuniverse`로 진입한다.
 2. **첫인상 및 언어 선택 (Hero & Language Switch)**
    - 최상단에서 우주/성좌 콘셉트의 SVG 히어로 배너, 영문/한글 전환 링크(`English | 한국어`), 창작자 핵심 링크 배지(GitHub, Google Scholar, LinkedIn, GoyoDrive)를 확인한다.
 3. **세계관 및 생태계 구조 파악 (Universe Map)**
@@ -25,7 +25,7 @@
 4. **연계 시나리오 탐색 (Connected Workflows)**
    - 리서치·언어 학습 → 온톨로지 축적 → 에이전트 협업·제어 → 시각 창작으로 이어지는 대표 연계 시나리오 3가지를 읽으며 실제 활용 흐름을 체감한다.
 5. **개별 서비스 및 창작자 탐색 (Deep Dive)**
-   - 서비스 카탈로그에서 Public 레포(`auto-ontology-mcp`, `git-ontology-agent`, `drawing-mcp`)는 클릭해 바로 이동하고, 비공개 프로젝트는 `🔒 Private` 표시로 현재 공개 상태를 명확히 인지한다.
+   - 서비스 카탈로그에서 Public 레포(`auto-ontology-mcp`, `git-ontology-agent`, `drawing-mcp`, `fewshot-ai-photo-sorter`)는 클릭해 바로 이동하고, 비공개 프로젝트는 `🔒 Private` 표시로 현재 공개 상태를 명확히 인지한다.
    - 하단 Creator 섹션에서 Google Scholar, LinkedIn, GoyoDrive(`https://goyodrive.com`)로 이동해 창작자의 연구·경력·사업 정보를 확인한다.
 
 ---
@@ -42,7 +42,7 @@
 | **Ontology & Agent Core** | `ontology-anything` | 다양한 도메인 데이터를 온톨로지로 구조화하는 확장 도구 | `🔒 Private` (링크 미노출) |
 | **Ontology & Agent Core** | `git-ontology-agent` | 작업 중 대화를 Git 브랜치와 온톨로지 기반 의사결정으로 병합·제어하는 에이전트 | Public — `https://github.com/gogoymh/git-ontology-agent` |
 | **Creative & Visual** | `drawing-mcp` | AI 에이전트가 레이어·브러시·SVG·애니메이션으로 그림을 그릴 수 있는 MCP 페인트 스튜디오 | Public — `https://github.com/gogoymh/drawing-mcp` |
-| **Creative & Visual** | `fewshot-ai-photo-sorter` | 퓨샷(Few-shot) AI 기반 이미지·사진 자동 분류 도구 | `🔒 Private` (링크 미노출) |
+| **Creative & Visual** | `fewshot-ai-photo-sorter` | 퓨샷(Few-shot) AI 기반 이미지·사진 자동 분류 도구 | Public — `https://github.com/gogoymh/fewshot-ai-photo-sorter` |
 | **Language & Scholar** | `sentence-monster` | 문장·언어 학습을 돕는 서비스 | `🔒 Private` (추후 공개 URL 연결 가능 구조) |
 | **Language & Scholar** | `scholar-monster` | 논문·학술 리서치 및 학습을 돕는 서비스 | `🔒 Private` (추후 공개 URL 연결 가능 구조) |
 
@@ -83,7 +83,7 @@ README에 8개 서비스가 실제로 어떻게 연결되는지 보여주는 3�
 ## 범위에서 제외할 것
 
 - **런타임 연동 및 통합 설치 코드:** 8개 서비스를 한 번에 설치·실행하는 CLI, Docker Compose, 통합 MCP 설정 파일 작성은 이번 범위에 포함하지 않는다.
-- **Private 레포 공개 및 내부 스펙 노출:** 비공개 프로젝트(`preconquer`, `ontology-anything`, `fewshot-ai-photo-sorter`, `sentence-monster`, `scholar-monster`)의 소스코드 공개나 내부 구현 상세 문서는 작성하지 않는다.
+- **Private 레포 공개 및 내부 스펙 노출:** 비공개 프로젝트(`preconquer`, `ontology-anything`, `sentence-monster`, `scholar-monster`)의 소스코드 공개나 내부 구현 상세 문서는 작성하지 않는다.
 - **별도 웹사이트/앱 구축:** GitHub README 기반 허브만 구축하며, 별도의 정적 웹페이지(GitHub Pages 등)나 인터랙티브 웹 앱은 제외한다.
 - **자동화 봇/GitHub Actions:** 저장소 스타 수·커밋 통계를 주기적으로 갱신하는 워크플로우 자동화는 이번 범위에 포함하지 않는다.
 
@@ -113,7 +113,7 @@ README에 8개 서비스가 실제로 어떻게 연결되는지 보여주는 3�
 - [x] `assets/`에 우주/성좌 콘셉트의 정적 SVG 히어로 배너가 생성되어 두 README에 정상 표시되며, Light/Dark 모드 모두에서 가독성이 유지된다.
 - [x] 4개 영역(Command & Hub, Ontology & Agent Core, Creative & Visual, Language & Scholar)과 8개 서비스 전체가 Mermaid 생태계 다이어그램 및 서비스 카탈로그에 빠짐없이 반영된다.
 - [x] 대표 연계 시나리오 3가지가 영문/한글 README 모두에 명확하게 표현된다.
-- [x] Public 레포 3개(`auto-ontology-mcp`, `git-ontology-agent`, `drawing-mcp`)는 유효한 GitHub URL로 연결되고, 비공개 5개 서비스는 깨진 404 링크 없이 `🔒 Private`으로 표기된다.
+- [x] Public 레포 4개(`auto-ontology-mcp`, `git-ontology-agent`, `drawing-mcp`, `fewshot-ai-photo-sorter`)는 유효한 GitHub URL로 연결되고, 비공개 4개 서비스는 깨진 404 링크 없이 `🔒 Private`으로 표기된다.
 - [x] Creator 섹션(및 상단 배지)에 GitHub, Google Scholar(`JtqCb5kAAAAJ`), LinkedIn(`gogoymh`), GoyoDrive(`https://goyodrive.com`) 링크가 정확히 반영된다.
 - [x] `gogoymh/yuniverse` GitHub Public 원격 레포가 생성되어 `origin`으로 연결되고, Description·Topics 설정 및 `main` 브랜치 푸시가 완료된다.
 - [x] `git status`가 깨끗하며 민감 정보나 불필요한 임시 파일이 커밋되지 않았음을 확인한다.
