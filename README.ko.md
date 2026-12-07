@@ -162,3 +162,5 @@ scripts/add-yuniverse-icon.sh ../drawing-mcp ../auto-ontology-mcp
 | **Google Scholar** | [scholar.google.com/citations?user=JtqCb5kAAAAJ](https://scholar.google.com/citations?user=JtqCb5kAAAAJ&hl=en) |
 | **LinkedIn** | [linkedin.com/in/gogoymh](https://www.linkedin.com/in/gogoymh/) |
 | **GoyoDrive** | [goyodrive.com](https://goyodrive.com) |
+
+[GitHub 프로필 README](https://github.com/gogoymh)도 이 저장소에서 씁니다. [`profile/README.md`](profile/README.md)를 고친 뒤 `scripts/publish-profile.sh`를 실행하면 프로필에 반영됩니다.
