@@ -162,3 +162,5 @@ scripts/add-yuniverse-icon.sh ../drawing-mcp ../auto-ontology-mcp
 | **Google Scholar** | [scholar.google.com/citations?user=JtqCb5kAAAAJ](https://scholar.google.com/citations?user=JtqCb5kAAAAJ&hl=en) |
 | **LinkedIn** | [linkedin.com/in/gogoymh](https://www.linkedin.com/in/gogoymh/) |
 | **GoyoDrive** | [goyodrive.com](https://goyodrive.com) |
+
+The [GitHub profile README](https://github.com/gogoymh) is written here too: edit [`profile/README.md`](profile/README.md), then run `scripts/publish-profile.sh` to update it.
