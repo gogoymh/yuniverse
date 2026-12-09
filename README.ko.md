@@ -72,7 +72,7 @@ flowchart LR
 
 | 영역 (Constellation) | 서비스 | 역할 | 공개 상태 |
 | --- | --- | --- | --- |
-| **Command & Hub** | **preconquer** | 내장 브라우저와 함께 AI 에이전트 세션을 통합 실행·관리하는 macOS 워크스페이스 허브 | 🔒 Private |
+| **Command & Hub** | [**preconquer**](https://goyodrive.com/product/preconquer/) | AI 에이전트를 위한 엔드투엔드 워크플레이스 | 🔒 Private |
 | **Command & Hub** | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | 4개 메타 툴, 무재시작 핫스왑, 심층 방어 보안을 제공하는 단일 진입점 통합 MCP 허브·라우터 | [Public Repo ↗](https://github.com/gogoymh/meta-agentic-mcp) |
 | **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | 시맨틱 레이어와 개인 지식 베이스를 MCP 서버로 제공하는 지식 코어 | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
 | **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 텍스트·문서·이미지·오디오·비디오를 출처(provenance)가 검증된 스키마 기반 온톨로지로 추출하는 무상태 Rust 마이크로서비스·CLI | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
