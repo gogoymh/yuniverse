@@ -9,7 +9,7 @@ check_content() {
   head -1 "$SRC" | grep -qF "src=\"$BANNER\""
   grep -qF 'href="https://github.com/gogoymh/yuniverse"' "$SRC"
   grep -q '^```mermaid$' "$SRC"
-  for s in preconquer agentic-mcp auto-ontology-mcp ontology-anything git-ontology-agent drawing-mcp fewshot-ai-photo-sorter sentence-monster scholar-monster; do
+  for s in preconquer meta-agentic-mcp auto-ontology-mcp ontology-anything git-ontology-agent drawing-mcp fewshot-ai-photo-sorter sentence-monster scholar-monster; do
     grep -qi -- "$s" "$SRC" || { echo "missing service: $s" >&2; return 1; }
   done
   for u in 'scholar.google.com/citations?user=JtqCb5kAAAAJ' 'linkedin.com/in/gogoymh' 'https://goyodrive.com'; do
