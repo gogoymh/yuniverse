@@ -31,6 +31,7 @@ Rather than treating each project as an isolated utility, Yuniverse connects the
 flowchart LR
   subgraph HUB["Command & Hub"]
     PRE["preconquer<br/>(Workspace Hub · 🔒 Private)"]
+    AMC["agentic-mcp<br/>(Universal MCP Hub · Public)"]
   end
 
   subgraph ONT["Ontology & Agent Core"]
@@ -53,24 +54,26 @@ flowchart LR
   SNM -->|"Language patterns"| OAN
   OAN -->|"Structured schemas"| AOM
 
-  PRE <-->|"MCP context & memory"| AOM
+  PRE <-->|"Single MCP entrypoint"| AMC
+  AMC <-->|"MCP context & memory"| AOM
   PRE <-->|"Mid-task branching"| GOA
   AOM -->|"Decision ontology"| GOA
 
   FPS -->|"Sorted visual datasets"| OAN
   AOM -->|"Structured concepts"| DRW
-  PRE -->|"Visual generation"| DRW
+  AMC -->|"Visual generation"| DRW
 ```
 
 ---
 
-## The 4 Constellations & 8 Services
+## The 4 Constellations & 9 Services
 
 > Public repositories link directly to GitHub. Non-public services are marked **`🔒 Private`**.
 
 | Constellation | Service | Role | Visibility |
 | --- | --- | --- | --- |
 | **Command & Hub** | **preconquer** | macOS workspace hub that runs AI coding/agent sessions with an integrated in-window browser | 🔒 Private |
+| **Command & Hub** | [**agentic-mcp**](https://github.com/gogoymh/agentic-mcp) | Universal single-entrypoint MCP hub and router with 4 meta-tools, zero-restart hot-swap, and defense-in-depth security | [Public Repo ↗](https://github.com/gogoymh/agentic-mcp) |
 | **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Semantic layer and personal knowledge base exposed as an MCP server for AI clients | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
 | **Ontology & Agent Core** | **ontology-anything** | Domain-agnostic tool for turning diverse personal & project data into structured ontologies | 🔒 Private |
 | **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Mid-task conversational agent where requests become Git branches and an ontology decides what to redo and how to merge | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
@@ -100,12 +103,14 @@ Complex multi-step tasks run inside a unified workspace where mid-task direction
 
 ```mermaid
 flowchart LR
-  A["preconquer"] <--> B["auto-ontology-mcp"]
+  A["preconquer"] <--> M["agentic-mcp"]
+  M <--> B["auto-ontology-mcp"]
   A <--> C["git-ontology-agent"]
   B --> C
 ```
 
 - **Orchestrate:** Launch and monitor agent sessions in `preconquer`.
+- **Route:** Connect every sub-MCP through `agentic-mcp` with 4 meta-tools, zero-restart hot-swap, and isolated secrets.
 - **Ground:** Inject personal and project ontology context from `auto-ontology-mcp`.
 - **Branch & Merge:** Steer agents mid-task with `git-ontology-agent` so every request maps to a clean Git branch with ontology-guided merging.
 
