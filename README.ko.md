@@ -31,6 +31,7 @@
 flowchart LR
   subgraph HUB["Command & Hub"]
     PRE["preconquer<br/>(워크스페이스 허브 · 🔒 Private)"]
+    AMC["agentic-mcp<br/>(통합 MCP 허브 · Public)"]
   end
 
   subgraph ONT["Ontology & Agent Core"]
@@ -53,24 +54,26 @@ flowchart LR
   SNM -->|"언어 표현·패턴"| OAN
   OAN -->|"구조화된 스키마"| AOM
 
-  PRE <-->|"MCP 컨텍스트·메모리"| AOM
+  PRE <-->|"단일 MCP 진입점"| AMC
+  AMC <-->|"MCP 컨텍스트·메모리"| AOM
   PRE <-->|"작업 중 브랜치 제어"| GOA
   AOM -->|"의사결정 온톨로지"| GOA
 
   FPS -->|"분류된 시각 데이터"| OAN
   AOM -->|"구조화된 개념"| DRW
-  PRE -->|"시각 산출물 생성"| DRW
+  AMC -->|"시각 산출물 생성"| DRW
 ```
 
 ---
 
-## 4개 영역(성좌)과 8개 서비스
+## 4개 영역(성좌)과 9개 서비스
 
 > 공개 저장소는 GitHub로 바로 연결되며, 비공개 서비스는 **`🔒 Private`**으로 표기합니다.
 
 | 영역 (Constellation) | 서비스 | 역할 | 공개 상태 |
 | --- | --- | --- | --- |
 | **Command & Hub** | **preconquer** | 내장 브라우저와 함께 AI 에이전트 세션을 통합 실행·관리하는 macOS 워크스페이스 허브 | 🔒 Private |
+| **Command & Hub** | [**agentic-mcp**](https://github.com/gogoymh/agentic-mcp) | 4개 메타 툴, 무재시작 핫스왑, 심층 방어 보안을 제공하는 단일 진입점 통합 MCP 허브·라우터 | [Public Repo ↗](https://github.com/gogoymh/agentic-mcp) |
 | **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | 시맨틱 레이어와 개인 지식 베이스를 MCP 서버로 제공하는 지식 코어 | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
 | **Ontology & Agent Core** | **ontology-anything** | 다양한 도메인의 개인·프로젝트 데이터를 온톨로지로 구조화하는 확장 도구 | 🔒 Private |
 | **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | 작업 중 대화를 Git 브랜치로 분리하고 온톨로지 기반으로 재작업·병합을 결정하는 에이전트 | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
@@ -100,12 +103,14 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  A["preconquer"] <--> B["auto-ontology-mcp"]
+  A["preconquer"] <--> M["agentic-mcp"]
+  M <--> B["auto-ontology-mcp"]
   A <--> C["git-ontology-agent"]
   B --> C
 ```
 
 - **오케스트레이션:** `preconquer`에서 여러 에이전트 세션을 한눈에 관리합니다.
+- **라우팅:** `agentic-mcp`를 단일 진입점으로 삼아 4개 메타 툴, 무재시작 핫스왑, 시크릿 격리로 모든 하위 MCP를 연결합니다.
 - **컨텍스트 주입:** `auto-ontology-mcp`에서 프로젝트와 개인 지식 컨텍스트를 공급합니다.
 - **브랜치·병합 제어:** `git-ontology-agent`로 작업 중 요청을 브랜치 단위로 나누고 온톨로지 기준으로 병합합니다.
 

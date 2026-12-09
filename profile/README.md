@@ -19,7 +19,7 @@ I call the whole set **[Yuniverse](https://github.com/gogoymh/yuniverse)**.
 ```mermaid
 flowchart LR
   LRN["Learn<br/>scholar-monster · sentence-monster"] --> ONT["Structure<br/>auto-ontology-mcp · ontology-anything"]
-  ONT --> AGT["Orchestrate<br/>preconquer · git-ontology-agent"]
+  ONT --> AGT["Orchestrate<br/>preconquer · agentic-mcp · git-ontology-agent"]
   AGT --> CRE["Create<br/>drawing-mcp · fewshot-ai-photo-sorter"]
   CRE -. "new data" .-> ONT
 ```
@@ -28,6 +28,7 @@ flowchart LR
 
 | Project | What it does |
 | --- | --- |
+| [**agentic-mcp**](https://github.com/gogoymh/agentic-mcp) | One shared MCP hub for every AI client — routes requests through 4 meta-tools with zero-restart hot-swap and isolated secrets |
 | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | A semantic layer and personal knowledge base, served over MCP to Claude, ChatGPT and other clients |
 | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Talk to your agent mid-task: every request becomes a Git branch, and an ontology decides what to redo and how to merge |
 | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | A canvas and brushes for agents over MCP, with layers, pressure, symmetry, SVG export and animation |
