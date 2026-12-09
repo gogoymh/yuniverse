@@ -30,6 +30,7 @@ flowchart LR
 | --- | --- |
 | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | One shared MCP hub for every AI client — routes requests through 4 meta-tools with zero-restart hot-swap and isolated secrets |
 | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | A semantic layer and personal knowledge base, served over MCP to Claude, ChatGPT and other clients |
+| [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Turns text, documents, images, audio, and video into schema-grounded ontologies with provenance — one stateless Rust CLI and HTTP/gRPC service |
 | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Talk to your agent mid-task: every request becomes a Git branch, and an ontology decides what to redo and how to merge |
 | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | A canvas and brushes for agents over MCP, with layers, pressure, symmetry, SVG export and animation |
 | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | Sort a few photos by hand, and the AI on your iPhone sorts the rest |
@@ -47,6 +48,5 @@ flowchart LR
 | Service | What it does | Status |
 | --- | --- | --- |
 | [**Preconquer**](https://goyodrive.com/product/preconquer/) | The end to end workplace for AI agents | 🔒 Private |
-| **ontology-anything** | Turns personal and project data from any domain into ontologies | 🔒 Private |
 | **scholar-monster** | Reads papers and pulls research together | 🔒 Private |
 | **sentence-monster** | Builds fluency one sentence at a time | 🔒 Private |

@@ -36,7 +36,7 @@ flowchart LR
 
   subgraph ONT["Ontology & Agent Core"]
     AOM["auto-ontology-mcp<br/>(시맨틱 레이어 MCP · Public)"]
-    OAN["ontology-anything<br/>(도메인 온톨로지 · 🔒 Private)"]
+    OAN["ontology-anything<br/>(멀티모달 온톨로지 · Public)"]
     GOA["git-ontology-agent<br/>(브랜치·병합 에이전트 · Public)"]
   end
 
@@ -75,7 +75,7 @@ flowchart LR
 | **Command & Hub** | **preconquer** | 내장 브라우저와 함께 AI 에이전트 세션을 통합 실행·관리하는 macOS 워크스페이스 허브 | 🔒 Private |
 | **Command & Hub** | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | 4개 메타 툴, 무재시작 핫스왑, 심층 방어 보안을 제공하는 단일 진입점 통합 MCP 허브·라우터 | [Public Repo ↗](https://github.com/gogoymh/meta-agentic-mcp) |
 | **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | 시맨틱 레이어와 개인 지식 베이스를 MCP 서버로 제공하는 지식 코어 | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
-| **Ontology & Agent Core** | **ontology-anything** | 다양한 도메인의 개인·프로젝트 데이터를 온톨로지로 구조화하는 확장 도구 | 🔒 Private |
+| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 텍스트·문서·이미지·오디오·비디오를 출처(provenance)가 검증된 스키마 기반 온톨로지로 추출하는 무상태 Rust 마이크로서비스·CLI | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
 | **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | 작업 중 대화를 Git 브랜치로 분리하고 온톨로지 기반으로 재작업·병합을 결정하는 에이전트 | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
 | **Creative & Visual** | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | 레이어, 브러시, 대칭, SVG 내보내기, 애니메이션을 지원하는 AI 에이전트용 MCP 페인트 스튜디오 | [Public Repo ↗](https://github.com/gogoymh/drawing-mcp) |
 | **Creative & Visual** | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | 퓨샷(Few-shot) AI 기반으로 사진과 시각 자료를 자동 분류하는 도구 | [Public Repo ↗](https://github.com/gogoymh/fewshot-ai-photo-sorter) |

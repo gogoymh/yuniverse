@@ -28,7 +28,7 @@ check_links() {
     local name="${url##*/}"
     [ "$(gh api "repos/gogoymh/$name" --jq .visibility)" = public ] || { echo "not public: $url" >&2; return 1; }
   done
-  for s in ontology-anything scholar-monster sentence-monster; do
+  for s in scholar-monster sentence-monster; do
     grep -E "^\| \*\*$s\*\* .*🔒 Private \|$" "$SRC" >/dev/null || { echo "$s not shown as unlinked private" >&2; return 1; }
   done
   grep -E '^\| \[\*\*Preconquer\*\*\]\(https://goyodrive\.com/.*🔒 Private \|$' "$SRC" >/dev/null
