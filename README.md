@@ -72,7 +72,7 @@ flowchart LR
 
 | Constellation | Service | Role | Visibility |
 | --- | --- | --- | --- |
-| **Command & Hub** | [**preconquer**](https://goyodrive.com/product/preconquer/) | The end-to-end workplace for AI agents | 🔒 Private |
+| **Command & Hub** | [**preconquer**](https://goyodrive.com/product/preconquer/) | The end-to-end workplace for AI agents ([GitHub profile](https://github.com/preconquer)) | 🔒 Private |
 | **Command & Hub** | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | Universal single-entrypoint MCP hub and router with 4 meta-tools, zero-restart hot-swap, and defense-in-depth security | [Public Repo ↗](https://github.com/gogoymh/meta-agentic-mcp) |
 | **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Semantic layer and personal knowledge base exposed as an MCP server for AI clients | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
 | **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Stateless Rust microservice & CLI turning text, documents, images, audio, and video into schema-grounded ontologies with provenance | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
@@ -168,4 +168,4 @@ scripts/add-yuniverse-icon.sh ../drawing-mcp ../auto-ontology-mcp
 | **LinkedIn** | [linkedin.com/in/gogoymh](https://www.linkedin.com/in/gogoymh/) |
 | **GoyoDrive** | [goyodrive.com](https://goyodrive.com) |
 
-The [GitHub profile README](https://github.com/gogoymh) is written here too: edit [`profile/README.md`](profile/README.md), then run `scripts/publish-profile.sh` to update it.
+The GitHub profile READMEs for [gogoymh](https://github.com/gogoymh) and [preconquer](https://github.com/preconquer) are managed here too: edit [`profile/README.md`](profile/README.md) or [`profile/preconquer/README.md`](profile/preconquer/README.md), then run `scripts/publish-profile.sh` to publish them.

@@ -47,6 +47,6 @@ flowchart LR
 
 | Service | What it does | Status |
 | --- | --- | --- |
-| [**Preconquer**](https://goyodrive.com/product/preconquer/) | The end to end workplace for AI agents | 🔒 Private |
+| [**Preconquer**](https://goyodrive.com/product/preconquer/) | The end-to-end workplace for AI agents ([GitHub profile](https://github.com/preconquer)) | 🔒 Private |
 | **scholar-monster** | Reads papers and pulls research together | 🔒 Private |
 | **sentence-monster** | Builds fluency one sentence at a time | 🔒 Private |
