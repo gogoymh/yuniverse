@@ -20,7 +20,7 @@ check_content() {
   grep -qF 'href="https://github.com/gogoymh/yuniverse"' "$GOGOYMH_SRC"
   grep -qF 'https://github.com/preconquer' "$GOGOYMH_SRC"
   grep -q '^```mermaid$' "$GOGOYMH_SRC"
-  for s in preconquer meta-agentic-mcp auto-ontology-mcp ontology-anything git-ontology-agent drawing-mcp fewshot-ai-photo-sorter sentence-monster scholar-monster; do
+  for s in preconquer meta-agentic-mcp auto-ontology-mcp ontology-anything git-ontology-agent drawing-mcp composing-mcp fewshot-ai-photo-sorter sentence-monster scholar-monster; do
     grep -qi -- "$s" "$GOGOYMH_SRC" || { echo "missing service in $GOGOYMH_SRC: $s" >&2; return 1; }
   done
   for u in 'scholar.google.com/citations?user=JtqCb5kAAAAJ' 'linkedin.com/in/gogoymh' 'https://goyodrive.com'; do
@@ -41,7 +41,7 @@ check_content() {
   for os in macOS Windows Linux; do
     grep -qF "$os" "$PRECONQUER_SRC" || { echo "missing platform in $PRECONQUER_SRC: $os" >&2; return 1; }
   done
-  for s in meta-agentic-mcp auto-ontology-mcp ontology-anything git-ontology-agent drawing-mcp; do
+  for s in meta-agentic-mcp auto-ontology-mcp ontology-anything git-ontology-agent drawing-mcp composing-mcp; do
     grep -qF "https://github.com/gogoymh/$s" "$PRECONQUER_SRC" || { echo "missing Yuniverse repo link in $PRECONQUER_SRC: $s" >&2; return 1; }
   done
   check_no_relative_links "$PRECONQUER_SRC"

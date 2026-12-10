@@ -47,6 +47,7 @@ flowchart LR
 
   subgraph CRE["Creative & Visual"]
     DRW["drawing-mcp<br/>(MCP Paint Studio · Public)"]
+    CMP["composing-mcp<br/>(MCP Composing Studio · Public)"]
     FPS["fewshot-ai-photo-sorter<br/>(Few-Shot Photo Sorter · Public)"]
   end
 
@@ -62,11 +63,12 @@ flowchart LR
   FPS -->|"Sorted visual datasets"| OAN
   AOM -->|"Structured concepts"| DRW
   AMC -->|"Visual generation"| DRW
+  AMC -->|"Music & audio synthesis"| CMP
 ```
 
 ---
 
-## The 4 Constellations & 9 Services
+## The 4 Constellations & 10 Services
 
 > Public repositories link directly to GitHub. Non-public services are marked **`🔒 Private`**.
 
@@ -78,6 +80,7 @@ flowchart LR
 | **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Stateless Rust microservice & CLI turning text, documents, images, audio, and video into schema-grounded ontologies with provenance | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
 | **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Mid-task conversational agent where requests become Git branches and an ontology decides what to redo and how to merge | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
 | **Creative & Visual** | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | MCP paint studio for AI agents with layers, brushes, symmetry, SVG export, and animation | [Public Repo ↗](https://github.com/gogoymh/drawing-mcp) |
+| **Creative & Visual** | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis | [Public Repo ↗](https://github.com/gogoymh/composing-mcp) |
 | **Creative & Visual** | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | Few-shot AI image and photo classification tool for organizing visual collections | [Public Repo ↗](https://github.com/gogoymh/fewshot-ai-photo-sorter) |
 | **Language & Scholar** | **sentence-monster** | Sentence and language learning service for building expressive fluency | 🔒 Private |
 | **Language & Scholar** | **scholar-monster** | Academic paper reading, research synthesis, and scholarly learning service | 🔒 Private |
@@ -120,11 +123,13 @@ Organized photo libraries and structured concepts become direct inputs for AI-as
 ```mermaid
 flowchart LR
   A["fewshot-ai-photo-sorter"] --> B["Ontology Core"] --> C["drawing-mcp"]
+  B --> D["composing-mcp"]
 ```
 
 - **Curate:** Automatically group visual references and photos with `fewshot-ai-photo-sorter`.
 - **Connect:** Link visual categories with semantic concepts in the Ontology Core.
 - **Create:** Generate illustrations, layered artwork, diagrams, and SVGs via `drawing-mcp`.
+- **Compose:** Produce multitrack music, synthesis, DSP mixing, and hybrid-ear audio analysis via `composing-mcp`.
 
 ---
 
@@ -146,7 +151,7 @@ Paste this into any project README. The banner is served from this repo, so ever
 Or add it to several repos at once (appends the block to `README.md` and `README.ko.md`; running it again updates the block instead of duplicating it):
 
 ```bash
-scripts/add-yuniverse-icon.sh ../drawing-mcp ../auto-ontology-mcp
+scripts/add-yuniverse-icon.sh ../drawing-mcp ../composing-mcp ../auto-ontology-mcp
 ```
 
 | Asset | Use |

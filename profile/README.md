@@ -10,7 +10,7 @@
 ### Hi, I'm Minhyeong Yu
 
 I'm an AI researcher and the founder of [GoyoDrive](https://goyodrive.com).
-I build tools that let AI agents do real work: they remember what they learn, change course mid-task, draw, and sort.
+I build tools that let AI agents do real work: they remember what they learn, change course mid-task, draw, compose, and sort.
 Each project started on its own, and over time they began to feed each other.
 I call the whole set **[Yuniverse](https://github.com/gogoymh/yuniverse)**.
 
@@ -20,7 +20,7 @@ I call the whole set **[Yuniverse](https://github.com/gogoymh/yuniverse)**.
 flowchart LR
   LRN["Learn<br/>scholar-monster · sentence-monster"] --> ONT["Structure<br/>auto-ontology-mcp · ontology-anything"]
   ONT --> AGT["Orchestrate<br/>preconquer · meta-agentic-mcp · git-ontology-agent"]
-  AGT --> CRE["Create<br/>drawing-mcp · fewshot-ai-photo-sorter"]
+  AGT --> CRE["Create<br/>drawing-mcp · composing-mcp · fewshot-ai-photo-sorter"]
   CRE -. "new data" .-> ONT
 ```
 
@@ -33,6 +33,7 @@ flowchart LR
 | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Turns text, documents, images, audio, and video into schema-grounded ontologies with provenance — one stateless Rust CLI and HTTP/gRPC service |
 | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Talk to your agent mid-task: every request becomes a Git branch, and an ontology decides what to redo and how to merge |
 | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | A canvas and brushes for agents over MCP, with layers, pressure, symmetry, SVG export and animation |
+| [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis |
 | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | Sort a few photos by hand, and the AI on your iPhone sorts the rest |
 | [**D-means**](https://github.com/gogoymh/d-means) | Clusters texts by topic or intent; a decision model settles the points that sit between groups |
 

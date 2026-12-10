@@ -71,6 +71,7 @@ Preconquer is the **Command & Hub** of **[Yuniverse](https://github.com/gogoymh/
 | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Stateless Rust CLI & service turning text, documents, images, audio, and video into schema-grounded ontologies |
 | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Mid-task conversational agent guided by an ontology to steer branches and revisions |
 | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | MCP paint studio for AI agents with layers, brushes, symmetry, SVG export, and animation |
+| [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis |
 
 <p align="center">
   <a href="https://github.com/gogoymh/yuniverse"><img src="https://raw.githubusercontent.com/gogoymh/yuniverse/main/assets/yuniverse-banner.svg" alt="Part of Yuniverse" width="100%"></a>
