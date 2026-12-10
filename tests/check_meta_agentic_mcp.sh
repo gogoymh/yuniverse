@@ -9,8 +9,8 @@ HUB_URL="https://github.com/gogoymh/yuniverse"
 REPO_URL="https://github.com/gogoymh/meta-agentic-mcp"
 
 check_hub() {
-  grep -q '^## The 4 Constellations & 9 Services$' README.md
-  grep -q '^## 4개 영역(성좌)과 9개 서비스$' README.ko.md
+  grep -q '^## The 4 Constellations & 10 Services$' README.md
+  grep -q '^## 4개 영역(성좌)과 10개 서비스$' README.ko.md
   for f in README.md README.ko.md; do
     # Present in Universe Map Mermaid diagram
     grep -q 'AMC\["meta-agentic-mcp' "$f" || { echo "missing AMC node in $f" >&2; return 1; }
@@ -21,8 +21,8 @@ check_hub() {
     grep -q 'M\["meta-agentic-mcp"\]' "$f" || { echo "missing workflow node in $f" >&2; return 1; }
     # No stale agentic-mcp references remain
     ! grep -Eq '(^|[^-])agentic-mcp' "$f" || { echo "stale agentic-mcp reference in $f" >&2; return 1; }
-    # All 9 services mentioned
-    for s in preconquer meta-agentic-mcp auto-ontology-mcp ontology-anything git-ontology-agent drawing-mcp fewshot-ai-photo-sorter sentence-monster scholar-monster; do
+    # All 10 services mentioned
+    for s in preconquer meta-agentic-mcp auto-ontology-mcp ontology-anything git-ontology-agent drawing-mcp composing-mcp fewshot-ai-photo-sorter sentence-monster scholar-monster; do
       grep -q -- "$s" "$f" || { echo "missing service $s in $f" >&2; return 1; }
     done
   done

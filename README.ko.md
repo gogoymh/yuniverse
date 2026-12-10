@@ -47,6 +47,7 @@ flowchart LR
 
   subgraph CRE["Creative & Visual"]
     DRW["drawing-mcp<br/>(MCP 페인트 스튜디오 · Public)"]
+    CMP["composing-mcp<br/>(MCP 작곡 스튜디오 · Public)"]
     FPS["fewshot-ai-photo-sorter<br/>(퓨샷 사진 분류 · Public)"]
   end
 
@@ -62,11 +63,12 @@ flowchart LR
   FPS -->|"분류된 시각 데이터"| OAN
   AOM -->|"구조화된 개념"| DRW
   AMC -->|"시각 산출물 생성"| DRW
+  AMC -->|"음악·오디오 합성"| CMP
 ```
 
 ---
 
-## 4개 영역(성좌)과 9개 서비스
+## 4개 영역(성좌)과 10개 서비스
 
 > 공개 저장소는 GitHub로 바로 연결되며, 비공개 서비스는 **`🔒 Private`**으로 표기합니다.
 
@@ -78,6 +80,7 @@ flowchart LR
 | **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 텍스트·문서·이미지·오디오·비디오를 출처(provenance)가 검증된 스키마 기반 온톨로지로 추출하는 무상태 Rust 마이크로서비스·CLI | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
 | **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | 작업 중 대화를 Git 브랜치로 분리하고 온톨로지 기반으로 재작업·병합을 결정하는 에이전트 | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
 | **Creative & Visual** | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | 레이어, 브러시, 대칭, SVG 내보내기, 애니메이션을 지원하는 AI 에이전트용 MCP 페인트 스튜디오 | [Public Repo ↗](https://github.com/gogoymh/drawing-mcp) |
+| **Creative & Visual** | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | 멀티트랙 작곡, 신시시스, DSP 믹싱, 하이브리드 청음 오디오 분석을 지원하는 자체 완결형 MCP 서버 | [Public Repo ↗](https://github.com/gogoymh/composing-mcp) |
 | **Creative & Visual** | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | 퓨샷(Few-shot) AI 기반으로 사진과 시각 자료를 자동 분류하는 도구 | [Public Repo ↗](https://github.com/gogoymh/fewshot-ai-photo-sorter) |
 | **Language & Scholar** | **sentence-monster** | 문장 표현과 언어 학습을 돕는 서비스 | 🔒 Private |
 | **Language & Scholar** | **scholar-monster** | 논문 읽기, 학술 리서치 정리 및 학습을 돕는 서비스 | 🔒 Private |
@@ -120,11 +123,13 @@ flowchart LR
 ```mermaid
 flowchart LR
   A["fewshot-ai-photo-sorter"] --> B["Ontology Core"] --> C["drawing-mcp"]
+  B --> D["composing-mcp"]
 ```
 
 - **분류:** `fewshot-ai-photo-sorter`로 레퍼런스 이미지와 사진을 자동 정리합니다.
 - **연결:** 분류된 시각 데이터를 온톨로지 개념과 연결합니다.
 - **창작:** `drawing-mcp`를 통해 일러스트, 레이어 아트워크, 다이어그램, SVG를 생성합니다.
+- **작곡:** `composing-mcp`를 통해 멀티트랙 작곡, 신시시스, DSP 믹싱, 하이브리드 청음 오디오 분석을 수행합니다.
 
 ---
 
@@ -146,7 +151,7 @@ flowchart LR
 여러 레포에 한 번에 넣을 수도 있습니다. `README.md`와 `README.ko.md` 끝에 블록을 붙이고, 다시 실행하면 중복 없이 갱신합니다.
 
 ```bash
-scripts/add-yuniverse-icon.sh ../drawing-mcp ../auto-ontology-mcp
+scripts/add-yuniverse-icon.sh ../drawing-mcp ../composing-mcp ../auto-ontology-mcp
 ```
 
 | 자산 | 용도 |
