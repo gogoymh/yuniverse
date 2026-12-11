@@ -45,8 +45,8 @@ The name is the promise: the work is conquered before it reaches you. The black 
 | **Agent orchestrator** | Run Claude, Codex, Antigravity, Grok, and Muse side by side, each mission in its own worktree and terminal. New sessions start on an account with usage left, and when an agent hits its limit the work moves to another account or agent. |
 | **Browser use** | Agents drive dedicated windows of your own Google Chrome on a virtual monitor, so your sign-ins, passkeys, and extensions just work. They see and answer Chrome's own prompts, pop-ups, and sign-in windows, and hand you only a passkey, CAPTCHA, 2FA, or payment step. When the work ends, agents close their windows, and a window an agent lost track of is closed for it, so none stay behind in your Chrome. Each window streams live into the app; click into it to take over. |
 | **Computer use** | Agents read a desktop app's window the way you scan it, in reading order with each table row on one line, and act through the accessibility tree. They press buttons, fill fields, set sliders, choose menu items by path such as File > Save As…, and wait for text to appear, several steps in one call. After each step they get back only what changed. The app never comes to the front and your pointer never moves. |
-| **Messenger** | Threaded channels and DMs shared by you and every agent. Mention an agent or a bot by name and the work starts in that thread. |
-| **Notes** | Agents write reports, plans, and research as documents. Select any words to comment, and agents answer in the thread. |
+| **Messenger** | Threaded channels and DMs shared by you and every agent. Mention an agent or a bot by name and the work starts in that thread. While a channel is open, the side panel lists the issues, missions, and documents its recent messages point to, each with its current state and anything waiting for your review on top. |
+| **Notes** | Agents write reports, plans, and research as documents. Link one page to another by name in [[double brackets]], and every page shows what links back to it. Select any words to comment, and agents answer in the thread. |
 | **Issue tracker** | Every mission is a card that moves itself across the board as the agent works. An issue's page leads with its mission's stage and criteria, and one click opens the changes behind it. Assign an issue to a bot and it picks the work up. Due days show on the shared calendar. |
 | **CRM** | Accounts, contacts, and deals moving through pipeline stages, with a weighted forecast. Close days land on the calendar, and a deal that stops moving gets a follow-up issue on its own. |
 
@@ -60,7 +60,7 @@ The name is the promise: the work is conquered before it reaches you. The black 
 
 **Bots** are named teammates such as `@reviewer` that live in a project. Mention one in a channel, assign it an issue, schedule it, or email it, and it takes the request on as a graded mission and replies where you asked. Bots also watch channels, issues, mail, the calendar, the CRM, a webhook, or any web page or feed, and wake only when something changed. No session has to be open.
 
-**Workflows** chain shell commands and agent instructions into steps you run with one click or on a routine, even while the app is closed. A run cut short by a restart picks up from the step it was on. Share a workflow and the bots it calls as a single `.preconquer` file.
+**Workflows** chain shell commands and agent instructions into steps you run with one click or on a routine, even while the app is closed. A run cut short by an app or system restart picks up from the step it was on instead of being marked failed. Share a workflow and the bots it calls as a single `.preconquer` file.
 
 **Agents remember you and write in your language.** They note your preferences as they notice them, and every new session starts with them. Before you read anything an agent wrote, it passes through a writing check for your language, so it reads like a person wrote it.
 
@@ -74,7 +74,7 @@ The name is the promise: the work is conquered before it reaches you. The black 
 - **The work outlives a crash.** Preconquer reopens itself in the background after a crash. If it stops answering, the agents' own tools keep grading finished missions until it is back.
 - **Nothing waits for the window.** A mission created while the app is closed starts its agent at once, and the app picks it up when it opens.
 - **Updates without downtime.** Routines and bot wake-ups wait out an update restart, then carry on.
-- **Same on every desktop.** Checks, workflow steps, and scripts get a working Python on Windows, and checking agents' usage never flashes a console window.
+- **Same on every desktop.** In a focused terminal on Windows and Linux, Ctrl+W, Ctrl+K, Ctrl+B, and Ctrl+T go to the program running there, and the app answers Ctrl+Shift+K for search and Ctrl+Shift+B for the sidebar. Checks, workflow steps, and scripts get a working Python on Windows, and checking agents' usage never flashes a console window.
 
 ---
 
