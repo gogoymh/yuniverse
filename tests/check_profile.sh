@@ -20,7 +20,7 @@ check_content() {
   grep -qF 'href="https://github.com/gogoymh/yuniverse"' "$GOGOYMH_SRC"
   grep -qF 'https://github.com/preconquer' "$GOGOYMH_SRC"
   grep -q '^```mermaid$' "$GOGOYMH_SRC"
-  for s in preconquer meta-agentic-mcp auto-ontology-mcp ontology-anything git-ontology-agent drawing-mcp composing-mcp fewshot-ai-photo-sorter sentence-monster scholar-monster; do
+  for s in preconquer meta-agentic-mcp auto-ontology-mcp ontology-anything meta-ontology-lean git-ontology-agent drawing-mcp composing-mcp fewshot-ai-photo-sorter sentence-monster scholar-monster; do
     grep -qi -- "$s" "$GOGOYMH_SRC" || { echo "missing service in $GOGOYMH_SRC: $s" >&2; return 1; }
   done
   for u in 'scholar.google.com/citations?user=JtqCb5kAAAAJ' 'linkedin.com/in/gogoymh' 'https://goyodrive.com'; do
