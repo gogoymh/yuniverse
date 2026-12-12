@@ -56,9 +56,9 @@ The name is the promise: the work is conquered before it reaches you. The black 
 
 ## Missions, bots, and workflows
 
-**Missions** start from one sentence. The agent turns it into numbered completion criteria, each paired with a check the app runs itself. The criteria sit at the top of the changes view, so what "done" means is always next to what changed. A large job splits into several missions that start right away and wait only for the ones they depend on. When a result goes stale on its own, such as a price or a ranking, the finished mission leaves a watch behind that checks it again on a routine.
+**Missions** start from one sentence. The agent turns it into numbered completion criteria, each paired with a check the app runs itself. The criteria sit at the top of the changes view, so what "done" means is always next to what changed. Checks the agent already passed on the same code are not run a second time, so a verified result reaches you sooner. A large job splits into several missions that start right away and wait only for the ones they depend on. When a result goes stale on its own, such as a price or a ranking, the finished mission leaves a watch behind that checks it again on a routine.
 
-**Bots** are named teammates such as `@reviewer` that live in a project. Mention one in a channel, assign it an issue, schedule it, or email it, and it takes the request on as a graded mission and replies where you asked. Bots also watch channels, issues, mail, the calendar, the CRM, a webhook, or any web page or feed, and wake only when something changed. No session has to be open.
+**Bots** are named teammates such as `@reviewer` that live in a project. Mention one in a channel, a document comment, or a CRM note, assign it an issue, schedule it, or email it, and it takes the request on as a graded mission and replies where you asked. Bots also watch channels, issues, mail, the calendar, the CRM, a webhook, a branch, your project's GitHub issues and pull requests, or any web page or feed, and wake only when something changed. No session has to be open. If a workflow only exists to check for changes every few minutes, the workflows page offers to turn it into a watching bot in one click.
 
 **Workflows** chain shell commands and agent instructions into steps you run with one click or on a routine, even while the app is closed. A run cut short by an app or system restart picks up from the step it was on instead of being marked failed. Share a workflow and the bots it calls as a single `.preconquer` file.
 
@@ -74,7 +74,8 @@ The name is the promise: the work is conquered before it reaches you. The black 
 - **The work outlives a crash.** Preconquer reopens itself in the background after a crash. If it stops answering, the agents' own tools keep grading finished missions until it is back.
 - **Nothing waits for the window.** A mission created while the app is closed starts its agent at once, and the app picks it up when it opens.
 - **Updates without downtime.** Routines and bot wake-ups wait out an update restart, then carry on.
-- **Same on every desktop.** In a focused terminal on Windows and Linux, Ctrl+W, Ctrl+K, Ctrl+B, and Ctrl+T go to the program running there, and the app answers Ctrl+Shift+K for search and Ctrl+Shift+B for the sidebar. Checks, workflow steps, and scripts get a working Python on Windows, and checking agents' usage never flashes a console window.
+- **Same on every desktop.** In a focused terminal on Windows and Linux, Ctrl+W, Ctrl+K, Ctrl+B, and Ctrl+T go to the program running there, and the app answers Ctrl+Shift+K for search and Ctrl+Shift+B for the sidebar.
+- **At home on Windows.** Click a notification later in Action Center and it still opens what it was about, even after the app restarted. Scheduled workflows, checks, and usage readings run without flashing a console window, and checks get a working Python.
 
 ---
 
@@ -93,6 +94,8 @@ flowchart LR
 ## Get Preconquer
 
 Available now for **macOS** (Apple silicon, macOS 13+), **Windows** (64-bit Windows 10/11), and **Linux** (64-bit) — free during early access. iOS and Android are coming soon.
+
+Every page shows a short tour the first time you open it, so you can start without reading a manual.
 
 👉 **[Download Preconquer at goyodrive.com/product/preconquer](https://goyodrive.com/product/preconquer/)**
 
