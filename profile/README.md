@@ -30,10 +30,10 @@ flowchart LR
 | --- | --- |
 | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | One shared MCP hub for every AI client — routes requests through 4 meta-tools with zero-restart hot-swap and isolated secrets |
 | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | A semantic layer and personal knowledge base, served over MCP to Claude, ChatGPT and other clients |
-| [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Turns text, documents, images, audio, and video into schema-grounded ontologies with provenance — one stateless Rust CLI and HTTP/gRPC service |
+| [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Turns text, documents, images, audio, and video into schema-grounded ontologies with provenance — one stateless Rust CLI and HTTP/gRPC service, where one flag swaps the extraction algorithm or output format |
 | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Talk to your agent mid-task: every request becomes a Git branch, and an ontology decides what to redo and how to merge |
 | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | A canvas and brushes for agents over MCP, with layers, pressure, symmetry, SVG export and animation |
-| [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis |
+| [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis ([listen to samples](https://gogoymh.github.io/composing-mcp/)) |
 | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | Sort a few photos by hand, and the AI on your iPhone sorts the rest |
 | [**D-means**](https://github.com/gogoymh/d-means) | Clusters texts by topic or intent; a decision model settles the points that sit between groups |
 

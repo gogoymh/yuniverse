@@ -1,0 +1,192 @@
+{
+  "checked_at": "2026-12-12T03:39:42Z",
+  "repos": {
+    "auto-ontology-mcp": {
+      "sha": "19bf2acc98cd5ecc785cbe6d7e833688ccbabb0d",
+      "description": "NVIDIA Auto Ontology's semantic layer and a personal knowledge base as an MCP server for Claude, ChatGPT and other MCP clients. No LLM API key needed.",
+      "visibility": "public",
+      "archived": false,
+      "homepage": "https://goyodrive.com/",
+      "topics": [
+        "chatgpt",
+        "claude",
+        "mcp",
+        "mcp-server",
+        "model-context-protocol",
+        "ontology",
+        "semantic-layer",
+        "text-to-sql",
+        "yuniverse"
+      ]
+    },
+    "composing-mcp": {
+      "sha": "be1f658eafe2fa4a548d95bc4678ec70919a700d",
+      "description": "Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis",
+      "visibility": "public",
+      "archived": false,
+      "homepage": "https://goyodrive.com/",
+      "topics": [
+        "ai-agents",
+        "audio",
+        "composition",
+        "dsp",
+        "mcp",
+        "mcp-server",
+        "model-context-protocol",
+        "music",
+        "python",
+        "synthesis",
+        "yuniverse"
+      ]
+    },
+    "d-means": {
+      "sha": "3e37611506ab91dc33d60f1e65bfdbd9016765f6",
+      "description": "Decision-model-guided text clustering — any clustering backbone draws the groups, and a decision model resolves ambiguous boundary texts.",
+      "visibility": "public",
+      "archived": false,
+      "homepage": "https://goyodrive.com/",
+      "topics": [
+        "clustering",
+        "decision-model",
+        "k-means",
+        "nlp",
+        "python",
+        "text-clustering",
+        "yuniverse"
+      ]
+    },
+    "decision-model-guided-function-calling": {
+      "sha": "cabd3cf67a64c933ff6836a1a14b94fcdf57444d",
+      "description": "DM-Call: Decision-Model-Guided Function Calling with Cumulative Verification Feedback — multi-language SDK in Python, TypeScript, Go, Rust, and Java (arXiv:2611.10977).",
+      "visibility": "public",
+      "archived": false,
+      "homepage": "https://goyodrive.com/",
+      "topics": [
+        "ai-agents",
+        "decision-model",
+        "function-calling",
+        "llm",
+        "tool-use",
+        "verification",
+        "yuniverse"
+      ]
+    },
+    "drawing-mcp": {
+      "sha": "4f0eb47cf65ef4c56fe6e2983010847407f788a8",
+      "description": "Give your agents a canvas and a brush over MCP — 26 brushes, RGBA layers, pressure, symmetry, live preview, SVG export, animation & global typography with zero dependencies.",
+      "visibility": "public",
+      "archived": false,
+      "homepage": "https://goyodrive.com/",
+      "topics": [
+        "ai-agents",
+        "animation",
+        "canvas",
+        "claude",
+        "drawing",
+        "mcp",
+        "model-context-protocol",
+        "nodejs",
+        "pixel-art",
+        "svg",
+        "yuniverse",
+        "zero-dependencies"
+      ]
+    },
+    "fewshot-ai-photo-sorter": {
+      "sha": "ca92d34ca2fcfea9ff8f1e9fce947ef7a4ad5437",
+      "description": "On-device few-shot AI photo sorter for iPhone — sort a few photos by hand and let the on-device AI organize the rest privately.",
+      "visibility": "public",
+      "archived": false,
+      "homepage": "https://goyo-drive.github.io/fewshot/",
+      "topics": [
+        "coreml",
+        "few-shot-learning",
+        "ios",
+        "on-device-ai",
+        "photo-organizer",
+        "swift",
+        "swiftui",
+        "yuniverse"
+      ]
+    },
+    "git-ontology-agent": {
+      "sha": "d53b75d8d4f35c9728bea412a25a8a5fc01c3790",
+      "description": "Talk to your agent mid-task: every request is a git branch, an ontology decides what to redo and how to merge. OpenAI, Anthropic, Gemini, xAI, Meta, OpenRouter + Typesafe Jev, OpenAI, Gemini, Cloudflare decision models.",
+      "visibility": "public",
+      "archived": false,
+      "homepage": "https://goyodrive.com/",
+      "topics": [
+        "agent",
+        "anthropic",
+        "decision-model",
+        "gemini",
+        "git",
+        "llm",
+        "ontology",
+        "openai",
+        "python",
+        "typesafe-jev",
+        "yuniverse"
+      ]
+    },
+    "maric": {
+      "sha": "ba01aea16bf573627a0e9fa1fba6a09cc3aba84e",
+      "description": "MARIC: Multi-Agent Reasoning for Image Classification — training-free image classification with vision-language models (arXiv:2509.14860).",
+      "visibility": "public",
+      "archived": false,
+      "homepage": "https://goyodrive.com/",
+      "topics": [
+        "computer-vision",
+        "image-classification",
+        "multi-agent",
+        "pytorch",
+        "vision-language-model",
+        "vlm",
+        "yuniverse"
+      ]
+    },
+    "meta-agentic-mcp": {
+      "sha": "afac1169a17f8bffc22e141295efd6b99da8fc8d",
+      "description": "Single-entrypoint agentic MCP router with auto-updating and zero-restart hot-swap",
+      "visibility": "public",
+      "archived": false,
+      "homepage": "https://goyodrive.com/",
+      "topics": [
+        "ai-agents",
+        "claude-code",
+        "codex",
+        "dsh",
+        "mcp",
+        "mcp-gateway",
+        "mcp-hub",
+        "mcp-router",
+        "mcp-server",
+        "model-context-protocol",
+        "typescript",
+        "yuniverse"
+      ]
+    },
+    "ontology-anything": {
+      "sha": "e4c69a7e466f44643c89ba9fac4d21e98277798a",
+      "description": "Turn any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with provenance — stateless Rust CLI, HTTP & gRPC engine.",
+      "visibility": "public",
+      "archived": false,
+      "homepage": "https://goyodrive.com/",
+      "topics": [
+        "ai-agents",
+        "entity-extraction",
+        "grpc",
+        "information-extraction",
+        "json-ld",
+        "knowledge-graph",
+        "llm",
+        "mcp",
+        "multimodal",
+        "ontology",
+        "rag",
+        "rust",
+        "yuniverse"
+      ]
+    }
+  }
+}
