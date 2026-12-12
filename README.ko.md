@@ -35,8 +35,11 @@ flowchart LR
   end
 
   subgraph ONT["Ontology & Agent Core"]
-    AOM["auto-ontology-mcp<br/>(시맨틱 레이어 MCP · Public)"]
-    OAN["ontology-anything<br/>(멀티모달 온톨로지 · Public)"]
+    subgraph TRI["Ontology Trilogy"]
+      OAN["ontology-anything<br/>(I · 추출 · Public)"]
+      MOL["meta-ontology-lean<br/>(II · Lean 4 검증 · Public)"]
+      AOM["auto-ontology-mcp<br/>(III · MCP 제공 · Public)"]
+    end
     GOA["git-ontology-agent<br/>(브랜치·병합 에이전트 · Public)"]
   end
 
@@ -53,7 +56,10 @@ flowchart LR
 
   SCM -->|"학술 인사이트·인용"| AOM
   SNM -->|"언어 표현·패턴"| OAN
-  OAN -->|"구조화된 스키마"| AOM
+  OAN -->|"property_graph"| MOL
+  MOL -->|"검증된 매핑"| AOM
+  OAN -->|"레코드·원문 구절"| AOM
+  AOM -.->|"스키마·기존 키"| OAN
 
   PRE <-->|"단일 MCP 진입점"| AMC
   AMC <-->|"MCP 컨텍스트·메모리"| AOM
@@ -68,7 +74,7 @@ flowchart LR
 
 ---
 
-## 4개 영역(성좌)과 10개 서비스
+## 4개 영역(성좌)과 11개 서비스
 
 > 공개 저장소는 GitHub로 바로 연결되며, 비공개 서비스는 **`🔒 Private`**으로 표기합니다.
 
@@ -76,14 +82,35 @@ flowchart LR
 | --- | --- | --- | --- |
 | **Command & Hub** | [**preconquer**](https://goyodrive.com/product/preconquer/) | AI 에이전트를 위한 엔드투엔드 워크플레이스 ([GitHub 프로필](https://github.com/preconquer)) | 🔒 Private |
 | **Command & Hub** | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | 4개 메타 툴, 무재시작 핫스왑, 심층 방어 보안을 제공하는 단일 진입점 통합 MCP 허브·라우터 | [Public Repo ↗](https://github.com/gogoymh/meta-agentic-mcp) |
+| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 텍스트·PDF·Office·HWP·이미지·오디오·비디오 등 어떤 데이터든 사실마다 출처(provenance)가 붙은 검증된 스키마 기반 온톨로지로 바꾸는 무상태 Rust CLI·HTTP/gRPC 엔진. 플래그 하나로 추출 알고리즘과 출력 형식을 바꿀 수 있음 | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
+| **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | 여러 집단이 따로 만든 온톨로지를 서로 잇고, 어떤 매핑이 성립하는지 Lean 4가 판정. 논리와 데이터로 가릴 수 없는 것만 사람에게 짧은 목록으로 남김 | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
 | **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | 시맨틱 레이어와 개인 지식 베이스를 MCP 서버로 제공하는 지식 코어 | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
-| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 텍스트·문서·이미지·오디오·비디오를 출처(provenance)가 검증된 스키마 기반 온톨로지로 추출하는 무상태 Rust 마이크로서비스·CLI. 플래그 하나로 추출 알고리즘과 출력 형식을 바꿀 수 있음 | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
 | **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | 작업 중 대화를 Git 브랜치로 분리하고 온톨로지 기반으로 재작업·병합을 결정하는 에이전트 | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
 | **Creative & Visual** | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | 레이어, 브러시, 대칭, SVG 내보내기, 애니메이션을 지원하는 AI 에이전트용 MCP 페인트 스튜디오 | [Public Repo ↗](https://github.com/gogoymh/drawing-mcp) |
 | **Creative & Visual** | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | 멀티트랙 작곡, 신시시스, DSP 믹싱, 하이브리드 청음 오디오 분석을 지원하는 자체 완결형 MCP 서버 ([샘플 듣기](https://gogoymh.github.io/composing-mcp/)) | [Public Repo ↗](https://github.com/gogoymh/composing-mcp) |
 | **Creative & Visual** | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | 퓨샷(Few-shot) AI 기반으로 사진과 시각 자료를 자동 분류하는 도구 | [Public Repo ↗](https://github.com/gogoymh/fewshot-ai-photo-sorter) |
 | **Language & Scholar** | **sentence-monster** | 문장 표현과 언어 학습을 돕는 서비스 | 🔒 Private |
 | **Language & Scholar** | **scholar-monster** | 논문 읽기, 학술 리서치 정리 및 학습을 돕는 서비스 | 🔒 Private |
+
+---
+
+## 온톨로지 트릴로지 (The Ontology Trilogy)
+
+세 개의 공개 프로젝트가 한 집단의 원본 데이터를 AI 어시스턴트가 조회하고 출처까지 인용할 수 있는 지식으로 바꿉니다. 각각 따로 쓸 수 있고, 서로가 만든 결과를 그대로 읽기 때문에 함께 쓰면 하나의 순환으로 돌아갑니다.
+
+```mermaid
+flowchart LR
+  I["I · ontology-anything<br/>추출"] -->|"property_graph"| II["II · meta-ontology-lean<br/>검증"]
+  II -->|"검증된 매핑"| III["III · auto-ontology-mcp<br/>제공"]
+  I -->|"레코드·개념·원문 구절"| III
+  III -.->|"스키마·기존 키"| I
+```
+
+| | 프로젝트 | 하는 일 | 넘겨주는 것 |
+|:-:|---|---|---|
+| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 텍스트·PDF·Office·HWP·이미지·오디오·비디오 등 어떤 파일이든 사실마다 출처가 붙은 온톨로지로 바꿈 | II에 `property_graph`, III에 레코드 |
+| II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | 집단마다 다른 온톨로지 사이의 매핑을 Lean 4로 판정. 증명된 매핑은 모두 Lean 커널이 검사한 정리 | III에 검증된 매핑 |
+| III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | 온톨로지와 사실을 저장해 두고, AI 어시스턴트가 MCP로 검증된 SQL과 검색을 써서 조회하게 함 | I에 스키마와 기존 키 |
 
 ---
 
@@ -94,11 +121,12 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  A["scholar-monster / sentence-monster"] --> B["ontology-anything"] --> C["auto-ontology-mcp"]
+  A["scholar-monster / sentence-monster"] --> B["ontology-anything"] --> V["meta-ontology-lean"] --> C["auto-ontology-mcp"]
 ```
 
 - **수집:** `scholar-monster`에서 논문 개념을 정리하고 `sentence-monster`에서 핵심 문장을 학습합니다.
 - **구조화:** `ontology-anything`으로 개념과 관계를 일관된 온톨로지 스키마로 정리합니다.
+- **검증:** `meta-ontology-lean`으로 새 개념이 기존 온톨로지와 어떻게 이어지는지 검사해, 성립하는 매핑만 지식 베이스에 들어가게 합니다.
 - **활용:** `auto-ontology-mcp`를 통해 어떤 MCP 클라이언트에서도 개인 지식 베이스를 바로 조회합니다.
 
 ### 2. 허브 중심 에이전트 협업 & Git 온톨로지 제어

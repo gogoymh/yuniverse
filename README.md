@@ -35,8 +35,11 @@ flowchart LR
   end
 
   subgraph ONT["Ontology & Agent Core"]
-    AOM["auto-ontology-mcp<br/>(Semantic Layer MCP · Public)"]
-    OAN["ontology-anything<br/>(Multimodal Ontology · Public)"]
+    subgraph TRI["Ontology Trilogy"]
+      OAN["ontology-anything<br/>(I · Extract · Public)"]
+      MOL["meta-ontology-lean<br/>(II · Verify with Lean 4 · Public)"]
+      AOM["auto-ontology-mcp<br/>(III · Serve over MCP · Public)"]
+    end
     GOA["git-ontology-agent<br/>(Branch & Merge Agent · Public)"]
   end
 
@@ -53,7 +56,10 @@ flowchart LR
 
   SCM -->|"Insights & citations"| AOM
   SNM -->|"Language patterns"| OAN
-  OAN -->|"Structured schemas"| AOM
+  OAN -->|"property_graph"| MOL
+  MOL -->|"Checked mappings"| AOM
+  OAN -->|"Records & passages"| AOM
+  AOM -.->|"Schemas & known keys"| OAN
 
   PRE <-->|"Single MCP entrypoint"| AMC
   AMC <-->|"MCP context & memory"| AOM
@@ -68,7 +74,7 @@ flowchart LR
 
 ---
 
-## The 4 Constellations & 10 Services
+## The 4 Constellations & 11 Services
 
 > Public repositories link directly to GitHub. Non-public services are marked **`🔒 Private`**.
 
@@ -76,14 +82,35 @@ flowchart LR
 | --- | --- | --- | --- |
 | **Command & Hub** | [**preconquer**](https://goyodrive.com/product/preconquer/) | The end-to-end workplace for AI agents ([GitHub profile](https://github.com/preconquer)) | 🔒 Private |
 | **Command & Hub** | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | Universal single-entrypoint MCP hub and router with 4 meta-tools, zero-restart hot-swap, and defense-in-depth security | [Public Repo ↗](https://github.com/gogoymh/meta-agentic-mcp) |
+| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Turns any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with provenance for every fact; one stateless Rust CLI and HTTP/gRPC engine, where one flag swaps the extraction algorithm or output format | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
+| **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Connects ontologies written by different groups and lets Lean 4 decide which mappings hold; only what logic and data cannot settle is left for a person | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
 | **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Semantic layer and personal knowledge base exposed as an MCP server for AI clients | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
-| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Stateless Rust microservice & CLI turning text, documents, images, audio, and video into schema-grounded ontologies with provenance; swap the extraction algorithm or output format with one flag | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
 | **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Mid-task conversational agent where requests become Git branches and an ontology decides what to redo and how to merge | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
 | **Creative & Visual** | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | MCP paint studio for AI agents with layers, brushes, symmetry, SVG export, and animation | [Public Repo ↗](https://github.com/gogoymh/drawing-mcp) |
 | **Creative & Visual** | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis ([listen to samples](https://gogoymh.github.io/composing-mcp/)) | [Public Repo ↗](https://github.com/gogoymh/composing-mcp) |
 | **Creative & Visual** | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | Few-shot AI image and photo classification tool for organizing visual collections | [Public Repo ↗](https://github.com/gogoymh/fewshot-ai-photo-sorter) |
 | **Language & Scholar** | **sentence-monster** | Sentence and language learning service for building expressive fluency | 🔒 Private |
 | **Language & Scholar** | **scholar-monster** | Academic paper reading, research synthesis, and scholarly learning service | 🔒 Private |
+
+---
+
+## The Ontology Trilogy
+
+Three open projects take a group's raw data all the way to knowledge an AI assistant can query and cite. Each works on its own, and each reads what the others write, so together they run as one loop.
+
+```mermaid
+flowchart LR
+  I["I · ontology-anything<br/>Extract"] -->|"property_graph"| II["II · meta-ontology-lean<br/>Verify"]
+  II -->|"Checked mappings"| III["III · auto-ontology-mcp<br/>Serve"]
+  I -->|"Records, concepts & passages"| III
+  III -.->|"Schemas & known keys"| I
+```
+
+| | Project | What it does | Passes on |
+|:-:|---|---|---|
+| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Turns any file (text, PDF, Office, HWP, images, audio, video) into an ontology, with the source of every fact | `property_graph` to II, records to III |
+| II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Checks the mappings between groups' ontologies, with Lean 4 as the judge: every proved mapping is a theorem the Lean kernel checks | checked mappings to III |
+| III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Keeps ontologies and facts in a store an AI assistant queries over MCP with checked SQL and search | schemas and known keys back to I |
 
 ---
 
@@ -94,11 +121,12 @@ Academic insights and language expressions don't stay trapped in notes—they fe
 
 ```mermaid
 flowchart LR
-  A["scholar-monster / sentence-monster"] --> B["ontology-anything"] --> C["auto-ontology-mcp"]
+  A["scholar-monster / sentence-monster"] --> B["ontology-anything"] --> V["meta-ontology-lean"] --> C["auto-ontology-mcp"]
 ```
 
 - **Capture:** Extract paper concepts in `scholar-monster` and curated expressions in `sentence-monster`.
 - **Structure:** Normalize concepts and relationships with `ontology-anything`.
+- **Verify:** Check how the new concepts map onto existing ontologies with `meta-ontology-lean`, so only mappings that hold reach memory.
 - **Recall:** Query the semantic layer from any MCP-compatible AI client via `auto-ontology-mcp`.
 
 ### 2. Hub-Driven Agent Collaboration & Git-Ontology Control

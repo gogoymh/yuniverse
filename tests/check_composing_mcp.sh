@@ -9,8 +9,8 @@ HUB_URL="https://github.com/gogoymh/yuniverse"
 REPO_URL="https://github.com/gogoymh/composing-mcp"
 
 check_hub() {
-  grep -q '^## The 4 Constellations & 10 Services$' README.md
-  grep -q '^## 4개 영역(성좌)과 10개 서비스$' README.ko.md
+  grep -q '^## The 4 Constellations & 11 Services$' README.md
+  grep -q '^## 4개 영역(성좌)과 11개 서비스$' README.ko.md
   for f in README.md README.ko.md; do
     # Present in Universe Map Mermaid diagram
     grep -q 'CMP\["composing-mcp' "$f" || { echo "missing CMP node in $f" >&2; return 1; }
@@ -19,8 +19,8 @@ check_hub() {
     grep -qF "[Public Repo ↗]($REPO_URL)" "$f" || { echo "missing public repo badge link in $f" >&2; return 1; }
     # Present in Connected Workflows
     grep -q 'D\["composing-mcp"\]' "$f" || { echo "missing workflow node in $f" >&2; return 1; }
-    # All 10 services mentioned
-    for s in preconquer meta-agentic-mcp auto-ontology-mcp ontology-anything git-ontology-agent drawing-mcp composing-mcp fewshot-ai-photo-sorter sentence-monster scholar-monster; do
+    # All 11 services mentioned
+    for s in preconquer meta-agentic-mcp auto-ontology-mcp ontology-anything meta-ontology-lean git-ontology-agent drawing-mcp composing-mcp fewshot-ai-photo-sorter sentence-monster scholar-monster; do
       grep -q -- "$s" "$f" || { echo "missing service $s in $f" >&2; return 1; }
     done
   done

@@ -18,19 +18,30 @@ I call the whole set **[Yuniverse](https://github.com/gogoymh/yuniverse)**.
 
 ```mermaid
 flowchart LR
-  LRN["Learn<br/>scholar-monster · sentence-monster"] --> ONT["Structure<br/>auto-ontology-mcp · ontology-anything"]
+  LRN["Learn<br/>scholar-monster · sentence-monster"] --> ONT["Structure · Ontology Trilogy<br/>ontology-anything · meta-ontology-lean · auto-ontology-mcp"]
   ONT --> AGT["Orchestrate<br/>preconquer · meta-agentic-mcp · git-ontology-agent"]
   AGT --> CRE["Create<br/>drawing-mcp · composing-mcp · fewshot-ai-photo-sorter"]
   CRE -. "new data" .-> ONT
 ```
+
+### The Ontology Trilogy
+
+Three of these projects form the **[Ontology Trilogy](https://github.com/gogoymh/yuniverse#the-ontology-trilogy)**. Together they take a group's raw data to knowledge an AI assistant can query and cite. Each works on its own, and each reads what the others write, so they run as one loop.
+
+| | Project | Role |
+| :-: | --- | --- |
+| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | **Extract.** Turns any file into an ontology, with the source of every fact |
+| II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | **Verify.** Checks the mappings between groups' ontologies, with Lean 4 as the judge |
+| III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | **Serve.** Keeps ontologies and facts in a store an AI assistant queries over MCP |
 
 ### Open projects
 
 | Project | What it does |
 | --- | --- |
 | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | One shared MCP hub for every AI client — routes requests through 4 meta-tools with zero-restart hot-swap and isolated secrets |
+| [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Turns any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with the source of every fact. One stateless Rust CLI and HTTP/gRPC engine, where one flag swaps the extraction algorithm or output format |
+| [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Connects ontologies written by different groups and lets Lean 4 say which connections hold; only what logic and data cannot settle is left for a person |
 | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | A semantic layer and personal knowledge base, served over MCP to Claude, ChatGPT and other clients |
-| [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Turns text, documents, images, audio, and video into schema-grounded ontologies with provenance — one stateless Rust CLI and HTTP/gRPC service, where one flag swaps the extraction algorithm or output format |
 | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Talk to your agent mid-task: every request becomes a Git branch, and an ontology decides what to redo and how to merge |
 | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | A canvas and brushes for agents over MCP, with layers, pressure, symmetry, SVG export and animation |
 | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis ([listen to samples](https://gogoymh.github.io/composing-mcp/)) |

@@ -1,8 +1,8 @@
 {
-  "checked_at": "2026-12-12T03:39:42Z",
+  "checked_at": "2026-12-12T12:34:20Z",
   "repos": {
     "auto-ontology-mcp": {
-      "sha": "19bf2acc98cd5ecc785cbe6d7e833688ccbabb0d",
+      "sha": "51157656b46afa2519ca0110070addad6dfd48b1",
       "description": "NVIDIA Auto Ontology's semantic layer and a personal knowledge base as an MCP server for Claude, ChatGPT and other MCP clients. No LLM API key needed.",
       "visibility": "public",
       "archived": false,
@@ -166,8 +166,30 @@
         "yuniverse"
       ]
     },
+    "meta-ontology-lean": {
+      "sha": "08ad0f07c06d11830ccea1de97b5107a62049b24",
+      "description": "Connect ontologies written by different groups, and let Lean 4 say which connections hold.",
+      "visibility": "public",
+      "archived": false,
+      "homepage": "https://goyodrive.com/",
+      "topics": [
+        "formal-verification",
+        "knowledge-graph",
+        "lean4",
+        "ontology",
+        "ontology-alignment",
+        "ontology-mapping",
+        "ontology-matching",
+        "owl",
+        "rdf",
+        "schema-org",
+        "semantic-web",
+        "theorem-proving",
+        "yuniverse"
+      ]
+    },
     "ontology-anything": {
-      "sha": "e4c69a7e466f44643c89ba9fac4d21e98277798a",
+      "sha": "dbb4d9723f6b2c140903822a6a08d442c6530677",
       "description": "Turn any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with provenance — stateless Rust CLI, HTTP & gRPC engine.",
       "visibility": "public",
       "archived": false,
