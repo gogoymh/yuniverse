@@ -77,10 +77,10 @@ flowchart LR
 | **Command & Hub** | [**preconquer**](https://goyodrive.com/product/preconquer/) | AI 에이전트를 위한 엔드투엔드 워크플레이스 ([GitHub 프로필](https://github.com/preconquer)) | 🔒 Private |
 | **Command & Hub** | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | 4개 메타 툴, 무재시작 핫스왑, 심층 방어 보안을 제공하는 단일 진입점 통합 MCP 허브·라우터 | [Public Repo ↗](https://github.com/gogoymh/meta-agentic-mcp) |
 | **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | 시맨틱 레이어와 개인 지식 베이스를 MCP 서버로 제공하는 지식 코어 | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
-| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 텍스트·문서·이미지·오디오·비디오를 출처(provenance)가 검증된 스키마 기반 온톨로지로 추출하는 무상태 Rust 마이크로서비스·CLI | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
+| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 텍스트·문서·이미지·오디오·비디오를 출처(provenance)가 검증된 스키마 기반 온톨로지로 추출하는 무상태 Rust 마이크로서비스·CLI. 플래그 하나로 추출 알고리즘과 출력 형식을 바꿀 수 있음 | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
 | **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | 작업 중 대화를 Git 브랜치로 분리하고 온톨로지 기반으로 재작업·병합을 결정하는 에이전트 | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
 | **Creative & Visual** | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | 레이어, 브러시, 대칭, SVG 내보내기, 애니메이션을 지원하는 AI 에이전트용 MCP 페인트 스튜디오 | [Public Repo ↗](https://github.com/gogoymh/drawing-mcp) |
-| **Creative & Visual** | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | 멀티트랙 작곡, 신시시스, DSP 믹싱, 하이브리드 청음 오디오 분석을 지원하는 자체 완결형 MCP 서버 | [Public Repo ↗](https://github.com/gogoymh/composing-mcp) |
+| **Creative & Visual** | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | 멀티트랙 작곡, 신시시스, DSP 믹싱, 하이브리드 청음 오디오 분석을 지원하는 자체 완결형 MCP 서버 ([샘플 듣기](https://gogoymh.github.io/composing-mcp/)) | [Public Repo ↗](https://github.com/gogoymh/composing-mcp) |
 | **Creative & Visual** | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | 퓨샷(Few-shot) AI 기반으로 사진과 시각 자료를 자동 분류하는 도구 | [Public Repo ↗](https://github.com/gogoymh/fewshot-ai-photo-sorter) |
 | **Language & Scholar** | **sentence-monster** | 문장 표현과 언어 학습을 돕는 서비스 | 🔒 Private |
 | **Language & Scholar** | **scholar-monster** | 논문 읽기, 학술 리서치 정리 및 학습을 돕는 서비스 | 🔒 Private |
@@ -174,3 +174,5 @@ scripts/add-yuniverse-icon.sh ../drawing-mcp ../composing-mcp ../auto-ontology-m
 | **GoyoDrive** | [goyodrive.com](https://goyodrive.com) |
 
 [gogoymh](https://github.com/gogoymh)와 [preconquer](https://github.com/preconquer)의 GitHub 프로필 README도 이 저장소에서 함께 관리합니다. [`profile/README.md`](profile/README.md) 또는 [`profile/preconquer/README.md`](profile/preconquer/README.md)를 고친 뒤 `scripts/publish-profile.sh`를 실행하면 두 프로필에 반영됩니다.
+
+하루에 한 번 Preconquer 워크플로우가 `scripts/yuniverse-repos.py probe`로 Yuniverse 레포마다 새 커밋, 설명, 토픽, 공개 여부가 바뀌었는지, `yuniverse` 토픽을 단 새 레포가 생겼는지 확인합니다. 바뀐 날에는 이 페이지와 gogoymh 프로필을 그에 맞게 고칩니다.
