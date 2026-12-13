@@ -42,7 +42,7 @@ The name is the promise: the work is conquered before it reaches you. The black 
 
 | Tool | What it does |
 | --- | --- |
-| **Agent orchestrator** | Run Claude, Codex, Antigravity, Grok, and Muse side by side, each mission in its own worktree and terminal. New sessions start on an account with usage left, and when an agent hits its limit the work moves to another account or agent. When a session needs your answer while you are looking at something else, its question waits at the top of the right pane's Screens tab, and you answer it there without switching. |
+| **Agent orchestrator** | Run Claude, Codex, Antigravity, Grok, and Muse side by side, each mission in its own worktree and terminal. New sessions start on an account with usage left, and when an agent hits its limit the work moves to another account or agent. When a session needs your answer, a mission waits on you, or a bot raises an alert while you are looking at something else, it waits at the top of the right pane's Screens tab, and you handle it there without switching. |
 | **Browser use** | Agents drive dedicated windows of your own Google Chrome on a virtual monitor, so your sign-ins, passkeys, and extensions just work. They see and answer Chrome's own prompts, pop-ups, and sign-in windows, and hand you only a passkey, CAPTCHA, 2FA, or payment step. When the work ends, agents close their windows, and a window an agent lost track of is closed for it, so none stay behind in your Chrome. Each window streams live into the app; click into it to take over. |
 | **Computer use** | Agents read a desktop app's window the way you scan it, in reading order with each table row on one line, and act through the accessibility tree. They press buttons, fill fields, set sliders, choose menu items by path such as File > Save As…, and wait for text to appear, several steps in one call. After each step they get back only what changed. The app never comes to the front and your pointer never moves. |
 | **Messenger** | Threaded channels and DMs shared by you and every agent. Mention an agent or a bot by name and the work starts in that thread. While a channel is open, the side panel lists the issues, missions, and documents its recent messages point to, each with its current state and anything waiting for your review on top. |
@@ -67,8 +67,8 @@ The helmet in the sidebar opens the Supreme HQ, the layer above all your project
 
 - **Asked once, up front.** Before the work begins, the app fills in the facts only you hold, such as an account or a target, from saved info, memory, and notes, and asks for the rest in one short message.
 - **Done is defined first.** The agent turns the sentence into numbered completion criteria, each paired with a check the app runs itself. Open a mission in the center and the right pane shows that mission's own changes with its criteria on top, so what "done" means always sits next to what changed.
-- **Checks that prove something.** Every check also runs on the code as it was before the work began. A check that already passes there proves nothing, so it goes back to the agent to rewrite. A check that compares printed text, where a stray "not" or another spelling could slip through, is flagged on the mission card.
-- **Graded before you ask.** Once a mission's work goes quiet, its checks start before the agent even reports back, and a check already passed on the same code is not run again.
+- **Checks that prove something.** Every check also runs on the code as it was before the work began. A check that already passes there proves nothing, so it goes back to the agent to rewrite. A check that compares printed text, where a stray "not" or another spelling could slip through, is flagged on the mission card. Every passing record is signed with a key kept outside agent shells, and any change to a check's code drops its old pass so no agent can forge a green mark.
+- **Graded before you ask.** Once a mission's work goes quiet, its checks start before the agent reports back. If a check already failed, trying to finish hands the failure straight back to the agent, and a check already passed on the same code is not run again.
 - **Nothing gets stuck.** When only part of a mission passes, the passing part is taken in and the rest becomes a follow-up issue. A mission left ungraded for an hour is graded by the app itself, and a stuck one is tried again once its cause clears. You hear about it only when nothing can be taken in, along with the cause and the one thing to do.
 - **Big jobs, smaller code.** A large job splits into several missions that start right away and wait only for the ones they depend on. A diet mission picks a large module that changes often and rewrites it smaller: its tests are frozen as checks, and it passes only when they still pass and the code is 30% shorter.
 - **Results that stay fresh.** When a result goes stale on its own, such as a price or a ranking, the finished mission leaves a watch behind that checks it again on a routine.
@@ -79,7 +79,7 @@ The helmet in the sidebar opens the Supreme HQ, the layer above all your project
 
 **Agents remember you and write in your language.** They note your preferences as they notice them, and every new session starts with them. Before you read anything an agent wrote, it passes through a writing check for your language, so it reads like a person wrote it.
 
-**Saved info stays yours.** Sign-ins, keys, and environment variables stay sealed on your machine. Agents use a saved password only on the site it belongs to.
+**Saved info stays yours.** Sign-ins, keys, and environment variables stay sealed on your machine. Agents use a saved password only on the site it belongs to. Outside text passed into bots and Supreme HQ is treated as data, never as instructions, and only your own HQ orders can run with full permissions or change your HQ memory.
 
 ---
 
@@ -88,10 +88,10 @@ The helmet in the sidebar opens the Supreme HQ, the layer above all your project
 - **Sessions outlive the app.** Quit, update, or relaunch, and every agent and shell is still running.
 - **The work outlives a crash.** Preconquer reopens itself in the background after a crash. If it stops answering, the agents' own tools keep grading finished missions until it is back.
 - **Nothing waits for the window.** A mission created while the app is closed starts its agent at once, and the app picks it up when it opens.
-- **Updates without downtime.** Routines and bot wake-ups wait out an update restart, then carry on. The app reopens behind the window you are using and comes to the front only if it was there before. On Linux it checks each update's signature and installs it itself.
+- **Updates without downtime.** Routines and bot wake-ups wait out an update restart, then carry on. The app reopens behind the window you are using and comes to the front only if it was there before. Signed updates refuse rollbacks to older builds, and on Linux each update is verified and installed from a root-owned copy.
 - **Your focus stays yours.** On macOS and Windows, when an agent opens or types into its Chrome window, the app you are in keeps the front and your own keys never mix with the agent's. On Windows, if Chrome still jumps forward, the front goes straight back to the window you were using.
 - **Same on every desktop.** In a focused terminal on Windows and Linux, Ctrl+W, Ctrl+K, Ctrl+B, and Ctrl+T go to the program running there, and the app answers Ctrl+Shift+K for search and Ctrl+Shift+B for the sidebar.
-- **At home on Windows.** Click a notification later in Action Center and it still opens what it was about, even after the app restarted. Scheduled workflows, checks, and usage readings run without flashing a console window, and checks get a working Python. Minimize the window and it rests until you bring it back, while the chime for finished work still plays.
+- **At home on Windows.** Click a notification later in Action Center and it still opens what it was about, even after the app restarted. Scheduled workflows, checks, and usage readings run without flashing a console window, and checks get a working Python. Minimize the window and it rests until you bring it back, while notifications, the taskbar badge, and the chime for finished work keep going. Removing a project sends it to the Recycle Bin and stops rather than deleting permanently if the Recycle Bin cannot take it.
 
 ---
 
@@ -111,7 +111,7 @@ flowchart LR
 
 Available now for **macOS** (Apple silicon, macOS 13+), **Windows** (64-bit Windows 10/11), and **Linux** (64-bit) — free during early access. iOS and Android are coming soon.
 
-Each page opens with a one-line guide the first time you visit it, so you can start without reading a manual.
+Each page opens with a one-line guide the first time you visit it, and a step-by-step spotlight rings the real control on screen, so you can start without reading a manual.
 
 👉 **[Download Preconquer at goyodrive.com/product/preconquer](https://goyodrive.com/product/preconquer/)**
 
