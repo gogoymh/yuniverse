@@ -14,7 +14,7 @@ I build tools that let AI agents do real work: they remember what they learn, ch
 Each project started on its own, and over time they began to feed each other.
 I call the whole set **[Yuniverse](https://github.com/gogoymh/yuniverse)**.
 
-### The universe
+### The Yuniverse
 
 ```mermaid
 flowchart LR
