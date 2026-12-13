@@ -18,10 +18,47 @@ I call the whole set **[Yuniverse](https://github.com/gogoymh/yuniverse)**.
 
 ```mermaid
 flowchart LR
-  LRN["Learn<br/>scholar-monster · sentence-monster"] --> ONT["Structure · Ontology Trilogy<br/>ontology-anything · meta-ontology-lean · auto-ontology-mcp"]
-  ONT --> AGT["Orchestrate<br/>preconquer · meta-agentic-mcp · git-ontology-agent"]
-  AGT --> CRE["Create<br/>drawing-mcp · composing-mcp · fewshot-ai-photo-sorter"]
-  CRE -. "new data" .-> ONT
+  subgraph HUB["Command & Hub"]
+    PRE["preconquer<br/>(Workspace Hub · 🔒 Private)"]
+    AMC["meta-agentic-mcp<br/>(Universal MCP Hub · Public)"]
+  end
+
+  subgraph ONT["Ontology & Agent Core"]
+    subgraph TRI["Ontology Trilogy"]
+      OAN["ontology-anything<br/>(I · Extract · Public)"]
+      MOL["meta-ontology-lean<br/>(II · Verify with Lean 4 · Public)"]
+      AOM["auto-ontology-mcp<br/>(III · Serve over MCP · Public)"]
+    end
+    GOA["git-ontology-agent<br/>(Branch & Merge Agent · Public)"]
+  end
+
+  subgraph SCH["Language & Scholar"]
+    SCM["scholar-monster<br/>(Research & Papers · 🔒 Private)"]
+    SNM["sentence-monster<br/>(Language & Sentences · 🔒 Private)"]
+  end
+
+  subgraph CRE["Creative & Visual"]
+    DRW["drawing-mcp<br/>(MCP Paint Studio · Public)"]
+    CMP["composing-mcp<br/>(MCP Composing Studio · Public)"]
+    FPS["fewshot-ai-photo-sorter<br/>(Few-Shot Photo Sorter · Public)"]
+  end
+
+  SCM -->|"Insights & citations"| AOM
+  SNM -->|"Language patterns"| OAN
+  OAN -->|"property_graph"| MOL
+  MOL -->|"Checked mappings"| AOM
+  OAN -->|"Records & passages"| AOM
+  AOM -.->|"Schemas & known keys"| OAN
+
+  PRE <-->|"Single MCP entrypoint"| AMC
+  AMC <-->|"MCP context & memory"| AOM
+  PRE <-->|"Mid-task branching"| GOA
+  AOM -->|"Decision ontology"| GOA
+
+  FPS -->|"Sorted visual datasets"| OAN
+  AOM -->|"Structured concepts"| DRW
+  AMC -->|"Visual generation"| DRW
+  AMC -->|"Music & audio synthesis"| CMP
 ```
 
 ### The Ontology Trilogy
