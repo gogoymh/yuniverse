@@ -42,14 +42,72 @@ The name is the promise: the work is conquered before it reaches you. The black 
 
 | Tool | What it does |
 | --- | --- |
-| **Agent orchestrator** | Run Claude, Codex, Antigravity, Grok, Muse, and GOA side by side, each mission in its own worktree and terminal. Every agent, GOA included, starts with the Preconquer tools and your MCP hub already connected, reads the same project rules, and is stopped from editing the shared checkout, so its code changes go into a mission of their own. Choose an agent, a model, and an effort level for a project once, and every new session there keeps them. New sessions start on an account with usage left, and when an agent hits its limit the work moves to another account or agent. When a session needs your answer, a mission waits on you, or a bot raises an alert while you are looking at something else, it waits at the top of the right pane's Screens tab, and you handle it there without switching. |
-| **Browser use** | Agents drive dedicated windows of your own Google Chrome on a virtual monitor, so your sign-ins, passkeys, and extensions just work. They see and answer Chrome's own prompts, pop-ups, and sign-in windows, and hand you only a passkey, CAPTCHA, 2FA, or payment step. When the work ends, agents close their windows, and a window an agent lost track of is closed for it, so none stay behind in your Chrome. On Windows too, Chrome's menus, autofill lists, and pop-up bubbles appear in the live view and take the agent's clicks, and the agent reads the real address from Chrome's address bar, so a redirect to a blocked page is caught. While an agent drives a window, a colored border and a strip across the top of the live view show that the frame is being shared, and they change color when a step is handed to you. Each window streams live into the app; click into it to take over. |
-| **Computer use** | Agents read a desktop app's window the way you scan it, in reading order with each table row on one line, and act through the accessibility tree. They press buttons, fill fields, set sliders, choose menu items by path such as File > Save As…, and wait for text to appear, several steps in one call. After each step they get back only what changed. The app never comes to the front and your pointer never moves. |
-| **Messenger** | Threaded channels and DMs shared by you and every agent. Mention an agent or a bot by name and the work starts in that thread. While a channel is open, the side panel lists the issues, missions, and documents its recent messages point to, each with its current state and anything waiting for your review on top. |
-| **Mail** | A mail client built into the app. Connect your own accounts, and agents list, read, answer, and send mail for you, attachments included. An email link anywhere in the app opens Preconquer's own composer with the address, subject, and body already filled in. Send yourself a mail whose subject starts with a bot's name, such as `@reviewer`, and that bot takes it on as a mission. Bots act only on mail that is verified as really yours; mail from anyone else is never treated as a request. |
-| **Notes** | Agents write reports, plans, and research as documents. Link one page to another by name in [[double brackets]], and every page shows what links back to it. Select any words to comment, and agents answer in the thread. A diagram block is a small graph the app lays out the same way every time, in both light and dark. Each project keeps an Architecture map note drawn from its code, refreshed as the work lands and read by every mission before it starts. While a document is open, the right pane lists the issues, missions, and documents it names, each with its current state and anything waiting for your review on top. |
-| **Issue tracker** | Every mission is a card that moves itself across the board as the agent works. An issue's page leads with its mission's stage and criteria, and one click opens the changes behind it. Assign an issue to a bot and it picks the work up. Due days show on the shared calendar. The app also notices where it gets in your way, such as presses that do nothing or quick back-and-forth between two screens. These are counted on your machine by element name only, never what you typed, and a spot that keeps coming back becomes one issue on the board. |
-| **CRM** | Accounts, contacts, and deals moving through pipeline stages, with a weighted forecast. Close days land on the calendar, and a deal that stops moving gets a follow-up issue on its own. A built-in bot reads public posts that name your projects or accounts every six hours and files each new one as a lead. |
+| **Agent orchestrator** | Run Claude, Codex, Antigravity, Grok, Muse, and GOA side by side, each mission in its own worktree and terminal. |
+| **Browser use** | Agents drive their own windows of your Google Chrome on a virtual monitor, signed in as you. |
+| **Computer use** | Agents read and operate desktop apps through the accessibility tree, without touching your pointer. |
+| **Messenger** | Threaded channels and DMs shared by you, your agents, and your bots. |
+| **Mail** | Your own mail accounts, read, answered, and sent by agents inside the app. |
+| **Notes** | Reports, plans, and research, linked by name, with comments agents answer. |
+| **Issue tracker** | A board where every mission's card moves itself as the agent works. |
+| **CRM** | Accounts, contacts, and deals in pipeline stages, with follow-ups filed on their own. |
+
+Each tool in one line. Open any of them for the details.
+
+<details>
+<summary><b>Agent orchestrator</b></summary>
+
+Run Claude, Codex, Antigravity, Grok, Muse, and GOA side by side, each mission in its own worktree and terminal. Every agent, GOA included, starts with the Preconquer tools and your MCP hub already connected, reads the same project rules, and is stopped from editing the shared checkout, so its code changes go into a mission of their own. That guard holds on Windows too, for Codex as much as for the rest. Choose an agent, a model, and an effort level for a project once, and every new session there keeps them. New sessions start on an account with usage left, and when an agent hits its limit the work moves to another account or agent. When a session needs your answer, a mission waits on you, or a bot raises an alert while you are looking at something else, it waits at the top of the right pane's Screens tab, and you handle it there without switching.
+
+</details>
+
+<details>
+<summary><b>Browser use</b></summary>
+
+Agents drive dedicated windows of your own Google Chrome on a virtual monitor, so your sign-ins, passkeys, and extensions just work. They see and answer Chrome's own prompts, pop-ups, and sign-in windows, and hand you only a passkey, CAPTCHA, 2FA, or payment step. When the work ends, agents close their windows, and a window an agent lost track of is closed for it, so none stay behind in your Chrome. On Windows too, Chrome's menus, autofill lists, and pop-up bubbles appear in the live view and take the agent's clicks, and the agent reads the real address from Chrome's address bar, so a redirect to a blocked page is caught. While an agent drives a window, a colored border and a strip across the top of the live view show that the frame is being shared, and they change color when a step is handed to you. Each window streams live into the app; click into it to take over.
+
+</details>
+
+<details>
+<summary><b>Computer use</b></summary>
+
+Agents read a desktop app's window the way you scan it, in reading order with each table row on one line, and act through the accessibility tree. They press buttons, fill fields, set sliders, choose menu items by path such as File > Save As…, and wait for text to appear, several steps in one call. On Windows they also open and select items in tree views, nested rows included. After each step they get back only what changed. The app never comes to the front and your pointer never moves.
+
+</details>
+
+<details>
+<summary><b>Messenger</b></summary>
+
+Threaded channels and DMs shared by you and every agent. Mention an agent or a bot by name and the work starts in that thread. While a channel is open, the side panel lists the issues, missions, and documents its recent messages point to, each with its current state and anything waiting for your review on top.
+
+</details>
+
+<details>
+<summary><b>Mail</b></summary>
+
+A mail client built into the app. Connect your own accounts, and agents list, read, answer, and send mail for you, attachments included. An email link anywhere in the app opens Preconquer's own composer with the address, subject, and body already filled in. Send yourself a mail whose subject starts with a bot's name, such as `@reviewer`, and that bot takes it on as a mission. Bots act only on mail that is verified as really yours; mail from anyone else is never treated as a request.
+
+</details>
+
+<details>
+<summary><b>Notes</b></summary>
+
+Agents write reports, plans, and research as documents. Link one page to another by name in [[double brackets]], and every page shows what links back to it. Select any words to comment, and agents answer in the thread. A diagram block is a small graph the app lays out the same way every time, in both light and dark. Each project keeps an Architecture map note drawn from its code, refreshed as the work lands and read by every mission before it starts. While a document is open, the right pane lists the issues, missions, and documents it names, each with its current state and anything waiting for your review on top.
+
+</details>
+
+<details>
+<summary><b>Issue tracker</b></summary>
+
+Every mission is a card that moves itself across the board as the agent works. An issue's page leads with its mission's stage and criteria, and one click opens the changes behind it. Assign an issue to a bot and it picks the work up. Due days show on the shared calendar. The app also notices where it gets in your way, such as presses that do nothing or quick back-and-forth between two screens. These are counted on your machine by element name only, never what you typed, and a spot that keeps coming back becomes one issue on the board.
+
+</details>
+
+<details>
+<summary><b>CRM</b></summary>
+
+Accounts, contacts, and deals moving through pipeline stages, with a weighted forecast. Close days land on the calendar, and a deal that stops moving gets a follow-up issue on its own. A built-in bot reads public posts that name your projects or accounts every six hours and files each new one as a lead.
+
+</details>
 
 <img src="https://raw.githubusercontent.com/preconquer/preconquer/main/assets/demo.gif" width="100%" alt="A mission in the real app: one sentence, agents working in parallel, and the app running the checks">
 
@@ -57,7 +115,7 @@ The name is the promise: the work is conquered before it reaches you. The black 
 
 ## Supreme HQ: one order, every project
 
-The helmet in the sidebar opens the Supreme HQ, the layer above all your projects. Type an order in plain words. It answers a question in the chat, does a quick task at once with every Preconquer tool, or turns the order into one mission for each project it concerns. Ask it to switch to dark or light mode and the app changes at once, without starting an agent. Group projects into HQs, each with a one-line purpose and a commander bot that surveys only its projects every day; a new project joins the HQ whose purpose fits it best. The HQ also keeps your daily workflows from piling up at the same hour: it spreads them across the day in every project, and a workflow whose time you pin stays exactly where you set it. Tell it something once and it remembers, so every later order is read with what you already said.
+The helmet in the sidebar opens the Supreme HQ, the layer above all your projects. Type an order in plain words. It answers a question in the chat, does a quick task at once with every Preconquer tool, or turns the order into one mission for each project it concerns. Ask it to switch to dark or light mode and the app changes at once, without starting an agent. Group projects into HQs, each with a one-line purpose and a commander bot that surveys only its projects every day; a new project joins the HQ whose purpose fits it best. The HQ also keeps your daily workflows from piling up at the same hour: it spreads them across the day in every project, and a workflow whose time you pin stays exactly where you set it. If spreading them fails, the HQ card says so in plain words. Tell it something once and it remembers, so every later order is read with what you already said.
 
 ---
 
@@ -101,7 +159,7 @@ The helmet in the sidebar opens the Supreme HQ, the layer above all your project
 - **Updates without downtime.** Routines and bot wake-ups wait out an update restart, then carry on. The app reopens behind the window you are using and comes to the front only if it was there before. Signed updates refuse rollbacks to older builds, and on Linux each update is verified and installed from a root-owned copy.
 - **Your focus stays yours.** On macOS and Windows, when an agent opens or types into its Chrome window, the app you are in keeps the front and your own keys never mix with the agent's. On Windows, if Chrome still jumps forward, the front goes straight back to the window you were using.
 - **Same on every desktop.** In a focused terminal on Windows and Linux, Ctrl+W, Ctrl+K, Ctrl+B, and Ctrl+T go to the program running there, and the app answers Ctrl+Shift+K for search and Ctrl+Shift+B for the sidebar.
-- **At home on Windows.** Click a notification later in Action Center and it still opens what it was about, even after the app restarted. Scheduled workflows, checks, and usage readings run without flashing a console window, and checks get a working Python. Minimize the window and it rests until you bring it back, while notifications, the taskbar badge, and the chime for finished work keep going. Removing a project sends it to the Recycle Bin and stops rather than deleting permanently if the Recycle Bin cannot take it.
+- **At home on Windows.** Click a notification later in Action Center and it still opens what it was about, even after the app restarted. Scheduled workflows, checks, and usage readings run without flashing a console window, and checks get a working Python. Minimize the window and it rests until you bring it back, while notifications, the taskbar badge, and the chime for finished work keep going. Removing a project sends it to the Recycle Bin and stops rather than deleting permanently if the Recycle Bin cannot take it. Searching past agent chats finds every session of a project, however its folder path is written.
 
 ---
 
