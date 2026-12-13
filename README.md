@@ -83,7 +83,7 @@ flowchart LR
 | **Command & Hub** | [**preconquer**](https://goyodrive.com/product/preconquer/) | The end-to-end workplace for AI agents ([GitHub profile](https://github.com/preconquer)) | 🔒 Private |
 | **Command & Hub** | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | Universal single-entrypoint MCP hub and router with 4 meta-tools, zero-restart hot-swap, and defense-in-depth security | [Public Repo ↗](https://github.com/gogoymh/meta-agentic-mcp) |
 | **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Turns any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with provenance for every fact; one stateless Rust CLI and HTTP/gRPC engine, where one flag swaps the extraction algorithm or output format | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
-| **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Connects ontologies written by different groups and lets Lean 4 decide which mappings hold; only what logic and data cannot settle is left for a person | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
+| **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Connects ontologies written by different groups, lets Lean 4 decide which mappings hold, and reviews schemas against held facts; only what logic and data cannot settle is left for a person | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
 | **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Semantic layer and personal knowledge base exposed as an MCP server for AI clients | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
 | **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Mid-task conversational agent where requests become Git branches and an ontology decides what to redo and how to merge | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
 | **Creative & Visual** | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | MCP paint studio for AI agents with layers, brushes, symmetry, SVG export, and animation | [Public Repo ↗](https://github.com/gogoymh/drawing-mcp) |
@@ -109,7 +109,7 @@ flowchart LR
 | | Project | What it does | Passes on |
 |:-:|---|---|---|
 | I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Turns any file (text, PDF, Office, HWP, images, audio, video) into an ontology, with the source of every fact | `property_graph` to II, records to III |
-| II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Checks the mappings between groups' ontologies, with Lean 4 as the judge: every proved mapping is a theorem the Lean kernel checks | checked mappings to III |
+| II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Checks mappings between groups' ontologies and reviews schemas against held facts, with Lean 4 as the judge: every proved mapping is a theorem the Lean kernel checks | checked mappings to III, revised schemas to I |
 | III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Keeps ontologies and facts in a store an AI assistant queries over MCP with checked SQL and search | schemas and known keys back to I |
 
 ---
