@@ -73,17 +73,17 @@ Three of these projects form the **[Ontology Trilogy](https://github.com/gogoymh
 
 | | Project | Role |
 | :-: | --- | --- |
-| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | **Extract.** Turns any file into an ontology, with the source of every fact |
-| II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | **Verify.** Checks mappings between groups' ontologies and reviews schemas against held facts, with Lean 4 as the judge |
-| III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | **Serve.** Keeps ontologies and facts in a store an AI assistant queries over MCP |
+| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | **Extract.** Turns any file into an ontology, with the source of every fact, and takes its schema straight from an OWL ontology, SQL DDL or JSON Schema |
+| II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | **Verify.** Checks mappings between ontologies from OWL/RDF, SQL DDL or JSON Schema and reviews schemas against held facts, with Lean 4 as a judge |
+| III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | **Serve.** Keeps ontologies and facts in a store an AI assistant queries over MCP, and rolls back a batch of writes that breaks a saved check query |
 
 ### Open projects
 
 | Project | What it does |
 | --- | --- |
-| [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | One shared MCP hub for every AI client — routes requests through 4 meta-tools with zero-restart hot-swap and isolated secrets |
-| [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Turns any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with the source of every fact. One stateless Rust CLI and HTTP/gRPC engine, where one flag swaps the extraction algorithm or output format |
-| [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Connects ontologies written by different groups, lets Lean 4 say which connections hold, and reviews schemas against held facts; only what logic and data cannot settle is left for a person |
+| [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | One shared MCP hub for every AI client — routes requests through 4 meta-tools with zero-restart hot-swap and isolated secrets, on a hosted API, a local model or a signed-in CLI |
+| [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Turns any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with the source of every fact. One stateless Rust CLI and HTTP/gRPC engine, where one flag swaps the extraction algorithm or output format and another merges a whole folder into one ontology |
+| [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Connects ontologies written by different communities, from OWL/RDF, SQL DDL or JSON Schema, lets Lean 4 say which connections hold, and reviews schemas against held facts; only what logic and data cannot settle is left for a person |
 | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | A semantic layer and personal knowledge base, served over MCP to Claude, ChatGPT and other clients |
 | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Talk to your agent mid-task: every request becomes a Git branch, and an ontology decides what to redo and how to merge |
 | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | A canvas and brushes for agents over MCP, with layers, pressure, symmetry, SVG export and animation |

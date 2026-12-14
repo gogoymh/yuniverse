@@ -96,9 +96,9 @@ flowchart LR
 
 | | 프로젝트 | 하는 일 | 넘겨주는 것 |
 |:-:|---|---|---|
-| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 텍스트·PDF·Office·HWP·이미지·오디오·비디오 등 어떤 파일이든 사실마다 출처가 붙은 온톨로지로 바꿈 | II에 `property_graph`, III에 레코드 |
-| II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | 집단마다 다른 온톨로지 사이의 매핑을 Lean 4로 판정하고 보류된 사실로 스키마를 검토. 증명된 매핑은 모두 Lean 커널이 검사한 정리 | III에 검증된 매핑, I에 수정된 스키마 |
-| III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | 온톨로지와 사실을 저장해 두고, AI 어시스턴트가 MCP로 검증된 SQL과 검색을 써서 조회하게 함 | I에 스키마와 기존 키 |
+| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 텍스트·PDF·Office·HWP·이미지·오디오·비디오 등 어떤 파일이든 사실마다 출처가 붙은 온톨로지로 바꾸고, 스키마는 OWL 온톨로지·SQL DDL·JSON Schema에서 바로 읽음 | II에 `property_graph`, III에 레코드 |
+| II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | OWL/RDF·SQL DDL·JSON Schema로 된 온톨로지와 스키마를 읽어 그 사이의 매핑을 Lean 4로 판정하고 보류된 사실로 스키마를 검토. 증명된 매핑은 모두 Lean 커널이 검사한 정리 | III에 검증된 매핑, I에 수정된 스키마 |
+| III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | 온톨로지와 사실을 저장해 두고, AI 어시스턴트가 MCP로 검증된 SQL과 검색을 써서 조회하게 함. 저장해 둔 검사 쿼리를 깨뜨린 쓰기 묶음은 되돌림 | I에 스키마와 기존 키 |
 
 ---
 
@@ -109,10 +109,10 @@ flowchart LR
 | 영역 (Constellation) | 서비스 | 역할 | 공개 상태 |
 | --- | --- | --- | --- |
 | **Command & Hub** | [**preconquer**](https://goyodrive.com/product/preconquer/) | AI 에이전트를 위한 엔드투엔드 워크플레이스 ([GitHub 프로필](https://github.com/preconquer)) | 🔒 Private |
-| **Command & Hub** | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | 4개 메타 툴, 무재시작 핫스왑, 심층 방어 보안을 제공하는 단일 진입점 통합 MCP 허브·라우터 | [Public Repo ↗](https://github.com/gogoymh/meta-agentic-mcp) |
-| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 텍스트·PDF·Office·HWP·이미지·오디오·비디오 등 어떤 데이터든 사실마다 출처(provenance)가 붙은 검증된 스키마 기반 온톨로지로 바꾸는 무상태 Rust CLI·HTTP/gRPC 엔진. 플래그 하나로 추출 알고리즘과 출력 형식을 바꿀 수 있음 | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
-| **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | 여러 집단이 따로 만든 온톨로지를 서로 잇고, 어떤 매핑이 성립하는지 Lean 4가 판정하며 보류된 사실로 스키마 오류도 검토. 논리와 데이터로 가릴 수 없는 것만 사람에게 남김 | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
-| **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | 시맨틱 레이어와 개인 지식 베이스를 MCP 서버로 제공하는 지식 코어 | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
+| **Command & Hub** | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | 4개 메타 툴, 무재시작 핫스왑, 심층 방어 보안을 제공하는 단일 진입점 통합 MCP 허브·라우터. 라우터는 호스팅 API, Ollama 같은 로컬 모델, 로그인된 CLI 중 무엇으로든 돌아감 | [Public Repo ↗](https://github.com/gogoymh/meta-agentic-mcp) |
+| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 텍스트·PDF·Office·HWP·이미지·오디오·비디오 등 어떤 데이터든 사실마다 출처(provenance)가 붙은 검증된 스키마 기반 온톨로지로 바꾸는 무상태 Rust CLI·HTTP/gRPC 엔진. 플래그 하나로 추출 알고리즘과 출력 형식을 바꾸고, 폴더 전체를 온톨로지 하나로 합칠 수 있음 | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
+| **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | 여러 커뮤니티가 OWL/RDF·SQL DDL·JSON Schema로 따로 만든 온톨로지를 서로 잇고, 어떤 매핑이 성립하는지 Lean 4가 판정하며 보류된 사실로 스키마 오류도 검토. 논리와 데이터로 가릴 수 없는 것만 사람에게 남김 | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
+| **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | 시맨틱 레이어와 개인 지식 베이스를 Claude, ChatGPT 등 MCP 클라이언트에 MCP 서버로 제공하는 지식 코어. LLM API 키가 필요 없음 | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
 | **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | 작업 중 대화를 Git 브랜치로 분리하고 온톨로지 기반으로 재작업·병합을 결정하는 에이전트 | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
 | **Creative & Visual** | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | 레이어, 브러시, 대칭, SVG 내보내기, 애니메이션을 지원하는 AI 에이전트용 MCP 페인트 스튜디오 | [Public Repo ↗](https://github.com/gogoymh/drawing-mcp) |
 | **Creative & Visual** | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | 멀티트랙 작곡, 신시시스, DSP 믹싱, 하이브리드 청음 오디오 분석을 지원하는 자체 완결형 MCP 서버 ([샘플 듣기](https://gogoymh.github.io/composing-mcp/)) | [Public Repo ↗](https://github.com/gogoymh/composing-mcp) |
