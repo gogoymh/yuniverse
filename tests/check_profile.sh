@@ -3,7 +3,7 @@
 # Usage: tests/check_profile.sh content|links|live|publish|all
 set -euo pipefail
 cd "$(dirname "$0")/.."
-GOGOYMH_SRC=profile/README.md
+GOGOYMH_SRC="${GOGOYMH_SRC:-profile/README.md}"
 PRECONQUER_SRC=profile/preconquer/README.md
 BANNER="https://raw.githubusercontent.com/gogoymh/yuniverse/main/assets/yuniverse-banner.svg"
 
@@ -64,7 +64,15 @@ check_links() {
   for s in scholar-monster sentence-monster; do
     grep -E "^\| \*\*$s\*\* .*🔒 Private \|$" "$GOGOYMH_SRC" >/dev/null || { echo "$s not shown as unlinked private" >&2; return 1; }
   done
-  grep -E '^\| \[\*\*Preconquer\*\*\]\(https://goyodrive\.com/.*🔒 Private \|$' "$GOGOYMH_SRC" >/dev/null
+  awk '/^### Preconquer$/ { in_sec=1; next } /^### / { in_sec=0 } in_sec' "$GOGOYMH_SRC" \
+    | grep -qF 'https://goyodrive.com/product/preconquer/' \
+    || { echo "Preconquer product link missing from ### Preconquer in $GOGOYMH_SRC" >&2; return 1; }
+  awk '/^### Preconquer$/ { in_sec=1; next } /^### / { in_sec=0 } in_sec' "$GOGOYMH_SRC" \
+    | grep -qF 'https://github.com/preconquer' \
+    || { echo "Preconquer GitHub link missing from ### Preconquer in $GOGOYMH_SRC" >&2; return 1; }
+  ! awk '/^### Also in the universe$/ { in_sec=1; next } /^### / { in_sec=0 } in_sec' "$GOGOYMH_SRC" \
+    | grep -qi 'preconquer' \
+    || { echo "Preconquer should not be duplicated under Also in the universe in $GOGOYMH_SRC" >&2; return 1; }
   echo "ok links ($(echo "$repos" | wc -l | tr -d ' ') public gogoymh repos + preconquer/preconquer)"
 }
 
