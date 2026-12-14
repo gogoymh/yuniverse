@@ -157,9 +157,21 @@ The helmet in the sidebar opens the Supreme HQ, the layer above all your project
 - **The work outlives a crash.** Preconquer reopens itself in the background after a crash. If it stops answering, the agents' own tools keep grading finished missions until it is back.
 - **Nothing waits for the window.** A mission created while the app is closed starts its agent at once, and the app picks it up when it opens.
 - **Updates without downtime.** Routines and bot wake-ups wait out an update restart, then carry on. The app reopens behind the window you are using and comes to the front only if it was there before. Signed updates refuse rollbacks to older builds, and on Linux each update is verified and installed from a root-owned copy.
-- **Your focus stays yours.** On macOS and Windows, when an agent opens or types into its Chrome window, the app you are in keeps the front and your own keys never mix with the agent's. On Windows, if Chrome still jumps forward, the front goes straight back to the window you were using.
+- **Your focus stays yours.** On macOS and Windows, when an agent opens or types into its Chrome window, the app you are in keeps the front and your own keys never mix with the agent's.
+- **Typing that never misfires.** Enter sends and Shift+Enter starts a new line in every chat, thread reply, issue comment, and HQ order. An Enter that only finishes a Korean, Japanese, or Chinese word stays in the box, and Alt+Enter never sends by accident.
 - **Same on every desktop.** In a focused terminal on Windows and Linux, Ctrl+W, Ctrl+K, Ctrl+B, and Ctrl+T go to the program running there, and the app answers Ctrl+Shift+K for search and Ctrl+Shift+B for the sidebar.
-- **At home on Windows.** Click a notification later in Action Center and it still opens what it was about, even after the app restarted. Scheduled workflows, checks, and usage readings run without flashing a console window, and checks get a working Python. Minimize the window and it rests until you bring it back, while notifications, the taskbar badge, and the chime for finished work keep going. Removing a project sends it to the Recycle Bin and stops rather than deleting permanently if the Recycle Bin cannot take it. Searching past agent chats finds every session of a project, however its folder path is written.
+
+<details>
+<summary><b>At home on Windows</b></summary>
+
+- If Chrome still jumps forward while an agent works, the front goes straight back to the window you were using.
+- Click a notification later in Action Center and it still opens what it was about, even after the app restarted.
+- Scheduled workflows, checks, and usage readings run without flashing a console window, and checks get a working Python.
+- Minimize the window and it rests until you bring it back, while notifications, the taskbar badge, and the chime for finished work keep going.
+- Removing a project sends it to the Recycle Bin, and stops rather than deleting permanently if the Recycle Bin cannot take it.
+- Searching past agent chats finds every session of a project, however its folder path is written.
+
+</details>
 
 ---
 
@@ -179,7 +191,7 @@ flowchart LR
 
 Available now for **macOS** (Apple silicon, macOS 13+), **Windows** (64-bit Windows 10/11), and **Linux** (64-bit) — free during early access. iOS and Android are coming soon.
 
-Each page opens with a one-line guide the first time you visit it, and a step-by-step spotlight rings the real control on screen, so you can start without reading a manual. The app follows your system language, down to the macOS permission prompts, and the project rules, plans, and architecture map it writes for you come out in that language too. It draws stronger borders when your system asks for more contrast.
+Each page opens with a one-line guide the first time you visit it, and a step-by-step spotlight rings the real control on screen, so you can start without reading a manual. The app follows your system language, down to the macOS permission prompts, and the project rules, plans, and architecture map it writes for you come out in that language too. In Arabic or Hebrew the whole layout reads right to left. When your system asks for more contrast, dialogs, menus, and pop-ups keep a clear outline.
 
 👉 **[Download Preconquer at goyodrive.com/product/preconquer](https://goyodrive.com/product/preconquer/)**
 
