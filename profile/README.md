@@ -61,6 +61,12 @@ flowchart LR
   AMC -->|"Music & audio synthesis"| CMP
 ```
 
+### Preconquer
+
+**End to end workplace for AI Agents.**
+
+[**Preconquer**](https://goyodrive.com/product/preconquer/) is the Command & Hub of Yuniverse where a fleet of AI agents works on one desk. It brings together an Agent orchestrator, Browser use, Computer use, Messenger, Mail, Notes, Issue tracker, and CRM with auto-graded missions, bots, and workflows. It runs on macOS, Windows, and Linux; see the [product page](https://goyodrive.com/product/preconquer/) or the [Preconquer GitHub profile](https://github.com/preconquer).
+
 ### The Ontology Trilogy
 
 Three of these projects form the **[Ontology Trilogy](https://github.com/gogoymh/yuniverse#the-ontology-trilogy)**. Together they take a group's raw data to knowledge an AI assistant can query and cite. Each works on its own, and each reads what the others write, so they run as one loop.
