@@ -4,7 +4,7 @@
 
 # Preconquer
 
-**End to end workplace for AI Agent.**
+**End to end workplace for AI Agents.**
 
 Run a fleet of AI agents on one desk. Say once what done means. Preconquer grades the work and sees it through, so you review less and decide less.
 
