@@ -50,6 +50,8 @@ The name is the promise: the work is conquered before it reaches you. The black 
 | **Notes** | Reports, plans, and research, linked by name, with comments agents answer. |
 | **Issue tracker** | A board where every mission's card moves itself as the agent works. |
 | **CRM** | Accounts, contacts, and deals in pipeline stages, with follow-ups filed on their own. |
+| **Calendar** | One monthly view uniting issue due dates, deal close dates, and schedules dropped in as `.ics` files. |
+| **Data explorer** | Unified tables for contacts and outreach, a visual table relationship map, and fast search and sort, backed by `auto-ontology-mcp`. |
 
 Each tool in one line. Open any of them for the details.
 
@@ -105,7 +107,21 @@ Every mission is a card that moves itself across the board as the agent works. A
 <details>
 <summary><b>CRM</b></summary>
 
-Accounts, contacts, and deals moving through pipeline stages, with a weighted forecast. Close days land on the calendar, and a deal that stops moving gets a follow-up issue on its own. A built-in bot reads public posts that name your projects or accounts every six hours and files each new one as a lead.
+Accounts, contacts, and deals moving through pipeline stages, with a weighted forecast. Close days land on the calendar, and a deal that stops moving gets a follow-up issue on its own. A built-in bot monitors public posts on Hacker News and YouTube channels that name your projects or accounts every six hours, with no keys required, and files each new one as a lead.
+
+</details>
+
+<details>
+<summary><b>Calendar</b></summary>
+
+One monthly calendar shared across your project. Issue due dates and CRM deal close dates land on it on their own, and you can drop in `.ics` files exported from Google Calendar or any other calendar to keep external meetings alongside your work.
+
+</details>
+
+<details>
+<summary><b>Data explorer</b></summary>
+
+Inspect your project's structured data in one place: unified tables for contacts and outreach, a visual map of how tables relate to one another, and fast search and sorting across rows. Powered by `auto-ontology-mcp`, it lets both you and your agents browse and verify structured records without writing queries by hand.
 
 </details>
 
@@ -163,9 +179,18 @@ The phone app for iOS and Android is coming soon.
 - **A project that gets better every day.** Every project, new or imported, git or not, starts with one daily workflow that sharpens what the project is for. Each morning an agent measures where the project stands, tests what it does best by hand, makes those strengths go further, shrinks its weak spots, and records what changed against that morning's baseline.
 - **One file to share.** Share a workflow and the bots it calls as a single `.preconquer` file, or your whole way of working: workflows, bots, channels, notes, project rules, starter issues, HQ, and CRM pipeline in one template or a short share code. Personal chats, contacts, and secrets never go in; a template only names the saved keys it needs. Four built-in templates get a new project running in seconds. Routines inside an imported template stay off until you switch them on, and the sheet tells you each one's timing first, so nothing starts running on a clock you never chose.
 
-**Agents remember you and write in your language.** They note your preferences as they notice them, and every new session starts with them. Before you read anything an agent wrote, it passes through a writing check for your language, so it reads like a person wrote it.
+---
 
-**Saved info stays yours.** Sign-ins, keys, and environment variables stay sealed on your machine. Agents use a saved password only on the site it belongs to. Outside text passed into bots and Supreme HQ is treated as data, never as instructions, and only your own HQ orders can run with full permissions or change your HQ memory.
+## Built into every workspace
+
+- **PRD management.** Write structured PRDs and link them straight to project rules, so every agent session reads the agreed spec before changing a line.
+- **Built-in diff review & file editor.** Inspect file-by-file diffs, revert or commit changes with one click, preview Markdown and HTML side by side, and view images and PDFs without leaving the app.
+- **Global search & backlinks.** Search across issues, missions, notes, channels, CRM records, and mail from one box. Every note tracks its backlinks so you can see every page that points to it.
+- **Work stats & streaks.** Track daily and weekly streaks, an activity heatmap, agent rankings, writing polish scores, and autonomy trends alongside the friction spots the app noticed.
+- **Helper agents.** Missions can spin up parallel helper agents for subtasks, each driving its own Chrome window without interrupting your main session.
+- **Social listening.** Keyless public monitoring checks Hacker News discussions and YouTube channels for mentions of your projects or accounts and files new leads straight into your CRM.
+- **Saved info.** Keep logins, payment cards, SSH keys, and environment variables encrypted on your machine. Agents auto-fill credentials only on the matching site and ask for your approval before using sensitive items. Outside text passed into bots and Supreme HQ is treated as data, never as instructions, and only your own HQ orders can run with full permissions or change your HQ memory.
+- **40 languages, writing polish & live sidebar gauges.** The interface, project rules, and built-in writing polish support 40 languages, so agent replies read like a person wrote them. Agents remember your preferences across sessions, and live memory and agent usage limit monitors stay visible in the sidebar.
 
 ---
 
