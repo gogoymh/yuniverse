@@ -1,8 +1,8 @@
 {
-  "checked_at": "2026-12-14T05:47:44Z",
+  "checked_at": "2026-12-15T06:52:52Z",
   "repos": {
     "auto-ontology-mcp": {
-      "sha": "6a0b381622a359e3d5063dd492b49c524aeea328",
+      "sha": "c28e01b89eebfbc89f68d12a41b56e27f789b53d",
       "description": "NVIDIA Auto Ontology's semantic layer and a personal knowledge base as an MCP server for Claude, ChatGPT and other MCP clients. No LLM API key needed.",
       "visibility": "public",
       "archived": false,
@@ -110,7 +110,7 @@
       ]
     },
     "git-ontology-agent": {
-      "sha": "401dc5ee42300a2fd55352a23b0d7fefc93bec2c",
+      "sha": "b35c4f5156a4d033bfba25ad510a42978365ca13",
       "description": "Talk to your agent mid-task: every request is a git branch, an ontology decides what to redo and how to merge. OpenAI, Anthropic, Gemini, xAI, Meta, OpenRouter + Typesafe Jev, OpenAI, Gemini, Cloudflare decision models.",
       "visibility": "public",
       "archived": false,
@@ -167,7 +167,7 @@
       ]
     },
     "meta-ontology-lean": {
-      "sha": "8b35a44b9478655c8a0de6cd25cd6d48194a097b",
+      "sha": "a6fe90b287fcb47fa7e77e03ea0a8344b93c05be",
       "description": "Connect ontologies written by different groups, and let Lean 4 say which connections hold.",
       "visibility": "public",
       "archived": false,
@@ -189,7 +189,7 @@
       ]
     },
     "ontology-anything": {
-      "sha": "c8457fbcf584ae23909c430463fe41d965dd16af",
+      "sha": "c42e2ff0bad2dd602fbd2840cdbaf0541145fb59",
       "description": "Turn any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with provenance — stateless Rust CLI, HTTP & gRPC engine.",
       "visibility": "public",
       "archived": false,
