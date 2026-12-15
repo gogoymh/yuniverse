@@ -56,7 +56,7 @@ Each tool in one line. Open any of them for the details.
 <details>
 <summary><b>Agent orchestrator</b></summary>
 
-Run Claude, Codex, Antigravity, Grok, Muse, and GOA side by side, each mission in its own worktree and terminal. Every agent, GOA included, starts with the Preconquer tools and your MCP hub already connected, reads the same project rules, and is stopped from editing the shared checkout, so its code changes go into a mission of their own. That guard holds on Windows too, for Codex as much as for the rest. Choose an agent, a model, and an effort level for a project once, and every new session there keeps them. New sessions start on an account with usage left, and when an agent hits its limit the work moves to another account or agent. When a session needs your answer, a mission waits on you, or a bot raises an alert while you are looking at something else, it waits at the top of the right pane's Screens tab, and you handle it there without switching.
+Run Claude, Codex, Antigravity, Grok, Muse, and GOA side by side, each mission in its own worktree and terminal. Every agent, Grok, Muse, and GOA included, starts with the Preconquer tools and your MCP hub already connected, can reach another project's issues, missions, notes, channels, and CRM by naming that project, reads the same project rules, and is stopped from editing the shared checkout, so its code changes go into a mission of their own. That guard holds on Windows too, for Codex as much as for the rest. Choose an agent, a model, and an effort level for a project once, and every new session there keeps them. New sessions start on an account with usage left, and when an agent hits its limit the work moves to another account or agent. When a session needs your answer, a mission waits on you, or a bot raises an alert while you are looking at something else, it waits at the top of the right pane's Screens tab, and you handle it there without switching.
 
 </details>
 
@@ -77,7 +77,7 @@ Agents read a desktop app's window the way you scan it: its text in reading orde
 <details>
 <summary><b>Messenger</b></summary>
 
-Threaded channels and DMs shared by you and every agent. Mention an agent or a bot by name and the work starts in that thread. While a channel is open, the side panel lists the issues, missions, and documents its recent messages point to, each with its current state and anything waiting for your review on top.
+Threaded channels and DMs shared by you and every agent. Mention an agent or a bot by name and the work starts in that thread. A channel stays about the conversation: an agent's expired sign-in is raised where you manage agents, not dropped between messages. While a channel is open, the side panel lists the issues, missions, and documents its recent messages point to, each with its current state and anything waiting for your review on top.
 
 </details>
 
@@ -123,7 +123,15 @@ The HQ is one endless conversation. Your orders, its answers, and the alerts you
 
 ## Your desk, in your pocket
 
-Scan a QR code from **Connect Phone** on the desktop and your phone becomes a remote for the whole desk, talking to your own computer with no server reading your data. Supreme HQ has its own tab in the bottom dock: give orders from anywhere and watch bot alerts arrive between them in the order they happened. Each project shows its missions, issues, channels, and files, and a Workflows tab with every routine, its last run, and each step of recent runs. A mission you paused on the desktop reads as paused on the phone too. When an agent stops to ask, its question comes first, and one tap on the recommended answer lets it go on. The phone app for iOS and Android is coming soon.
+Scan a QR code from **Connect Phone** on the desktop and your phone becomes a remote for the whole desk. It talks to your own computer directly, with no server in between reading your data.
+
+- **HQ in the dock.** Supreme HQ has its own tab, with the black helmet at the center of its avatar. Give orders from anywhere and watch bot alerts arrive between them in the order they happened.
+- **Activity that adds up.** Every alert and notice lands in one Activity list instead of vanishing with a toast, so you catch up in one glance and mark it all read with one tap.
+- **A full Tools tab.** One search across issues, missions, notes, channels, workflows, bots, calendar, CRM, and mail. Notes from every project in one place, scheduled tasks you can cancel, each agent's usage and limits, and the names of your saved keys, never their secrets.
+- **Every project at hand.** Each project shows its missions, issues, channels, files, and a Workflows tab with every routine, its last run, and each step of recent runs. A mission you paused on the desktop reads as paused on the phone too.
+- **One tap to unblock.** When an agent stops to ask, its question comes first, and one tap on the recommended answer lets it go on.
+
+The phone app for iOS and Android is coming soon.
 
 ---
 
@@ -144,7 +152,7 @@ Scan a QR code from **Connect Phone** on the desktop and your phone becomes a re
 
 - **Ask from anywhere.** Mention one in a channel, a document comment, or a CRM note, assign it an issue, schedule it, or email it. It takes the request on as a graded mission and replies where you asked.
 - **Wake on what happens.** A new channel message, a comment on a document, a document being written, a deal moving to another stage, or a meeting about to start can each wake a bot. It can also watch issues, mail, a webhook, a branch, your project's GitHub issues and pull requests, or any web page or feed, and wakes only when something changed. A bot's own posts never wake it, and no session has to be open.
-- **Short, plain messages.** Every message a bot posts in a channel is rewritten in your language as a few short sentences, without raw error output, ticket tags, or lists of links.
+- **Short, plain messages.** Every message a bot or workflow posts in a channel is rewritten in your language as a few short sentences, without raw error output, file paths, shell commands, numbered step lists, ticket tags, or lists of links.
 - **Reachable from outside.** Each project has its own webhook address. Other services can post events to it, list the project's bots, and read recent events. Asking or triggering a bot through that address stays off until you turn it on for the project.
 
 **Workflows** chain shell commands and agent instructions into steps you run with one click, on a routine, or on a trigger of their own.
@@ -152,7 +160,8 @@ Scan a QR code from **Connect Phone** on the desktop and your phone becomes a re
 - **Triggers that cost nothing to watch.** A workflow can watch a folder, a branch, a channel, or a page and run the moment it changes, without spending a model call to check or any of the bot's daily budget. Pause a trigger to keep its setup, and resume it when you need it again.
 - **Steps that wake bots.** An emit step posts an event straight to the project, so the bots listening for it start without any outside script.
 - **Runs that finish.** News that arrives while a workflow is running is gathered into one follow-up run after it ends. Workflows run even while the app is closed, and a run cut short by an app or system restart picks up from the step it was on instead of being marked failed.
-- **One file to share.** Share a workflow and the bots it calls as a single `.preconquer` file, or your whole way of working: workflows, bots, channels, notes, project rules, starter issues, HQ, and CRM pipeline in one template or a short share code. Personal chats, contacts, and secrets never go in; a template only names the saved keys it needs. Four built-in templates get a new project running in seconds.
+- **A project that gets better every day.** Every project, new or imported, git or not, starts with one daily workflow that sharpens what the project is for. Each morning an agent measures where the project stands, tests what it does best by hand, makes those strengths go further, shrinks its weak spots, and records what changed against that morning's baseline.
+- **One file to share.** Share a workflow and the bots it calls as a single `.preconquer` file, or your whole way of working: workflows, bots, channels, notes, project rules, starter issues, HQ, and CRM pipeline in one template or a short share code. Personal chats, contacts, and secrets never go in; a template only names the saved keys it needs. Four built-in templates get a new project running in seconds. Routines inside an imported template stay off until you switch them on, and the sheet tells you each one's timing first, so nothing starts running on a clock you never chose.
 
 **Agents remember you and write in your language.** They note your preferences as they notice them, and every new session starts with them. Before you read anything an agent wrote, it passes through a writing check for your language, so it reads like a person wrote it.
 
@@ -168,8 +177,10 @@ Everything an agent can reach is also one command away for your scripts. `precon
 
 ## Built to keep going
 
+- **Quick checks.** Grading reuses a ready copy of the code as it was before the work, and a screen already graded on the same code is not graded again, so a finished mission hears back sooner.
+- **Light when idle.** When you step away, the app, its pages, and its helper tools let go of the caches they no longer need, so a desk left running all day stays small.
 - **Sessions outlive the app.** Quit, update, or relaunch, and every agent and shell is still running.
-- **The work outlives a crash.** Preconquer reopens itself in the background after a crash. If it stops answering, the agents' own tools keep grading finished missions until it is back.
+- **The work outlives a crash.** Preconquer reopens itself in the background after a crash. If it stops answering, the agents' own tools keep grading finished missions until it is back, and a finished mission no longer stalls on leftover files or a lock another tool forgot to clear.
 - **Nothing waits for the window.** A mission created while the app is closed starts its agent at once, and the app picks it up when it opens.
 - **Updates without downtime.** A signed update is downloaded and verified in the background first, so your work never waits on a download, and a failed download leaves everything running. Routines and bot wake-ups wait out an update restart, then carry on. The app reopens behind the window you are using and comes to the front only if it was there before. Signed updates refuse rollbacks to older builds, and on Linux each update is verified and installed from a root-owned copy.
 - **Your focus stays yours.** On macOS and Windows, when an agent opens or types into its Chrome window, the app you are in keeps the front and your own keys never mix with the agent's.
@@ -206,7 +217,7 @@ flowchart LR
 
 Available now for **macOS** (Apple silicon, macOS 13+), **Windows** (64-bit Windows 10/11), and **Linux** (64-bit) — free during early access. iOS and Android are coming soon.
 
-Each page opens with a one-line guide the first time you visit it, and a step-by-step spotlight rings the real control on screen, so you can start without reading a manual. The app follows your system language, down to the macOS permission prompts, and the project rules, plans, and architecture map it writes for you come out in that language too. In Arabic or Hebrew the whole layout reads right to left. When your system asks for more contrast, dialogs, menus, and pop-ups keep a clear outline.
+Each page opens with a one-line guide the first time you visit it, and a step-by-step spotlight rings the real control on screen, from the architecture map and a new mission to the phone's settings, so you can start without reading a manual. The app follows your system language, down to the macOS permission prompts, and the project rules, plans, and architecture map it writes for you come out in that language too. In Arabic or Hebrew the whole layout reads right to left. When your system asks for more contrast, dialogs, menus, and pop-ups keep a clear outline.
 
 👉 **[Download Preconquer at goyodrive.com/product/preconquer](https://goyodrive.com/product/preconquer/)**
 
