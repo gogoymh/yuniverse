@@ -43,7 +43,7 @@ The name is the promise: the work is conquered before it reaches you. The black 
 | Tool | What it does |
 | --- | --- |
 | **Agent orchestrator** | Run Claude, Codex, Antigravity, Grok, Muse, and GOA side by side, each mission in its own worktree and terminal. |
-| **Browser use** | Agents drive their own windows of your Google Chrome on a virtual monitor, signed in as you. |
+| **Browser use** | Agents drive their own windows of your Google Chrome on a virtual monitor, in any of your Chrome profiles, signed in as you. |
 | **Computer use** | Agents read and operate desktop apps through the accessibility tree, without touching your pointer. |
 | **Messenger** | Threaded channels and DMs shared by you, your agents, and your bots. |
 | **Mail** | Your own mail accounts, read, answered, and sent by agents inside the app. |
@@ -63,7 +63,7 @@ Run Claude, Codex, Antigravity, Grok, Muse, and GOA side by side, each mission i
 <details>
 <summary><b>Browser use</b></summary>
 
-Agents drive dedicated windows of your own Google Chrome on a virtual monitor, so your sign-ins, passkeys, and extensions just work. They see and answer Chrome's own prompts, pop-ups, and sign-in windows, and hand you only a passkey, CAPTCHA, 2FA, or payment step. When the work ends, agents close their windows, and a window an agent lost track of is closed for it, so none stay behind in your Chrome. On Windows too, Chrome's menus, autofill lists, and pop-up bubbles appear in the live view and take the agent's clicks, and the agent reads the real address from Chrome's address bar, so a redirect to a blocked page is caught. While an agent drives a window, a colored border and a strip across the top of the live view show that the frame is being shared, and they change color when a step is handed to you. Each window streams live into the app; click into it to take over.
+Agents drive dedicated windows of your own Google Chrome on a virtual monitor, so your sign-ins, passkeys, and extensions just work. Preconquer ships no browser of its own. An agent can open its window in any of your Chrome profiles, work, personal, or a client's, and otherwise starts in the one you used last. It can keep several tabs open, list them, and switch between them, and it can read a page's text without taking a screenshot. None of this takes your focus, moves your pointer, or touches your clipboard, on Windows as on macOS. They see and answer Chrome's own prompts, pop-ups, and sign-in windows, and hand you only a passkey, CAPTCHA, 2FA, or payment step. When the work ends, agents close their windows, and a window an agent lost track of is closed for it, so none stay behind in your Chrome. On Windows too, Chrome's menus, autofill lists, and pop-up bubbles appear in the live view and take the agent's clicks, and the agent reads the real address from Chrome's address bar, so a redirect to a blocked page is caught. While an agent drives a window, a colored border and a strip across the top of the live view show that the frame is being shared, and they change color when a step is handed to you. Each window streams live into the app; click into it to take over.
 
 </details>
 
@@ -117,6 +117,14 @@ Accounts, contacts, and deals moving through pipeline stages, with a weighted fo
 
 The helmet in the sidebar opens the Supreme HQ, the layer above all your projects. Type an order in plain words. It answers a question in the chat, does a quick task at once with every Preconquer tool, or turns the order into one mission for each project it concerns. Ask it to switch to dark or light mode and the app changes at once, without starting an agent. Group projects into HQs, each with a one-line purpose and a commander bot that surveys only its projects every day; a new project joins the HQ whose purpose fits it best. The HQ also keeps your daily workflows from piling up at the same hour: it spreads them across the day in every project, and a workflow whose time you pin stays exactly where you set it. If spreading them fails, the HQ card says so in plain words. Tell it something once and it remembers, so every later order is read with what you already said.
 
+The HQ is one endless conversation. Your orders, its answers, and the alerts your bots raise sit in a single thread in the order they happened, and you close an alert right where it appears. Behind it runs git-ontology-agent, which keeps each conversation as its own history. A hard question gets a first answer within a set time, and the answer grows as the work goes on, so you are never left staring at a spinner.
+
+---
+
+## Your desk, in your pocket
+
+Scan a QR code from **Connect Phone** on the desktop and your phone becomes a remote for the whole desk, talking to your own computer with no server reading your data. Supreme HQ has its own tab in the bottom dock: give orders from anywhere and watch bot alerts arrive between them in the order they happened. Each project shows its missions, issues, channels, and files, and a Workflows tab with every routine, its last run, and each step of recent runs. A mission you paused on the desktop reads as paused on the phone too. When an agent stops to ask, its question comes first, and one tap on the recommended answer lets it go on. The phone app for iOS and Android is coming soon.
+
 ---
 
 ## Missions, bots, and workflows
@@ -129,6 +137,7 @@ The helmet in the sidebar opens the Supreme HQ, the layer above all your project
 - **Graded before you ask.** Once a mission's work goes quiet, its checks start before the agent reports back. If a check already failed, trying to finish hands the failure straight back to the agent, and a check already passed on the same code is not run again. When the project moves on while a mission waits and none of the new changes touch the mission's files or what its checks run, its signed passes carry over instead of running again.
 - **Nothing gets stuck.** When only part of a mission passes, the passing part is taken in and the rest becomes a follow-up issue. A mission left ungraded for an hour is graded by the app itself, and a stuck one is tried again once its cause clears. You hear about it only when nothing can be taken in, along with the cause and the one thing to do.
 - **Big jobs, smaller code.** A large job splits into several missions that start right away and wait only for the ones they depend on. A diet mission picks a large module that changes often and rewrites it smaller: its tests are frozen as checks, and it passes only when they still pass and the code is 30% shorter.
+- **Pause and pick up later.** A paused mission keeps its worktree, criteria, and unsaved changes, and nothing grades, restarts, or finishes it while it rests. Resume it and a fresh agent session carries on from the same spot.
 - **Results that stay fresh.** When a result goes stale on its own, such as a price or a ranking, the finished mission leaves a watch behind that checks it again on a routine.
 
 **Bots** are named teammates such as `@reviewer` that live in a project.
@@ -143,7 +152,7 @@ The helmet in the sidebar opens the Supreme HQ, the layer above all your project
 - **Triggers that cost nothing to watch.** A workflow can watch a folder, a branch, a channel, or a page and run the moment it changes, without spending a model call to check or any of the bot's daily budget. Pause a trigger to keep its setup, and resume it when you need it again.
 - **Steps that wake bots.** An emit step posts an event straight to the project, so the bots listening for it start without any outside script.
 - **Runs that finish.** News that arrives while a workflow is running is gathered into one follow-up run after it ends. Workflows run even while the app is closed, and a run cut short by an app or system restart picks up from the step it was on instead of being marked failed.
-- **One file to share.** Share a workflow and the bots it calls as a single `.preconquer` file.
+- **One file to share.** Share a workflow and the bots it calls as a single `.preconquer` file, or your whole way of working: workflows, bots, channels, notes, project rules, starter issues, HQ, and CRM pipeline in one template or a short share code. Personal chats, contacts, and secrets never go in; a template only names the saved keys it needs. Four built-in templates get a new project running in seconds.
 
 **Agents remember you and write in your language.** They note your preferences as they notice them, and every new session starts with them. Before you read anything an agent wrote, it passes through a writing check for your language, so it reads like a person wrote it.
 
@@ -156,7 +165,7 @@ The helmet in the sidebar opens the Supreme HQ, the layer above all your project
 - **Sessions outlive the app.** Quit, update, or relaunch, and every agent and shell is still running.
 - **The work outlives a crash.** Preconquer reopens itself in the background after a crash. If it stops answering, the agents' own tools keep grading finished missions until it is back.
 - **Nothing waits for the window.** A mission created while the app is closed starts its agent at once, and the app picks it up when it opens.
-- **Updates without downtime.** Routines and bot wake-ups wait out an update restart, then carry on. The app reopens behind the window you are using and comes to the front only if it was there before. Signed updates refuse rollbacks to older builds, and on Linux each update is verified and installed from a root-owned copy.
+- **Updates without downtime.** A signed update is downloaded and verified in the background first, so your work never waits on a download, and a failed download leaves everything running. Routines and bot wake-ups wait out an update restart, then carry on. The app reopens behind the window you are using and comes to the front only if it was there before. Signed updates refuse rollbacks to older builds, and on Linux each update is verified and installed from a root-owned copy.
 - **Your focus stays yours.** On macOS and Windows, when an agent opens or types into its Chrome window, the app you are in keeps the front and your own keys never mix with the agent's.
 - **Typing that never misfires.** Enter sends and Shift+Enter starts a new line in every chat, thread reply, issue comment, and HQ order. An Enter that only finishes a Korean, Japanese, or Chinese word stays in the box, and Alt+Enter never sends by accident.
 - **Same on every desktop.** In a focused terminal on Windows and Linux, Ctrl+W, Ctrl+K, Ctrl+B, and Ctrl+T go to the program running there, and the app answers Ctrl+Shift+K for search and Ctrl+Shift+B for the sidebar.
