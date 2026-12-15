@@ -44,7 +44,7 @@ The name is the promise: the work is conquered before it reaches you. The black 
 | --- | --- |
 | **Agent orchestrator** | Run Claude, Codex, Antigravity, Grok, Muse, and GOA side by side, each mission in its own worktree and terminal. |
 | **Browser use** | Agents drive their own windows of your Google Chrome on a virtual monitor, in any of your Chrome profiles, signed in as you. |
-| **Computer use** | Agents read and operate desktop apps through the accessibility tree, without touching your pointer. |
+| **Computer use** | Agents read and operate desktop apps on macOS, Windows, and Linux through the accessibility tree, without touching your pointer. |
 | **Messenger** | Threaded channels and DMs shared by you, your agents, and your bots. |
 | **Mail** | Your own mail accounts, read, answered, and sent by agents inside the app. |
 | **Notes** | Reports, plans, and research, linked by name, with comments agents answer. |
@@ -70,7 +70,7 @@ Agents drive dedicated windows of your own Google Chrome on a virtual monitor, s
 <details>
 <summary><b>Computer use</b></summary>
 
-Agents read a desktop app's window the way you scan it, in reading order with each table row on one line, and act through the accessibility tree. They press buttons, fill fields, set sliders, choose menu items by path such as File > Save As…, and wait for text to appear, several steps in one call. On Windows they also open and select items in tree views, nested rows included. After each step they get back only what changed. The app never comes to the front and your pointer never moves.
+Agents read a desktop app's window the way you scan it: its text in reading order, each table row on one line, and every control with a number it keeps for as long as it stays on screen. After the first read they get back only what changed, and a long window comes in parts they can search by its words. They point at a control by its number or simply by its label, then press buttons, fill or append to fields, scroll, send keys such as Return or Cmd+C, choose menu items by path such as File > Save As…, open a context menu with a right click, and wait for text to appear, several steps in one call that stops at the first one that fails. On Windows they also open and select items in tree views, nested rows included. On Linux a window reads in the same words as on a Mac, so one agent works the same way on every desktop. The app never comes to the front, your pointer never moves, and your keyboard focus stays where you left it.
 
 </details>
 
@@ -157,6 +157,12 @@ Scan a QR code from **Connect Phone** on the desktop and your phone becomes a re
 **Agents remember you and write in your language.** They note your preferences as they notice them, and every new session starts with them. Before you read anything an agent wrote, it passes through a writing check for your language, so it reads like a person wrote it.
 
 **Saved info stays yours.** Sign-ins, keys, and environment variables stay sealed on your machine. Agents use a saved password only on the site it belongs to. Outside text passed into bots and Supreme HQ is treated as data, never as instructions, and only your own HQ orders can run with full permissions or change your HQ memory.
+
+---
+
+## From your terminal
+
+Everything an agent can reach is also one command away for your scripts. `preconquer-cua` ships with the app: plug Preconquer's project and app tools into any MCP host over stdio, queue a mission with its criteria from a shell script, ask a project's bots, run a workflow to its end, or turn open GitHub issues into cards on the board. Run `preconquer-cua --help`, `-h`, or `help` to see every command with a one-line description of each.
 
 ---
 
