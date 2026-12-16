@@ -222,8 +222,8 @@
         "ko": "III · MCP 제공"
       },
       "role": {
-        "en": "Semantic layer and personal knowledge base exposed as an MCP server for Claude, ChatGPT and other MCP clients, with no LLM API key needed; after a change it re-runs only the saved queries and reports that depend on it",
-        "ko": "시맨틱 레이어와 개인 지식 베이스를 Claude, ChatGPT 등 MCP 클라이언트에 MCP 서버로 제공하는 지식 코어. LLM API 키가 필요 없고, 무언가 바뀌면 거기에 기대는 저장된 쿼리와 리포트만 다시 돌림"
+        "en": "Semantic layer and personal knowledge base exposed as an MCP server for Claude, ChatGPT and other MCP clients, with no LLM API key needed; it reads databases or plain CSV, JSON and Excel files, warns about SQL that runs but answers wrongly, and after a change re-runs only the saved queries and reports that depend on it",
+        "ko": "시맨틱 레이어와 개인 지식 베이스를 Claude, ChatGPT 등 MCP 클라이언트에 MCP 서버로 제공하는 지식 코어. LLM API 키가 필요 없고, 데이터베이스는 물론 CSV·JSON·Excel 파일도 그대로 읽으며, 실행은 되지만 답이 틀리는 SQL을 경고하고, 무언가 바뀌면 거기에 기대는 저장된 쿼리와 리포트만 다시 돌림"
       },
       "trilogy": {
         "chapter": "III",
@@ -232,8 +232,8 @@
           "ko": "제공"
         },
         "does": {
-          "en": "Keeps ontologies and facts in a store an AI assistant queries over MCP with checked SQL and search, rolls back a batch of writes that breaks a saved check query, and gives each user only the tools their role allows",
-          "ko": "온톨로지와 사실을 저장해 두고, AI 어시스턴트가 MCP로 검증된 SQL과 검색을 써서 조회하게 함. 저장해 둔 검사 쿼리를 깨뜨린 쓰기 묶음은 되돌리고, 사용자마다 역할이 허용한 도구만 쓰게 함"
+          "en": "Keeps ontologies and facts in a store an AI assistant queries over MCP with checked SQL and search, loads an extraction from I or the checked mappings from II in one call, rolls back a batch of writes that breaks a saved check query, and gives each user only the tools their role allows",
+          "ko": "온톨로지와 사실을 저장해 두고, AI 어시스턴트가 MCP로 검증된 SQL과 검색을 써서 조회하게 함. I의 추출 결과나 II의 검증된 매핑은 호출 한 번으로 불러오고, 저장해 둔 검사 쿼리를 깨뜨린 쓰기 묶음은 되돌리고, 사용자마다 역할이 허용한 도구만 쓰게 함"
         },
         "passes": {
           "en": "schemas and known keys back to I",
@@ -241,7 +241,7 @@
         },
         "profile": "**Serve.** Keeps ontologies and facts in a store an AI assistant queries over MCP, rolls back a batch of writes that breaks a saved check query, and gives each user only the tools their role allows"
       },
-      "profile": "A semantic layer and personal knowledge base, served over MCP to Claude, ChatGPT and other clients, that re-runs only the saved queries and reports a change touches",
+      "profile": "A semantic layer and personal knowledge base, served over MCP to Claude, ChatGPT and other clients, that reads databases or plain CSV, JSON and Excel files, warns about SQL that runs but answers wrongly, and re-runs only the saved queries and reports a change touches",
       "preconquer": "Semantic layer and personal knowledge base served over MCP",
       "preconquer_order": 2,
       "task": {
