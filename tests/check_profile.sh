@@ -15,17 +15,14 @@ check_no_relative_links() {
 }
 
 check_content() {
+  # Services, links and private marks come from data/universe.json.
+  python3 -I scripts/universe.py check
+
   # --- gogoymh/gogoymh ---
   head -1 "$GOGOYMH_SRC" | grep -qF "src=\"$BANNER\""
   grep -qF 'href="https://github.com/gogoymh/yuniverse"' "$GOGOYMH_SRC"
   grep -qF 'https://github.com/preconquer' "$GOGOYMH_SRC"
   grep -q '^```mermaid$' "$GOGOYMH_SRC"
-  for s in preconquer meta-agentic-mcp auto-ontology-mcp ontology-anything meta-ontology-lean git-ontology-agent drawing-mcp composing-mcp fewshot-ai-photo-sorter sentence-monster scholar-monster; do
-    grep -qi -- "$s" "$GOGOYMH_SRC" || { echo "missing service in $GOGOYMH_SRC: $s" >&2; return 1; }
-  done
-  for u in 'scholar.google.com/citations?user=JtqCb5kAAAAJ' 'linkedin.com/in/gogoymh' 'https://goyodrive.com'; do
-    grep -qF "$u" "$GOGOYMH_SRC" || { echo "missing link in $GOGOYMH_SRC: $u" >&2; return 1; }
-  done
   check_no_relative_links "$GOGOYMH_SRC"
   ! grep -q 'd-means\*\*\]' "$GOGOYMH_SRC"   # algorithm names are capitalized (D-means)
 
@@ -40,9 +37,6 @@ check_content() {
   done
   for os in macOS Windows Linux; do
     grep -qF "$os" "$PRECONQUER_SRC" || { echo "missing platform in $PRECONQUER_SRC: $os" >&2; return 1; }
-  done
-  for s in meta-agentic-mcp auto-ontology-mcp ontology-anything git-ontology-agent drawing-mcp composing-mcp; do
-    grep -qF "https://github.com/gogoymh/$s" "$PRECONQUER_SRC" || { echo "missing Yuniverse repo link in $PRECONQUER_SRC: $s" >&2; return 1; }
   done
   check_no_relative_links "$PRECONQUER_SRC"
   ! grep -Eiq '(merges it|main branch|\$[0-9]+)' "$PRECONQUER_SRC" \
@@ -61,9 +55,6 @@ check_links() {
   done
   [ "$(gh api "repos/preconquer/preconquer" --jq .visibility)" = public ] \
     || { echo "not public: https://github.com/preconquer/preconquer" >&2; return 1; }
-  for s in scholar-monster sentence-monster; do
-    grep -E "^\| \*\*$s\*\* .*🔒 Private \|$" "$GOGOYMH_SRC" >/dev/null || { echo "$s not shown as unlinked private" >&2; return 1; }
-  done
   awk '/^### Preconquer$/ { in_sec=1; next } /^### / { in_sec=0 } in_sec' "$GOGOYMH_SRC" \
     | grep -qF 'https://goyodrive.com/product/preconquer/' \
     || { echo "Preconquer product link missing from ### Preconquer in $GOGOYMH_SRC" >&2; return 1; }

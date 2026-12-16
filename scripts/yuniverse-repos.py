@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 """Watch the GitHub repos of Yuniverse and report what changed since the last recorded check.
 
-The repos are the ones the hub (README.md, README.ko.md) and the gogoymh profile (profile/README.md)
-link to as https://github.com/gogoymh/<name>, plus the private services the hub lists, so a service
-that goes public is noticed. A public repo that carries the `yuniverse` topic or the Yuniverse banner
-but is not linked yet is reported as a new member. The last seen state lives in data/repo-state.json.
+The repos are the public ones in data/universe.json, plus its private services, so a service that goes
+public is noticed. A public repo that carries the `yuniverse` topic or the Yuniverse banner but is not
+in the data yet is reported as a new member. The last seen state lives in data/repo-state.json.
+
+When something changed, the last line of probe and report is the command that records exactly the
+heads just reported. A commit that lands after the report is then reported by the next one.
 
 Usage:
   scripts/yuniverse-repos.py probe    # exit 0 when nothing changed; else print the report, exit 1
   scripts/yuniverse-repos.py report   # print the report (exit 0)
   scripts/yuniverse-repos.py record   # save the current GitHub state as the new baseline
   scripts/yuniverse-repos.py record --as-of 2026-12-10T10:25:00Z   # baseline at an earlier time
+  scripts/yuniverse-repos.py record --at name=sha,name=sha     # these heads only; other repos keep theirs
+  scripts/yuniverse-repos.py recorded --at name=sha,name=sha   # exit 0 when the saved state holds them
   scripts/yuniverse-repos.py list     # print the watched repo names
 
 Exit 2 on a GitHub error. Environment: YUNIVERSE_GH (gh binary), YUNIVERSE_ROOT (repo folder),
@@ -20,18 +24,17 @@ import datetime
 import json
 import os
 import re
-import shutil
-import subprocess
 import sys
 
-ROOT = os.environ.get("YUNIVERSE_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I leaves it out
+import universe  # noqa: E402
+from universe import ROOT, gh  # noqa: E402
+
 STATE = os.environ.get("YUNIVERSE_STATE") or os.path.join(ROOT, "data", "repo-state.json")
-# A routine may run with a bare PATH, so look where gh is usually installed too.
-GH = os.environ.get("YUNIVERSE_GH") or shutil.which("gh") or next(
-    (p for p in ("/opt/homebrew/bin/gh", "/usr/local/bin/gh", "/usr/bin/gh") if os.path.exists(p)), "gh")
 OWNER = os.environ.get("YUNIVERSE_OWNER", "gogoymh")
-PAGES = ["README.md", "README.ko.md", "profile/README.md"]
 SKIP = {"yuniverse", OWNER}  # the hub itself and the profile repo are not services
+RECORD = "python3 scripts/yuniverse-repos.py record"
 TOPIC = "yuniverse"
 MOST_COMMITS = 20
 MOST_FILES = 15
@@ -49,11 +52,6 @@ def log(message):
     print(f"[yuniverse-repos] {message}", file=sys.stderr)
 
 
-def gh(*args):
-    run = subprocess.run([GH, *args], capture_output=True, text=True)
-    return run.returncode, run.stdout, run.stderr
-
-
 def gh_json(*args):
     code, out, err = gh("api", *args)
     if code != 0:
@@ -61,29 +59,10 @@ def gh_json(*args):
     return json.loads(out)
 
 
-def read(path):
-    try:
-        with open(os.path.join(ROOT, path), encoding="utf-8") as f:
-            return f.read()
-    except FileNotFoundError:
-        return ""
-
-
-def watched():
-    """(public repos linked from the pages, private services the hub lists)."""
-    linked, private = set(), set()
-    link = re.compile(rf"https://github\.com/{re.escape(OWNER)}/([A-Za-z0-9._-]+)")
-    for page in PAGES:
-        text = read(page)
-        for name in link.findall(text):
-            name = name.removesuffix(".git").rstrip(".")
-            if name.lower() not in SKIP:
-                linked.add(name)
-        # Unlinked hub rows such as "| **Language & Scholar** | **scholar-monster** | ... | 🔒 Private |".
-        for row in re.findall(r"^\|.*🔒 Private \|$", text, re.M):
-            for name in re.findall(r"\| \*\*([a-z0-9][a-z0-9-]*)\*\* \|", row):
-                private.add(name)
-    return sorted(linked), sorted(private - linked)
+def watched(data):
+    """(public member repos, private services), sorted."""
+    public, private = universe.repos(data)
+    return sorted(public), sorted(private)
 
 
 def snapshot(node):
@@ -151,6 +130,17 @@ def new_members(public, known, since):
     return found
 
 
+def stale_quotes(data, name, sha):
+    """Notes on what the data quotes from a README that the README at this commit no longer contains."""
+    if not universe.missing_quotes(data, name, ""):
+        return []
+    code, readme, err = gh("api", f"repos/{OWNER}/{name}/readme?ref={sha}", "-H", "Accept: application/vnd.github.raw")
+    if code != 0 and not universe.gone(err):
+        return [f"README could not be read to check the text quoted from it: {err.strip()[:200]}"]
+    return [f"README no longer contains the {quote} (quoted in {universe.DATA})"
+            for quote in universe.missing_quotes(data, name, readme if code == 0 else "")]
+
+
 def commits_between(name, old, new):
     try:
         data = gh_json(f"repos/{OWNER}/{name}/compare/{old}...{new}")
@@ -165,7 +155,7 @@ def commits_between(name, old, new):
     return data.get("total_commits", len(commits)), lines, files
 
 
-def changes(linked, private):
+def changes(data, linked, private):
     state = load_state()
     known = state.get("repos", {})
     current, public = fetch(linked + private)
@@ -195,6 +185,7 @@ def changes(linked, private):
                 docs = [f for f in files if re.search(r"(^|/)(README[^/]*|docs/.*|CHANGELOG[^/]*)$", f, re.I)]
                 if docs:
                     notes.append("  docs touched: " + ", ".join(docs[:MOST_FILES]))
+            notes += stale_quotes(data, name, now["sha"])
         for field in ("description", "homepage", "archived"):
             if now[field] != before.get(field):
                 notes.append(f"{field}: {before.get(field)!r} -> {now[field]!r}")
@@ -209,12 +200,23 @@ def changes(linked, private):
                                   f"description: {now['description']}"]))
     for name, why in new_members(public, set(linked) | set(private), state.get("checked_at", "")):
         node = next(n for n in public if n["name"] == name)
+        current[name] = snapshot(node)
         report.append((name, [f"new Yuniverse repo not on the pages yet ({why}): https://github.com/{OWNER}/{name}",
                               f"description: {node.get('description') or ''}"]))
-    return report, current, public
+    return report, current
 
 
-def render(report, count):
+def record_command(report, current):
+    """The command that records the heads this report was made from."""
+    def heads(names):
+        return [f"{n}={current[n]['sha']}" for n in names
+                if current.get(n) and current[n]["visibility"] == "public" and current[n]["sha"]]
+
+    pairs = heads(name for name, _ in report) or heads(current)  # only a repo that is gone: the others still record
+    return f"{RECORD} --at {','.join(pairs)}" if pairs else RECORD
+
+
+def render(report, current, count):
     if not report:
         return f"no change in {count} Yuniverse repos since the last check"
     out = [f"## Yuniverse repos changed ({len(report)} of {count})", ""]
@@ -222,7 +224,7 @@ def render(report, count):
         out.append(f"### {name}")
         out += [n if n.startswith("  ") else f"- {n}" for n in notes]
         out.append("")
-    return "\n".join(out).rstrip()
+    return "\n".join(out + [record_command(report, current)])
 
 
 def record(linked, private, as_of=""):
@@ -237,31 +239,83 @@ def record(linked, private, as_of=""):
         "checked_at": as_of or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "repos": dict(sorted(repos.items())),
     }
+    save(state)
+    log(f"recorded {len(repos)} repos in {os.path.relpath(STATE, ROOT)}" + (f" as of {as_of}" if as_of else ""))
+
+
+def record_at(linked, heads):
+    """Save these heads. Any other repo keeps its saved state, so what changed there since is still reported."""
+    before = load_state()
+    current, _ = fetch(sorted(heads))
+    repos = {n: s for n, s in before["repos"].items() if n in linked}
+    dates = [before.get("checked_at", "")]
+    for name, sha in heads.items():
+        dates.append(gh_json(f"repos/{OWNER}/{name}/commits/{sha}")["commit"]["committer"]["date"])
+        now = current[name]
+        public = now is not None and now["visibility"] == "public"
+        repos[name] = {**(now if public else repos.get(name, {})), "sha": sha}
+    # Not the time of this call: a repo that joined after the report must still count as pushed since.
+    save({"checked_at": max(dates), "repos": dict(sorted(repos.items()))})
+    log(f"recorded {len(heads)} reported head(s) in {os.path.relpath(STATE, ROOT)}")
+
+
+def recorded(heads):
+    saved = load_state()["repos"]
+    wrong = [n for n, sha in heads.items() if (saved.get(n) or {}).get("sha") != sha]
+    for name in wrong:
+        log(f"{name}: the saved state holds {(saved.get(name) or {}).get('sha') or 'nothing'}, not {heads[name]}")
+    if not wrong:
+        log(f"the saved state holds all {len(heads)} head(s)")
+    return 1 if wrong else 0
+
+
+def parse_heads(text):
+    """{name: sha} of "name=sha,name=sha", or {} when it is not that."""
+    pairs = [p.partition("=") for p in text.split(",")]
+    good = all(re.fullmatch(r"[\w.-]+", n) and re.fullmatch(r"[0-9a-zA-Z]+", sha) for n, _, sha in pairs)
+    return {n: sha for n, _, sha in pairs} if good else {}
+
+
+def save(state):
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
     with open(STATE, "w", encoding="utf-8") as f:
         json.dump(state, f, ensure_ascii=False, indent=2)
         f.write("\n")
-    log(f"recorded {len(repos)} repos in {os.path.relpath(STATE, ROOT)}" + (f" as of {as_of}" if as_of else ""))
 
 
 def main(argv):
     command = argv[1] if len(argv) > 1 else "report"
-    linked, private = watched()
+    option, value = (argv[2:4] + ["", ""])[:2]
+    heads = parse_heads(value) if option == "--at" else {}
+    if len(argv) > 4 or (option, command) not in ((("", command)), ("--as-of", "record"), ("--at", "record"), ("--at", "recorded")) \
+            or (option and not value) or (option == "--at" and not heads) or (command == "recorded" and not heads):
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    try:
+        data = universe.load()
+        linked, private = watched(data)
+    except (OSError, ValueError, KeyError) as error:
+        log(f"cannot read the repo list from {universe.DATA}: {error}")
+        return 2
     if not linked:
-        log("no Yuniverse repo links found in " + ", ".join(PAGES))
+        log(f"no public repo in {universe.DATA}")
         return 2
     try:
         if command == "list":
             print("\n".join(linked + [f"{n} (private service)" for n in private]))
             return 0
         if command == "record":
-            as_of = argv[3] if len(argv) > 3 and argv[2] == "--as-of" else ""
-            record(linked, private, as_of)
+            if heads:
+                record_at(linked, heads)
+            else:
+                record(linked, private, value)
             return 0
+        if command == "recorded":
+            return recorded(heads)
         if command in ("probe", "report"):
-            report, _, _ = changes(linked, private)
-            print(render(report, len(linked)))
+            report, current = changes(data, linked, private)
             log(f"{command}: {len(report)} change(s) across {len(linked)} repos")
+            print(render(report, current, len(linked)))  # last, so it ends with the record command
             return 1 if command == "probe" and report else 0
     except GitHubError as error:
         log(str(error))

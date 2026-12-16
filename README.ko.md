@@ -27,6 +27,8 @@
 
 ## 세계관 지도 (Universe Map)
 
+<!-- universe:map:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
+
 ```mermaid
 flowchart LR
   subgraph HUB["Command & Hub"]
@@ -54,23 +56,25 @@ flowchart LR
     FPS["fewshot-ai-photo-sorter<br/>(퓨샷 사진 분류 · Public)"]
   end
 
-  SCM -->|"학술 인사이트·인용"| AOM
-  SNM -->|"언어 표현·패턴"| OAN
+  SCM -.->|"학술 인사이트·인용"| AOM
+  SNM -.->|"언어 표현·패턴"| OAN
   OAN -->|"property_graph"| MOL
   MOL -->|"검증된 매핑"| AOM
   OAN -->|"레코드·원문 구절"| AOM
-  AOM -.->|"스키마·기존 키"| OAN
-
-  PRE <-->|"단일 MCP 진입점"| AMC
-  AMC <-->|"MCP 컨텍스트·메모리"| AOM
-  PRE <-->|"작업 중 브랜치 제어"| GOA
-  AOM -->|"의사결정 온톨로지"| GOA
-
-  FPS -->|"분류된 시각 데이터"| OAN
-  AOM -->|"구조화된 개념"| DRW
-  AMC -->|"시각 산출물 생성"| DRW
-  AMC -->|"음악·오디오 합성"| CMP
+  AOM -->|"스키마·기존 키"| OAN
+  PRE <-.->|"단일 MCP 진입점"| AMC
+  AMC <-.->|"MCP 컨텍스트·메모리"| AOM
+  PRE <-.->|"작업 중 브랜치 제어"| GOA
+  AOM -.->|"의사결정 온톨로지"| GOA
+  FPS -.->|"분류된 시각 데이터"| OAN
+  AOM -.->|"구조화된 개념"| DRW
+  AMC -.->|"시각 산출물 생성"| DRW
+  AMC -.->|"음악·오디오 합성"| CMP
 ```
+
+실선은 프로젝트 README에 적혀 있는 연결이고, 점선은 직접 설정해서 쓰는 조합입니다.
+
+<!-- universe:map:end -->
 
 ---
 
@@ -86,12 +90,14 @@ flowchart LR
 
 세 개의 공개 프로젝트가 한 집단의 원본 데이터를 AI 어시스턴트가 조회하고 출처까지 인용할 수 있는 지식으로 바꿉니다. 각각 따로 쓸 수 있고, 서로가 만든 결과를 그대로 읽기 때문에 함께 쓰면 하나의 순환으로 돌아갑니다.
 
+<!-- universe:trilogy:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
+
 ```mermaid
 flowchart LR
   I["I · ontology-anything<br/>추출"] -->|"property_graph"| II["II · meta-ontology-lean<br/>검증"]
   II -->|"검증된 매핑"| III["III · auto-ontology-mcp<br/>제공"]
   I -->|"레코드·개념·원문 구절"| III
-  III -.->|"스키마·기존 키"| I
+  III -->|"스키마·기존 키"| I
 ```
 
 | | 프로젝트 | 하는 일 | 넘겨주는 것 |
@@ -100,11 +106,41 @@ flowchart LR
 | II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | OWL/RDF·SQL DDL·JSON Schema·GraphQL SDL로 된 온톨로지와 스키마를 읽어 그 사이의 매핑을 Lean 4로 판정하고 보류된 사실로 스키마를 검토. 증명된 매핑은 모두 Lean 커널이 검사한 정리이며, 위변조를 드러내는 인증서가 함께 붙음 | III에 검증된 매핑, I에 수정된 스키마 |
 | III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | 온톨로지와 사실을 저장해 두고, AI 어시스턴트가 MCP로 검증된 SQL과 검색을 써서 조회하게 함. 저장해 둔 검사 쿼리를 깨뜨린 쓰기 묶음은 되돌리고, 사용자마다 역할이 허용한 도구만 쓰게 함 | I에 스키마와 기존 키 |
 
+<!-- universe:trilogy:end -->
+
 ---
+
+## 하려는 일로 도구 고르기
+
+하려는 일을 찾아 시작 명령을 붙여 넣거나 링크를 여세요. 명령은 모두 각 프로젝트 README에서 가져왔습니다. AI 에이전트는 같은 목록을 [`llms.txt`](llms.txt)에서 읽을 수 있습니다.
+
+<!-- universe:tasks:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
+
+| 하려는 일 | 프로젝트 | 시작 |
+| --- | --- | --- |
+| 여러 AI 에이전트에게 한곳에서 일 맡기기 | [**preconquer**](https://goyodrive.com/product/preconquer/) | [제품 페이지](https://goyodrive.com/product/preconquer/) |
+| 모든 AI 클라이언트의 MCP 서버를 허브 하나로 모으기 | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | `npx meta-agentic-mcp init` |
+| 파일을 온톨로지로 바꾸기 | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | `cargo install --git https://github.com/gogoymh/ontology-anything` |
+| 서로 다른 온톨로지 사이의 매핑 검증하기 | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | `lake exe meta-ontology check demo`<br>(클론한 레포 안에서 실행) |
+| 내 지식을 AI 어시스턴트가 조회하고 인용하게 하기 | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`<br>(Claude Code 기준, 다른 클라이언트는 README 참고) |
+| 에이전트가 일하는 도중에 요청을 바꾸거나 더하기 | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install` |
+| 에이전트에게 캔버스와 브러시 주기 | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | `git clone https://github.com/gogoymh/drawing-mcp.git`<br>(이어서 README의 Quick start를 따라 진행) |
+| 에이전트에게 작곡과 믹싱 맡기기 | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | `git clone https://github.com/gogoymh/composing-mcp.git`<br>(이어서 README의 Quick start를 따라 진행) |
+| iPhone 사진을 몇 장만 직접 분류하고 나머지는 AI에 맡기기 | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | [App Store](https://apps.apple.com/app/fewshot-ai-photo-sorter/id6824167683) |
+
+<!-- universe:tasks:end -->
+
+---
+
+<!-- universe:count:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
 ## 4개 영역(성좌)과 11개 서비스
 
-> 공개 저장소는 GitHub로 바로 연결되며, 비공개 서비스는 **`🔒 Private`**으로 표기합니다.
+<!-- universe:count:end -->
+
+> 공개 저장소는 GitHub로 바로 연결되며, 비공개 서비스는 `🔒 Private`으로 표기합니다.
+
+<!-- universe:catalog:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
 | 영역 (Constellation) | 서비스 | 역할 | 공개 상태 |
 | --- | --- | --- | --- |
@@ -119,6 +155,8 @@ flowchart LR
 | **Creative & Visual** | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | 퓨샷(Few-shot) AI 기반으로 사진과 시각 자료를 자동 분류하는 도구 | [Public Repo ↗](https://github.com/gogoymh/fewshot-ai-photo-sorter) |
 | **Language & Scholar** | **sentence-monster** | 문장 표현과 언어 학습을 돕는 서비스 | 🔒 Private |
 | **Language & Scholar** | **scholar-monster** | 논문 읽기, 학술 리서치 정리 및 학습을 돕는 서비스 | 🔒 Private |
+
+<!-- universe:catalog:end -->
 
 ---
 
@@ -209,6 +247,4 @@ scripts/add-yuniverse-icon.sh ../drawing-mcp ../composing-mcp ../auto-ontology-m
 | **LinkedIn** | [linkedin.com/in/gogoymh](https://www.linkedin.com/in/gogoymh/) |
 | **GoyoDrive** | [goyodrive.com](https://goyodrive.com) |
 
-[gogoymh](https://github.com/gogoymh)와 [preconquer](https://github.com/preconquer)의 GitHub 프로필 README도 이 저장소에서 함께 관리합니다. [`profile/README.md`](profile/README.md) 또는 [`profile/preconquer/README.md`](profile/preconquer/README.md)를 고친 뒤 `scripts/publish-profile.sh`를 실행하면 두 프로필에 반영됩니다.
-
-하루에 한 번 Preconquer 워크플로우가 `scripts/yuniverse-repos.py probe`로 Yuniverse 레포마다 새 커밋, 설명, 토픽, 공개 여부가 바뀌었는지, `yuniverse` 토픽을 단 새 레포가 생겼는지 확인합니다. 바뀐 날에는 이 페이지와 gogoymh 프로필을 그에 맞게 고칩니다.
+프로젝트 정보는 모두 [`data/universe.json`](data/universe.json) 한 곳에 있습니다. 이 파일을 고치고 `python3 scripts/universe.py build`를 실행하면 두 허브 페이지, [gogoymh](https://github.com/gogoymh)([`profile/README.md`](profile/README.md))와 [preconquer](https://github.com/preconquer)([`profile/preconquer/README.md`](profile/preconquer/README.md))의 GitHub 프로필, `llms.txt`가 함께 바뀌고, `scripts/publish-profile.sh`는 `universe.py check`를 통과한 프로필만 게시합니다. 하루에 한 번 Preconquer 워크플로우가 각 레포의 변경을 확인해 이 파일에 반영합니다.

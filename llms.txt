@@ -1,0 +1,82 @@
+# Yuniverse
+
+> A connected ecosystem of personal AI agents, MCP servers, ontology engines, creative studios, and scholarly learning tools by Minhyeong Yu.
+
+Hub: https://github.com/gogoymh/yuniverse
+
+Each start command is quoted from the project's own README; read that README before you run it.
+
+## Services
+
+### Command & Hub
+
+- [preconquer](https://goyodrive.com/product/preconquer/): The end-to-end workplace for AI agents ([GitHub profile](https://github.com/preconquer)). Private, no public repo. Start: https://goyodrive.com/product/preconquer/
+- [meta-agentic-mcp](https://github.com/gogoymh/meta-agentic-mcp): Universal single-entrypoint MCP hub and router with 4 meta-tools, zero-restart hot-swap, and defense-in-depth security; its router runs on a hosted API, a local model such as Ollama, or a signed-in CLI. Public repo. Start: `npx meta-agentic-mcp init`
+
+### Ontology & Agent Core
+
+- [ontology-anything](https://github.com/gogoymh/ontology-anything): Turns any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with provenance for every fact; one stateless Rust CLI and HTTP/gRPC engine, where one flag swaps the extraction algorithm or output format and another merges a whole folder into one ontology. Public repo. Start: `cargo install --git https://github.com/gogoymh/ontology-anything`
+- [meta-ontology-lean](https://github.com/gogoymh/meta-ontology-lean): Connects ontologies written by different groups, from OWL/RDF, SQL DDL, JSON Schema or GraphQL SDL, lets Lean 4 judge which mappings hold, and reviews schemas against held facts; only what logic and data cannot settle is left for a person. Public repo. Start: `lake exe meta-ontology check demo` (inside a clone of the repo)
+- [auto-ontology-mcp](https://github.com/gogoymh/auto-ontology-mcp): Semantic layer and personal knowledge base exposed as an MCP server for Claude, ChatGPT and other MCP clients, with no LLM API key needed; after a change it re-runs only the saved queries and reports that depend on it. Public repo. Start: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp` (for Claude Code; other clients are in its README)
+- [git-ontology-agent](https://github.com/gogoymh/git-ontology-agent): Mid-task conversational agent where requests become Git branches and an ontology decides what to redo and how to merge. Public repo. Start: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`
+
+### Creative & Visual
+
+- [drawing-mcp](https://github.com/gogoymh/drawing-mcp): MCP paint studio for AI agents with layers, brushes, symmetry, SVG export, and animation. Public repo. Start: `git clone https://github.com/gogoymh/drawing-mcp.git` (then follow Quick start in its README)
+- [composing-mcp](https://github.com/gogoymh/composing-mcp): Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis ([listen to samples](https://gogoymh.github.io/composing-mcp/)). Public repo. Start: `git clone https://github.com/gogoymh/composing-mcp.git` (then follow Quick start in its README)
+- [fewshot-ai-photo-sorter](https://github.com/gogoymh/fewshot-ai-photo-sorter): Few-shot AI image and photo classification tool for organizing visual collections. Public repo. Start: https://apps.apple.com/app/fewshot-ai-photo-sorter/id6824167683
+
+### Language & Scholar
+
+- sentence-monster: Sentence and language learning service for building expressive fluency. Private, no public repo.
+- scholar-monster: Academic paper reading, research synthesis, and scholarly learning service. Private, no public repo.
+
+## Pick a tool by task
+
+- Run a team of AI agents in one workplace: [preconquer](https://goyodrive.com/product/preconquer/)
+- Share one MCP hub across all your AI clients: [meta-agentic-mcp](https://github.com/gogoymh/meta-agentic-mcp)
+- Turn files into an ontology: [ontology-anything](https://github.com/gogoymh/ontology-anything)
+- Check mappings between ontologies: [meta-ontology-lean](https://github.com/gogoymh/meta-ontology-lean)
+- Let an AI assistant query and cite your knowledge: [auto-ontology-mcp](https://github.com/gogoymh/auto-ontology-mcp)
+- Change or add requests while an agent works: [git-ontology-agent](https://github.com/gogoymh/git-ontology-agent)
+- Give an agent a canvas and brushes: [drawing-mcp](https://github.com/gogoymh/drawing-mcp)
+- Have an agent compose and mix music: [composing-mcp](https://github.com/gogoymh/composing-mcp)
+- Sort iPhone photos from a few examples: [fewshot-ai-photo-sorter](https://github.com/gogoymh/fewshot-ai-photo-sorter)
+
+## Connections documented in the projects' READMEs
+
+- ontology-anything -> meta-ontology-lean: property_graph
+- meta-ontology-lean -> auto-ontology-mcp: Checked mappings
+- ontology-anything -> auto-ontology-mcp: Records & passages
+- auto-ontology-mcp -> ontology-anything: Schemas & known keys
+
+## Combinations you set up yourself
+
+- scholar-monster -> auto-ontology-mcp: Insights & citations
+- sentence-monster -> ontology-anything: Language patterns
+- preconquer <-> meta-agentic-mcp: Single MCP entrypoint
+- meta-agentic-mcp <-> auto-ontology-mcp: MCP context & memory
+- preconquer <-> git-ontology-agent: Mid-task branching
+- auto-ontology-mcp -> git-ontology-agent: Decision ontology
+- fewshot-ai-photo-sorter -> ontology-anything: Sorted visual datasets
+- auto-ontology-mcp -> drawing-mcp: Structured concepts
+- meta-agentic-mcp -> drawing-mcp: Visual generation
+- meta-agentic-mcp -> composing-mcp: Music & audio synthesis
+
+## Other open projects
+
+- [D-means](https://github.com/gogoymh/d-means): Clusters texts by topic or intent; a decision model settles the points that sit between groups
+
+## Research papers
+
+- [MARIC: Multi-Agent Reasoning for Image Classification](https://arxiv.org/abs/2509.14860), code: https://github.com/gogoymh/maric
+- [DM-Call: Decision-Model-Guided Function Calling with Cumulative Verification Feedback](https://arxiv.org/abs/2611.10977), code: https://github.com/gogoymh/decision-model-guided-function-calling
+
+## Creator
+
+- GitHub: https://github.com/gogoymh
+- Google Scholar: https://scholar.google.com/citations?user=JtqCb5kAAAAJ&hl=en
+- LinkedIn: https://www.linkedin.com/in/gogoymh/
+- GoyoDrive: https://goyodrive.com
+
+<!-- generated: edit data/universe.json, then run python3 scripts/universe.py build -->

@@ -13,6 +13,8 @@
 #     targeted with profile/README.md for backward compatibility.
 #   - With --check, exits 0 only when every targeted live README matches local.
 #   - Makes no commit when the live README already matches.
+#   - Publishes nothing when scripts/universe.py check fails or a source is empty.
+#   - Stops when a live README cannot be read, unless GitHub says it does not exist (404).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -33,7 +35,7 @@ for arg in "$@"; do
       TARGET="$arg"
       ;;
     -h|--help)
-      sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
@@ -64,11 +66,18 @@ publish_one() {
   local meta="$tmp/${name}-meta.json"
   local live="$tmp/${name}-live.md"
   local body="$tmp/${name}-body.json"
+  local err="$tmp/${name}-err.txt"
   local sha=""
 
-  if gh api "repos/$repo/contents/README.md" > "$meta" 2>/dev/null; then
-    sha="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha"])' "$meta")"
-    python3 -I -c 'import json,sys,base64; sys.stdout.buffer.write(base64.b64decode(json.load(open(sys.argv[1]))["content"]))' "$meta" > "$live"
+  # publish_one runs under ||, where set -e is off: every step has to return on its own failure.
+  if gh api "repos/$repo/contents/README.md" > "$meta" 2> "$err"; then
+    sha="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha"])' "$meta")" \
+      && [ -n "$sha" ] \
+      && python3 -I -c 'import json,sys,base64; sys.stdout.buffer.write(base64.b64decode(json.load(open(sys.argv[1]))["content"]))' "$meta" > "$live" \
+      || { log "unexpected answer from GitHub for $repo README.md; nothing published there"; return 1; }
+  elif ! grep -q 'HTTP 404' "$err"; then
+    log "cannot read the live $repo README.md, nothing published there: $(head -1 "$err")"
+    return 1
   fi
 
   if [ -n "$sha" ] && cmp -s "$live" "$src"; then
@@ -81,7 +90,7 @@ publish_one() {
     return 1
   fi
 
-  python3 -I - "$src" "$sha" > "$body" <<'PY'
+  python3 -I - "$src" "$sha" > "$body" <<'PY' || return 1
 import base64, json, sys
 src, sha = sys.argv[1], sys.argv[2]
 body = {
@@ -93,9 +102,19 @@ if sha:
 json.dump(body, sys.stdout)
 PY
   local commit
-  commit="$(gh api -X PUT "repos/$repo/contents/README.md" --input "$body" --jq .commit.sha)"
+  commit="$(gh api -X PUT "repos/$repo/contents/README.md" --input "$body" --jq .commit.sha)" \
+    || { log "publishing to $repo failed"; return 1; }
   log "published $src to $repo README.md (commit $commit)"
 }
+
+if [ "$CHECK" -eq 0 ]; then
+  # Nothing goes public before both sources hold text and every page passes the offline check.
+  for src in profile/README.md profile/preconquer/README.md; do
+    grep -q '[^[:space:]]' "$src" || { log "refusing to publish: $src is missing or empty"; exit 1; }
+  done
+  YUNIVERSE_ROOT="$PWD" python3 -I scripts/universe.py check \
+    || { log "refusing to publish: fix the problems above first"; exit 1; }
+fi
 
 status=0
 case "$TARGET" in
