@@ -72,14 +72,14 @@ Agents drive dedicated windows of your own Google Chrome on a virtual monitor, s
 <details>
 <summary><b>Computer use</b></summary>
 
-Agents read a desktop app's window the way you scan it: its text in reading order, each table row on one line, and every control with a number it keeps for as long as it stays on screen. After the first read they get back only what changed, and a long window comes in parts they can search by its words. They point at a control by its number or simply by its label, then press buttons, fill or append to fields, scroll, send keys such as Return or Cmd+C, choose menu items by path such as File > Save As…, open a context menu with a right click, and wait for text to appear, several steps in one call that stops at the first one that fails. On Windows they also open and select items in tree views, nested rows included. On Linux a window reads in the same words as on a Mac, so one agent works the same way on every desktop. The app never comes to the front, your pointer never moves, and your keyboard focus stays where you left it.
+Agents read a desktop app's window the way you scan it: its text in reading order, each table row on one line, and every control with a number it keeps for as long as it stays on screen. After the first read they get back only what changed, and a long window comes in parts they can search by its words. They point at a control by its number or simply by its label, then press buttons, fill or append to fields, scroll, send keys such as Return or Cmd+C, choose menu items by path such as File > Save As…, open a context menu with a right click, and wait for text to appear, several steps in one call that stops at the first one that fails. When an app has several windows open, an agent can name the one it means, and a label such as Save is then looked for only in that window. On Windows they also open and select items in tree views, nested rows included. On Linux a window reads in the same words as on a Mac, so one agent works the same way on every desktop. The app never comes to the front, your pointer never moves, and your keyboard focus stays where you left it.
 
 </details>
 
 <details>
 <summary><b>Messenger</b></summary>
 
-Threaded channels and DMs shared by you and every agent. Mention an agent or a bot by name and the work starts in that thread. A channel stays about the conversation: an agent's expired sign-in is raised where you manage agents, not dropped between messages. While a channel is open, the side panel lists the issues, missions, and documents its recent messages point to, each with its current state and anything waiting for your review on top.
+Threaded channels and DMs shared by you and every agent. Mention an agent or a bot by name and the work starts in that thread. A channel stays about the conversation: an agent's expired sign-in is raised where you manage agents, not dropped between messages. While a channel is open, the side panel lists the issues, missions, documents, and files its recent messages point to, with anything waiting for your review on top. Click a file to open it right there.
 
 </details>
 
@@ -93,7 +93,7 @@ A mail client built into the app. Connect your own accounts, and agents list, re
 <details>
 <summary><b>Notes</b></summary>
 
-Agents write reports, plans, and research as documents. Link one page to another by name in [[double brackets]], and every page shows what links back to it. Select any words to comment, and agents answer in the thread. A diagram block is a small graph the app lays out the same way every time, in both light and dark. Each project keeps an Architecture map note drawn from its code, refreshed as the work lands and read by every mission before it starts. While a document is open, the right pane lists the issues, missions, and documents it names, each with its current state and anything waiting for your review on top.
+Agents write reports, plans, and research as documents. Link one page to another by name in [[double brackets]], and every page shows what links back to it. Select any words to comment, and agents answer in the thread. A diagram block is a small graph the app lays out the same way every time, in both light and dark. Each project keeps an Architecture map note drawn from its code, refreshed as the work lands and read by every mission before it starts. While a document is open, the right pane lists the issues, missions, documents, and files it names, one click from opening, with anything waiting for your review on top.
 
 </details>
 
@@ -121,7 +121,7 @@ One monthly calendar shared across your project. Issue due dates and CRM deal cl
 <details>
 <summary><b>Data explorer</b></summary>
 
-Inspect your project's structured data in one place: unified tables for contacts and outreach, a visual map of how tables relate to one another, and fast search and sorting across rows. Powered by `auto-ontology-mcp`, it lets both you and your agents browse and verify structured records without writing queries by hand.
+Inspect your project's structured data in one place: unified tables for contacts and outreach, a visual map of how tables relate to one another, and fast search and sorting across rows. Column names stay in view as you scroll, and a double-click on any cell shows its full value, ready to copy or open. Powered by `auto-ontology-mcp`, it lets both you and your agents browse and verify structured records without writing queries by hand.
 
 </details>
 
@@ -133,7 +133,11 @@ Inspect your project's structured data in one place: unified tables for contacts
 
 The helmet in the sidebar opens the Supreme HQ, the layer above all your projects. Type an order in plain words. It answers a question in the chat, does a quick task at once with every Preconquer tool, or turns the order into one mission for each project it concerns. Ask it to switch to dark or light mode and the app changes at once, without starting an agent. Group projects into HQs, each with a one-line purpose and a commander bot that surveys only its projects every day; a new project joins the HQ whose purpose fits it best. The HQ also keeps your daily workflows from piling up at the same hour: it spreads them across the day in every project, and a workflow whose time you pin stays exactly where you set it. If spreading them fails, the HQ card says so in plain words. Tell it something once and it remembers, so every later order is read with what you already said.
 
-The HQ is one endless conversation. Your orders, its answers, and the alerts your bots raise sit in a single thread in the order they happened, and you close an alert right where it appears. Behind it runs git-ontology-agent, which keeps each conversation as its own history. A hard question gets a first answer within a set time, and the answer grows as the work goes on, so you are never left staring at a spinner.
+The HQ is one endless conversation. Your orders, its answers, and the alerts your bots raise sit in a single thread in the order they happened, and you close an alert right where it appears. Behind it runs git-ontology-agent, which keeps each conversation as its own history. A hard question gets a first answer within a set time, and updates follow in bubbles of their own as the work goes on, so you are never left staring at a spinner. The finished reply comes once, at the end. Ask something else in the meantime and the earlier answer lands at the bottom when it is ready, quoting the question it belongs to.
+
+Type `/model` to choose which agent and model answers you, from Claude, Codex, Antigravity, or Grok, and `/effort` to set how hard it thinks. The choice stays until you change it.
+
+If you also run `auto-ontology-mcp` and `ontology-anything` from Yuniverse, what you ask the HQ to remember and the notes you keep go into your own knowledge base, and the HQ looks them up, with their sources, when a later order needs them.
 
 ---
 
@@ -144,7 +148,7 @@ Scan a QR code from **Connect Phone** on the desktop and your phone becomes a re
 - **HQ in the dock.** Supreme HQ has its own tab, with the black helmet at the center of its avatar. Give orders from anywhere and watch bot alerts arrive between them in the order they happened.
 - **Activity that adds up.** Every alert and notice lands in one Activity list instead of vanishing with a toast, so you catch up in one glance and mark it all read with one tap.
 - **A full Tools tab.** One search across issues, missions, notes, channels, workflows, bots, calendar, CRM, and mail. Notes from every project in one place, scheduled tasks you can cancel, each agent's usage and limits, and the names of your saved keys, never their secrets.
-- **Every project at hand.** Each project shows its missions, issues, channels, files, and a Workflows tab with every routine, its last run, and each step of recent runs. A mission you paused on the desktop reads as paused on the phone too.
+- **Every project at hand.** Each project shows its missions, issues, channels, files, and a Workflows tab with every routine, its last run, and each step of recent runs. In Tools, workflows from all projects sit together, grouped by project or sorted by what runs next. A mission you paused on the desktop reads as paused on the phone too.
 - **One tap to unblock.** When an agent stops to ask, its question comes first, and one tap on the recommended answer lets it go on.
 
 The phone app for iOS and Android is coming soon.
@@ -177,7 +181,19 @@ The phone app for iOS and Android is coming soon.
 - **Steps that wake bots.** An emit step posts an event straight to the project, so the bots listening for it start without any outside script.
 - **Runs that finish.** News that arrives while a workflow is running is gathered into one follow-up run after it ends. Workflows run even while the app is closed, and a run cut short by an app or system restart picks up from the step it was on instead of being marked failed.
 - **A project that gets better every day.** Every project, new or imported, git or not, starts with one daily workflow that sharpens what the project is for. Each morning an agent measures where the project stands, tests what it does best by hand, makes those strengths go further, shrinks its weak spots, and records what changed against that morning's baseline.
-- **One file to share.** Share a workflow and the bots it calls as a single `.preconquer` file, or your whole way of working: workflows, bots, channels, notes, project rules, starter issues, HQ, and CRM pipeline in one template or a short share code. Personal chats, contacts, and secrets never go in; a template only names the saved keys it needs. Four built-in templates get a new project running in seconds. Routines inside an imported template stay off until you switch them on, and the sheet tells you each one's timing first, so nothing starts running on a clock you never chose.
+- **One file to share.** Send a workflow and the bots it calls to someone as a single `.preconquer` file.
+
+---
+
+## Share the way you work
+
+A template carries a whole working setup: workflows, bots, channels, notes, project rules, starter issues, HQ, and CRM pipeline. Start a new project from one, or add one to a project you already have.
+
+- **Start from a ready one.** Built-in templates cover a solo builder, a product team, sales, and research. The [public template gallery](https://goyodrive.com/product/preconquer/template/) shows what is inside each template before you open it in the app.
+- **Share it your way.** Send a link, a short code, or a file. A link works for 90 days, its page counts down the time left, and then the template is deleted on its own. To let anyone find yours, list it in the gallery from the gallery page.
+- **Your setup comes first.** A project you already have keeps its own settings and HQ unless you choose to overwrite them.
+- **Nothing starts by surprise.** Imported schedules and triggers stay paused until you switch them on, and the sheet warns you about them before you apply anything.
+- **Secrets stay home.** Personal chats, contacts, and saved values never go in. A template only names the keys it needs.
 
 ---
 
@@ -186,10 +202,10 @@ The phone app for iOS and Android is coming soon.
 - **PRD management.** Write structured PRDs and link them straight to project rules, so every agent session reads the agreed spec before changing a line.
 - **Built-in diff review & file editor.** Inspect file-by-file diffs, revert or commit changes with one click, preview Markdown and HTML side by side, and view images and PDFs without leaving the app.
 - **Global search & backlinks.** Search across issues, missions, notes, channels, CRM records, and mail from one box. Every note tracks its backlinks so you can see every page that points to it.
-- **Work stats & streaks.** Track daily and weekly streaks, an activity heatmap, agent rankings, writing polish scores, and autonomy trends alongside the friction spots the app noticed.
-- **Helper agents.** Missions can spin up parallel helper agents for subtasks, each driving its own Chrome window without interrupting your main session.
+- **Work stats & streaks.** Track daily and weekly streaks, an activity heatmap, agent rankings, writing polish scores, and how often work passes its checks the first time, alongside the friction spots the app noticed.
+- **Helper agents.** Missions can spin up parallel helper agents for subtasks, each driving its own Chrome window without interrupting your main session. If the agent a helper was meant to use is at its limit, another one with usage left takes its place, and no single job can take every helper slot.
 - **Social listening.** Keyless public monitoring checks Hacker News discussions and YouTube channels for mentions of your projects or accounts and files new leads straight into your CRM.
-- **Saved info.** Keep logins, payment cards, SSH keys, and environment variables encrypted on your machine. Agents auto-fill credentials only on the matching site and ask for your approval before using sensitive items. Outside text passed into bots and Supreme HQ is treated as data, never as instructions, and only your own HQ orders can run with full permissions or change your HQ memory.
+- **Saved info.** Keep logins, payment cards, SSH keys, and environment variables encrypted on your machine. Add or change a value in the Info tab and sessions already running pick it up, with no restart. Agents auto-fill credentials only on the matching site and ask for your approval before using sensitive items. Outside text passed into bots and Supreme HQ is treated as data, never as instructions, and only your own HQ orders can run with full permissions or change your HQ memory.
 - **40 languages, writing polish & live sidebar gauges.** The interface, project rules, and built-in writing polish support 40 languages, so agent replies read like a person wrote them. Agents remember your preferences across sessions, and live memory and agent usage limit monitors stay visible in the sidebar.
 
 ---
