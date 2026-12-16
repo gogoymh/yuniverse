@@ -4,7 +4,7 @@
 
 Hub: https://github.com/gogoymh/yuniverse
 
-Each start command is quoted from the project's own README; read that README before you run it.
+Each command was tried in an empty home folder before it was published, without the part that would edit a client's settings. Read the project's README before you run it.
 
 ## Services
 
@@ -15,7 +15,7 @@ Each start command is quoted from the project's own README; read that README bef
 
 ### Ontology & Agent Core
 
-- [ontology-anything](https://github.com/gogoymh/ontology-anything): Turns any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with provenance for every fact; one stateless Rust CLI and HTTP/gRPC engine, where one flag swaps the extraction algorithm or output format and another merges a whole folder into one ontology. Public repo. Start: `cargo install --git https://github.com/gogoymh/ontology-anything`
+- [ontology-anything](https://github.com/gogoymh/ontology-anything): Turns any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with provenance for every fact; one stateless Rust CLI and HTTP/gRPC engine, where one flag swaps the extraction algorithm or output format and another merges a whole folder into one ontology. Public repo. Start: `cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything`
 - [meta-ontology-lean](https://github.com/gogoymh/meta-ontology-lean): Connects ontologies written by different groups, from OWL/RDF, SQL DDL, JSON Schema or GraphQL SDL, lets Lean 4 judge which mappings hold, and reviews schemas against held facts; only what logic and data cannot settle is left for a person. Public repo. Start: `lake exe meta-ontology check demo` (inside a clone of the repo)
 - [auto-ontology-mcp](https://github.com/gogoymh/auto-ontology-mcp): Semantic layer and personal knowledge base exposed as an MCP server for Claude, ChatGPT and other MCP clients, with no LLM API key needed; after a change it re-runs only the saved queries and reports that depend on it. Public repo. Start: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp` (for Claude Code; other clients are in its README)
 - [git-ontology-agent](https://github.com/gogoymh/git-ontology-agent): Mid-task conversational agent where requests become Git branches and an ontology decides what to redo and how to merge. Public repo. Start: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`
@@ -43,25 +43,37 @@ Each start command is quoted from the project's own README; read that README bef
 - Have an agent compose and mix music: [composing-mcp](https://github.com/gogoymh/composing-mcp)
 - Sort iPhone photos from a few examples: [fewshot-ai-photo-sorter](https://github.com/gogoymh/fewshot-ai-photo-sorter)
 
-## Connections documented in the projects' READMEs
+## Connect the tools through one hub
+
+Run `npx meta-agentic-mcp init` once, set up each tool you want with its Quick start, then add it to the hub. Replace `/path/to` with the folder you cloned into.
+
+- `npx meta-agentic-mcp add drawing --command node --args "/path/to/drawing-mcp/src/server.js"`
+- `npx meta-agentic-mcp add composing --command uv --args "--directory,/path/to/composing-mcp,run,composing-mcp"`
+- `npx meta-agentic-mcp add knowledge --command uvx --args "--from,git+https://github.com/gogoymh/auto-ontology-mcp,auto-ontology-mcp"`
+- `npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path/to/goa-conversation,--llm,offline,--decision,local"`
+
+Then ask your agent: "Save the concept Orbit in knowledge, search for it, then draw its name with drawing and save it as an SVG."
+
+## Connections documented in a project's README or proved by a real run
 
 - ontology-anything -> meta-ontology-lean: property_graph
 - meta-ontology-lean -> auto-ontology-mcp: Checked mappings
 - ontology-anything -> auto-ontology-mcp: Records & passages
 - auto-ontology-mcp -> ontology-anything: Schemas & known keys
+- preconquer <-> meta-agentic-mcp: Single MCP entrypoint
+- meta-agentic-mcp <-> auto-ontology-mcp: MCP context & memory
+- preconquer <-> git-ontology-agent: Mid-task branching
+- auto-ontology-mcp -> drawing-mcp: Structured concepts
+- meta-agentic-mcp -> drawing-mcp: Visual generation
+- meta-agentic-mcp -> composing-mcp: Music & audio synthesis
+- meta-agentic-mcp -> git-ontology-agent: Mid-task requests
 
 ## Combinations you set up yourself
 
 - scholar-monster -> auto-ontology-mcp: Insights & citations
 - sentence-monster -> ontology-anything: Language patterns
-- preconquer <-> meta-agentic-mcp: Single MCP entrypoint
-- meta-agentic-mcp <-> auto-ontology-mcp: MCP context & memory
-- preconquer <-> git-ontology-agent: Mid-task branching
 - auto-ontology-mcp -> git-ontology-agent: Decision ontology
 - fewshot-ai-photo-sorter -> ontology-anything: Sorted visual datasets
-- auto-ontology-mcp -> drawing-mcp: Structured concepts
-- meta-agentic-mcp -> drawing-mcp: Visual generation
-- meta-agentic-mcp -> composing-mcp: Music & audio synthesis
 
 ## Other open projects
 

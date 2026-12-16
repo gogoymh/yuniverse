@@ -86,7 +86,16 @@
         "ko": "모든 AI 클라이언트의 MCP 서버를 허브 하나로 모으기"
       },
       "start": {
-        "command": "npx meta-agentic-mcp init"
+        "command": "npx meta-agentic-mcp init",
+        "try": {
+          "needs": [
+            "node",
+            "npx"
+          ],
+          "run": [
+            "npx meta-agentic-mcp init --dry-run"
+          ]
+        }
       },
       "workflows": [
         2
@@ -130,7 +139,17 @@
         "ko": "파일을 온톨로지로 바꾸기"
       },
       "start": {
-        "command": "cargo install --git https://github.com/gogoymh/ontology-anything"
+        "command": "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
+        "readme": "cargo install --git https://github.com/gogoymh/ontology-anything",
+        "try": {
+          "needs": [
+            "cargo"
+          ],
+          "creates": [
+            "~/.cargo/bin/ontology-anything"
+          ],
+          "slow": true
+        }
       },
       "workflows": [
         1
@@ -176,6 +195,16 @@
         "note": {
           "en": "inside a clone of the repo",
           "ko": "클론한 레포 안에서 실행"
+        },
+        "try": {
+          "needs": [
+            "lake"
+          ],
+          "run": [
+            "git clone https://github.com/gogoymh/meta-ontology-lean",
+            "cd meta-ontology-lean && lake exe meta-ontology check demo"
+          ],
+          "slow": true
         }
       },
       "workflows": [
@@ -224,6 +253,12 @@
         "note": {
           "en": "for Claude Code; other clients are in its README",
           "ko": "Claude Code 기준, 다른 클라이언트는 README 참고"
+        },
+        "try": {
+          "needs": [
+            "uvx"
+          ],
+          "mcp": "uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp"
         }
       },
       "workflows": [
@@ -253,7 +288,15 @@
         "ko": "에이전트가 일하는 도중에 요청을 바꾸거나 더하기"
       },
       "start": {
-        "command": "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install"
+        "command": "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
+        "try": {
+          "needs": [
+            "python3"
+          ],
+          "creates": [
+            "~/.local/bin/goa"
+          ]
+        }
       },
       "workflows": [
         2
@@ -323,6 +366,15 @@
         "note": {
           "en": "then follow Quick start in its README",
           "ko": "이어서 README의 Quick start를 따라 진행"
+        },
+        "try": {
+          "needs": [
+            "node"
+          ],
+          "run": [
+            "git clone https://github.com/gogoymh/drawing-mcp.git"
+          ],
+          "mcp": "node /path/to/drawing-mcp/src/server.js"
         }
       },
       "workflows": [
@@ -355,6 +407,16 @@
         "note": {
           "en": "then follow Quick start in its README",
           "ko": "이어서 README의 Quick start를 따라 진행"
+        },
+        "try": {
+          "needs": [
+            "uv"
+          ],
+          "run": [
+            "git clone https://github.com/gogoymh/composing-mcp.git",
+            "cd composing-mcp && uv sync"
+          ],
+          "mcp": "uv --directory /path/to/composing-mcp run composing-mcp"
         }
       },
       "workflows": [
@@ -391,6 +453,259 @@
       "workflows": [
         3
       ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "drawing",
+      "services": [
+        "meta-agentic-mcp",
+        "drawing-mcp"
+      ],
+      "command": "npx meta-agentic-mcp add drawing --command node --args \"/path/to/drawing-mcp/src/server.js\"",
+      "try": {
+        "needs": [
+          "npx",
+          "node"
+        ],
+        "after": [
+          "drawing-mcp"
+        ],
+        "run": [
+          "npx meta-agentic-mcp add drawing --command node --args \"/path/to/drawing-mcp/src/server.js\""
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "new_canvas",
+              "arguments": {
+                "width": 64,
+                "height": 64
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "draw_text",
+              "arguments": {
+                "text": "Yu",
+                "x": 4,
+                "y": 30,
+                "size": 16
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "composing",
+      "services": [
+        "meta-agentic-mcp",
+        "composing-mcp"
+      ],
+      "command": "npx meta-agentic-mcp add composing --command uv --args \"--directory,/path/to/composing-mcp,run,composing-mcp\"",
+      "try": {
+        "needs": [
+          "npx",
+          "uv"
+        ],
+        "after": [
+          "composing-mcp"
+        ],
+        "run": [
+          "npx meta-agentic-mcp add composing --command uv --args \"--directory,/path/to/composing-mcp,run,composing-mcp\""
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "preset_list",
+              "arguments": {}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "knowledge",
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp"
+      ],
+      "command": "npx meta-agentic-mcp add knowledge --command uvx --args \"--from,git+https://github.com/gogoymh/auto-ontology-mcp,auto-ontology-mcp\"",
+      "try": {
+        "needs": [
+          "npx",
+          "uvx"
+        ],
+        "after": [
+          "auto-ontology-mcp"
+        ],
+        "run": [
+          "npx meta-agentic-mcp add knowledge --command uvx --args \"--from,git+https://github.com/gogoymh/auto-ontology-mcp,auto-ontology-mcp\""
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "search",
+              "arguments": {
+                "query": "Yuniverse"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "goa",
+      "services": [
+        "meta-agentic-mcp",
+        "git-ontology-agent"
+      ],
+      "command": "npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args \"mcp,--repo,/path/to/goa-conversation,--llm,offline,--decision,local\"",
+      "try": {
+        "needs": [
+          "npx",
+          "python3"
+        ],
+        "after": [
+          "git-ontology-agent"
+        ],
+        "run": [
+          "npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args \"mcp,--repo,/path/to/goa-conversation,--llm,offline,--decision,local\""
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "goa",
+              "tool": "goa_state",
+              "arguments": {}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-to-drawing",
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp",
+        "drawing-mcp"
+      ],
+      "ask": {
+        "en": "Save the concept Orbit in knowledge, search for it, then draw its name with drawing and save it as an SVG.",
+        "ko": "knowledge에 Orbit이라는 개념을 저장하고 다시 검색한 다음, 그 이름을 drawing으로 그려서 SVG로 저장해 줘."
+      },
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "drawing",
+          "knowledge"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "save_concept",
+              "arguments": {
+                "name": "Orbit",
+                "body": "The path one body takes around another."
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "search",
+              "arguments": {
+                "query": "Orbit"
+              }
+            },
+            "expect": "Orbit (knowledge)"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "new_canvas",
+              "arguments": {
+                "width": 64,
+                "height": 64
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "draw_text",
+              "arguments": {
+                "text": "Orbit",
+                "x": 4,
+                "y": 30,
+                "size": 16
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "save_svg",
+              "arguments": {
+                "path": "/path/to/orbit.svg"
+              }
+            }
+          }
+        ],
+        "creates": [
+          "orbit.svg"
+        ]
+      }
+    },
+    {
+      "id": "trilogy",
+      "shown": false,
+      "services": [
+        "ontology-anything",
+        "meta-ontology-lean",
+        "auto-ontology-mcp"
+      ],
+      "command": "sh meta-ontology-lean/scripts/trilogy.sh ~/.cargo/bin/ontology-anything \"$PWD/aom/bin/python\" \"$PWD/trilogy\"",
+      "try": {
+        "needs": [
+          "uv",
+          "lake",
+          "cargo"
+        ],
+        "after": [
+          "ontology-anything",
+          "meta-ontology-lean"
+        ],
+        "slow": true,
+        "run": [
+          "uv venv aom && uv pip install --python aom/bin/python git+https://github.com/gogoymh/auto-ontology-mcp",
+          "sh meta-ontology-lean/scripts/trilogy.sh ~/.cargo/bin/ontology-anything \"$PWD/aom/bin/python\" \"$PWD/trilogy\""
+        ]
+      }
     }
   ],
   "edges": [
@@ -478,7 +793,10 @@
         "en": "Single MCP entrypoint",
         "ko": "단일 MCP 진입점"
       },
-      "evidence": null
+      "evidence": {
+        "page": "profile/preconquer/README.md",
+        "text": "starts with the Preconquer tools and your MCP hub already connected"
+      }
     },
     {
       "from": "meta-agentic-mcp",
@@ -488,7 +806,8 @@
         "en": "MCP context & memory",
         "ko": "MCP 컨텍스트·메모리"
       },
-      "evidence": null
+      "evidence": null,
+      "recipe": "knowledge"
     },
     {
       "from": "preconquer",
@@ -498,7 +817,10 @@
         "en": "Mid-task branching",
         "ko": "작업 중 브랜치 제어"
       },
-      "evidence": null
+      "evidence": {
+        "page": "profile/preconquer/README.md",
+        "text": "Behind it runs git-ontology-agent, which keeps each conversation as its own history"
+      }
     },
     {
       "from": "auto-ontology-mcp",
@@ -528,7 +850,8 @@
         "en": "Structured concepts",
         "ko": "구조화된 개념"
       },
-      "evidence": null
+      "evidence": null,
+      "recipe": "concept-to-drawing"
     },
     {
       "from": "meta-agentic-mcp",
@@ -538,7 +861,8 @@
         "en": "Visual generation",
         "ko": "시각 산출물 생성"
       },
-      "evidence": null
+      "evidence": null,
+      "recipe": "drawing"
     },
     {
       "from": "meta-agentic-mcp",
@@ -548,7 +872,19 @@
         "en": "Music & audio synthesis",
         "ko": "음악·오디오 합성"
       },
-      "evidence": null
+      "evidence": null,
+      "recipe": "composing"
+    },
+    {
+      "from": "meta-agentic-mcp",
+      "to": "git-ontology-agent",
+      "arrow": "->",
+      "label": {
+        "en": "Mid-task requests",
+        "ko": "작업 중 요청"
+      },
+      "evidence": null,
+      "recipe": "goa"
     }
   ],
   "projects": [

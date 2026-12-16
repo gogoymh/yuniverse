@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
-# Checks for data/universe.json and what is built on it. Offline: temporary copies and a fake gh only.
-# Usage: tests/check_universe.sh add|faults|publish-gate|banner-safe|baseline|audit|all
+# Checks for data/universe.json and what is built on it. Offline: temporary copies, a fake gh, a fake
+# registry and stand-ins for the tools only.
+# Usage: tests/check_universe.sh add|faults|try|tried-gate|registry|publish-gate|banner-safe|baseline|audit|all
 #   add           a service added to the data alone reaches all four pages and llms.txt
-#   faults        universe.py check catches 12 faults injected one at a time
+#   faults        universe.py check catches 32 faults injected one at a time
+#   try           universe.py try runs commands in a throwaway HOME and leaves nothing behind
+#   tried-gate    a command without a recorded pass is neither accepted nor published
+#   registry      universe.py audit fails when an npx package is gone or comes from another repo
 #   publish-gate  publish-profile.sh sends nothing when the check, a source or the live read fails
 #   banner-safe   add-yuniverse-icon.sh never touches a README with unpaired markers
 #   baseline      a commit that lands after a report is still reported next time
@@ -13,13 +17,13 @@ REPO="$PWD"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 export PYTHONDONTWRITEBYTECODE=1
-unset YUNIVERSE_ROOT YUNIVERSE_STATE YUNIVERSE_GH YUNIVERSE_OWNER PROFILE_REPO PRECONQUER_PROFILE_REPO
+unset YUNIVERSE_NPM YUNIVERSE_PYPI YUNIVERSE_TRY_LIMIT YUNIVERSE_ROOT YUNIVERSE_STATE YUNIVERSE_GH YUNIVERSE_OWNER PROFILE_REPO PRECONQUER_PROFILE_REPO
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
 copy() { # fresh copy of the repo in $1
   rm -rf "$1"; mkdir -p "$1"
-  cp -R README.md README.ko.md llms.txt assets data profile scripts "$1/"
+  cp -R README.md README.ko.md llms.txt assets data docs profile scripts tests "$1/"
 }
 
 universe() { local root="$1"; shift; python3 -I "$root/scripts/universe.py" "$@"; }
@@ -31,6 +35,18 @@ path, old, new = sys.argv[1:]
 text = open(path, encoding="utf-8").read()
 assert old in text, f"not in {path}: {old}"
 open(path, "w", encoding="utf-8").write(text.replace(old, new, 1))
+PY
+}
+
+pass() { # root item: record the text of this item as run
+  python3 -I - "$@" <<'PY'
+import json, sys
+root, name = sys.argv[1:]
+data = json.load(open(root + "/data/universe.json", encoding="utf-8"))
+text = next(s["start"]["command"] for s in data["services"] if s["id"] == name)
+tried = json.load(open(root + "/data/tried.json", encoding="utf-8"))
+tried[name] = {"command": text, "commits": {name: "c0"}, "date": "2026-12-16"}
+json.dump(tried, open(root + "/data/tried.json", "w", encoding="utf-8"))
 PY
 }
 
@@ -118,7 +134,10 @@ PY
   after=$((before + 1))
   grep -qx "## The 4 Constellations & $after Services" "$t/README.md" || fail "README.md does not count $after services"
   grep -qx "## 4개 영역(성좌)과 ${after}개 서비스" "$t/README.ko.md" || fail "README.ko.md does not count $after services"
-  universe "$t" check 2>/dev/null || fail "check fails after build"
+  ! universe "$t" check > "$TMP/out" 2>&1 || fail "check passes although the new command was never run"
+  grep -qF 'universe.py try made-up-mcp' "$TMP/out" || fail "check does not name the command to run: $(cat "$TMP/out")"
+  pass "$t" made-up-mcp
+  universe "$t" check || fail "check fails after build"
   cp -R "$t" "$t-again"
   universe "$t-again" build 2>/dev/null
   diff -r "$t" "$t-again" > /dev/null || fail "a second build changed something"
@@ -134,16 +153,32 @@ PY
 }
 
 check_faults() {
-  local t="$TMP/fault" clean="$TMP/clean" caught=0 total=0 token
+  local t="$TMP/fault" clean="$TMP/clean" caught=0 total=0 token rlo phone prd
   copy "$clean"
   universe "$clean" check || fail "the unmodified copy does not pass"
   # Built here so that no token-like text is committed.
   token="ghp_$(printf 'a1B2%.0s' 1 2 3 4 5 6 7 8 9)"
+  rlo="$(printf '\342\200\256')"; phone="$(printf '010-%s-%s' 1234 5678)"
 
   inject() { # name page-the-message-must-name file old new
-    local out
     copy "$t"
     replace "$t/$3" "$4" "$5" || fail "could not inject: $1"
+    judge "$1" "$2"
+  }
+  inject_data() { # name text-the-message-must-hold old new: everywhere in the data, and the pages built from it
+    copy "$t"
+    python3 -I - "$t/data/universe.json" "$3" "$4" <<'PY' || fail "could not inject: $1"
+import sys
+path, old, new = sys.argv[1:]
+text = open(path, encoding="utf-8").read()
+assert old in text, old
+open(path, "w", encoding="utf-8").write(text.replace(old, new))
+PY
+    universe "$t" build > /dev/null 2>&1 || true  # it refuses some of them, as it should
+    judge "$1" "$2"
+  }
+  judge() {
+    local out
     total=$((total + 1))
     if out="$(universe "$t" check 2>&1)"; then echo "missed: $1"
     elif printf '%s\n' "$out" | grep -qF "$2"; then caught=$((caught + 1)); echo "caught: $1"
@@ -164,8 +199,37 @@ check_faults() {
   inject "wrong arXiv id in the profile" "not a paper" profile/README.md '2509.14860' '2509.14861'
   inject "workflow 3 removed from the Korean page" "workflows differ" README.ko.md "$(block README.ko.md '### 3\. .*?(?=\n---)')" ""
   inject "a GitHub token in the English page" "secret-like token" README.md '## Creator' "## Creator $token"
+
+  inject_data "a mistyped npx package" "fetches meta-agentic-mpc" 'npx meta-agentic-mcp' 'npx meta-agentic-mpc'
+  inject_data "cargo install from another owner" "gogoymhh/ontology-anything, which is not" '--git https://github.com/gogoymh/' '--git https://github.com/gogoymhh/'
+  inject_data "edge evidence one letter long" "evidence needs the sentence" '`--schema` also takes a schema exported from auto-ontology-mcp' 'a'
+  inject_data "a start command that pipes a download into sh" "one line without |" '"command": "npx meta-agentic-mcp init"' '"command": "curl -fsSL https://goyodrive.com/x | sh"'
+  inject "an image without alt" "README.md:10: an image without alt" README.md ' alt="GitHub"' ''
+  inject "a workflow diagram names an unknown service" "names meta-agent-mcp" README.md 'M["meta-agentic-mcp"]' 'M["meta-agent-mcp"]'
+  inject "a Korean diagram label differs" "services in the diagrams differ" README.ko.md 'C["drawing-mcp"]' 'C["composing-mcp"]'
+  inject "an unclosed details block" "<details> is never closed" profile/preconquer/README.md '</details>' ''
+  inject "an unclosed code fence" "code fence is never closed" README.md "../auto-ontology-mcp
+\`\`\`" "../auto-ontology-mcp"
+  inject "a bidi character inside a word" "U+202E" README.md 'one coherent loop' "one cohe${rlo}rent loop"
+  inject "a script tag" "<script> does not belong" README.md '## Creator' '<script>alert(1)</script>
+
+## Creator'
+  inject "a mobile phone number" "a phone number" README.ko.md '## 창작자 (Creator)' "## 창작자 (Creator) $phone"
+  inject "a GitHub token in a script" "scripts/build-banner.py:2: a secret-like token" scripts/build-banner.py '
+' "
+# $token
+"
+  prd="$(cd "$clean" && ls docs/prd/*.md | head -1)"
+  inject "a GitHub token in the PRD" "a secret-like token" "$prd" '## ' "$token
+## "
+  inject "a script inside the banner" "assets/yuniverse-banner.svg" assets/yuniverse-banner.svg '</svg>' '<script>alert(1)</script></svg>'
+  inject "a link that runs code" "a link that runs code" profile/README.md '](https://goyodrive.com)' '](javascript:alert(1))'
+  inject "a link without https on one page" "README.ko.md: links differ" README.md '(https://goyodrive.com)' '(http://goyodrive.com)'
+  inject "a look-alike domain on one page" "README.ko.md: links differ" README.ko.md '(https://goyodrive.com)' '(https://goyodrlve.com)'
+  inject "a broken heading anchor on one page" "README.ko.md: links differ" README.md '## Creator' '## Creator [more](#nowhere)'
+  inject "a private network address on one page" "README.ko.md: links differ" README.md '## Creator' '## Creator [more](http://192.168.0.10/)'
   echo "caught $caught/$total"
-  [ "$caught" -eq 12 ] && [ "$total" -eq 12 ]
+  [ "$caught" -eq 32 ] && [ "$total" -eq 32 ]
 }
 
 check_publish_gate() {
@@ -263,12 +327,10 @@ JSON
   echo "ok baseline (late commits are reported, --at and plain record, lost quotes named)"
 }
 
-check_audit() {
-  local t="$TMP/audit" f="$TMP/audit-gh" name
-  fake_gh "$f"; copy "$t"
-  # Every member README, built from what the data quotes. No link leaves this Mac: the proxy refuses them all.
+member_repos() { # root fake: every member README, built from what the data quotes
+  # No link leaves this Mac: the proxy refuses them all.
   export https_proxy=http://127.0.0.1:9 http_proxy=http://127.0.0.1:9
-  python3 -I - "$t" "$f" <<'PY'
+  python3 -I - "$1" "$2" <<'PY'
 import json, sys
 root, fake = sys.argv[1:]
 sys.dont_write_bytecode = True
@@ -281,6 +343,200 @@ for name in universe.repos(data)[0]:
     open(f"{fake}/readme/{name}", "w").write(f"{quotes}\n<!-- yuniverse:start -->\n{data['hub']} {raw}\n<!-- yuniverse:end -->\n")
     json.dump({"visibility": "public", "topics": ["yuniverse"], "homepage": ""}, open(f"{fake}/repos/{name}.json", "w"))
 PY
+}
+
+check_registry() {
+  local t="$TMP/registry" f="$TMP/registry-gh"
+  fake_gh "$f"; copy "$t"; member_repos "$t" "$f"
+  answer() { printf '%s\n%s\n' "$1" "${2:-}" > "$TMP/answer"; }  # status body
+  python3 -I - "$TMP" <<'PY' &
+import http.server, sys
+tmp = sys.argv[1]
+class Registry(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        with open(tmp + "/asked", "a") as f: f.write(self.path + "\n")
+        status, body = open(tmp + "/answer").read().split("\n")[:2]
+        self.send_response(int(status)); self.end_headers(); self.wfile.write(body.encode())
+    def log_message(self, *_): pass
+server = http.server.HTTPServer(("127.0.0.1", 0), Registry)
+with open(tmp + "/port.new", "w") as f: f.write(str(server.server_port))
+import os; os.rename(tmp + "/port.new", tmp + "/port")
+server.serve_forever()
+PY
+  server=$!; disown
+  trap 'kill "$server" 2>/dev/null; rm -rf "$TMP"' EXIT
+  for _ in $(seq 300); do [ -e "$TMP/port" ] && break; sleep 0.1; done
+  export YUNIVERSE_NPM="http://127.0.0.1:$(cat "$TMP/port")" no_proxy=127.0.0.1
+  audit() { universe "$t" audit > "$TMP/out" 2>&1; }
+  refused() { ! audit || fail "audit missed: $1"; grep -q "npx meta-agentic-mcp: $1" "$TMP/out" || fail "audit does not say '$1': $(cat "$TMP/out")"; }
+  answer 200 '{"repository":{"type":"git","url":"git+https://github.com/gogoymh/meta-agentic-mcp.git"}}'
+  audit || fail "the owner's package is refused: $(cat "$TMP/out")"
+  ! grep -q 'npx meta-agentic-mcp:' "$TMP/out" || fail "a healthy package is mentioned: $(cat "$TMP/out")"
+  [ "$(sort -u "$TMP/asked")" = /meta-agentic-mcp/latest ] || fail "more than the package name was sent: $(cat "$TMP/asked")"
+  answer 200 '{"repository":{"url":"git+https://github.com/someone/meta-agentic-mcp.git"}}'; refused 'the registry says it comes from'
+  answer 200 '{"repository":"https://evil.example/github.com/gogoymh/meta-agentic-mcp"}'; refused 'the registry says it comes from'
+  answer 200 '{}'; refused 'the registry says it comes from no repository'
+  answer 404; refused 'the registry has no such package'
+  answer 429; audit || fail "a rate limit must only warn: $(cat "$TMP/out")"
+  grep -q 'warning: npx meta-agentic-mcp: the registry answered HTTP 429' "$TMP/out" || fail "a rate limit is not mentioned: $(cat "$TMP/out")"
+  unset https_proxy http_proxy no_proxy YUNIVERSE_NPM
+  kill "$server"
+  echo "ok registry (foreign, look-alike and missing repository and 404 fail, 429 warns)"
+}
+
+check_tried_gate() {
+  local t="$TMP/tried" f="$TMP/tried-gh"
+  fake_gh "$f"; copy "$t"; echo old > "$f/live/gogoymh"; echo old > "$f/live/preconquer"
+  publish() { bash "$t/scripts/publish-profile.sh" all > "$TMP/out" 2>&1; }
+  refused() { # item what
+    universe "$t" build 2>/dev/null || fail "$2: build fails"
+    ! universe "$t" check > "$TMP/out" 2>&1 || fail "$2: check passes"
+    grep -q "data/tried.json: no pass for exactly .*universe.py try $1\$" "$TMP/out" || fail "$2: the command to run is not named: $(cat "$TMP/out")"
+    ! publish || fail "$2: publish exits 0"
+    [ ! -e "$f/puts.log" ] || fail "$2: something was published"
+  }
+  replace "$t/data/universe.json" '"command": "git clone https://github.com/gogoymh/git-ontology-agent && cd' '"command": "git clone --depth 1 https://github.com/gogoymh/git-ontology-agent && cd'
+  refused git-ontology-agent "a changed start command"
+  pass "$t" git-ontology-agent
+  universe "$t" check || fail "check fails although the new command passed"
+  publish || fail "a proved command is not published: $(cat "$TMP/out")"
+  copy "$t"; rm -f "$f/puts.log"
+  grep -qE '^  AMC -->.* DRW$' "$t/README.md" || fail "a proved recipe is not solid"
+  python3 -I -c 'import sys; p=sys.argv[1]; s=open(p).read(); open(p,"w").write(s.replace("drawing-mcp/src/server.js", "drawing-mcp/./src/server.js"))' "$t/data/universe.json"
+  refused drawing "a changed recipe"
+  grep -qE '^  AMC -\.->.* DRW$' "$t/README.md" || fail "a recipe without a pass is still drawn solid"
+  copy "$t"; rm "$t/data/tried.json"; refused goa "no record at all"
+  echo "ok tried-gate (changed command, changed recipe and a missing record are named and publish nothing)"
+}
+
+check_try() {
+  local t="$TMP/try" w="$TMP/seen" daemon
+  mkdir -p "$t/data" "$t/profile/preconquer" "$w" "$TMP/tools" "$TMP/user/.elan/toolchains/lean-x"; cp -R scripts "$t/"
+  # Stand-ins. Each notes in $w what it saw.
+  tool() { printf '#!/bin/sh\nw="%s"\n' "$w" > "$TMP/tools/$1"; cat >> "$TMP/tools/$1"; chmod +x "$TMP/tools/$1"; }
+  tool git <<'SH'
+case "$1 $2" in
+  *offline*) echo "fatal: unable to access: Could not resolve host: github.com" >&2; exit 128 ;;
+  ls-remote*) printf 'c0ffee\tHEAD\n' ;;
+esac
+SH
+  tool goodtool <<'SH'
+env > "$w/env"; pwd > "$w/pwd"; ls "$HOME/.elan/toolchains" > "$w/lean"
+mkdir -p "$HOME/.local/bin"; touch "$HOME/.local/bin/goodtool"
+# A daemon that leaves the process group, as the hub's does.
+python3 -c 'import os, sys, time
+if os.fork(): sys.exit()
+os.setsid(); open(sys.argv[1], "w").write(str(os.getpid())); time.sleep(600)' "$w/daemon" "$HOME/daemon" > /dev/null 2>&1
+SH
+  tool badtool <<'SH'
+echo "boom: no such feature"; exit 3
+SH
+  tool idletool < /dev/null
+  tool hangtool <<'SH'
+trap '' TERM
+echo $$ > "$w/hang"; pwd > "$w/hang-pwd"; sleep 600 & echo $! > "$w/hang-child"; wait
+SH
+  cat > "$TMP/tools/mcptool" <<'PY'
+#!/usr/bin/env python3
+import json, sys
+for line in sys.stdin:
+    m = json.loads(line)
+    if "id" not in m: continue
+    r = {"initialize": {"protocolVersion": "2025-06-18", "capabilities": {}, "serverInfo": {"name": "x", "version": "1"}},
+         "tools/list": {"tools": [{"name": "echo", "inputSchema": {}}] if sys.argv[1:] != ["none"] else []},
+         "tools/call": {"content": [{"type": "text", "text": json.dumps(m["params"])}], "isError": m["params"].get("name") != "echo"}}[m["method"]]
+    print(json.dumps({"jsonrpc": "2.0", "id": m["id"], "result": r}), flush=True)
+PY
+  chmod +x "$TMP/tools/mcptool"
+  python3 -I - "$t/data/universe.json" <<'PY'
+import json, sys
+def both(text): return {"en": text, "ko": text}
+services = []
+def add(name, command, **how):
+    services.append({"id": name, "constellation": "C", "url": "https://github.com/gogoymh/" + name, "visibility": "public", "node": f"N{len(services)}",
+                     "label": both("x"), "role": both("x"), "task": both("x"), "start": {"command": command, "try": how}})
+add("good-cli", "goodtool install", creates=["~/.local/bin/goodtool"])
+add("good-mcp", "claude mcp add x -- mcptool", mcp="mcptool")
+add("no-tools", "mcptool none", mcp="mcptool none")
+add("bad-cli", "badtool")
+add("no-file", "idletool", creates=["made.txt"])
+add("lost-tool", "no-such-tool", needs=["no-such-tool"])
+add("offline", "goodtool")
+add("slow-cli", "idletool slow", slow=True)
+add("hanging", "hangtool")
+recipes = [
+    {"id": "wired", "services": ["good-mcp"], "command": "idletool /path/to/x",
+     "try": {"after": ["good-mcp"], "run": ["idletool /path/to/x"], "mcp": "mcptool", "calls": [{"tool": "echo", "arguments": {"p": "/path/to/x"}, "expect": "/work/x"}]}},
+    {"id": "refused", "services": ["good-mcp"], "command": "idletool y",
+     "try": {"run": ["idletool y"], "mcp": "mcptool", "calls": [{"tool": "other"}]}},
+    {"id": "behind", "services": ["bad-cli"], "command": "idletool z", "try": {"after": ["bad-cli"]}}]
+json.dump({"hub": "https://github.com/gogoymh/yuniverse", "constellations": [{"id": "C", "name": "C"}], "services": services, "recipes": recipes, "edges": []},
+          open(sys.argv[1], "w"))
+PY
+  echo '{"bad-cli": {"command": "badtool", "commits": {}, "date": "2026-01-01"}, "slow-cli": {"command": "idletool slow", "commits": {}, "date": "2026-01-01"}}' > "$t/data/tried.json"
+  cp "$t/data/tried.json" "$t/before.json"
+  find "$TMP/user" > "$TMP/user.before"
+  attempt() { # arguments of try
+    HOME="$TMP/user" PATH="$TMP/tools:$PATH" GH_TOKEN=leaked ANTHROPIC_API_KEY=leaked SSH_AUTH_SOCK=/x https_proxy=http://127.0.0.1:9 \
+      python3 -I "$t/scripts/universe.py" try "$@" > "$TMP/out" 2>&1
+  }
+  says() { grep -qE "$1" "$TMP/out" || fail "try does not say '$1': $(cat "$TMP/out")"; }
+  gone() { # file with a pid, what it is
+    for _ in $(seq 50); do kill -0 "$(cat "$w/$1")" 2>/dev/null || return 0; sleep 0.1; done
+    fail "$2 is still running"
+  }
+
+  attempt --no-record good-cli || fail "a working command fails: $(cat "$TMP/out")"
+  cmp -s "$t/data/tried.json" "$t/before.json" || fail "--no-record changed the record"
+  ! attempt --quick good-cli good-mcp no-tools bad-cli no-file lost-tool offline slow-cli wired refused behind || fail "exits 0 although commands fail"
+  says 'try good-cli: ok'; says 'try good-mcp: ok \(1 tools'; says 'try wired: ok \(1 tools, 1 calls'
+  says 'try no-tools: FAIL .*lists no tool'; says 'try bad-cli: FAIL .*status 3'; says 'boom: no such feature'
+  says 'try no-file: FAIL .*made.txt is not there'; says 'try refused: FAIL'; says 'try behind: FAIL .*bad-cli'
+  says 'try lost-tool: skipped \(no-such-tool'; says 'try offline: skipped .*resolve host'; says 'try slow-cli: skipped'
+  says 'try: 3 ok, 5 failed, 3 skipped'
+  python3 -I - "$t/data/tried.json" "$TMP" <<'PY' || fail "wrong record: $(cat "$t/data/tried.json")"
+import json, sys
+text = open(sys.argv[1]).read()
+tried = json.loads(text)
+assert list(tried) == ["good-cli", "good-mcp", "slow-cli", "wired"], list(tried)
+assert tried["good-mcp"]["command"] == "claude mcp add x -- mcptool" and tried["good-mcp"]["commits"] == {"good-mcp": "c0ffee"}
+assert set(tried["good-cli"]) == {"command", "commits", "date"} and sys.argv[2] not in text and "yuniverse-try" not in text
+PY
+  attempt lost-tool offline || fail "items that are only skipped fail: $(cat "$TMP/out")"
+
+  # The child saw its own HOME and none of the user's variables.
+  ! grep -qE 'leaked|GH_TOKEN|ANTHROPIC|SSH_AUTH' "$w/env" || fail "a user variable reaches the command: $(cat "$w/env")"
+  grep -q '^https_proxy=' "$w/env" && grep -qE '^HOME=.*/yuniverse-try-[^/]+/home$' "$w/env" || fail "wrong environment: $(cat "$w/env")"
+  grep -qx lean-x "$w/lean" || fail "the user's toolchains are not offered"
+  [ ! -e "$(cat "$w/pwd")" ] && [ ! -e "$(dirname "$(cat "$w/pwd")")" ] || fail "the throwaway folder is still there"
+  gone daemon "the daemon that left its process group"
+
+  # A command that never ends is ended with its children, also when they ignore TERM.
+  ! YUNIVERSE_TRY_LIMIT=5 attempt hanging || fail "a hanging command passes"
+  says 'try hanging: FAIL .*not finished within 5 s'
+  gone hang "the hanging command"; gone hang-child "the child of the hanging command"
+  [ ! -e "$(dirname "$(cat "$w/hang-pwd")")" ] || fail "the folder of the hanging command is still there"
+  ! grep -q hanging "$t/data/tried.json" || fail "a hanging command is recorded"
+
+  # Stopped from outside, it cleans up as well.
+  rm "$w/hang"
+  HOME="$TMP/user" PATH="$TMP/tools:$PATH" python3 -I "$t/scripts/universe.py" try hanging > /dev/null 2>&1 &
+  daemon=$!
+  for _ in $(seq 300); do [ -s "$w/hang" ] && [ -s "$w/hang-pwd" ] && break; sleep 0.1; done
+  kill "$daemon"; wait "$daemon" || true
+  gone hang "the command of a stopped try"; [ ! -e "$(dirname "$(cat "$w/hang-pwd")")" ] || fail "a stopped try leaves its folder"
+
+  find "$TMP/user" > "$TMP/user.after"
+  cmp -s "$TMP/user.before" "$TMP/user.after" || fail "the user's HOME changed: $(diff "$TMP/user.before" "$TMP/user.after")"
+  set +e; attempt nothing-like-it; local code=$?; set -e
+  [ "$code" -eq 2 ] || fail "an unknown name must exit 2, got $code"
+  echo "ok try (passes, failures, hangs and skips told apart; no user variable, file or process touched)"
+}
+
+check_audit() {
+  local t="$TMP/audit" f="$TMP/audit-gh" name
+  fake_gh "$f"; copy "$t"
+  member_repos "$t" "$f"
   audit() { universe "$t" audit > "$TMP/out" 2>&1; }
   audit || fail "unreachable links must only warn: $(cat "$TMP/out")"
   grep -q 'warning: https://' "$TMP/out" || fail "unreachable links are not mentioned"
@@ -293,6 +549,8 @@ PY
   replace "$f/readme/meta-agentic-mcp" 'meta-agentic-mcp init' 'x'; broken 'no longer contains the start command'; again
   replace "$f/readme/ontology-anything" 'every key' 'x'; broken 'no longer contains the evidence'; again
   replace "$f/readme/d-means" 'yuniverse:end' 'x'; broken 'no Yuniverse banner block'; again
+  echo 'cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything' >> "$f/readme/ontology-anything"
+  audit && grep -q 'warning: .*remove `readme` from its start' "$TMP/out" || fail "a README that caught up is not mentioned: $(cat "$TMP/out")"; again
   repo drawing-mcp d1 private; broken 'is private on GitHub'; again
   repo drawing-mcp d1 public '[]'; broken 'no `yuniverse` topic'; again
   rm "$f/repos/maric.json"; broken 'HTTP 404'; again
@@ -304,8 +562,8 @@ PY
 }
 
 case "${1:-all}" in
-  add) check_add ;; faults) check_faults ;; publish-gate) check_publish_gate ;;
+  add) check_add ;; faults) check_faults ;; try) check_try ;; tried-gate) check_tried_gate ;; registry) check_registry ;; publish-gate) check_publish_gate ;;
   banner-safe) check_banner_safe ;; baseline) check_baseline ;; audit) check_audit ;;
-  all) check_add; check_faults; check_publish_gate; check_banner_safe; check_baseline; check_audit ;;
+  all) check_add; check_faults; check_try; check_tried_gate; check_registry; check_publish_gate; check_banner_safe; check_baseline; check_audit ;;
   *) echo "unknown check: $1" >&2; exit 2 ;;
 esac
