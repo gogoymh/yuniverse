@@ -16,7 +16,10 @@ I call the whole set **[Yuniverse](https://github.com/gogoymh/yuniverse)**.
 
 ### The Yuniverse
 
+<!-- universe:map:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
+
 ```mermaid
+%%{init: {"look": "classic"}}%%
 flowchart LR
   subgraph HUB["Command & Hub"]
     PRE["preconquer<br/>(Workspace Hub · 🔒 Private)"]
@@ -43,23 +46,25 @@ flowchart LR
     FPS["fewshot-ai-photo-sorter<br/>(Few-Shot Photo Sorter · Public)"]
   end
 
-  SCM -->|"Insights & citations"| AOM
-  SNM -->|"Language patterns"| OAN
+  SCM -.->|"Insights & citations"| AOM
+  SNM -.->|"Language patterns"| OAN
   OAN -->|"property_graph"| MOL
   MOL -->|"Checked mappings"| AOM
   OAN -->|"Records & passages"| AOM
-  AOM -.->|"Schemas & known keys"| OAN
-
-  PRE <-->|"Single MCP entrypoint"| AMC
-  AMC <-->|"MCP context & memory"| AOM
-  PRE <-->|"Mid-task branching"| GOA
-  AOM -->|"Decision ontology"| GOA
-
-  FPS -->|"Sorted visual datasets"| OAN
-  AOM -->|"Structured concepts"| DRW
-  AMC -->|"Visual generation"| DRW
-  AMC -->|"Music & audio synthesis"| CMP
+  AOM -->|"Schemas & known keys"| OAN
+  PRE <-.->|"Single MCP entrypoint"| AMC
+  AMC <-.->|"MCP context & memory"| AOM
+  PRE <-.->|"Mid-task branching"| GOA
+  AOM -.->|"Decision ontology"| GOA
+  FPS -.->|"Sorted visual datasets"| OAN
+  AOM -.->|"Structured concepts"| DRW
+  AMC -.->|"Visual generation"| DRW
+  AMC -.->|"Music & audio synthesis"| CMP
 ```
+
+Solid links are documented in the projects' own READMEs. Dotted links are combinations you set up yourself.
+
+<!-- universe:map:end -->
 
 ### Preconquer
 
@@ -71,13 +76,19 @@ flowchart LR
 
 Three of these projects form the **[Ontology Trilogy](https://github.com/gogoymh/yuniverse#the-ontology-trilogy)**. Together they take a group's raw data to knowledge an AI assistant can query and cite. Each works on its own, and each reads what the others write, so they run as one loop.
 
+<!-- universe:trilogy:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
+
 | | Project | Role |
 | :-: | --- | --- |
 | I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | **Extract.** Turns any file into an ontology, with the source of every fact, and takes its schema straight from an OWL ontology, SQL DDL, JSON Schema or GraphQL SDL |
 | II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | **Verify.** Checks mappings between ontologies from OWL/RDF, SQL DDL, JSON Schema or GraphQL SDL and reviews schemas against held facts, with Lean 4 as a judge |
 | III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | **Serve.** Keeps ontologies and facts in a store an AI assistant queries over MCP, rolls back a batch of writes that breaks a saved check query, and gives each user only the tools their role allows |
 
+<!-- universe:trilogy:end -->
+
 ### Open projects
+
+<!-- universe:projects:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
 | Project | What it does |
 | --- | --- |
@@ -91,16 +102,26 @@ Three of these projects form the **[Ontology Trilogy](https://github.com/gogoymh
 | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | Sort a few photos by hand, and the AI on your iPhone sorts the rest |
 | [**D-means**](https://github.com/gogoymh/d-means) | Clusters texts by topic or intent; a decision model settles the points that sit between groups |
 
+<!-- universe:projects:end -->
+
 ### Research code
+
+<!-- universe:papers:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
 | Paper | Code |
 | --- | --- |
 | [MARIC: Multi-Agent Reasoning for Image Classification](https://arxiv.org/abs/2509.14860) | [**maric**](https://github.com/gogoymh/maric) |
 | [DM-Call: Decision-Model-Guided Function Calling with Cumulative Verification Feedback](https://arxiv.org/abs/2611.10977) | [**decision-model-guided-function-calling**](https://github.com/gogoymh/decision-model-guided-function-calling) |
 
+<!-- universe:papers:end -->
+
 ### Also in the universe
+
+<!-- universe:private:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
 | Service | What it does | Status |
 | --- | --- | --- |
 | **scholar-monster** | Reads papers and pulls research together | 🔒 Private |
 | **sentence-monster** | Builds fluency one sentence at a time | 🔒 Private |
+
+<!-- universe:private:end -->

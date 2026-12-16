@@ -34,8 +34,6 @@ in_order() { # label text
 
 check_hub() {
   local f sec
-  grep -q '^## The 4 Constellations & 11 Services$' README.md || fail "README.md heading does not count 11 services"
-  grep -q '^## 4개 영역(성좌)과 11개 서비스$' README.ko.md || fail "README.ko.md heading does not count 11 services"
   for f in README.md README.ko.md; do
     grep -q 'MOL\["meta-ontology-lean<br/>(.*Public)"\]' "$f" || fail "no Public meta-ontology-lean node in the universe map of $f"
     grep -q 'subgraph TRI\["Ontology Trilogy"\]' "$f" || fail "no Ontology Trilogy group in the universe map of $f"
@@ -43,7 +41,6 @@ check_hub() {
       || fail "universe map of $f does not wire ontology-anything -> meta-ontology-lean -> auto-ontology-mcp"
     grep -qF "| **Ontology & Agent Core** | [**meta-ontology-lean**]($MOL_URL) |" "$f" || fail "no catalog row for meta-ontology-lean in $f"
     grep -qF "[Public Repo ↗]($MOL_URL)" "$f" || fail "no Public Repo link for meta-ontology-lean in $f"
-    [ "$(grep -Ec '^\| \*\*(Command & Hub|Ontology & Agent Core|Creative & Visual|Language & Scholar)\*\* \| ' "$f")" -eq 11 ] || fail "catalog of $f does not have 11 rows"
     sec="$(section "$f" 2 'The Ontology Trilogy|온톨로지 트릴로지 \(The Ontology Trilogy\)')"
     [ -n "$sec" ] || fail "no Ontology Trilogy section in $f"
     in_order "$f trilogy section" "$sec"

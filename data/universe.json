@@ -1,0 +1,576 @@
+{
+  "owner": "gogoymh",
+  "hub": "https://github.com/gogoymh/yuniverse",
+  "summary": "A connected ecosystem of personal AI agents, MCP servers, ontology engines, creative studios, and scholarly learning tools by Minhyeong Yu.",
+  "homepage": "https://goyodrive.com/",
+  "creator": {
+    "GitHub": "https://github.com/gogoymh",
+    "Google Scholar": "https://scholar.google.com/citations?user=JtqCb5kAAAAJ&hl=en",
+    "LinkedIn": "https://www.linkedin.com/in/gogoymh/",
+    "GoyoDrive": "https://goyodrive.com"
+  },
+  "constellations": [
+    {
+      "id": "HUB",
+      "name": "Command & Hub",
+      "catalog_order": 1
+    },
+    {
+      "id": "ONT",
+      "name": "Ontology & Agent Core",
+      "catalog_order": 2
+    },
+    {
+      "id": "SCH",
+      "name": "Language & Scholar",
+      "catalog_order": 4
+    },
+    {
+      "id": "CRE",
+      "name": "Creative & Visual",
+      "catalog_order": 3
+    }
+  ],
+  "services": [
+    {
+      "id": "preconquer",
+      "constellation": "HUB",
+      "url": "https://goyodrive.com/product/preconquer/",
+      "visibility": "private",
+      "node": "PRE",
+      "label": {
+        "en": "Workspace Hub",
+        "ko": "워크스페이스 허브"
+      },
+      "role": {
+        "en": "The end-to-end workplace for AI agents ([GitHub profile](https://github.com/preconquer))",
+        "ko": "AI 에이전트를 위한 엔드투엔드 워크플레이스 ([GitHub 프로필](https://github.com/preconquer))"
+      },
+      "task": {
+        "en": "Run a team of AI agents in one workplace",
+        "ko": "여러 AI 에이전트에게 한곳에서 일 맡기기"
+      },
+      "start": {
+        "link": "https://goyodrive.com/product/preconquer/",
+        "label": {
+          "en": "Product page",
+          "ko": "제품 페이지"
+        }
+      },
+      "workflows": [
+        2
+      ]
+    },
+    {
+      "id": "meta-agentic-mcp",
+      "constellation": "HUB",
+      "url": "https://github.com/gogoymh/meta-agentic-mcp",
+      "visibility": "public",
+      "formerly": [
+        "agentic-mcp"
+      ],
+      "node": "AMC",
+      "label": {
+        "en": "Universal MCP Hub",
+        "ko": "통합 MCP 허브"
+      },
+      "role": {
+        "en": "Universal single-entrypoint MCP hub and router with 4 meta-tools, zero-restart hot-swap, and defense-in-depth security; its router runs on a hosted API, a local model such as Ollama, or a signed-in CLI",
+        "ko": "4개 메타 툴, 무재시작 핫스왑, 심층 방어 보안을 제공하는 단일 진입점 통합 MCP 허브·라우터. 라우터는 호스팅 API, Ollama 같은 로컬 모델, 로그인된 CLI 중 무엇으로든 돌아감"
+      },
+      "profile": "One shared MCP hub for every AI client — routes requests through 4 meta-tools with zero-restart hot-swap and isolated secrets, on a hosted API, a local model or a signed-in CLI",
+      "preconquer": "Universal single-entrypoint MCP hub and router with 4 meta-tools, zero-restart hot-swap, and isolated secrets",
+      "preconquer_order": 1,
+      "task": {
+        "en": "Share one MCP hub across all your AI clients",
+        "ko": "모든 AI 클라이언트의 MCP 서버를 허브 하나로 모으기"
+      },
+      "start": {
+        "command": "npx meta-agentic-mcp init"
+      },
+      "workflows": [
+        2
+      ]
+    },
+    {
+      "id": "ontology-anything",
+      "constellation": "ONT",
+      "url": "https://github.com/gogoymh/ontology-anything",
+      "visibility": "public",
+      "node": "OAN",
+      "label": {
+        "en": "I · Extract",
+        "ko": "I · 추출"
+      },
+      "role": {
+        "en": "Turns any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with provenance for every fact; one stateless Rust CLI and HTTP/gRPC engine, where one flag swaps the extraction algorithm or output format and another merges a whole folder into one ontology",
+        "ko": "텍스트·PDF·Office·HWP·이미지·오디오·비디오 등 어떤 데이터든 사실마다 출처(provenance)가 붙은 검증된 스키마 기반 온톨로지로 바꾸는 무상태 Rust CLI·HTTP/gRPC 엔진. 플래그 하나로 추출 알고리즘과 출력 형식을 바꾸고, 폴더 전체를 온톨로지 하나로 합칠 수 있음"
+      },
+      "trilogy": {
+        "chapter": "I",
+        "step": {
+          "en": "Extract",
+          "ko": "추출"
+        },
+        "does": {
+          "en": "Turns any file (text, PDF, Office, HWP, images, audio, video) into an ontology, with the source of every fact, and takes its schema straight from an OWL ontology, SQL DDL, JSON Schema or GraphQL SDL",
+          "ko": "텍스트·PDF·Office·HWP·이미지·오디오·비디오 등 어떤 파일이든 사실마다 출처가 붙은 온톨로지로 바꾸고, 스키마는 OWL 온톨로지·SQL DDL·JSON Schema·GraphQL SDL에서 바로 읽음"
+        },
+        "passes": {
+          "en": "`property_graph` to II, records to III",
+          "ko": "II에 `property_graph`, III에 레코드"
+        },
+        "profile": "**Extract.** Turns any file into an ontology, with the source of every fact, and takes its schema straight from an OWL ontology, SQL DDL, JSON Schema or GraphQL SDL"
+      },
+      "profile": "Turns any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with the source of every fact. One stateless Rust CLI and HTTP/gRPC engine, where one flag swaps the extraction algorithm or output format and another merges a whole folder into one ontology",
+      "preconquer": "Stateless Rust CLI & service turning text, documents, images, audio, and video into schema-grounded ontologies",
+      "preconquer_order": 3,
+      "task": {
+        "en": "Turn files into an ontology",
+        "ko": "파일을 온톨로지로 바꾸기"
+      },
+      "start": {
+        "command": "cargo install --git https://github.com/gogoymh/ontology-anything"
+      },
+      "workflows": [
+        1
+      ]
+    },
+    {
+      "id": "meta-ontology-lean",
+      "constellation": "ONT",
+      "url": "https://github.com/gogoymh/meta-ontology-lean",
+      "visibility": "public",
+      "node": "MOL",
+      "label": {
+        "en": "II · Verify with Lean 4",
+        "ko": "II · Lean 4 검증"
+      },
+      "role": {
+        "en": "Connects ontologies written by different groups, from OWL/RDF, SQL DDL, JSON Schema or GraphQL SDL, lets Lean 4 judge which mappings hold, and reviews schemas against held facts; only what logic and data cannot settle is left for a person",
+        "ko": "여러 그룹이 OWL/RDF·SQL DDL·JSON Schema·GraphQL SDL로 따로 만든 온톨로지를 서로 잇고, 어떤 매핑이 성립하는지 Lean 4가 판정하며 보류된 사실로 스키마 오류도 검토. 논리와 데이터로 가릴 수 없는 것만 사람에게 남김"
+      },
+      "trilogy": {
+        "chapter": "II",
+        "step": {
+          "en": "Verify",
+          "ko": "검증"
+        },
+        "does": {
+          "en": "Reads ontologies and schemas from OWL/RDF, SQL DDL, JSON Schema and GraphQL SDL, checks the mappings between them and reviews schemas against held facts, with Lean 4 as a judge: every proved mapping is a theorem the Lean kernel checks, with a certificate that shows any tampering",
+          "ko": "OWL/RDF·SQL DDL·JSON Schema·GraphQL SDL로 된 온톨로지와 스키마를 읽어 그 사이의 매핑을 Lean 4로 판정하고 보류된 사실로 스키마를 검토. 증명된 매핑은 모두 Lean 커널이 검사한 정리이며, 위변조를 드러내는 인증서가 함께 붙음"
+        },
+        "passes": {
+          "en": "checked mappings to III, revised schemas to I",
+          "ko": "III에 검증된 매핑, I에 수정된 스키마"
+        },
+        "profile": "**Verify.** Checks mappings between ontologies from OWL/RDF, SQL DDL, JSON Schema or GraphQL SDL and reviews schemas against held facts, with Lean 4 as a judge"
+      },
+      "profile": "Connects ontologies written by different groups, from OWL/RDF, SQL DDL, JSON Schema or GraphQL SDL, lets Lean 4 say which connections hold, and reviews schemas against held facts; only what logic and data cannot settle is left for a person",
+      "task": {
+        "en": "Check mappings between ontologies",
+        "ko": "서로 다른 온톨로지 사이의 매핑 검증하기"
+      },
+      "start": {
+        "command": "lake exe meta-ontology check demo",
+        "note": {
+          "en": "inside a clone of the repo",
+          "ko": "클론한 레포 안에서 실행"
+        }
+      },
+      "workflows": [
+        1
+      ]
+    },
+    {
+      "id": "auto-ontology-mcp",
+      "constellation": "ONT",
+      "url": "https://github.com/gogoymh/auto-ontology-mcp",
+      "visibility": "public",
+      "node": "AOM",
+      "label": {
+        "en": "III · Serve over MCP",
+        "ko": "III · MCP 제공"
+      },
+      "role": {
+        "en": "Semantic layer and personal knowledge base exposed as an MCP server for Claude, ChatGPT and other MCP clients, with no LLM API key needed; after a change it re-runs only the saved queries and reports that depend on it",
+        "ko": "시맨틱 레이어와 개인 지식 베이스를 Claude, ChatGPT 등 MCP 클라이언트에 MCP 서버로 제공하는 지식 코어. LLM API 키가 필요 없고, 무언가 바뀌면 거기에 기대는 저장된 쿼리와 리포트만 다시 돌림"
+      },
+      "trilogy": {
+        "chapter": "III",
+        "step": {
+          "en": "Serve",
+          "ko": "제공"
+        },
+        "does": {
+          "en": "Keeps ontologies and facts in a store an AI assistant queries over MCP with checked SQL and search, rolls back a batch of writes that breaks a saved check query, and gives each user only the tools their role allows",
+          "ko": "온톨로지와 사실을 저장해 두고, AI 어시스턴트가 MCP로 검증된 SQL과 검색을 써서 조회하게 함. 저장해 둔 검사 쿼리를 깨뜨린 쓰기 묶음은 되돌리고, 사용자마다 역할이 허용한 도구만 쓰게 함"
+        },
+        "passes": {
+          "en": "schemas and known keys back to I",
+          "ko": "I에 스키마와 기존 키"
+        },
+        "profile": "**Serve.** Keeps ontologies and facts in a store an AI assistant queries over MCP, rolls back a batch of writes that breaks a saved check query, and gives each user only the tools their role allows"
+      },
+      "profile": "A semantic layer and personal knowledge base, served over MCP to Claude, ChatGPT and other clients, that re-runs only the saved queries and reports a change touches",
+      "preconquer": "Semantic layer and personal knowledge base served over MCP",
+      "preconquer_order": 2,
+      "task": {
+        "en": "Let an AI assistant query and cite your knowledge",
+        "ko": "내 지식을 AI 어시스턴트가 조회하고 인용하게 하기"
+      },
+      "start": {
+        "command": "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+        "note": {
+          "en": "for Claude Code; other clients are in its README",
+          "ko": "Claude Code 기준, 다른 클라이언트는 README 참고"
+        }
+      },
+      "workflows": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "git-ontology-agent",
+      "constellation": "ONT",
+      "url": "https://github.com/gogoymh/git-ontology-agent",
+      "visibility": "public",
+      "node": "GOA",
+      "label": {
+        "en": "Branch & Merge Agent",
+        "ko": "브랜치·병합 에이전트"
+      },
+      "role": {
+        "en": "Mid-task conversational agent where requests become Git branches and an ontology decides what to redo and how to merge",
+        "ko": "작업 중 대화를 Git 브랜치로 분리하고 온톨로지 기반으로 재작업·병합을 결정하는 에이전트"
+      },
+      "profile": "Talk to your agent mid-task: every request becomes a Git branch, and an ontology decides what to redo and how to merge",
+      "preconquer": "Mid-task conversational agent guided by an ontology to steer branches and revisions",
+      "preconquer_order": 4,
+      "task": {
+        "en": "Change or add requests while an agent works",
+        "ko": "에이전트가 일하는 도중에 요청을 바꾸거나 더하기"
+      },
+      "start": {
+        "command": "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install"
+      },
+      "workflows": [
+        2
+      ]
+    },
+    {
+      "id": "scholar-monster",
+      "constellation": "SCH",
+      "visibility": "private",
+      "node": "SCM",
+      "label": {
+        "en": "Research & Papers",
+        "ko": "논문·학술 리서치"
+      },
+      "role": {
+        "en": "Academic paper reading, research synthesis, and scholarly learning service",
+        "ko": "논문 읽기, 학술 리서치 정리 및 학습을 돕는 서비스"
+      },
+      "profile": "Reads papers and pulls research together",
+      "catalog_order": 2,
+      "workflows": [
+        1
+      ]
+    },
+    {
+      "id": "sentence-monster",
+      "constellation": "SCH",
+      "visibility": "private",
+      "node": "SNM",
+      "label": {
+        "en": "Language & Sentences",
+        "ko": "문장·언어 학습"
+      },
+      "role": {
+        "en": "Sentence and language learning service for building expressive fluency",
+        "ko": "문장 표현과 언어 학습을 돕는 서비스"
+      },
+      "profile": "Builds fluency one sentence at a time",
+      "catalog_order": 1,
+      "workflows": [
+        1
+      ]
+    },
+    {
+      "id": "drawing-mcp",
+      "constellation": "CRE",
+      "url": "https://github.com/gogoymh/drawing-mcp",
+      "visibility": "public",
+      "node": "DRW",
+      "label": {
+        "en": "MCP Paint Studio",
+        "ko": "MCP 페인트 스튜디오"
+      },
+      "role": {
+        "en": "MCP paint studio for AI agents with layers, brushes, symmetry, SVG export, and animation",
+        "ko": "레이어, 브러시, 대칭, SVG 내보내기, 애니메이션을 지원하는 AI 에이전트용 MCP 페인트 스튜디오"
+      },
+      "profile": "A canvas and brushes for agents over MCP, with layers, pressure, symmetry, SVG export and animation",
+      "preconquer": "MCP paint studio for AI agents with layers, brushes, symmetry, SVG export, and animation",
+      "preconquer_order": 5,
+      "task": {
+        "en": "Give an agent a canvas and brushes",
+        "ko": "에이전트에게 캔버스와 브러시 주기"
+      },
+      "start": {
+        "command": "git clone https://github.com/gogoymh/drawing-mcp.git",
+        "note": {
+          "en": "then follow Quick start in its README",
+          "ko": "이어서 README의 Quick start를 따라 진행"
+        }
+      },
+      "workflows": [
+        3
+      ]
+    },
+    {
+      "id": "composing-mcp",
+      "constellation": "CRE",
+      "url": "https://github.com/gogoymh/composing-mcp",
+      "visibility": "public",
+      "node": "CMP",
+      "label": {
+        "en": "MCP Composing Studio",
+        "ko": "MCP 작곡 스튜디오"
+      },
+      "role": {
+        "en": "Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis ([listen to samples](https://gogoymh.github.io/composing-mcp/))",
+        "ko": "멀티트랙 작곡, 신시시스, DSP 믹싱, 하이브리드 청음 오디오 분석을 지원하는 자체 완결형 MCP 서버 ([샘플 듣기](https://gogoymh.github.io/composing-mcp/))"
+      },
+      "profile": "Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis ([listen to samples](https://gogoymh.github.io/composing-mcp/))",
+      "preconquer": "Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis",
+      "preconquer_order": 6,
+      "task": {
+        "en": "Have an agent compose and mix music",
+        "ko": "에이전트에게 작곡과 믹싱 맡기기"
+      },
+      "start": {
+        "command": "git clone https://github.com/gogoymh/composing-mcp.git",
+        "note": {
+          "en": "then follow Quick start in its README",
+          "ko": "이어서 README의 Quick start를 따라 진행"
+        }
+      },
+      "workflows": [
+        3
+      ]
+    },
+    {
+      "id": "fewshot-ai-photo-sorter",
+      "constellation": "CRE",
+      "url": "https://github.com/gogoymh/fewshot-ai-photo-sorter",
+      "visibility": "public",
+      "homepage": "https://goyo-drive.github.io/fewshot/",
+      "node": "FPS",
+      "label": {
+        "en": "Few-Shot Photo Sorter",
+        "ko": "퓨샷 사진 분류"
+      },
+      "role": {
+        "en": "Few-shot AI image and photo classification tool for organizing visual collections",
+        "ko": "퓨샷(Few-shot) AI 기반으로 사진과 시각 자료를 자동 분류하는 도구"
+      },
+      "profile": "Sort a few photos by hand, and the AI on your iPhone sorts the rest",
+      "task": {
+        "en": "Sort iPhone photos from a few examples",
+        "ko": "iPhone 사진을 몇 장만 직접 분류하고 나머지는 AI에 맡기기"
+      },
+      "start": {
+        "link": "https://apps.apple.com/app/fewshot-ai-photo-sorter/id6824167683",
+        "label": {
+          "en": "App Store",
+          "ko": "App Store"
+        }
+      },
+      "workflows": [
+        3
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "scholar-monster",
+      "to": "auto-ontology-mcp",
+      "arrow": "->",
+      "label": {
+        "en": "Insights & citations",
+        "ko": "학술 인사이트·인용"
+      },
+      "evidence": null
+    },
+    {
+      "from": "sentence-monster",
+      "to": "ontology-anything",
+      "arrow": "->",
+      "label": {
+        "en": "Language patterns",
+        "ko": "언어 표현·패턴"
+      },
+      "evidence": null
+    },
+    {
+      "from": "ontology-anything",
+      "to": "meta-ontology-lean",
+      "arrow": "->",
+      "label": {
+        "en": "property_graph",
+        "ko": "property_graph"
+      },
+      "evidence": {
+        "repo": "ontology-anything",
+        "text": "[**Meta Ontology Lean**](https://github.com/gogoymh/meta-ontology-lean) reads the `property_graph` output of several groups"
+      }
+    },
+    {
+      "from": "meta-ontology-lean",
+      "to": "auto-ontology-mcp",
+      "arrow": "->",
+      "label": {
+        "en": "Checked mappings",
+        "ko": "검증된 매핑"
+      },
+      "evidence": {
+        "repo": "auto-ontology-mcp",
+        "text": "**Connect groups with [Meta Ontology Lean](https://github.com/gogoymh/meta-ontology-lean).** It checks the mappings between several groups' ontologies in Lean and exports the checked ones as this server's tool arguments"
+      }
+    },
+    {
+      "from": "ontology-anything",
+      "to": "auto-ontology-mcp",
+      "arrow": "->",
+      "label": {
+        "en": "Records & passages",
+        "ko": "레코드·원문 구절"
+      },
+      "trilogy_label": {
+        "en": "Records, concepts & passages",
+        "ko": "레코드·개념·원문 구절"
+      },
+      "evidence": {
+        "repo": "ontology-anything",
+        "text": "every key in the response is already the argument of an auto-ontology-mcp tool"
+      }
+    },
+    {
+      "from": "auto-ontology-mcp",
+      "to": "ontology-anything",
+      "arrow": "->",
+      "label": {
+        "en": "Schemas & known keys",
+        "ko": "스키마·기존 키"
+      },
+      "evidence": {
+        "repo": "ontology-anything",
+        "text": "`--schema` also takes a schema exported from auto-ontology-mcp"
+      }
+    },
+    {
+      "from": "preconquer",
+      "to": "meta-agentic-mcp",
+      "arrow": "<->",
+      "label": {
+        "en": "Single MCP entrypoint",
+        "ko": "단일 MCP 진입점"
+      },
+      "evidence": null
+    },
+    {
+      "from": "meta-agentic-mcp",
+      "to": "auto-ontology-mcp",
+      "arrow": "<->",
+      "label": {
+        "en": "MCP context & memory",
+        "ko": "MCP 컨텍스트·메모리"
+      },
+      "evidence": null
+    },
+    {
+      "from": "preconquer",
+      "to": "git-ontology-agent",
+      "arrow": "<->",
+      "label": {
+        "en": "Mid-task branching",
+        "ko": "작업 중 브랜치 제어"
+      },
+      "evidence": null
+    },
+    {
+      "from": "auto-ontology-mcp",
+      "to": "git-ontology-agent",
+      "arrow": "->",
+      "label": {
+        "en": "Decision ontology",
+        "ko": "의사결정 온톨로지"
+      },
+      "evidence": null
+    },
+    {
+      "from": "fewshot-ai-photo-sorter",
+      "to": "ontology-anything",
+      "arrow": "->",
+      "label": {
+        "en": "Sorted visual datasets",
+        "ko": "분류된 시각 데이터"
+      },
+      "evidence": null
+    },
+    {
+      "from": "auto-ontology-mcp",
+      "to": "drawing-mcp",
+      "arrow": "->",
+      "label": {
+        "en": "Structured concepts",
+        "ko": "구조화된 개념"
+      },
+      "evidence": null
+    },
+    {
+      "from": "meta-agentic-mcp",
+      "to": "drawing-mcp",
+      "arrow": "->",
+      "label": {
+        "en": "Visual generation",
+        "ko": "시각 산출물 생성"
+      },
+      "evidence": null
+    },
+    {
+      "from": "meta-agentic-mcp",
+      "to": "composing-mcp",
+      "arrow": "->",
+      "label": {
+        "en": "Music & audio synthesis",
+        "ko": "음악·오디오 합성"
+      },
+      "evidence": null
+    }
+  ],
+  "projects": [
+    {
+      "id": "d-means",
+      "name": "D-means",
+      "url": "https://github.com/gogoymh/d-means",
+      "profile": "Clusters texts by topic or intent; a decision model settles the points that sit between groups"
+    }
+  ],
+  "papers": [
+    {
+      "title": "MARIC: Multi-Agent Reasoning for Image Classification",
+      "arxiv": "https://arxiv.org/abs/2509.14860",
+      "id": "maric",
+      "url": "https://github.com/gogoymh/maric"
+    },
+    {
+      "title": "DM-Call: Decision-Model-Guided Function Calling with Cumulative Verification Feedback",
+      "arxiv": "https://arxiv.org/abs/2611.10977",
+      "id": "decision-model-guided-function-calling",
+      "url": "https://github.com/gogoymh/decision-model-guided-function-calling"
+    }
+  ]
+}

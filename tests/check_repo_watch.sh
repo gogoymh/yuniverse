@@ -14,14 +14,12 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 check_unit() {
   local t; t="$(mktemp -d)"
   trap 'rm -rf "$t"' RETURN
-  mkdir -p "$t/root/profile" "$t/fake"
-  cat > "$t/root/README.md" <<'MD'
-| **Hub** | [**alpha**](https://github.com/gogoymh/alpha) | A | [Public Repo ↗](https://github.com/gogoymh/alpha) |
-| **Scholar** | **secret-monster** | S | 🔒 Private |
-[hub](https://github.com/gogoymh/yuniverse)
-MD
-  echo '| [**beta**](https://github.com/gogoymh/beta) | B |' > "$t/root/profile/README.md"
-  : > "$t/root/README.ko.md"
+  mkdir -p "$t/root/data" "$t/fake"
+  cat > "$t/root/data/universe.json" <<'JSON'
+{"services": [{"id": "alpha", "url": "https://github.com/gogoymh/alpha", "visibility": "public"},
+              {"id": "secret-monster", "visibility": "private"}],
+ "projects": [{"id": "beta", "url": "https://github.com/gogoymh/beta"}]}
+JSON
 
   # Fake gh: answers graphql from fake/graphql.json, compare from fake/compare.json,
   # commits?until from fake/until.json, and readme of <name> from fake/readme-<name>.
@@ -110,7 +108,7 @@ check_live() {
 check_workflow() {
   local home="${PRECONQUER_HOME:-$HOME/.preconquer}"
   python3 -I - "$home" "$WORKFLOW_NAME" <<'PY' || fail "workflow '$WORKFLOW_NAME' is not registered as expected"
-import glob, json, os, sys
+import glob, json, os, re, sys
 home, name = sys.argv[1], sys.argv[2]
 found = []
 for path in glob.glob(os.path.join(home, "workflows", "yuniverse-*", "*.json")):
@@ -132,8 +130,9 @@ assert "scripts/yuniverse-repos.py probe" in (first.get("unless") or ""), "agent
 prompt = first.get("prompt") or ""
 for word in ("README.md", "README.ko.md", "profile/README.md", "yuniverse-repos.py record", "mission_create"):
     assert word in prompt, f"prompt does not mention {word}"
-assert any("publish-profile.sh gogoymh" in (s.get("command") or "") for s in steps if s.get("kind") == "shell"), \
-    "no step publishes the gogoymh profile"
+# "all", or no target at all, publishes the gogoymh profile too.
+assert any(re.search(r"publish-profile\.sh(?= +(?:all|gogoymh)\b| *(?:$|[;&|\n]))", s.get("command") or "")
+           for s in steps if s.get("kind") == "shell"), "no step publishes the gogoymh profile"
 print(f"ok workflow ({os.path.basename(path)}: daily {routine.get('hour')}:{routine.get('minute', 0):02d}, {len(steps)} steps)")
 PY
 }

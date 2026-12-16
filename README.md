@@ -27,7 +27,10 @@ Rather than treating each project as an isolated utility, Yuniverse connects the
 
 ## Universe Map
 
+<!-- universe:map:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
+
 ```mermaid
+%%{init: {"look": "classic"}}%%
 flowchart LR
   subgraph HUB["Command & Hub"]
     PRE["preconquer<br/>(Workspace Hub · 🔒 Private)"]
@@ -54,23 +57,25 @@ flowchart LR
     FPS["fewshot-ai-photo-sorter<br/>(Few-Shot Photo Sorter · Public)"]
   end
 
-  SCM -->|"Insights & citations"| AOM
-  SNM -->|"Language patterns"| OAN
+  SCM -.->|"Insights & citations"| AOM
+  SNM -.->|"Language patterns"| OAN
   OAN -->|"property_graph"| MOL
   MOL -->|"Checked mappings"| AOM
   OAN -->|"Records & passages"| AOM
-  AOM -.->|"Schemas & known keys"| OAN
-
-  PRE <-->|"Single MCP entrypoint"| AMC
-  AMC <-->|"MCP context & memory"| AOM
-  PRE <-->|"Mid-task branching"| GOA
-  AOM -->|"Decision ontology"| GOA
-
-  FPS -->|"Sorted visual datasets"| OAN
-  AOM -->|"Structured concepts"| DRW
-  AMC -->|"Visual generation"| DRW
-  AMC -->|"Music & audio synthesis"| CMP
+  AOM -->|"Schemas & known keys"| OAN
+  PRE <-.->|"Single MCP entrypoint"| AMC
+  AMC <-.->|"MCP context & memory"| AOM
+  PRE <-.->|"Mid-task branching"| GOA
+  AOM -.->|"Decision ontology"| GOA
+  FPS -.->|"Sorted visual datasets"| OAN
+  AOM -.->|"Structured concepts"| DRW
+  AMC -.->|"Visual generation"| DRW
+  AMC -.->|"Music & audio synthesis"| CMP
 ```
+
+Solid links are documented in the projects' own READMEs. Dotted links are combinations you set up yourself.
+
+<!-- universe:map:end -->
 
 ---
 
@@ -86,12 +91,15 @@ flowchart LR
 
 Three open projects take a group's raw data all the way to knowledge an AI assistant can query and cite. Each works on its own, and each reads what the others write, so together they run as one loop.
 
+<!-- universe:trilogy:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
+
 ```mermaid
+%%{init: {"look": "classic"}}%%
 flowchart LR
   I["I · ontology-anything<br/>Extract"] -->|"property_graph"| II["II · meta-ontology-lean<br/>Verify"]
   II -->|"Checked mappings"| III["III · auto-ontology-mcp<br/>Serve"]
   I -->|"Records, concepts & passages"| III
-  III -.->|"Schemas & known keys"| I
+  III -->|"Schemas & known keys"| I
 ```
 
 | | Project | What it does | Passes on |
@@ -100,11 +108,41 @@ flowchart LR
 | II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Reads ontologies and schemas from OWL/RDF, SQL DDL, JSON Schema and GraphQL SDL, checks the mappings between them and reviews schemas against held facts, with Lean 4 as a judge: every proved mapping is a theorem the Lean kernel checks, with a certificate that shows any tampering | checked mappings to III, revised schemas to I |
 | III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Keeps ontologies and facts in a store an AI assistant queries over MCP with checked SQL and search, rolls back a batch of writes that breaks a saved check query, and gives each user only the tools their role allows | schemas and known keys back to I |
 
+<!-- universe:trilogy:end -->
+
 ---
+
+## Pick a Tool by Task
+
+Find what you want to do, then paste the command or open the link. Every command is quoted from the project's own README. AI agents can read the same catalog in [`llms.txt`](llms.txt).
+
+<!-- universe:tasks:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
+
+| I want to | Project | Start with |
+| --- | --- | --- |
+| Run a team of AI agents in one workplace | [**preconquer**](https://goyodrive.com/product/preconquer/) | [Product page](https://goyodrive.com/product/preconquer/) |
+| Share one MCP hub across all your AI clients | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | `npx meta-agentic-mcp init` |
+| Turn files into an ontology | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | `cargo install --git https://github.com/gogoymh/ontology-anything` |
+| Check mappings between ontologies | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | `lake exe meta-ontology check demo`<br>(inside a clone of the repo) |
+| Let an AI assistant query and cite your knowledge | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`<br>(for Claude Code; other clients are in its README) |
+| Change or add requests while an agent works | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install` |
+| Give an agent a canvas and brushes | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | `git clone https://github.com/gogoymh/drawing-mcp.git`<br>(then follow Quick start in its README) |
+| Have an agent compose and mix music | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | `git clone https://github.com/gogoymh/composing-mcp.git`<br>(then follow Quick start in its README) |
+| Sort iPhone photos from a few examples | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | [App Store](https://apps.apple.com/app/fewshot-ai-photo-sorter/id6824167683) |
+
+<!-- universe:tasks:end -->
+
+---
+
+<!-- universe:count:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
 ## The 4 Constellations & 11 Services
 
+<!-- universe:count:end -->
+
 > Public repositories link directly to GitHub. Non-public services are marked **`🔒 Private`**.
+
+<!-- universe:catalog:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
 | Constellation | Service | Role | Visibility |
 | --- | --- | --- | --- |
@@ -119,6 +157,8 @@ flowchart LR
 | **Creative & Visual** | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | Few-shot AI image and photo classification tool for organizing visual collections | [Public Repo ↗](https://github.com/gogoymh/fewshot-ai-photo-sorter) |
 | **Language & Scholar** | **sentence-monster** | Sentence and language learning service for building expressive fluency | 🔒 Private |
 | **Language & Scholar** | **scholar-monster** | Academic paper reading, research synthesis, and scholarly learning service | 🔒 Private |
+
+<!-- universe:catalog:end -->
 
 ---
 
@@ -209,6 +249,4 @@ scripts/add-yuniverse-icon.sh ../drawing-mcp ../composing-mcp ../auto-ontology-m
 | **LinkedIn** | [linkedin.com/in/gogoymh](https://www.linkedin.com/in/gogoymh/) |
 | **GoyoDrive** | [goyodrive.com](https://goyodrive.com) |
 
-The GitHub profile READMEs for [gogoymh](https://github.com/gogoymh) and [preconquer](https://github.com/preconquer) are managed here too: edit [`profile/README.md`](profile/README.md) or [`profile/preconquer/README.md`](profile/preconquer/README.md), then run `scripts/publish-profile.sh` to publish them.
-
-Once a day, a Preconquer workflow runs `scripts/yuniverse-repos.py probe` to see which Yuniverse repos changed (new commits, description, topics, visibility, or a new repo tagged `yuniverse`). On a day something changed, it updates this page and the gogoymh profile to match.
+The facts about every project live in one file, [`data/universe.json`](data/universe.json). Edit it and run `python3 scripts/universe.py build`: both hub pages, the GitHub profiles of [gogoymh](https://github.com/gogoymh) ([`profile/README.md`](profile/README.md)) and [preconquer](https://github.com/preconquer) ([`profile/preconquer/README.md`](profile/preconquer/README.md)), and `llms.txt` change together, and `scripts/publish-profile.sh` publishes the profiles only when `universe.py check` passes. Once a day, a Preconquer workflow looks for changes in the project repos and brings them into this file.
