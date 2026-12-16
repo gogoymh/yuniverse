@@ -30,6 +30,7 @@ Rather than treating each project as an isolated utility, Yuniverse connects the
 <!-- universe:map:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
 ```mermaid
+%%{init: {"look": "classic"}}%%
 flowchart LR
   subgraph HUB["Command & Hub"]
     PRE["preconquer<br/>(Workspace Hub · 🔒 Private)"]
@@ -93,6 +94,7 @@ Three open projects take a group's raw data all the way to knowledge an AI assis
 <!-- universe:trilogy:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
 ```mermaid
+%%{init: {"look": "classic"}}%%
 flowchart LR
   I["I · ontology-anything<br/>Extract"] -->|"property_graph"| II["II · meta-ontology-lean<br/>Verify"]
   II -->|"Checked mappings"| III["III · auto-ontology-mcp<br/>Serve"]

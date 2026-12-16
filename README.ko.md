@@ -30,6 +30,7 @@
 <!-- universe:map:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
 ```mermaid
+%%{init: {"look": "classic"}}%%
 flowchart LR
   subgraph HUB["Command & Hub"]
     PRE["preconquer<br/>(워크스페이스 허브 · 🔒 Private)"]
@@ -93,6 +94,7 @@ flowchart LR
 <!-- universe:trilogy:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
 ```mermaid
+%%{init: {"look": "classic"}}%%
 flowchart LR
   I["I · ontology-anything<br/>추출"] -->|"property_graph"| II["II · meta-ontology-lean<br/>검증"]
   II -->|"검증된 매핑"| III["III · auto-ontology-mcp<br/>제공"]

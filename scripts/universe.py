@@ -190,7 +190,8 @@ def table(header, rows, rule=None):
 
 
 def mermaid(lines):
-    return "\n".join(["```mermaid", "flowchart LR", *lines, "```"])
+    # Mermaid 12's default look draws a dotted edge solid where it hops over another edge; classic keeps the dots.
+    return "\n".join(["```mermaid", '%%{init: {"look": "classic"}}%%', "flowchart LR", *lines, "```"])
 
 
 def universe_map(data, lang):
@@ -391,7 +392,7 @@ def flowchart(lines):
             continue
         bare = re.sub(r'"[^"]*"', "", line)
         words = bare.split()
-        if not words or words[0] in ("flowchart", "graph", "classDef", "class", "style", "linkStyle", "direction", "click", "%%"):
+        if not words or words[0].startswith("%%") or words[0] in ("flowchart", "graph", "classDef", "class", "style", "linkStyle", "direction", "click"):
             continue
         if words[0] == "end":
             groups -= 1

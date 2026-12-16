@@ -19,6 +19,7 @@ I call the whole set **[Yuniverse](https://github.com/gogoymh/yuniverse)**.
 <!-- universe:map:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
 ```mermaid
+%%{init: {"look": "classic"}}%%
 flowchart LR
   subgraph HUB["Command & Hub"]
     PRE["preconquer<br/>(Workspace Hub · 🔒 Private)"]
