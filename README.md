@@ -63,17 +63,18 @@ flowchart LR
   MOL -->|"Checked mappings"| AOM
   OAN -->|"Records & passages"| AOM
   AOM -->|"Schemas & known keys"| OAN
-  PRE <-.->|"Single MCP entrypoint"| AMC
-  AMC <-.->|"MCP context & memory"| AOM
-  PRE <-.->|"Mid-task branching"| GOA
+  PRE <-->|"Single MCP entrypoint"| AMC
+  AMC <-->|"MCP context & memory"| AOM
+  PRE <-->|"Mid-task branching"| GOA
   AOM -.->|"Decision ontology"| GOA
   FPS -.->|"Sorted visual datasets"| OAN
-  AOM -.->|"Structured concepts"| DRW
-  AMC -.->|"Visual generation"| DRW
-  AMC -.->|"Music & audio synthesis"| CMP
+  AOM -->|"Structured concepts"| DRW
+  AMC -->|"Visual generation"| DRW
+  AMC -->|"Music & audio synthesis"| CMP
+  AMC -->|"Mid-task requests"| GOA
 ```
 
-Solid links are documented in the projects' own READMEs. Dotted links are combinations you set up yourself.
+Solid links are documented in a project's README or passed a real run. Dotted links are combinations you set up yourself.
 
 <!-- universe:map:end -->
 
@@ -114,7 +115,7 @@ flowchart LR
 
 ## Pick a Tool by Task
 
-Find what you want to do, then paste the command or open the link. Every command is quoted from the project's own README. AI agents can read the same catalog in [`llms.txt`](llms.txt).
+Find what you want to do, then paste the command or open the link. Every command was run in an empty home folder before it went on this page; where one would edit your AI client's settings, only that part was left out. AI agents can read the same catalog in [`llms.txt`](llms.txt).
 
 <!-- universe:tasks:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
@@ -122,7 +123,7 @@ Find what you want to do, then paste the command or open the link. Every command
 | --- | --- | --- |
 | Run a team of AI agents in one workplace | [**preconquer**](https://goyodrive.com/product/preconquer/) | [Product page](https://goyodrive.com/product/preconquer/) |
 | Share one MCP hub across all your AI clients | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | `npx meta-agentic-mcp init` |
-| Turn files into an ontology | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | `cargo install --git https://github.com/gogoymh/ontology-anything` |
+| Turn files into an ontology | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | `cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything` |
 | Check mappings between ontologies | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | `lake exe meta-ontology check demo`<br>(inside a clone of the repo) |
 | Let an AI assistant query and cite your knowledge | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`<br>(for Claude Code; other clients are in its README) |
 | Change or add requests while an agent works | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install` |
@@ -131,6 +132,32 @@ Find what you want to do, then paste the command or open the link. Every command
 | Sort iPhone photos from a few examples | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | [App Store](https://apps.apple.com/app/fewshot-ai-photo-sorter/id6824167683) |
 
 <!-- universe:tasks:end -->
+
+---
+
+## Connect the Tools Through One Hub
+
+Put the drawing, composing, knowledge and GOA tools behind one `meta-agentic-mcp` hub, and your agent can use them together. Each connection below was made for real, and its tools were called through the hub.
+
+<!-- universe:recipes:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
+
+<details>
+<summary>Commands for <code>drawing</code>, <code>composing</code>, <code>knowledge</code>, <code>goa</code></summary>
+
+Run `npx meta-agentic-mcp init` once, set up each tool you want with its Quick start, then add it to the hub. Replace `/path/to` with the folder you cloned into.
+
+```bash
+npx meta-agentic-mcp add drawing --command node --args "/path/to/drawing-mcp/src/server.js"
+npx meta-agentic-mcp add composing --command uv --args "--directory,/path/to/composing-mcp,run,composing-mcp"
+npx meta-agentic-mcp add knowledge --command uvx --args "--from,git+https://github.com/gogoymh/auto-ontology-mcp,auto-ontology-mcp"
+npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path/to/goa-conversation,--llm,offline,--decision,local"
+```
+
+Then ask your agent: "Save the concept Orbit in knowledge, search for it, then draw its name with drawing and save it as an SVG."
+
+</details>
+
+<!-- universe:recipes:end -->
 
 ---
 
@@ -249,4 +276,4 @@ scripts/add-yuniverse-icon.sh ../drawing-mcp ../composing-mcp ../auto-ontology-m
 | **LinkedIn** | [linkedin.com/in/gogoymh](https://www.linkedin.com/in/gogoymh/) |
 | **GoyoDrive** | [goyodrive.com](https://goyodrive.com) |
 
-The facts about every project live in one file, [`data/universe.json`](data/universe.json). Edit it and run `python3 scripts/universe.py build`: both hub pages, the GitHub profiles of [gogoymh](https://github.com/gogoymh) ([`profile/README.md`](profile/README.md)) and [preconquer](https://github.com/preconquer) ([`profile/preconquer/README.md`](profile/preconquer/README.md)), and `llms.txt` change together, and `scripts/publish-profile.sh` publishes the profiles only when `universe.py check` passes. Once a day, a Preconquer workflow looks for changes in the project repos and brings them into this file.
+The facts about every project live in [`data/universe.json`](data/universe.json), and `python3 scripts/universe.py build` writes them into both hub pages, the GitHub profiles of [gogoymh](https://github.com/gogoymh) ([`profile/README.md`](profile/README.md)) and [preconquer](https://github.com/preconquer) ([`profile/preconquer/README.md`](profile/preconquer/README.md)), and `llms.txt`. After a start command or recipe changes, `python3 scripts/universe.py try` runs it for real, and `check` keeps the profiles from being published until it has passed. Preconquer workflows bring in changes from the project repos every day and run every command again each week.

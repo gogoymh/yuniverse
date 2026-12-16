@@ -1,0 +1,101 @@
+{
+  "meta-agentic-mcp": {
+    "command": "npx meta-agentic-mcp init",
+    "commits": {
+      "meta-agentic-mcp": "35cf59a9682662b9cba80bdd7d9e01e28292674f"
+    },
+    "date": "2026-12-16"
+  },
+  "ontology-anything": {
+    "command": "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
+    "commits": {
+      "ontology-anything": "f803890fe2cff57884f955cf01212860514e9e83"
+    },
+    "date": "2026-12-16"
+  },
+  "meta-ontology-lean": {
+    "command": "lake exe meta-ontology check demo",
+    "commits": {
+      "meta-ontology-lean": "2c91de994fd9739f646d75c3c798a5544175dc5e"
+    },
+    "date": "2026-12-16"
+  },
+  "auto-ontology-mcp": {
+    "command": "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+    "commits": {
+      "auto-ontology-mcp": "766c44532e18ac9ee65e5188edd223ccd2278f34"
+    },
+    "date": "2026-12-16"
+  },
+  "git-ontology-agent": {
+    "command": "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
+    "commits": {
+      "git-ontology-agent": "02d43f3807f216ecb895fe0a69d4e0fe601865dc"
+    },
+    "date": "2026-12-16"
+  },
+  "drawing-mcp": {
+    "command": "git clone https://github.com/gogoymh/drawing-mcp.git",
+    "commits": {
+      "drawing-mcp": "4f0eb47cf65ef4c56fe6e2983010847407f788a8"
+    },
+    "date": "2026-12-16"
+  },
+  "composing-mcp": {
+    "command": "git clone https://github.com/gogoymh/composing-mcp.git",
+    "commits": {
+      "composing-mcp": "be1f658eafe2fa4a548d95bc4678ec70919a700d"
+    },
+    "date": "2026-12-16"
+  },
+  "drawing": {
+    "command": "npx meta-agentic-mcp add drawing --command node --args \"/path/to/drawing-mcp/src/server.js\"",
+    "commits": {
+      "meta-agentic-mcp": "35cf59a9682662b9cba80bdd7d9e01e28292674f",
+      "drawing-mcp": "4f0eb47cf65ef4c56fe6e2983010847407f788a8"
+    },
+    "date": "2026-12-16"
+  },
+  "composing": {
+    "command": "npx meta-agentic-mcp add composing --command uv --args \"--directory,/path/to/composing-mcp,run,composing-mcp\"",
+    "commits": {
+      "meta-agentic-mcp": "35cf59a9682662b9cba80bdd7d9e01e28292674f",
+      "composing-mcp": "be1f658eafe2fa4a548d95bc4678ec70919a700d"
+    },
+    "date": "2026-12-16"
+  },
+  "knowledge": {
+    "command": "npx meta-agentic-mcp add knowledge --command uvx --args \"--from,git+https://github.com/gogoymh/auto-ontology-mcp,auto-ontology-mcp\"",
+    "commits": {
+      "meta-agentic-mcp": "35cf59a9682662b9cba80bdd7d9e01e28292674f",
+      "auto-ontology-mcp": "766c44532e18ac9ee65e5188edd223ccd2278f34"
+    },
+    "date": "2026-12-16"
+  },
+  "goa": {
+    "command": "npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args \"mcp,--repo,/path/to/goa-conversation,--llm,offline,--decision,local\"",
+    "commits": {
+      "meta-agentic-mcp": "35cf59a9682662b9cba80bdd7d9e01e28292674f",
+      "git-ontology-agent": "02d43f3807f216ecb895fe0a69d4e0fe601865dc"
+    },
+    "date": "2026-12-16"
+  },
+  "concept-to-drawing": {
+    "command": "Save the concept Orbit in knowledge, search for it, then draw its name with drawing and save it as an SVG.",
+    "commits": {
+      "meta-agentic-mcp": "35cf59a9682662b9cba80bdd7d9e01e28292674f",
+      "auto-ontology-mcp": "766c44532e18ac9ee65e5188edd223ccd2278f34",
+      "drawing-mcp": "4f0eb47cf65ef4c56fe6e2983010847407f788a8"
+    },
+    "date": "2026-12-16"
+  },
+  "trilogy": {
+    "command": "sh meta-ontology-lean/scripts/trilogy.sh ~/.cargo/bin/ontology-anything \"$PWD/aom/bin/python\" \"$PWD/trilogy\"",
+    "commits": {
+      "ontology-anything": "f803890fe2cff57884f955cf01212860514e9e83",
+      "meta-ontology-lean": "2c91de994fd9739f646d75c3c798a5544175dc5e",
+      "auto-ontology-mcp": "766c44532e18ac9ee65e5188edd223ccd2278f34"
+    },
+    "date": "2026-12-16"
+  }
+}

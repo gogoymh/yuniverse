@@ -63,17 +63,18 @@ flowchart LR
   MOL -->|"검증된 매핑"| AOM
   OAN -->|"레코드·원문 구절"| AOM
   AOM -->|"스키마·기존 키"| OAN
-  PRE <-.->|"단일 MCP 진입점"| AMC
-  AMC <-.->|"MCP 컨텍스트·메모리"| AOM
-  PRE <-.->|"작업 중 브랜치 제어"| GOA
+  PRE <-->|"단일 MCP 진입점"| AMC
+  AMC <-->|"MCP 컨텍스트·메모리"| AOM
+  PRE <-->|"작업 중 브랜치 제어"| GOA
   AOM -.->|"의사결정 온톨로지"| GOA
   FPS -.->|"분류된 시각 데이터"| OAN
-  AOM -.->|"구조화된 개념"| DRW
-  AMC -.->|"시각 산출물 생성"| DRW
-  AMC -.->|"음악·오디오 합성"| CMP
+  AOM -->|"구조화된 개념"| DRW
+  AMC -->|"시각 산출물 생성"| DRW
+  AMC -->|"음악·오디오 합성"| CMP
+  AMC -->|"작업 중 요청"| GOA
 ```
 
-실선은 프로젝트 README에 적혀 있는 연결이고, 점선은 직접 설정해서 쓰는 조합입니다.
+실선은 프로젝트 README에 적혀 있거나 실제로 실행해 확인한 연결이고, 점선은 직접 설정해서 쓰는 조합입니다.
 
 <!-- universe:map:end -->
 
@@ -114,7 +115,7 @@ flowchart LR
 
 ## 하려는 일로 도구 고르기
 
-하려는 일을 찾아 시작 명령을 붙여 넣거나 링크를 여세요. 명령은 모두 각 프로젝트 README에서 가져왔습니다. AI 에이전트는 같은 목록을 [`llms.txt`](llms.txt)에서 읽을 수 있습니다.
+하려는 일을 찾아 시작 명령을 붙여 넣거나 링크를 여세요. 명령은 모두 빈 홈 폴더에서 실행해 보고 실었으며, AI 클라이언트 설정을 바꾸는 명령은 그 부분만 빼고 실행했습니다. AI 에이전트는 같은 목록을 [`llms.txt`](llms.txt)에서 읽을 수 있습니다.
 
 <!-- universe:tasks:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
@@ -122,7 +123,7 @@ flowchart LR
 | --- | --- | --- |
 | 여러 AI 에이전트에게 한곳에서 일 맡기기 | [**preconquer**](https://goyodrive.com/product/preconquer/) | [제품 페이지](https://goyodrive.com/product/preconquer/) |
 | 모든 AI 클라이언트의 MCP 서버를 허브 하나로 모으기 | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | `npx meta-agentic-mcp init` |
-| 파일을 온톨로지로 바꾸기 | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | `cargo install --git https://github.com/gogoymh/ontology-anything` |
+| 파일을 온톨로지로 바꾸기 | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | `cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything` |
 | 서로 다른 온톨로지 사이의 매핑 검증하기 | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | `lake exe meta-ontology check demo`<br>(클론한 레포 안에서 실행) |
 | 내 지식을 AI 어시스턴트가 조회하고 인용하게 하기 | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`<br>(Claude Code 기준, 다른 클라이언트는 README 참고) |
 | 에이전트가 일하는 도중에 요청을 바꾸거나 더하기 | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install` |
@@ -131,6 +132,32 @@ flowchart LR
 | iPhone 사진을 몇 장만 직접 분류하고 나머지는 AI에 맡기기 | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | [App Store](https://apps.apple.com/app/fewshot-ai-photo-sorter/id6824167683) |
 
 <!-- universe:tasks:end -->
+
+---
+
+## 허브 하나로 도구 연결하기
+
+그림, 작곡, 지식 베이스, GOA 도구를 `meta-agentic-mcp` 허브 하나에 연결하면 에이전트가 함께 쓸 수 있습니다. 아래 연결은 모두 실제로 만들어 허브를 거쳐 도구를 호출해 봤습니다.
+
+<!-- universe:recipes:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
+
+<details>
+<summary><code>drawing</code>, <code>composing</code>, <code>knowledge</code>, <code>goa</code> 연결 명령</summary>
+
+먼저 `npx meta-agentic-mcp init`을 한 번 실행하고, 쓰려는 도구를 각 README의 Quick start대로 준비한 다음 허브에 추가하세요. `/path/to`는 레포를 클론한 폴더로 바꿔 주세요.
+
+```bash
+npx meta-agentic-mcp add drawing --command node --args "/path/to/drawing-mcp/src/server.js"
+npx meta-agentic-mcp add composing --command uv --args "--directory,/path/to/composing-mcp,run,composing-mcp"
+npx meta-agentic-mcp add knowledge --command uvx --args "--from,git+https://github.com/gogoymh/auto-ontology-mcp,auto-ontology-mcp"
+npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path/to/goa-conversation,--llm,offline,--decision,local"
+```
+
+이제 에이전트에게 이렇게 부탁해 보세요. "knowledge에 Orbit이라는 개념을 저장하고 다시 검색한 다음, 그 이름을 drawing으로 그려서 SVG로 저장해 줘."
+
+</details>
+
+<!-- universe:recipes:end -->
 
 ---
 
@@ -249,4 +276,4 @@ scripts/add-yuniverse-icon.sh ../drawing-mcp ../composing-mcp ../auto-ontology-m
 | **LinkedIn** | [linkedin.com/in/gogoymh](https://www.linkedin.com/in/gogoymh/) |
 | **GoyoDrive** | [goyodrive.com](https://goyodrive.com) |
 
-프로젝트 정보는 모두 [`data/universe.json`](data/universe.json) 한 곳에 있습니다. 이 파일을 고치고 `python3 scripts/universe.py build`를 실행하면 두 허브 페이지, [gogoymh](https://github.com/gogoymh)([`profile/README.md`](profile/README.md))와 [preconquer](https://github.com/preconquer)([`profile/preconquer/README.md`](profile/preconquer/README.md))의 GitHub 프로필, `llms.txt`가 함께 바뀌고, `scripts/publish-profile.sh`는 `universe.py check`를 통과한 프로필만 게시합니다. 하루에 한 번 Preconquer 워크플로우가 각 레포의 변경을 확인해 이 파일에 반영합니다.
+프로젝트 정보는 모두 [`data/universe.json`](data/universe.json) 한 곳에 있고, `python3 scripts/universe.py build`가 두 허브 페이지, [gogoymh](https://github.com/gogoymh)([`profile/README.md`](profile/README.md))와 [preconquer](https://github.com/preconquer)([`profile/preconquer/README.md`](profile/preconquer/README.md))의 GitHub 프로필, `llms.txt`를 함께 고칩니다. 시작 명령이나 연결 명령을 바꾸면 `python3 scripts/universe.py try`가 실제로 실행해 보고, 통과하기 전에는 `check`가 프로필 게시를 막습니다. Preconquer 워크플로우가 매일 레포 변경을 반영하고, 매주 모든 명령을 다시 실행합니다.

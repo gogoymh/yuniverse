@@ -4,23 +4,49 @@
 Usage:
   scripts/universe.py build   # write the generated blocks of the four pages, and llms.txt
   scripts/universe.py check   # offline: one line per problem on the pages, exit 1 when there is any
-  scripts/universe.py audit   # online: the data still matches GitHub, the member READMEs and the web
+  scripts/universe.py audit   # online: the data still matches GitHub, the member READMEs, npm/PyPI and the web
+  scripts/universe.py try [--quick] [--no-record] [name ...]
+                              # run the start commands and recipes for real, in a throwaway HOME
 
 To add or change a service, edit data/universe.json and run build. Text outside the
 `<!-- universe:<block>:start ... -->` / `<!-- universe:<block>:end -->` markers is written by hand and kept.
-An edge with `evidence` (text quoted from a member README) is drawn solid, one without it dotted.
+An edge is drawn solid when it has `evidence` (text quoted from the README of a member `repo`, or from the
+Preconquer `page` here) or a `recipe` that passed `try`; any other edge is dotted.
+`start.readme` holds the text of the member README where our command differs from it on purpose.
+
+A start command or recipe goes public only after `try` ran it: a pass is kept in data/tried.json, and `check`
+fails while the text on the pages has none. `try` beside a command says how to run it (default: the command):
+  needs    programs that must be on this computer, else the item is skipped
+  after    items to run first; they share one work folder and one HOME
+  run      shell lines; each must end with status 0
+  mcp      a server to start over stdio; it must list at least one tool
+  calls    MCP tool calls to make there: tool, arguments, and `expect`, text the answer must contain
+  creates  files that must be there afterwards (~ is the throwaway HOME)
+  slow     left out by --quick
+`/path/to/` stands for the work folder. --no-record leaves data/tried.json alone; a failure drops the old pass.
+
 Optional fields: catalog_order and preconquer_order (smaller first, none last), homepage, formerly
 (old names that must not come back), workflows (the hub workflows that must name the service).
-Environment: YUNIVERSE_GH (gh binary), YUNIVERSE_ROOT (repo folder).
+Environment: YUNIVERSE_GH (gh binary), YUNIVERSE_ROOT (repo folder), YUNIVERSE_TRY_LIMIT (seconds a command may
+run), YUNIVERSE_NPM and YUNIVERSE_PYPI (registry addresses).
 """
 import collections
 import concurrent.futures
+import datetime
+import difflib
+import functools
+import html
 import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
+import tempfile
+import threading
+import time
+import unicodedata
 import urllib.error
 import urllib.request
 
@@ -28,8 +54,9 @@ ROOT = os.environ.get("YUNIVERSE_ROOT") or os.path.dirname(os.path.dirname(os.pa
 # A routine may run with a bare PATH, so look where gh is usually installed too.
 GH = os.environ.get("YUNIVERSE_GH") or shutil.which("gh") or next(
     (p for p in ("/opt/homebrew/bin/gh", "/usr/local/bin/gh", "/usr/bin/gh") if os.path.exists(p)), "gh")
-DATA = "data/universe.json"
+DATA, TRIED = "data/universe.json", "data/tried.json"
 BUILD = "python3 scripts/universe.py build"
+TRY = "python3 -I scripts/universe.py try"
 HUBS = {"README.md": "en", "README.ko.md": "ko"}
 PROFILE, PRECONQUER, LLMS = "profile/README.md", "profile/preconquer/README.md", "llms.txt"
 PAGES = [*HUBS, PROFILE, PRECONQUER]
@@ -37,18 +64,26 @@ LANGS = ("en", "ko")
 LAST = 10**6
 TEXT = {
     "en": {
-        "legend": "Solid links are documented in the projects' own READMEs. Dotted links are combinations you set up yourself.",
+        "legend": "Solid links are documented in a project's README or passed a real run. Dotted links are combinations you set up yourself.",
         "trilogy": "| | Project | What it does | Passes on |",
         "tasks": "| I want to | Project | Start with |",
         "catalog": "| Constellation | Service | Role | Visibility |",
         "count": "## The {c} Constellations & {s} Services",
+        "recipes": "Commands for {names}",
+        "before": "Run `{hub}` once, set up each tool you want with its Quick start, then add it to the hub. "
+                  "Replace `/path/to` with the folder you cloned into.",
+        "ask": "Then ask your agent: \"{ask}\"",
     },
     "ko": {
-        "legend": "실선은 프로젝트 README에 적혀 있는 연결이고, 점선은 직접 설정해서 쓰는 조합입니다.",
+        "legend": "실선은 프로젝트 README에 적혀 있거나 실제로 실행해 확인한 연결이고, 점선은 직접 설정해서 쓰는 조합입니다.",
         "trilogy": "| | 프로젝트 | 하는 일 | 넘겨주는 것 |",
         "tasks": "| 하려는 일 | 프로젝트 | 시작 |",
         "catalog": "| 영역 (Constellation) | 서비스 | 역할 | 공개 상태 |",
         "count": "## {c}개 영역(성좌)과 {s}개 서비스",
+        "recipes": "{names} 연결 명령",
+        "before": "먼저 `{hub}`을 한 번 실행하고, 쓰려는 도구를 각 README의 Quick start대로 준비한 다음 허브에 추가하세요. "
+                  "`/path/to`는 레포를 클론한 폴더로 바꿔 주세요.",
+        "ask": "이제 에이전트에게 이렇게 부탁해 보세요. \"{ask}\"",
     },
 }
 SECRETS = re.compile(
@@ -56,6 +91,13 @@ SECRETS = re.compile(
     r"|\bxox[abprs]-[\w-]{10,}|\bnpm_\w{30,}|\bglpat-[\w-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----")
 EMAIL = re.compile(r"\b(?!git@)[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}\b")
 LOCAL_PATH = re.compile(r"(?:/Users|/home)/[\w.-]+|\b[A-Za-z]:\\Users\\")
+PHONE = re.compile(r"(?<![\w.+/=-])(?:\+\d{1,3}(?:[ .()-]{0,2}\d){7,12}|01[016789][ .-]?\d{3,4}[ .-]?\d{4}"
+                   r"|0\d{1,2}-\d{3,4}-\d{4}|\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4})(?![\w-])")
+# Characters a reader cannot see: control, zero-width, bidi, filler and tag characters.
+INVISIBLE = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180e\u200b-\u200f"
+                       "\u2028-\u202e\u2060-\u206f\u3164\ufeff\uffa0\ufff9-\ufffb\U000e0000-\U000e007f]")
+BAD_SVG = re.compile(r"""<(?:\w+:)?(?:script|foreignObject|iframe|embed|object)\b|\son\w+\s*=|@import|<!ENTITY"""
+                     r"""|\b(?:href|src)\s*=\s*["']?(?!["'#]|data:image/)|url\(\s*["']?(?!["'#]|data:image/)""", re.I)
 URL = re.compile(r"https?://[^\s<>\"'`)\]|]+")
 
 
@@ -102,12 +144,66 @@ def missing_quotes(data, repo, readme):
     quotes = []
     start = repos(data)[0].get(repo, {}).get("start") or {}
     for key in ("command", "link"):
-        if start.get(key):
-            quotes.append((f"start {key}", start[key]))
+        if start.get(key) and start[key] not in readme:  # a README that caught up with ours is fine
+            quotes.append((f"start {key}", start.get("readme", start[key])))
     for edge in data.get("edges", []):
         if (edge.get("evidence") or {}).get("repo") == repo:
             quotes.append((f"evidence for {edge['from']} {edge['arrow']} {edge['to']}", edge["evidence"]["text"]))
     return [f"{kind}: {text}" for kind, text in quotes if text not in readme]
+
+
+@functools.lru_cache(maxsize=None)
+def tried():
+    """The recorded passes by item name; empty when there is no readable record."""
+    try:
+        return json.loads(read(TRIED))
+    except (OSError, ValueError):
+        return {}
+
+
+def items(data):
+    """Everything `try` runs: the start commands, then the recipes. `text` is what the pages show of it."""
+    out = [{"id": s["id"], "text": s["start"]["command"], "services": [s["id"]], "shown": True, **s["start"].get("try", {})}
+           for s in data["services"] if (s.get("start") or {}).get("command")]
+    return out + [{"id": r["id"], "text": r.get("command") or r["ask"]["en"], "services": r["services"],
+                   "shown": r.get("shown", True), **r.get("try", {})} for r in data.get("recipes", [])]
+
+
+def lines_of(item):
+    return item.get("run", [] if item.get("mcp") else [item["text"]])
+
+
+def passed(data, name):
+    """True when the text the pages show of this item is the one that passed."""
+    return any(i["id"] == name and (tried().get(name) or {}).get("command") == i["text"] for i in items(data))
+
+
+def proved(data, edge):
+    return bool(edge.get("evidence") or (edge.get("recipe") and passed(data, edge["recipe"])))
+
+
+def item_problems(data):
+    """Faults that would let a pass stand for something that was not run."""
+    out, before = [], set()
+    public = {s["id"] for s in data["services"] if s["visibility"] == "public"}
+    for i in items(data):
+        name, ran = i["id"], [*lines_of(i), i.get("mcp", "")]
+        if name in before:
+            out.append(f"{name}: the name is used twice")
+        out += [f"{name}: `after` names {a!r}, which is not an item before it" for a in i.get("after", []) if a not in before]
+        before.add(name)
+        out += [f"{name}: {s!r} is not a public service" for s in i["services"] if s not in public]
+        if "\n" in i["text"] or "`" in i["text"]:
+            out.append(f"{name}: what the pages show is one line without `")
+        if not any(i["text"] in line for line in ran) and i.get("mcp") != i["text"].partition(" -- ")[2] and not i.get("calls"):
+            out.append(f"{name}: `try` does not run the command the pages show")
+        if any(re.search(r"meta-agentic-mcp init\b(?!.*--dry-run)", line) for line in ran):
+            out.append(f"{name}: `try` runs init without --dry-run, which rewrites client settings")
+    recipes = {r["id"]: r for r in data.get("recipes", [])}
+    for e in data["edges"]:
+        if e.get("recipe") and not {e["from"], e["to"]} <= set(recipes.get(e["recipe"], {}).get("services", [])):
+            out.append(f"edge {e['from']} {e['arrow']} {e['to']}: no recipe {e['recipe']!r} that runs both")
+    return out
 
 
 def data_problems(data):
@@ -159,9 +255,16 @@ def data_problems(data):
             out.append(f"{name}: arrow must be -> or <->")
         label(f"{name}: label", e.get("label"))
         proof = e.get("evidence")
-        if proof and (proof.get("repo") not in repos(data)[0] or not (proof.get("text") or "").strip()):
-            out.append(f"{name}: evidence needs the text and the public repo whose README it is quoted from")
-    return [f"{DATA}: {p}" for p in out]
+        if proof and not (proof.get("repo") in repos(data)[0] or proof.get("page") == PRECONQUER):
+            out.append(f"{name}: evidence needs the public repo whose README it is quoted from, or the page {PRECONQUER}")
+        if proof and len((proof.get("text") or "").strip()) < 20:
+            out.append(f"{name}: evidence needs the sentence that documents the link, at least 20 characters of it")
+    for r in data.get("recipes", []):
+        if "ask" in r:
+            both(f"{r['id']}: ask", r["ask"])
+        elif not r.get("command"):
+            out.append(f"{r['id']}: a recipe needs a command or an ask")
+    return [f"{DATA}: {p}" for p in out or item_problems(data)]
 
 
 # --- generated blocks ---------------------------------------------------------------------------
@@ -175,8 +278,8 @@ def title(item):
     return f"[{name}]({item['url']})" if item.get("url") else name
 
 
-def arrow(edge):
-    line = "-->" if edge.get("evidence") else "-.->"
+def arrow(data, edge):
+    line = "-->" if proved(data, edge) else "-.->"
     return "<" + line if edge["arrow"] == "<->" else line
 
 
@@ -211,7 +314,7 @@ def universe_map(data, lang):
         if trilogy:
             lines += ['    subgraph TRI["Ontology Trilogy"]', *(node(s, "      ") for s in trilogy), "    end"]
         lines += [node(s, "    ") for s in members if not s.get("trilogy")] + ["  end", ""]
-    lines += [f'  {node_of[e["from"]]} {arrow(e)}|"{e["label"][lang]}"| {node_of[e["to"]]}' for e in data["edges"]]
+    lines += [f'  {node_of[e["from"]]} {arrow(data, e)}|"{e["label"][lang]}"| {node_of[e["to"]]}' for e in data["edges"]]
     return mermaid(lines) + "\n\n" + TEXT[lang]["legend"]
 
 
@@ -230,7 +333,7 @@ def trilogy_loop(data, lang):
     for e in data["edges"]:
         if e["from"] in part and e["to"] in part:
             text = e.get("trilogy_label", e["label"])[lang]
-            lines.append(f'  {node(e["from"])} {arrow(e)}|"{text}"| {node(e["to"])}')
+            lines.append(f'  {node(e["from"])} {arrow(data, e)}|"{text}"| {node(e["to"])}')
     rows = [(s["trilogy"]["chapter"], title(s), s["trilogy"]["does"][lang], s["trilogy"]["passes"][lang]) for s in part.values()]
     return mermaid(lines) + "\n\n" + table(TEXT[lang]["trilogy"], rows, "|:-:|---|---|---|")
 
@@ -244,6 +347,24 @@ def start_with(service, lang):
 
 def tasks(data, lang):
     return table(TEXT[lang]["tasks"], [(s["task"][lang], title(s), start_with(s, lang)) for s in data["services"] if s.get("task")])
+
+
+def recipe_parts(data, lang):
+    """(commands that add a tool to the hub, what to ask an agent next)."""
+    shown = [r for r in data.get("recipes", []) if r.get("shown", True)]
+    return [r["command"] for r in shown if r.get("command")], [r["ask"][lang] for r in shown if r.get("ask")]
+
+
+def hub_setup(data):
+    return next((s["start"]["command"] for s in data["services"] if s["id"] == "meta-agentic-mcp"), "")
+
+
+def recipes(data, lang):
+    text, (commands, asks) = TEXT[lang], recipe_parts(data, lang)
+    names = ", ".join(f"<code>{r['id']}</code>" for r in data["recipes"] if r.get("shown", True) and r.get("command"))
+    return "\n".join(["<details>", f"<summary>{text['recipes'].format(names=names)}</summary>", "",
+                      text["before"].format(hub=hub_setup(data)), "", "```bash", *commands, "```", "",
+                      *(text["ask"].format(ask=a) for a in asks), "", "</details>"])
 
 
 def in_catalog_order(data):
@@ -268,7 +389,7 @@ def blocks(data, page):
     services = data["services"]
     if page in HUBS:
         lang = HUBS[page]
-        return {"map": universe_map(data, lang), "trilogy": trilogy_loop(data, lang), "tasks": tasks(data, lang),
+        return {"map": universe_map(data, lang), "trilogy": trilogy_loop(data, lang), "tasks": tasks(data, lang), "recipes": recipes(data, lang),
                 "count": count(data, lang), "catalog": catalog(data, lang)}
     if page == PROFILE:
         public = [s for s in services if s["visibility"] == "public"] + data.get("projects", [])
@@ -299,7 +420,8 @@ def llms(data):
 
     out = ["# Yuniverse", "", f"> {data['summary']}", "",
            f"Hub: {data['hub']}", "",
-           "Each start command is quoted from the project's own README; read that README before you run it.", "", "## Services"]
+           "Each command was tried in an empty home folder before it was published, without the part that would edit a "
+           "client's settings. Read the project's README before you run it.", "", "## Services"]
     last = None
     for c, s in in_catalog_order(data):
         if c is not last:
@@ -309,9 +431,12 @@ def llms(data):
         out.append(f"- {link(s)}: {s['role']['en']}. {mark}{start(s)}")
     out += ["", "## Pick a tool by task", ""]
     out += [f"- {s['task']['en']}: {link(s)}" for s in data["services"] if s.get("task")]
-    proved = [e for e in data["edges"] if e.get("evidence")]
-    for heading, edges in (("Connections documented in the projects' READMEs", proved),
-                           ("Combinations you set up yourself", [e for e in data["edges"] if not e.get("evidence")])):
+    commands, asks = recipe_parts(data, "en")
+    out += ["", "## Connect the tools through one hub", "", TEXT["en"]["before"].format(hub=hub_setup(data)), ""]
+    out += [*(f"- `{c}`" for c in commands), "", *(TEXT["en"]["ask"].format(ask=a) for a in asks)]
+    for heading, solid in (("Connections documented in a project's README or proved by a real run", True),
+                           ("Combinations you set up yourself", False)):
+        edges = [e for e in data["edges"] if proved(data, e) is solid]
         out += ["", f"## {heading}", "", *(f"- {e['from']} {e['arrow']} {e['to']}: {e['label']['en']}" for e in edges)]
     out += ["", "## Other open projects", "", *(f"- {link(p)}: {p['profile']}" for p in data.get("projects", []))]
     out += ["", "## Research papers", "", *(f"- [{p['title']}]({p['arxiv']}), code: {p['url']}" for p in data["papers"])]
@@ -431,15 +556,158 @@ def links(text):
     return found
 
 
-def hub_shape(text):
+def without_code(text):
+    """(the page with code and comments blanked out, the code, the line of a fence that is never closed or 0)."""
+    kept, code, fence, opened = [], [], "", 0
+    for n, line in enumerate(text.splitlines(), 1):
+        mark = re.match(r" {0,3}(`{3,}(?=[^`]*$)|~{3,})(.*)", line)
+        if fence and not (mark and mark.group(1).startswith(fence) and not mark.group(2).strip()):
+            code.append(line)
+            kept.append("")
+        elif mark:
+            fence, opened = ("", 0) if fence else (mark.group(1), n)
+            kept.append("")
+        else:
+            code += [m.group(2) for m in re.finditer(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", line)]
+            kept.append(re.sub(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", "", line))
+    plain = re.sub(r"<!--.*?-->", lambda m: "\n" * m.group().count("\n"), "\n".join(kept), flags=re.S)
+    return plain, code, opened
+
+
+TAG = re.compile(r"""<(/?)([A-Za-z][\w-]*)((?:"[^"]*"|'[^']*'|[^<>"'])*)>""")
+
+
+def markup_problems(text):
+    """(line, problem) of the HTML and fences of a published page."""
+    plain, _, opened = without_code(text)
+    out, stack = [(opened, "this code fence is never closed; add its end")] if opened else [], []
+    out += [(line_of(plain, m.start()), f"<{m.group(1)}> does not belong on a page; remove it")
+            for m in re.finditer(r"<(script|iframe|object|embed)\b", plain, re.I)]
+    out += [(line_of(plain, m.start()), "an image without alt text; describe it") for m in re.finditer(r"!\[\s*\]\(", plain)]
+    out += [(line_of(plain, m.start()), "a link that runs code; use a web address")
+            for m in re.finditer(r"(?:\]\(|\b(?:href|src)\s*=\s*[\"']?)\s*(?:javascript|vbscript|data):", plain, re.I)]
+    for m in TAG.finditer(plain):
+        close, name, attrs, n = m.group(1), m.group(2).lower(), m.group(3), line_of(plain, m.start())
+        if re.search(r"""(?:^|[\s"'/])on\w+\s*=""", re.sub(r"""=\s*(?:"[^"]*"|'[^']*')""", "= ", attrs), re.I):
+            out.append((n, f"<{name}> has an on* attribute; remove it"))
+        if name == "img" and not re.search(r"""\balt\s*=\s*(?:"[^"]*[^"\s][^"]*"|'[^']*[^'\s][^']*')""", attrs, re.I):
+            out.append((n, "an image without alt text; describe it"))
+        if name not in ("details", "summary", "div"):
+            continue
+        if not close:
+            stack.append((name, n))
+        elif stack and stack[-1][0] == name:
+            stack.pop()
+        else:
+            out.append((n, f"</{name}> closes nothing that is open here"))
+    return out + [(n, f"<{name}> is never closed; add </{name}>") for name, n in stack]
+
+
+INSTALL = re.compile(
+    r"(?<![\w./-])(npx|bunx|uvx|pipx (?:run|install)|uv tool (?:run|install)|uv add|(?:uv )?pip3? install|cargo install|git clone"
+    r"|(?:npm|pnpm|yarn|bun) (?:i|install|add|exec|dlx|x)|brew install|go install|gem install)(?![\w./-])([^\n;&|#<>]*)")
+SOURCE_FLAGS = ("--from", "--git", "--package", "-p", "--with")
+VALUE_FLAGS = ("--branch", "-b", "--depth", "--tag", "--rev", "--root", "--python", "--bin", "--features", "--version", "--extra")
+
+
+def installs(code):
+    """(program, package name or address) of everything these shell lines fetch and run."""
+    for m in INSTALL.finditer(code.replace("\\\n", " ").replace(",", " ").replace('"', " ").replace("'", " ")):
+        program, words = m.group(1), m.group(2).replace("=", " ").split()
+        named, plain = [], []
+        while words:
+            word = words.pop(0)
+            if word in SOURCE_FLAGS and words:
+                named.append(words.pop(0))
+            elif word in VALUE_FLAGS and words:
+                words.pop(0)
+            elif not word.startswith("-"):
+                plain.append(word)
+        if not named and program in ("npx", "bunx", "uvx", "git clone", "pipx run", "uv tool run"):
+            plain = plain[:1]  # the rest are arguments of what runs
+        for source in named or plain:
+            if not source.startswith((".", "/", "~", "$")):
+                yield program, source
+
+
+def install_problems(data, code):
+    """Install commands whose source is neither a repo of the owner nor a package of a member repo."""
+    known = {n.lower() for n in repos(data)[0]} | {"yuniverse"}
+    for program, source in dict.fromkeys(installs(code)):
+        address = re.sub(r"^(?:git\+)?(?:ssh://)?git@github\.com[:/]|^github:", "https://github.com/", re.sub(r"^git\+", "", source))
+        fetched = repo_name(data, address) if re.search(r"[:/]", address) and not address.startswith("@") \
+            else re.sub(r"(?<=.)(?:@|\[|[=<>~]=).*", "", address)
+        if fetched.lower() not in known:
+            yield f"`{program}` fetches {source}, which is not a package or repo in {DATA}; fix the name"
+
+
+def labels(lines):
+    """The texts a diagram shows."""
+    text = "\n".join(line for line in lines if not line.lstrip().startswith("%%"))
+    return re.findall(r'"([^"]*)"', text) + re.findall(r"[\[({|]([^\"\[\](){}|\n]+)[\])}|]", text)
+
+
+def service_words(data, lines):
+    """(services a diagram names in order, names that look like a service but are none)."""
+    ids, named, wrong = {s["id"] for s in data["services"]}, [], []
+    others = {i["id"] for i in data.get("projects", []) + data.get("papers", [])}
+    for piece in (p.strip() for label in labels(lines) for p in re.split(r"<br\s*/?>|\s+[/·,&+]\s+", label)):
+        for word in (w.strip("()·,.:;/").lower() for w in piece.split()):
+            # A misspelt name: the only word there and written like one, or almost the name of a service.
+            alike = [i for i in ids if ("-" in i) == ("-" in word)]
+            if word in ids:
+                named.append(word)
+            elif word not in others and (re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)+", piece) or difflib.get_close_matches(word, alike, 1, 0.8)):
+                wrong.append(word)
+    return named, wrong
+
+
+def hub_shape(data, text):
     """What both hub READMEs must share, as (name of the part, value, how to say it)."""
     plain = re.sub(r"^```.*?^```$", "", text, flags=re.M | re.S)
     heads = re.findall(r"^(#{2,}) (.*)$", plain, re.M)
     flow = re.findall(r"^### (\d+)\.", plain, re.M)
     urls = collections.Counter(u for u in links(text) if not re.fullmatch(r"README(\.ko)?\.md", u))
     charts = [(sorted(d), e) for e, d, _ in (flowchart(lines) for _, lines in mermaid_blocks(text))]
-    return {"sections": [h for h, _ in heads], "workflows": flow, "links": urls, "diagrams": charts,
+    names = [service_words(data, lines)[0] for _, lines in mermaid_blocks(text)]
+    return {"sections": [h for h, _ in heads], "workflows": flow, "links": urls, "diagrams": charts, "services in the diagrams": names,
             "`🔒 Private` marks": plain.count("🔒 Private"), "`Public Repo` links": plain.count("[Public Repo ↗]")}
+
+
+def repo_files():
+    """The path of every file of this repo, tracked or about to be."""
+    run = subprocess.run(["git", "-C", ROOT, "ls-files", "-z", "-co", "--exclude-standard"], capture_output=True) \
+        if shutil.which("git") else None
+    if run and run.returncode == 0 and run.stdout:
+        return [p for p in run.stdout.decode("utf-8", "surrogateescape").split("\0") if p and os.path.isfile(os.path.join(ROOT, p))]
+    return [os.path.relpath(os.path.join(folder, f), ROOT) for folder, _, names in os.walk(ROOT) for f in names
+            if not {".git", "__pycache__"} & set(os.path.relpath(folder, ROOT).split(os.sep))]
+
+
+def hidden_chars(text):
+    for m in INVISIBLE.finditer(text):
+        around = (text[m.start() - 1:m.start()], text[m.end():m.end() + 1])
+        # A joiner between two emoji makes one emoji of them.
+        if m.group() != "\u200d" or not all(c and (c == "\ufe0f" or unicodedata.category(c) in ("So", "Sk")) for c in around):
+            yield m
+
+
+def file_problems():
+    """Secrets, personal data, invisible characters and unsafe SVG in any text file of the repo."""
+    out = []
+    for path in sorted(repo_files()):
+        with open(os.path.join(ROOT, path), "rb") as f:
+            raw = f.read()
+        if b"\0" in raw and not path.endswith((".md", ".svg", ".txt", ".json", ".py", ".sh")):
+            continue  # a binary file
+        text = raw.decode("utf-8", "replace")
+        for what, pattern in (("a secret-like token", SECRETS), ("an email address", EMAIL), ("a local home path", LOCAL_PATH)):
+            out += [f"{path}:{line_of(text, m.start())}: {what}; remove it" for m in pattern.finditer(text)]
+        out += [f"{path}:{line_of(text, m.start())}: an invisible character U+{ord(m.group()):04X}; remove it" for m in hidden_chars(text)]
+        if path.lower().endswith(".svg"):
+            out += [f"{path}:{line_of(text, m.start())}: an SVG here holds no script, event handler, foreignObject or outside link; "
+                    f"remove `{m.group().strip()}`" for m in BAD_SVG.finditer(text)]
+    return out
 
 
 def check(data):
@@ -472,7 +740,7 @@ def check(data):
 
     # Both hub READMEs say the same.
     if all(p in texts for p in HUBS):
-        en, ko = (hub_shape(texts[p]) for p in HUBS)
+        en, ko = (hub_shape(data, texts[p]) for p in HUBS)
         for part in en:
             if en[part] == ko[part]:
                 continue
@@ -481,6 +749,9 @@ def check(data):
                                    (("README.ko.md", en[part] - ko[part]), ("README.md", ko[part] - en[part])) if gone)
             elif part == "diagrams":
                 detail = "nodes or arrows differ"
+            elif part == "services in the diagrams":
+                detail = "; ".join(f"diagram {n}: {', '.join(b) or 'none'} instead of {', '.join(a) or 'none'}"
+                                   for n, (a, b) in enumerate(zip(en[part], ko[part]), 1) if a != b) or "one diagram more or less"
             else:
                 detail = f"README.md has {en[part] if isinstance(en[part], int) else len(en[part])}, " \
                          f"README.ko.md {ko[part] if isinstance(ko[part], int) else len(ko[part])}"
@@ -525,10 +796,26 @@ def check(data):
         for s in data["services"]:
             problems += [f"{page}: uses the old name {old}; write {s['id']}" for old in s.get("formerly", [])
                          if re.search(rf"(?<![\w-]){re.escape(old)}(?![\w-])", text)]
-    for page, text in [*texts.items(), (DATA, read(DATA))]:
-        for what, pattern in (("a secret-like token", SECRETS), ("an email address", EMAIL), ("a local home path", LOCAL_PATH)):
-            problems += [f"{page}:{line_of(text, m.start())}: {what}; remove it" for m in pattern.finditer(text)]
-    return problems
+        problems += [f"{page}: the diagram names {word}, which is no service in {DATA}; fix the name"
+                     for _, lines in mermaid_blocks(text) for word in service_words(data, lines)[1]]
+        problems += [f"{page}:{n}: {what}" for n, what in markup_problems(text)]
+        problems += [f"{page}: {what}" for what in install_problems(data, "\n".join(without_code(text)[1]))]
+        problems += [f"{page}:{line_of(text, m.start())}: a phone number; remove it" for m in PHONE.finditer(text)]
+        shown = html.unescape(text)
+        if shown != text:
+            problems += [f"{page}: an invisible character U+{ord(m.group()):04X} written as an entity; remove it" for m in hidden_chars(shown)
+                         if m.group() not in text]
+
+    # Nothing is published that was not run, and no quote is made up.
+    for i in items(data):
+        if i["shown"] and not passed(data, i["id"]):
+            problems.append(f"{TRIED}: no pass for exactly `{i['text']}`; run {TRY} {i['id']}")
+    for e in data["edges"]:
+        proof = e.get("evidence") or {}
+        if proof.get("page") in texts and proof["text"] not in texts[proof["page"]]:
+            problems.append(f"{proof['page']}: no longer says what {DATA} quotes for {e['from']} {e['arrow']} {e['to']}: {proof['text']}; "
+                            "quote what it says now, or set the evidence to null")
+    return problems + file_problems()
 
 
 def own_file(data, url):
@@ -571,6 +858,9 @@ def audit_repo(data, name, item):
     if not block or data["hub"] not in block.group(1) or banner not in block.group(1):
         faults.append(f"{where}: README has no Yuniverse banner block; run scripts/add-yuniverse-icon.sh on it")
     faults += [f"{where}: README no longer contains the {quote}; update {DATA}" for quote in missing_quotes(data, name, readme)]
+    start = item.get("start") or {}
+    if start.get("readme") and start["command"] in readme:
+        warnings.append(f"{where}: README has our start command now; remove `readme` from its start in {DATA}")
     return faults, warnings
 
 
@@ -593,8 +883,43 @@ def audit_link(url):
         return [], [f"{url}: {error}"]
 
 
+REGISTRIES = {  # program: (where its packages are described, the fields of the answer that can name the repo)
+    "npx": (os.environ.get("YUNIVERSE_NPM") or "https://registry.npmjs.org", "{}/{}/latest"),
+    "uvx": (os.environ.get("YUNIVERSE_PYPI") or "https://pypi.org", "{}/pypi/{}/json"),
+}
+
+
+def audit_package(data, program, name):
+    """(faults, warnings) of a package that visitors run by name. Only the name is sent to the registry."""
+    base, path = REGISTRIES[program]
+    where, want = f"{program} {name}", f"{owner(data)}/{name}".lower()
+    try:
+        with urllib.request.urlopen(path.format(base, name), timeout=15) as answer:
+            info = json.load(answer)
+    except urllib.error.HTTPError as error:
+        if error.code in (404, 410):
+            return [f"{where}: the registry has no such package (HTTP {error.code}); take the command off the pages"], []
+        return [], [f"{where}: the registry answered HTTP {error.code}"]
+    except Exception as error:
+        return [], [f"{where}: {error}"]
+    if program == "npx":
+        found = info.get("repository") or ""
+        found = [found.get("url", "") if isinstance(found, dict) else found]
+    else:
+        found = list(((info.get("info") or {}).get("project_urls") or {}).values())
+    found = [f for f in found if f]
+    address = re.compile(r"(?:(?:git\+)?(?:https|ssh|git)://(?:git@)?(?:www\.)?github\.com/|git@github\.com:|github:)?"
+                         rf"{re.escape(want)}(?:\.git)?/?(?:#.*)?", re.I)
+    if any(address.fullmatch(f) for f in found):
+        return [], []
+    return [f"{where}: the registry says it comes from {', '.join(found) or 'no repository'}, not from {want}; "
+            "take the command off the pages until that is cleared up"], []
+
+
 def audit(data):
     public, private = repos(data)
+    packages = sorted({(p, re.sub(r"(?<=.)@.*", "", s)) for i in items(data) for p, s in installs(i["text"])
+                       if p in REGISTRIES and not re.search(r"[:/]", s)})
     urls = set()
     for page in [*PAGES, LLMS]:
         for url in links(read(page)):
@@ -605,18 +930,262 @@ def audit(data):
     with concurrent.futures.ThreadPoolExecutor(12) as pool:
         jobs = [pool.submit(audit_repo, data, name, item) for name, item in public.items()]
         jobs += [pool.submit(audit_private, data, name) for name in private]
+        jobs += [pool.submit(audit_package, data, *package) for package in packages]
         jobs += [pool.submit(audit_link, url) for url in sorted(urls)]
         results = [job.result() for job in jobs]
     for _, warnings in results:
         for w in warnings:
             log(f"warning: {w}")
-    log(f"audited {len(public)} public repos, {len(private)} private services, {len(urls)} outside links")
+    log(f"audited {len(public)} public repos, {len(private)} private services, {len(packages)} packages, "
+        f"{len(urls)} outside links")
     return [f for faults, _ in results for f in faults]
 
 
+# --- try ----------------------------------------------------------------------------------------
+
+LIMIT = int(os.environ.get("YUNIVERSE_TRY_LIMIT") or 3600)  # generous: a busy Mac builds Rust and Lean slowly
+OFFLINE = re.compile(r"resolve host|connect to|timed out|unreachable|connection (?:was )?(?:reset|refused)|returned error: (?:429|5\d\d)", re.I)
+
+
+class Failed(Exception):
+    pass
+
+
+class Skipped(Exception):
+    pass
+
+
+def end_group(pid):
+    """End every process of the group a child was started with."""
+    for sign in (signal.SIGTERM, signal.SIGKILL):
+        for _ in range(20):
+            try:
+                os.killpg(pid, sign)
+            except (ProcessLookupError, PermissionError):  # macOS says EPERM for a group of zombies
+                return
+            time.sleep(0.1)
+
+
+class Bench:
+    """One throwaway folder with its own HOME, where commands run without the user's variables and files."""
+
+    def __init__(self):
+        # Short on purpose: the hub's socket lives under HOME, and a socket path may only be about 100 characters.
+        self.root = os.path.realpath(tempfile.mkdtemp(prefix="yuniverse-try-", dir="/tmp" if os.access("/tmp", os.W_OK) else None))
+        self.home, self.work, self.out = (os.path.join(self.root, n) for n in ("home", "work", "out.log"))
+        tmp, user = os.path.join(self.root, "tmp"), os.path.expanduser("~")
+        for folder in (self.home, self.work, tmp):
+            os.mkdir(folder)
+        path = [f"{self.home}/.local/bin", f"{self.home}/.cargo/bin", *os.environ.get("PATH", "").split(os.pathsep),
+                "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", *(f"{user}/{d}/bin" for d in (".cargo", ".elan", ".local"))]
+        keep = [k for k in os.environ if k in ("LANG", "LC_ALL", "LC_CTYPE") or k.lower() in ("http_proxy", "https_proxy", "all_proxy", "no_proxy")]
+        self.env = {**{k: os.environ[k] for k in keep}, "PATH": os.pathsep.join(dict.fromkeys(p for p in path if p)),
+                    "HOME": self.home, "TMPDIR": tmp, "npm_config_prefix": f"{self.home}/.npm-global",
+                    "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_NOSYSTEM": "1"}  # no keychain helper
+        # Toolchains are big: link the ones that are here, so a new one still lands in the throwaway HOME.
+        for name, variable in ((".rustup", "RUSTUP_HOME"), (".elan", "ELAN_HOME")):
+            source = os.environ.get(variable) or os.path.join(user, name)
+            if os.path.isdir(f"{source}/toolchains"):
+                os.makedirs(f"{self.home}/{name}/toolchains")
+                for toolchain in os.listdir(f"{source}/toolchains"):
+                    os.symlink(f"{source}/toolchains/{toolchain}", f"{self.home}/{name}/toolchains/{toolchain}")
+                if os.path.exists(f"{source}/settings.toml"):
+                    shutil.copy(f"{source}/settings.toml", f"{self.home}/{name}/settings.toml")
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        # The hub's daemon leaves its process group. Its command line names this folder, which no other daemon's does.
+        for sign in (signal.SIGTERM, signal.SIGKILL):
+            listing = subprocess.run(["ps", "-axww", "-o", "pid=,command="], capture_output=True, text=True, errors="replace").stdout
+            left = [int(line.split()[0]) for line in listing.splitlines() if os.path.basename(self.root) in line]
+            for pid in left:
+                try:
+                    os.kill(pid, sign)
+                except OSError:
+                    pass
+            if not left:
+                break
+            time.sleep(2)
+
+        def writable(remove, path, _):
+            try:
+                os.chmod(os.path.dirname(path), 0o700)
+                remove(path)
+            except OSError:
+                pass
+        shutil.rmtree(self.root, onerror=writable)
+        if os.path.exists(self.root):
+            log(f"warning: {self.root} could not be removed")
+
+    def fill(self, text):
+        return text.replace("/path/to/", self.work + "/")
+
+    def tail(self):
+        with open(self.out, encoding="utf-8", errors="replace") as f:
+            return "\n".join("    " + line[:300] for line in f.read().splitlines()[-15:])
+
+    def child(self, line, talk=None, limit=LIMIT):
+        """Run a shell line; `talk` gets the process when it is a server to speak with."""
+        late = threading.Event()
+        with open(self.out, "wb") as out:
+            process = subprocess.Popen(["/bin/sh", "-c", self.fill(line)], cwd=self.work, env=self.env, start_new_session=True,
+                                       stdin=subprocess.PIPE if talk else subprocess.DEVNULL,
+                                       stdout=subprocess.PIPE if talk else out, stderr=out)
+            timer = threading.Timer(limit, lambda: (late.set(), end_group(process.pid)))
+            timer.start()
+            try:
+                result = talk(process) if talk else process.wait()
+            except (Failed, OSError) as error:
+                raise Failed(f"`{line}`: {f'no answer within {limit} s' if late.is_set() else error}\n{self.tail()}")
+            finally:
+                timer.cancel()
+                end_group(process.pid)
+                for pipe in (process.stdin, process.stdout):
+                    try:
+                        pipe and pipe.close()
+                    except OSError:
+                        pass
+                process.wait()
+        if not talk and result != 0:
+            raise Failed(f"`{line}`: {f'not finished within {limit} s' if late.is_set() else f'status {result}'}\n{self.tail()}")
+        return result
+
+    def serve(self, process, calls):
+        """Speak MCP over stdio: initialize, tools/list, then the calls. Returns how many tools there are."""
+        count = 0
+
+        def send(message):
+            process.stdin.write((json.dumps({"jsonrpc": "2.0", **message}) + "\n").encode())
+            process.stdin.flush()
+
+        def ask(method, params):
+            nonlocal count
+            count += 1
+            send({"id": count, "method": method, "params": params})
+            for line in iter(process.stdout.readline, b""):
+                try:
+                    message = json.loads(line)
+                except ValueError:
+                    continue
+                if not isinstance(message, dict):
+                    continue
+                if "method" in message and "id" in message:
+                    send({"id": message["id"], "error": {"code": -32601, "message": "not supported"}})
+                elif message.get("id") == count:
+                    if "error" in message:
+                        raise Failed(f"{method}: {json.dumps(message['error'], ensure_ascii=False)[:500]}")
+                    return message.get("result") or {}
+            raise Failed(f"the server ended before it answered {method}")
+
+        ask("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "yuniverse-try", "version": "1"}})
+        send({"method": "notifications/initialized"})
+        tools = ask("tools/list", {}).get("tools") or []
+        if not tools:
+            raise Failed("the server lists no tool")
+        for call in calls:
+            arguments = json.loads(self.fill(json.dumps(call.get("arguments", {}))))
+            answer = ask("tools/call", {"name": call["tool"], "arguments": arguments})
+            said = json.dumps(answer, ensure_ascii=False)
+            if answer.get("isError") or call.get("expect", "") not in said:
+                raise Failed(f"{call['tool']} {json.dumps(call.get('arguments', {}), ensure_ascii=False)}: {said[:500]}")
+        return len(tools)
+
+    def head(self, url):
+        """The newest commit of a repo. Skips the item when GitHub cannot be reached."""
+        run = subprocess.run(["git", "ls-remote", url, "HEAD"], cwd=self.work, env=self.env, stdin=subprocess.DEVNULL,
+                             capture_output=True, text=True, errors="replace", start_new_session=True, timeout=min(LIMIT, 300))
+        if run.returncode == 0 and run.stdout.strip():
+            return run.stdout.split()[0]
+        error = run.stderr.strip()[-300:]
+        raise (Skipped if OFFLINE.search(error) else Failed)(f"cannot read {url}: {error}")
+
+    def run(self, data, item):
+        """(what it did, commit of each repo) of an item that works."""
+        missing = [n for n in ["git", *item.get("needs", [])] if not shutil.which(n, path=self.env["PATH"])]
+        if missing:
+            raise Skipped(f"{', '.join(missing)} not on this computer")
+        urls = {s["id"]: s["url"] for s in data["services"] if s["id"] in item["services"]}
+
+        def heads():
+            try:
+                return {name: self.head(url) for name, url in urls.items()}
+            except subprocess.TimeoutExpired:
+                raise Skipped("GitHub does not answer")
+        commits = heads()
+        try:
+            for line in lines_of(item):
+                self.child(line)
+            tools = self.child(item["mcp"], lambda process: self.serve(process, item.get("calls", []))) if item.get("mcp") else 0
+            for path in item.get("creates", []):
+                if not os.path.exists(os.path.join(self.work, re.sub("^~", self.home, path))):
+                    raise Failed(f"it ended well, but {path} is not there")
+        except Failed:
+            heads()  # raises Skipped when the network went away meanwhile
+            raise
+        calls = len(item.get("calls", []))
+        return (f"{tools} tools" + (f", {calls} calls" if calls else "") if tools else "done"), commits
+
+
+def try_all(data, names, quick, record):
+    everything = {i["id"]: i for i in items(data)}
+    unknown = [n for n in names if n not in everything]
+    if unknown:
+        log(f"try: no item {', '.join(unknown)}; there is {', '.join(everything)}")
+        return 2
+    wanted = set()
+
+    def want(name):
+        if name not in wanted:
+            wanted.add(name)
+            for other in everything[name].get("after", []):
+                want(other)
+    for name in names or everything:
+        want(name)
+    results, passes = {}, {}
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # so that the folder goes away then too
+    with Bench() as bench:
+        for name, item in everything.items():
+            if name not in wanted:
+                continue
+            began = time.monotonic()
+            try:
+                if quick and item.get("slow"):
+                    raise Skipped("slow, left out by --quick")
+                for kind, error in (("FAIL", Failed), ("skipped", Skipped)):
+                    for other in item.get("after", []):
+                        if results[other] == kind:
+                            raise error(f"it needs {other}, which did not run through")
+                did, commits = bench.run(data, item)
+            except Skipped as why:
+                results[name] = "skipped"
+                log(f"try {name}: skipped ({why})")
+            except Failed as why:
+                results[name] = "FAIL"
+                log(f"try {name}: FAIL {why}".rstrip())
+            else:
+                results[name] = "ok"
+                passes[name] = {"command": item["text"], "commits": commits,
+                                "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")}
+                log(f"try {name}: ok ({did}, {time.monotonic() - began:.0f} s)")
+    if record:
+        old = {n: p for n, p in tried().items() if n in everything and results.get(n) != "FAIL"}
+        new = {n: {**old, **passes}[n] for n in everything if n in old or n in passes}
+        if new != tried():
+            with open(os.path.join(ROOT, TRIED), "w", encoding="utf-8") as f:
+                json.dump(new, f, ensure_ascii=False, indent=2)
+                f.write("\n")
+            log(f"try: recorded in {TRIED}; now run {BUILD}, as a recipe that passed draws its link solid")
+    count = collections.Counter(results.values())
+    log(f"try: {count['ok']} ok, {count['FAIL']} failed, {count['skipped']} skipped")
+    return 1 if count["FAIL"] else 0
+
+
 def main(argv):
-    command = argv[1] if len(argv) == 2 else ""
-    if command not in ("build", "check", "audit"):
+    command, rest = (argv[1] if len(argv) > 1 else ""), argv[2:]
+    flags = {a for a in rest if a.startswith("-")}
+    if command not in ("build", "check", "audit", "try") or (rest and command != "try") or flags - {"--quick", "--no-record"}:
         print(__doc__.strip(), file=sys.stderr)
         return 2
     try:
@@ -627,6 +1196,11 @@ def main(argv):
     try:
         if command == "build":
             return build(data)
+        if command == "try":
+            problems = data_problems(data)
+            for p in problems:
+                log(p)
+            return 1 if problems else try_all(data, [a for a in rest if a not in flags], "--quick" in flags, "--no-record" not in flags)
         problems = check(data) if command == "check" else audit(data)
     except KeyError as error:
         log(f"{DATA}: an entry has no {error} field; add it")

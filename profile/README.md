@@ -52,17 +52,18 @@ flowchart LR
   MOL -->|"Checked mappings"| AOM
   OAN -->|"Records & passages"| AOM
   AOM -->|"Schemas & known keys"| OAN
-  PRE <-.->|"Single MCP entrypoint"| AMC
-  AMC <-.->|"MCP context & memory"| AOM
-  PRE <-.->|"Mid-task branching"| GOA
+  PRE <-->|"Single MCP entrypoint"| AMC
+  AMC <-->|"MCP context & memory"| AOM
+  PRE <-->|"Mid-task branching"| GOA
   AOM -.->|"Decision ontology"| GOA
   FPS -.->|"Sorted visual datasets"| OAN
-  AOM -.->|"Structured concepts"| DRW
-  AMC -.->|"Visual generation"| DRW
-  AMC -.->|"Music & audio synthesis"| CMP
+  AOM -->|"Structured concepts"| DRW
+  AMC -->|"Visual generation"| DRW
+  AMC -->|"Music & audio synthesis"| CMP
+  AMC -->|"Mid-task requests"| GOA
 ```
 
-Solid links are documented in the projects' own READMEs. Dotted links are combinations you set up yourself.
+Solid links are documented in a project's README or passed a real run. Dotted links are combinations you set up yourself.
 
 <!-- universe:map:end -->
 
