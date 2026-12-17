@@ -191,28 +191,49 @@ Then ask your agent: "Save the concept Orbit in knowledge, search for it, then d
 
 ## Connected Workflows
 
+<!-- universe:flows:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
+
+Solid links are documented in a project's README or passed a real run. Dotted links are combinations you set up yourself.
+
 ### 1. Research & Language Learning → Ontology Memory
+
 Academic insights and language expressions don't stay trapped in notes—they feed directly into a reusable personal knowledge graph.
 
 ```mermaid
+%%{init: {"look": "classic"}}%%
 flowchart LR
-  A["scholar-monster / sentence-monster"] --> B["ontology-anything"] --> V["meta-ontology-lean"] --> C["auto-ontology-mcp"]
+  SCM["scholar-monster"]
+  SNM["sentence-monster"]
+  OAN["ontology-anything"]
+  MOL["meta-ontology-lean"]
+  AOM["auto-ontology-mcp"]
+  SCM -.->|"Insights & citations"| AOM
+  SNM -.->|"Language patterns"| OAN
+  OAN -->|"property_graph"| MOL
+  MOL -->|"Checked mappings"| AOM
 ```
 
-- **Capture:** Extract paper concepts in `scholar-monster` and curated expressions in `sentence-monster`.
+- **Capture:** Extract paper insights and citations in `scholar-monster` and language patterns in `sentence-monster`.
 - **Structure:** Normalize concepts and relationships with `ontology-anything`.
 - **Verify:** Check how the new concepts map onto existing ontologies with `meta-ontology-lean`, so only mappings that hold reach memory.
 - **Recall:** Query the semantic layer from any MCP-compatible AI client via `auto-ontology-mcp`.
 
 ### 2. Hub-Driven Agent Collaboration & Git-Ontology Control
+
 Complex multi-step tasks run inside a unified workspace where mid-task direction changes are handled safely through Git and ontology rules.
 
 ```mermaid
+%%{init: {"look": "classic"}}%%
 flowchart LR
-  A["preconquer"] <--> M["meta-agentic-mcp"]
-  M <--> B["auto-ontology-mcp"]
-  A <--> C["git-ontology-agent"]
-  B --> C
+  PRE["preconquer"]
+  AMC["meta-agentic-mcp"]
+  AOM["auto-ontology-mcp"]
+  GOA["git-ontology-agent"]
+  PRE <-->|"Single MCP entrypoint"| AMC
+  AMC <-->|"MCP context & memory"| AOM
+  AOM -.->|"Decision ontology"| GOA
+  PRE <-->|"Mid-task branching"| GOA
+  AMC -->|"Mid-task requests"| GOA
 ```
 
 - **Orchestrate:** Launch and monitor agent sessions in `preconquer`.
@@ -221,18 +242,31 @@ flowchart LR
 - **Branch & Merge:** Steer agents mid-task with `git-ontology-agent` so every request maps to a clean Git branch with ontology-guided merging.
 
 ### 3. Visual Sorting & Knowledge → Creative Output
+
 Organized photo libraries and structured concepts become direct inputs for AI-assisted visual creation.
 
 ```mermaid
+%%{init: {"look": "classic"}}%%
 flowchart LR
-  A["fewshot-ai-photo-sorter"] --> B["Ontology Core"] --> C["drawing-mcp"]
-  B --> D["composing-mcp"]
+  FPS["fewshot-ai-photo-sorter"]
+  OAN["ontology-anything"]
+  AOM["auto-ontology-mcp"]
+  DRW["drawing-mcp"]
+  CMP["composing-mcp"]
+  AMC["meta-agentic-mcp"]
+  FPS -.->|"Sorted visual datasets"| OAN
+  OAN -->|"Records & passages"| AOM
+  AOM -->|"Structured concepts"| DRW
+  AMC <-->|"MCP context & memory"| AOM
+  AMC -->|"Music & audio synthesis"| CMP
 ```
 
 - **Curate:** Automatically group visual references and photos with `fewshot-ai-photo-sorter`.
-- **Connect:** Link visual categories with semantic concepts in the Ontology Core.
-- **Create:** Generate illustrations, layered artwork, diagrams, and SVGs via `drawing-mcp`.
-- **Compose:** Produce multitrack music, synthesis, DSP mixing, and hybrid-ear audio analysis via `composing-mcp`.
+- **Connect:** Link visual categories with semantic concepts: `ontology-anything` turns them into an ontology, and `auto-ontology-mcp` keeps it.
+- **Create:** Generate illustrations, layered artwork, diagrams, and SVGs from those concepts via `drawing-mcp`.
+- **Compose:** Produce multitrack music, synthesis, DSP mixing, and hybrid-ear audio analysis via `composing-mcp`, added to the same `meta-agentic-mcp` hub.
+
+<!-- universe:flows:end -->
 
 ---
 
@@ -276,4 +310,4 @@ scripts/add-yuniverse-icon.sh ../drawing-mcp ../composing-mcp ../auto-ontology-m
 | **LinkedIn** | [linkedin.com/in/gogoymh](https://www.linkedin.com/in/gogoymh/) |
 | **GoyoDrive** | [goyodrive.com](https://goyodrive.com) |
 
-The facts about every project live in [`data/universe.json`](data/universe.json), and `python3 scripts/universe.py build` writes them into both hub pages, the GitHub profiles of [gogoymh](https://github.com/gogoymh) ([`profile/README.md`](profile/README.md)) and [preconquer](https://github.com/preconquer) ([`profile/preconquer/README.md`](profile/preconquer/README.md)), and `llms.txt`. After a start command or recipe changes, `python3 scripts/universe.py try` runs it for real, and `check` keeps the profiles from being published until it has passed. Preconquer workflows bring in changes from the project repos every day and run every command again each week.
+The facts about every project, and the Connected Workflows between them, live in [`data/universe.json`](data/universe.json), and `python3 scripts/universe.py build` writes them into both hub pages, the GitHub profiles of [gogoymh](https://github.com/gogoymh) ([`profile/README.md`](profile/README.md)) and [preconquer](https://github.com/preconquer) ([`profile/preconquer/README.md`](profile/preconquer/README.md)), and `llms.txt`. After a start command or recipe changes, `python3 scripts/universe.py try` runs it for real, and `check` keeps the profiles from being published until it has passed. Preconquer workflows bring in changes from the project repos every day and run every command again each week.

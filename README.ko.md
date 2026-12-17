@@ -191,28 +191,49 @@ npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path
 
 ## 대표 연계 시나리오 (Connected Workflows)
 
+<!-- universe:flows:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
+
+실선은 프로젝트 README에 적혀 있거나 실제로 실행해 확인한 연결이고, 점선은 직접 설정해서 쓰는 조합입니다.
+
 ### 1. 리서치·언어 학습 → 온톨로지 축적
+
 논문에서 얻은 인사이트와 학습한 문장 표현이 흩어지지 않고 재사용 가능한 개인 지식 그래프로 축적됩니다.
 
 ```mermaid
+%%{init: {"look": "classic"}}%%
 flowchart LR
-  A["scholar-monster / sentence-monster"] --> B["ontology-anything"] --> V["meta-ontology-lean"] --> C["auto-ontology-mcp"]
+  SCM["scholar-monster"]
+  SNM["sentence-monster"]
+  OAN["ontology-anything"]
+  MOL["meta-ontology-lean"]
+  AOM["auto-ontology-mcp"]
+  SCM -.->|"학술 인사이트·인용"| AOM
+  SNM -.->|"언어 표현·패턴"| OAN
+  OAN -->|"property_graph"| MOL
+  MOL -->|"검증된 매핑"| AOM
 ```
 
-- **수집:** `scholar-monster`에서 논문 개념을 정리하고 `sentence-monster`에서 핵심 문장을 학습합니다.
+- **수집:** `scholar-monster`에서 논문 인사이트와 인용을 정리하고 `sentence-monster`에서 언어 표현과 패턴을 학습합니다.
 - **구조화:** `ontology-anything`으로 개념과 관계를 일관된 온톨로지 스키마로 정리합니다.
 - **검증:** `meta-ontology-lean`으로 새 개념이 기존 온톨로지와 어떻게 이어지는지 검사해, 성립하는 매핑만 지식 베이스에 들어가게 합니다.
 - **활용:** `auto-ontology-mcp`를 통해 어떤 MCP 클라이언트에서도 개인 지식 베이스를 바로 조회합니다.
 
 ### 2. 허브 중심 에이전트 협업 & Git 온톨로지 제어
+
 복잡한 작업도 하나의 워크스페이스에서 실행하고, 중간 방향 수정은 Git 브랜치와 온톨로지 규칙으로 안전하게 제어합니다.
 
 ```mermaid
+%%{init: {"look": "classic"}}%%
 flowchart LR
-  A["preconquer"] <--> M["meta-agentic-mcp"]
-  M <--> B["auto-ontology-mcp"]
-  A <--> C["git-ontology-agent"]
-  B --> C
+  PRE["preconquer"]
+  AMC["meta-agentic-mcp"]
+  AOM["auto-ontology-mcp"]
+  GOA["git-ontology-agent"]
+  PRE <-->|"단일 MCP 진입점"| AMC
+  AMC <-->|"MCP 컨텍스트·메모리"| AOM
+  AOM -.->|"의사결정 온톨로지"| GOA
+  PRE <-->|"작업 중 브랜치 제어"| GOA
+  AMC -->|"작업 중 요청"| GOA
 ```
 
 - **오케스트레이션:** `preconquer`에서 여러 에이전트 세션을 한눈에 관리합니다.
@@ -221,18 +242,31 @@ flowchart LR
 - **브랜치·병합 제어:** `git-ontology-agent`로 작업 중 요청을 브랜치 단위로 나누고 온톨로지 기준으로 병합합니다.
 
 ### 3. 시각 데이터 분류·지식 구조화 → 창작·시각화
+
 분류된 사진 컬렉션과 구조화된 개념이 AI 기반 시각 창작의 재료로 이어집니다.
 
 ```mermaid
+%%{init: {"look": "classic"}}%%
 flowchart LR
-  A["fewshot-ai-photo-sorter"] --> B["Ontology Core"] --> C["drawing-mcp"]
-  B --> D["composing-mcp"]
+  FPS["fewshot-ai-photo-sorter"]
+  OAN["ontology-anything"]
+  AOM["auto-ontology-mcp"]
+  DRW["drawing-mcp"]
+  CMP["composing-mcp"]
+  AMC["meta-agentic-mcp"]
+  FPS -.->|"분류된 시각 데이터"| OAN
+  OAN -->|"레코드·원문 구절"| AOM
+  AOM -->|"구조화된 개념"| DRW
+  AMC <-->|"MCP 컨텍스트·메모리"| AOM
+  AMC -->|"음악·오디오 합성"| CMP
 ```
 
 - **분류:** `fewshot-ai-photo-sorter`로 레퍼런스 이미지와 사진을 자동 정리합니다.
-- **연결:** 분류된 시각 데이터를 온톨로지 개념과 연결합니다.
-- **창작:** `drawing-mcp`를 통해 일러스트, 레이어 아트워크, 다이어그램, SVG를 생성합니다.
-- **작곡:** `composing-mcp`를 통해 멀티트랙 작곡, 신시시스, DSP 믹싱, 하이브리드 청음 오디오 분석을 수행합니다.
+- **연결:** 분류된 시각 데이터를 `ontology-anything`으로 온톨로지 개념과 연결하고 `auto-ontology-mcp`에 보관합니다.
+- **창작:** `drawing-mcp`를 통해 그 개념으로 일러스트, 레이어 아트워크, 다이어그램, SVG를 생성합니다.
+- **작곡:** 같은 `meta-agentic-mcp` 허브에 붙인 `composing-mcp`로 멀티트랙 작곡, 합성, DSP 믹싱, 하이브리드 청음 오디오 분석을 수행합니다.
+
+<!-- universe:flows:end -->
 
 ---
 
@@ -276,4 +310,4 @@ scripts/add-yuniverse-icon.sh ../drawing-mcp ../composing-mcp ../auto-ontology-m
 | **LinkedIn** | [linkedin.com/in/gogoymh](https://www.linkedin.com/in/gogoymh/) |
 | **GoyoDrive** | [goyodrive.com](https://goyodrive.com) |
 
-프로젝트 정보는 모두 [`data/universe.json`](data/universe.json) 한 곳에 있고, `python3 scripts/universe.py build`가 두 허브 페이지, [gogoymh](https://github.com/gogoymh)([`profile/README.md`](profile/README.md))와 [preconquer](https://github.com/preconquer)([`profile/preconquer/README.md`](profile/preconquer/README.md))의 GitHub 프로필, `llms.txt`를 함께 고칩니다. 시작 명령이나 연결 명령을 바꾸면 `python3 scripts/universe.py try`가 실제로 실행해 보고, 통과하기 전에는 `check`가 프로필 게시를 막습니다. Preconquer 워크플로우가 매일 레포 변경을 반영하고, 매주 모든 명령을 다시 실행합니다.
+프로젝트 정보와 프로젝트를 잇는 연계 시나리오는 모두 [`data/universe.json`](data/universe.json) 한 곳에 있고, `python3 scripts/universe.py build`가 두 허브 페이지, [gogoymh](https://github.com/gogoymh)([`profile/README.md`](profile/README.md))와 [preconquer](https://github.com/preconquer)([`profile/preconquer/README.md`](profile/preconquer/README.md))의 GitHub 프로필, `llms.txt`를 함께 고칩니다. 시작 명령이나 연결 명령을 바꾸면 `python3 scripts/universe.py try`가 실제로 실행해 보고, 통과하기 전에는 `check`가 프로필 게시를 막습니다. Preconquer 워크플로우가 매일 레포 변경을 반영하고, 매주 모든 명령을 다시 실행합니다.

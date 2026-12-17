@@ -49,7 +49,7 @@ check_hub() {
     done
     printf '%s\n' "$sec" | grep -q '^```mermaid$' || fail "$f trilogy section has no loop diagram"
     printf '%s\n' "$sec" | grep -q 'Lean 4' || fail "$f trilogy section does not say Lean 4 is the judge"
-    grep -q 'V\["meta-ontology-lean"\]' "$f" || fail "research workflow of $f skips meta-ontology-lean"
+    section "$f" 3 '1\. .*' | grep -q '^  MOL\["meta-ontology-lean"\]$' || fail "research workflow of $f skips meta-ontology-lean"
   done
   [ "$(grep -c '^## ' README.md)" -eq "$(grep -c '^## ' README.ko.md)" ] || fail "hub READMEs have different sections"
   echo "ok hub"

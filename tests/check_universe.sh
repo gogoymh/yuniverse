@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 # Checks for data/universe.json and what is built on it. Offline: temporary copies, a fake gh, a fake
 # registry and stand-ins for the tools only.
-# Usage: tests/check_universe.sh add|faults|try|tried-gate|registry|publish-gate|banner-safe|baseline|audit|all
+# Usage: tests/check_universe.sh add|faults|diagrams|try|tried-gate|registry|publish-gate|banner-safe|baseline|audit|all
 #   add           a service added to the data alone reaches all four pages and llms.txt
 #   faults        universe.py check catches 32 faults injected one at a time
+#   diagrams      check names the line of an arrow between services that the data does not back
 #   try           universe.py try runs commands in a throwaway HOME and leaves nothing behind
 #   tried-gate    a command without a recorded pass is neither accepted nor published
 #   registry      universe.py audit fails when an npx package is gone or comes from another repo
 #   publish-gate  publish-profile.sh sends nothing when the check, a source or the live read fails
 #   banner-safe   add-yuniverse-icon.sh never touches a README with unpaired markers
 #   baseline      a commit that lands after a report is still reported next time
-#   audit         universe.py audit fails on definite faults and only warns on the rest
+#   audit         universe.py audit fails on definite faults and stale passes, and only warns on the rest
+#   all           every section at once, each in its own temporary folder; output in the order above
 set -euo pipefail
 cd "$(dirname "$0")/.."
 REPO="$PWD"
@@ -18,6 +20,8 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 export PYTHONDONTWRITEBYTECODE=1
 unset YUNIVERSE_NPM YUNIVERSE_PYPI YUNIVERSE_TRY_LIMIT YUNIVERSE_ROOT YUNIVERSE_STATE YUNIVERSE_GH YUNIVERSE_OWNER PROFILE_REPO PRECONQUER_PROFILE_REPO
+export YUNIVERSE_TODAY=2026-12-20  # audit counts the age of a pass from here, so no check depends on the calendar
+SECTIONS="add faults diagrams try tried-gate registry publish-gate banner-safe baseline audit"
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
@@ -195,9 +199,9 @@ PY
   inject "Korean page marks git-ontology-agent private" README.ko.md README.ko.md '[Public Repo ↗](https://github.com/gogoymh/git-ontology-agent)' '🔒 Private'
   inject "wrong Google Scholar id in the Korean page" "not the creator link" README.ko.md 'user=JtqCb5kAAAAJ' 'user=JtqCb5kBBBBJ'
   inject "wrong service count in the English heading" README.md README.md "$(line README.md '^## The .* Services$')" '## The 4 Constellations & 9 Services'
-  inject "unbalanced mermaid bracket" "unbalanced bracket" README.md 'C["drawing-mcp"]' 'C["drawing-mcp"'
+  inject "unbalanced mermaid bracket" "unbalanced bracket" README.md 'DRW["drawing-mcp"]' 'DRW["drawing-mcp"'
   inject "wrong arXiv id in the profile" "not a paper" profile/README.md '2509.14860' '2509.14861'
-  inject "workflow 3 removed from the Korean page" "workflows differ" README.ko.md "$(block README.ko.md '### 3\. .*?(?=\n---)')" ""
+  inject "workflow 3 removed from the Korean page" "workflows differ" README.ko.md "$(block README.ko.md '### 3\. .*?(?=\n\n<!-- universe:flows:end)')" ""
   inject "a GitHub token in the English page" "secret-like token" README.md '## Creator' "## Creator $token"
 
   inject_data "a mistyped npx package" "fetches meta-agentic-mpc" 'npx meta-agentic-mcp' 'npx meta-agentic-mpc'
@@ -205,8 +209,8 @@ PY
   inject_data "edge evidence one letter long" "evidence needs the sentence" '`--schema` also takes a schema exported from auto-ontology-mcp' 'a'
   inject_data "a start command that pipes a download into sh" "one line without |" '"command": "npx meta-agentic-mcp init"' '"command": "curl -fsSL https://goyodrive.com/x | sh"'
   inject "an image without alt" "README.md:10: an image without alt" README.md ' alt="GitHub"' ''
-  inject "a workflow diagram names an unknown service" "names meta-agent-mcp" README.md 'M["meta-agentic-mcp"]' 'M["meta-agent-mcp"]'
-  inject "a Korean diagram label differs" "services in the diagrams differ" README.ko.md 'C["drawing-mcp"]' 'C["composing-mcp"]'
+  inject "a workflow diagram names an unknown service" "names meta-agent-mcp" README.md 'AMC["meta-agentic-mcp"]' 'AMC["meta-agent-mcp"]'
+  inject "a Korean diagram label differs" "services in the diagrams differ" README.ko.md 'DRW["drawing-mcp"]' 'DRW["composing-mcp"]'
   inject "an unclosed details block" "<details> is never closed" profile/preconquer/README.md '</details>' ''
   inject "an unclosed code fence" "code fence is never closed" README.md "../auto-ontology-mcp
 \`\`\`" "../auto-ontology-mcp"
@@ -230,6 +234,42 @@ PY
   inject "a private network address on one page" "README.ko.md: links differ" README.md '## Creator' '## Creator [more](http://192.168.0.10/)'
   echo "caught $caught/$total"
   [ "$caught" -eq 32 ] && [ "$total" -eq 32 ]
+}
+
+check_diagrams() {
+  local t="$TMP/diagram" clean="$TMP/diagram-clean" caught=0
+  copy "$clean"
+  universe "$clean" check > "$TMP/out" 2>&1 || fail "the unmodified copy does not pass: $(cat "$TMP/out")"
+  wrong() { # what file old new expected [text-of-the-arrow-line]: check names file:line of that arrow and what is wrong
+    local n out
+    copy "$t"; replace "$t/$2" "$3" "$4"
+    n="$(grep -nF -- "${6:-$4}" "$t/$2" | head -1 | cut -d: -f1)"
+    ! out="$(universe "$t" check 2>&1)" || fail "check passes: $1"
+    printf '%s\n' "$out" | grep -qF -- "$2:$n: the diagram draws $5" || fail "$1: no '$2:$n: the diagram draws $5' in: $out"
+    caught=$((caught + 1)); echo "caught: $1"
+  }
+  local none='an arrow data/universe.json has no edge for'
+  wrong "an arrow with no edge" README.md '"Insights & citations"| AOM' '"Insights & citations"| DRW' "scholar-monster -> drawing-mcp, $none"
+  wrong "an arrow drawn the wrong way" README.md '  OAN -->|"property_graph"| MOL' '  MOL -->|"property_graph"| OAN' \
+    "meta-ontology-lean -> ontology-anything, $none"
+  wrong "a one-way arrow for a two-way edge" README.md '  PRE <-->|"Single MCP entrypoint"| AMC' '  PRE -->|"Single MCP entrypoint"| AMC' \
+    "preconquer -> meta-agentic-mcp, $none"
+  wrong "an unproved edge drawn solid" README.md '  AOM -.->|"Decision ontology"| GOA' '  AOM -->|"Decision ontology"| GOA' \
+    "auto-ontology-mcp -> git-ontology-agent solid (-->), but the edge has no evidence or passing recipe; draw it dotted"
+  wrong "a proved edge drawn dotted" profile/README.md '  MOL -->|"Checked mappings"| AOM' '  MOL -.->|"Checked mappings"| AOM' \
+    "meta-ontology-lean -> auto-ontology-mcp dotted (-.->), but the edge is proved; draw it solid"
+  wrong "a trilogy chapter node drawn dotted" README.ko.md '  II -->|' '  II -.->|' "meta-ontology-lean -> auto-ontology-mcp dotted"
+  # The hand-written diagram this gate was made for: a node that names two services, and an unproved edge drawn solid.
+  local old='  A["scholar-monster / sentence-monster"] --> B["ontology-anything"]'
+  wrong "a hand-written node of two services, no edge" README.md '## Brand Banner & Icon' "\`\`\`mermaid
+flowchart LR
+$old
+\`\`\`
+
+## Brand Banner & Icon" "scholar-monster -> ontology-anything, $none" "$old"
+  local said; said="$(universe "$t" check 2>&1 || true)"
+  printf '%s\n' "$said" | grep -qF "sentence-monster -> ontology-anything solid (-->)" || fail "the unproved half of the node is not named: $said"
+  echo "ok diagrams ($caught wrong arrows named with file:line; the clean pages, the trilogy and non-service diagrams pass)"
 }
 
 check_publish_gate() {
@@ -337,6 +377,10 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, root + "/scripts")
 import universe
 data = json.load(open(root + "/data/universe.json", encoding="utf-8"))
+tried = json.load(open(root + "/data/tried.json", encoding="utf-8"))
+for name in tried:  # fresh passes, as of the fixed YUNIVERSE_TODAY
+    tried[name]["date"] = "2026-12-16"
+json.dump(tried, open(root + "/data/tried.json", "w", encoding="utf-8"), indent=2)
 raw = data["hub"].replace("github.com", "raw.githubusercontent.com") + "/main/assets/yuniverse-banner.svg"
 for name in universe.repos(data)[0]:
     quotes = "\n".join(q.split(": ", 1)[1] for q in universe.missing_quotes(data, name, ""))
@@ -364,7 +408,7 @@ import os; os.rename(tmp + "/port.new", tmp + "/port")
 server.serve_forever()
 PY
   server=$!; disown
-  trap 'kill "$server" 2>/dev/null; rm -rf "$TMP"' EXIT
+  trap 'kill "$server" 2>/dev/null || true; rm -rf "$TMP"' EXIT
   for _ in $(seq 300); do [ -e "$TMP/port" ] && break; sleep 0.1; done
   export YUNIVERSE_NPM="http://127.0.0.1:$(cat "$TMP/port")" no_proxy=127.0.0.1
   audit() { universe "$t" audit > "$TMP/out" 2>&1; }
@@ -512,8 +556,8 @@ PY
   gone daemon "the daemon that left its process group"
 
   # A command that never ends is ended with its children, also when they ignore TERM.
-  ! YUNIVERSE_TRY_LIMIT=5 attempt hanging || fail "a hanging command passes"
-  says 'try hanging: FAIL .*not finished within 5 s'
+  ! YUNIVERSE_TRY_LIMIT=2 attempt hanging || fail "a hanging command passes"
+  says 'try hanging: FAIL .*not finished within 2 s'
   gone hang "the hanging command"; gone hang-child "the child of the hanging command"
   [ ! -e "$(dirname "$(cat "$w/hang-pwd")")" ] || fail "the folder of the hanging command is still there"
   ! grep -q hanging "$t/data/tried.json" || fail "a hanging command is recorded"
@@ -555,15 +599,36 @@ check_audit() {
   repo drawing-mcp d1 public '[]'; broken 'no `yuniverse` topic'; again
   rm "$f/repos/maric.json"; broken 'HTTP 404'; again
   repo scholar-monster s1 public; broken 'scholar-monster: is public on GitHub'; again
+  # A pass more than 14 days old: the weekly run stopped. check stays offline and blind to the calendar.
+  dated() { python3 -I -c 'import json, sys; p, d = sys.argv[1:]; t = json.load(open(p)); t["meta-agentic-mcp"]["date"] = d; json.dump(t, open(p, "w"))' "$t/data/tried.json" "$1"; }
+  dated 2026-12-06; audit || fail "a pass 14 days old must still pass: $(cat "$TMP/out")"
+  dated 2026-12-05; broken 'the pass of meta-agentic-mcp is 15 days old (2026-12-05), more than 14; run python3 -I scripts/universe.py try meta-agentic-mcp'
+  universe "$t" check > /dev/null 2>&1 || fail "check depends on the date of a pass"
+  YUNIVERSE_TODAY=2026-12-19 audit || fail "YUNIVERSE_TODAY does not set the day audit counts from: $(cat "$TMP/out")"
+  dated 2026-12-16
   echo 'gh: API rate limit exceeded (HTTP 403)' > "$f/fail"
   audit || fail "a rate limit must only warn: $(cat "$TMP/out")"
   unset https_proxy http_proxy
-  echo "ok audit (7 definite faults fail, rate limits and unreachable links warn)"
+  echo "ok audit (8 definite faults fail, a stale pass among them; rate limits and unreachable links warn)"
+}
+
+check_all() { # every section in its own process and temporary folder; their output in section order
+  local s failed="" i=0 self="$REPO/tests/check_universe.sh"
+  PIDS=()  # global: the trap reads it after this function returned
+  trap 'kill ${PIDS[@]+"${PIDS[@]}"} 2>/dev/null || true; rm -rf "$TMP"' EXIT
+  for s in $SECTIONS; do bash "$self" "$s" > "$TMP/$s.log" 2>&1 & PIDS+=($!); done
+  for s in $SECTIONS; do
+    if wait "${PIDS[$i]}"; then cat "$TMP/$s.log"
+    else echo "FAIL: section $s:" >&2; sed 's/^/  /' "$TMP/$s.log" >&2; failed="$failed $s"; fi
+    i=$((i + 1))
+  done
+  [ -z "$failed" ] || fail "section(s)$failed"
+  echo "ok all ($(echo $SECTIONS | wc -w | tr -d ' ') sections)"
 }
 
 case "${1:-all}" in
-  add) check_add ;; faults) check_faults ;; try) check_try ;; tried-gate) check_tried_gate ;; registry) check_registry ;; publish-gate) check_publish_gate ;;
-  banner-safe) check_banner_safe ;; baseline) check_baseline ;; audit) check_audit ;;
-  all) check_add; check_faults; check_try; check_tried_gate; check_registry; check_publish_gate; check_banner_safe; check_baseline; check_audit ;;
+  add) check_add ;; faults) check_faults ;; diagrams) check_diagrams ;; try) check_try ;; tried-gate) check_tried_gate ;; registry) check_registry ;;
+  publish-gate) check_publish_gate ;; banner-safe) check_banner_safe ;; baseline) check_baseline ;; audit) check_audit ;;
+  all) check_all ;;
   *) echo "unknown check: $1" >&2; exit 2 ;;
 esac

@@ -54,6 +54,12 @@ Run `npx meta-agentic-mcp init` once, set up each tool you want with its Quick s
 
 Then ask your agent: "Save the concept Orbit in knowledge, search for it, then draw its name with drawing and save it as an SVG."
 
+## Connected workflows
+
+- Research & Language Learning → Ontology Memory: Academic insights and language expressions don't stay trapped in notes—they feed directly into a reusable personal knowledge graph. Services: scholar-monster, sentence-monster, ontology-anything, meta-ontology-lean, auto-ontology-mcp.
+- Hub-Driven Agent Collaboration & Git-Ontology Control: Complex multi-step tasks run inside a unified workspace where mid-task direction changes are handled safely through Git and ontology rules. Services: preconquer, meta-agentic-mcp, auto-ontology-mcp, git-ontology-agent.
+- Visual Sorting & Knowledge → Creative Output: Organized photo libraries and structured concepts become direct inputs for AI-assisted visual creation. Services: fewshot-ai-photo-sorter, ontology-anything, auto-ontology-mcp, drawing-mcp, composing-mcp, meta-agentic-mcp.
+
 ## Connections documented in a project's README or proved by a real run
 
 - ontology-anything -> meta-ontology-lean: property_graph
