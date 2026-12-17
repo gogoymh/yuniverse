@@ -13,6 +13,9 @@ To add or change a service, edit data/universe.json and run build. Text outside 
 An edge is drawn solid when it has `evidence` (text quoted from the README of a member `repo`, or from the
 Preconquer `page` here) or a `recipe` that passed `try`; any other edge is dotted.
 `start.readme` holds the text of the member README where our command differs from it on purpose.
+`flows` are the Connected Workflows of the hub READMEs: each step names the edges it uses ("from -> to"), and
+only those are drawn. In every mermaid diagram of the four pages, an arrow between two services must be an edge
+of the data with its direction and kind, solid when proved and dotted otherwise; `check` names the line if not.
 
 A start command or recipe goes public only after `try` ran it: a pass is kept in data/tried.json, and `check`
 fails while the text on the pages has none. `try` beside a command says how to run it (default: the command):
@@ -24,11 +27,13 @@ fails while the text on the pages has none. `try` beside a command says how to r
   creates  files that must be there afterwards (~ is the throwaway HOME)
   slow     left out by --quick
 `/path/to/` stands for the work folder. --no-record leaves data/tried.json alone; a failure drops the old pass.
+`audit` fails when a published item last passed more than 14 days ago (the weekly run stopped), and
+scripts/yuniverse-repos.py report ends with the `try` line for the items of the repos that changed.
 
 Optional fields: catalog_order and preconquer_order (smaller first, none last), homepage, formerly
 (old names that must not come back), workflows (the hub workflows that must name the service).
 Environment: YUNIVERSE_GH (gh binary), YUNIVERSE_ROOT (repo folder), YUNIVERSE_TRY_LIMIT (seconds a command may
-run), YUNIVERSE_NPM and YUNIVERSE_PYPI (registry addresses).
+run), YUNIVERSE_NPM and YUNIVERSE_PYPI (registry addresses), YUNIVERSE_TODAY (the day `audit` counts from, YYYY-MM-DD).
 """
 import collections
 import concurrent.futures
@@ -62,6 +67,7 @@ PROFILE, PRECONQUER, LLMS = "profile/README.md", "profile/preconquer/README.md",
 PAGES = [*HUBS, PROFILE, PRECONQUER]
 LANGS = ("en", "ko")
 LAST = 10**6
+STALE_DAYS = 14  # two weekly runs missed
 TEXT = {
     "en": {
         "legend": "Solid links are documented in a project's README or passed a real run. Dotted links are combinations you set up yourself.",
@@ -182,6 +188,24 @@ def proved(data, edge):
     return bool(edge.get("evidence") or (edge.get("recipe") and passed(data, edge["recipe"])))
 
 
+def edge_of(data, ref):
+    """The edge a flow step names as "from -> to" or "from <-> to", or None."""
+    found = re.fullmatch(r"\s*([\w.-]+)\s+(->|<->)\s+([\w.-]+)\s*", ref) if isinstance(ref, str) else None
+    return next((e for e in data["edges"] if found and (e["from"], e["arrow"], e["to"]) == found.groups()), None)
+
+
+def flow_edges(data, flow):
+    """The edges a flow draws, in the order its steps name them."""
+    return [edge_of(data, r) for r in dict.fromkeys(r for step in flow["steps"] for r in step.get("edges", []))]
+
+
+def flow_services(data, flow):
+    """The services a flow draws, in the order its English steps name them."""
+    said = " ".join(step["text"]["en"] for step in flow["steps"])
+    drawn = {x for e in flow_edges(data, flow) for x in (e["from"], e["to"])}
+    return sorted(drawn, key=lambda name: re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", said).start())
+
+
 def item_problems(data):
     """Faults that would let a pass stand for something that was not run."""
     out, before = [], set()
@@ -259,6 +283,26 @@ def data_problems(data):
             out.append(f"{name}: evidence needs the public repo whose README it is quoted from, or the page {PRECONQUER}")
         if proof and len((proof.get("text") or "").strip()) < 20:
             out.append(f"{name}: evidence needs the sentence that documents the link, at least 20 characters of it")
+    for n, flow in enumerate(data.get("flows", []), 1):
+        where, drawn, said = f"flow {n}", set(), {lang: "" for lang in LANGS}
+        both(f"{where}: title", flow.get("title"))
+        both(f"{where}: summary", flow.get("summary"))
+        for k, step in enumerate(flow.get("steps") or [], 1):
+            both(f"{where} step {k}: name", step.get("name"))
+            both(f"{where} step {k}: text", step.get("text"))
+            text = step.get("text") if isinstance(step.get("text"), dict) else {}
+            for lang in LANGS:
+                said[lang] += f" {text.get(lang, '')}"
+            for ref in step.get("edges", []):
+                edge = edge_of(data, ref)
+                if edge:
+                    drawn |= {edge["from"], edge["to"]}
+                else:
+                    out.append(f"{where} step {k}: {ref!r} is no edge; write the \"from -> to\" or \"from <-> to\" of an edge in `edges`")
+        if not drawn:
+            out.append(f"{where}: needs steps, and at least one step needs an edge to draw")
+        out += [f"{where}: the {lang} steps never name {name}, which the diagram draws; name it in the step that uses it"
+                for lang in LANGS for name in sorted(drawn) if not re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", said[lang])]
     for r in data.get("recipes", []):
         if "ask" in r:
             both(f"{r['id']}: ask", r["ask"])
@@ -338,6 +382,18 @@ def trilogy_loop(data, lang):
     return mermaid(lines) + "\n\n" + table(TEXT[lang]["trilogy"], rows, "|:-:|---|---|---|")
 
 
+def flows(data, lang):
+    """The Connected Workflows: per flow its title, summary, diagram of the edges its steps use, and the steps."""
+    node_of, out = {s["id"]: s["node"] for s in data["services"]}, [TEXT[lang]["legend"]]
+    for n, flow in enumerate(data.get("flows", []), 1):
+        edges = flow_edges(data, flow)
+        lines = [f'  {node_of[name]}["{name}"]' for name in flow_services(data, flow)]
+        lines += [f'  {node_of[e["from"]]} {arrow(data, e)}|"{e["label"][lang]}"| {node_of[e["to"]]}' for e in edges]
+        out += [f"### {n}. {flow['title'][lang]}\n\n{flow['summary'][lang]}", mermaid(lines),
+                "\n".join(f"- **{step['name'][lang]}:** {step['text'][lang]}" for step in flow["steps"])]
+    return "\n\n".join(out)
+
+
 def start_with(service, lang):
     start = service["start"]
     if start.get("link"):
@@ -390,7 +446,7 @@ def blocks(data, page):
     if page in HUBS:
         lang = HUBS[page]
         return {"map": universe_map(data, lang), "trilogy": trilogy_loop(data, lang), "tasks": tasks(data, lang), "recipes": recipes(data, lang),
-                "count": count(data, lang), "catalog": catalog(data, lang)}
+                "count": count(data, lang), "catalog": catalog(data, lang), "flows": flows(data, lang)}
     if page == PROFILE:
         public = [s for s in services if s["visibility"] == "public"] + data.get("projects", [])
         private = [s for s in services if s["visibility"] == "private" and s.get("profile")]
@@ -434,6 +490,9 @@ def llms(data):
     commands, asks = recipe_parts(data, "en")
     out += ["", "## Connect the tools through one hub", "", TEXT["en"]["before"].format(hub=hub_setup(data)), ""]
     out += [*(f"- `{c}`" for c in commands), "", *(TEXT["en"]["ask"].format(ask=a) for a in asks)]
+    out += ["", "## Connected workflows", ""]
+    for flow in data.get("flows", []):
+        out.append(f"- {flow['title']['en']}: {flow['summary']['en']} Services: {', '.join(flow_services(data, flow))}.")
     for heading, solid in (("Connections documented in a project's README or proved by a real run", True),
                            ("Combinations you set up yourself", False)):
         edges = [e for e in data["edges"] if proved(data, e) is solid]
@@ -544,7 +603,45 @@ def flowchart(lines):
         problems.append((len(lines), "subgraph without its end"))
     for a, _, b, n in edges:
         problems += [(n, f"edge to undefined node {end or '(empty)'}") for end in (a, b) if end not in defined]
-    return [e[:3] for e in edges], defined, problems
+    return edges, defined, problems
+
+
+NODE = re.compile(r'([\w-]+)\s*[\[({]+\s*(?:"([^"]*)"|([^"\[\](){}]*))')
+
+
+def diagram_problems(data, page, text):
+    """Arrows between services that the data does not back: no such edge, or solid and dotted mixed up."""
+    by_node, ids, out = {s["node"]: s["id"] for s in data["services"]}, [s["id"] for s in data["services"]], []
+    for start, lines in mermaid_blocks(text):
+        label = {}
+        for line in lines:
+            for m in NODE.finditer(ARROW.sub(" ", line)):
+                label.setdefault(m.group(1), m.group(2) if m.group(2) is not None else m.group(3))
+
+        def services(node):  # the services named in its label, else the service whose node it is
+            named = [i for i in ids if re.search(rf"(?<![\w-]){re.escape(i)}(?![\w-])", label.get(node, ""))]
+            return named or ([by_node[node]] if node in by_node else [])
+
+        for a, sign, b, n in flowchart(lines)[0]:
+            dotted, left, right = "." in sign, sign.startswith("<"), sign[-1] in ">ox"
+            for x in services(a):
+                for y in services(b):
+                    if x == y:
+                        continue
+                    one, kind, two = (y, "->", x) if left and not right else (x, "<->" if left else "->", y)
+                    edge = next((e for e in data["edges"] if (e["from"], e["arrow"], e["to"]) == (one, kind, two)
+                                 or kind == "<->" == e["arrow"] and (e["to"], e["from"]) == (one, two)
+                                 or not (left or right) and {e["from"], e["to"]} == {one, two}), None)
+                    where = f"{page}:{start + n}: the diagram draws {one} {kind if left or right else '---'} {two}"
+                    if edge is None:
+                        out.append(f"{where}, an arrow {DATA} has no edge for; draw only edges of the data with their direction "
+                                   "and arrow, or add the edge there with its evidence")
+                    elif proved(data, edge) and dotted:
+                        out.append(f"{where} dotted ({sign}), but the edge is proved; draw it solid (-->)")
+                    elif not proved(data, edge) and not dotted:
+                        out.append(f"{where} solid ({sign}), but the edge has no evidence or passing recipe; draw it dotted (-.->), "
+                                   f"or prove it in {DATA}")
+    return out
 
 
 def links(text):
@@ -668,7 +765,7 @@ def hub_shape(data, text):
     heads = re.findall(r"^(#{2,}) (.*)$", plain, re.M)
     flow = re.findall(r"^### (\d+)\.", plain, re.M)
     urls = collections.Counter(u for u in links(text) if not re.fullmatch(r"README(\.ko)?\.md", u))
-    charts = [(sorted(d), e) for e, d, _ in (flowchart(lines) for _, lines in mermaid_blocks(text))]
+    charts = [(sorted(d), [x[:3] for x in e]) for e, d, _ in (flowchart(lines) for _, lines in mermaid_blocks(text))]
     names = [service_words(data, lines)[0] for _, lines in mermaid_blocks(text)]
     return {"sections": [h for h, _ in heads], "workflows": flow, "links": urls, "diagrams": charts, "services in the diagrams": names,
             "`🔒 Private` marks": plain.count("🔒 Private"), "`Public Repo` links": plain.count("[Public Repo ↗]")}
@@ -772,6 +869,8 @@ def check(data):
     for page, text in texts.items():
         for start, lines in mermaid_blocks(text):
             problems += [f"{page}:{start + n}: mermaid {what}; fix the diagram" for n, what in flowchart(lines)[2]]
+        if page in PAGES:
+            problems += diagram_problems(data, page, text)
         seen = list(dict.fromkeys(links(text)))
         for url in seen:
             where = f"{page}:{line_of(text, text.index(url))}"
@@ -916,7 +1015,34 @@ def audit_package(data, program, name):
             "take the command off the pages until that is cleared up"], []
 
 
+def today():
+    """The day audit counts from: YUNIVERSE_TODAY (YYYY-MM-DD), else today in UTC."""
+    text = os.environ.get("YUNIVERSE_TODAY")
+    return datetime.date.fromisoformat(text) if text else datetime.datetime.now(datetime.timezone.utc).date()
+
+
+def stale_passes(data, day):
+    """Published items whose pass is older than STALE_DAYS: the weekly run stopped or keeps failing."""
+    out = []
+    for i in items(data):
+        if not i["shown"] or not passed(data, i["id"]):
+            continue  # check already fails on a missing pass
+        date = tried()[i["id"]].get("date") or ""
+        try:
+            age = (day - datetime.date.fromisoformat(date)).days
+        except ValueError:
+            age = None
+        if age is None or age > STALE_DAYS:
+            out.append(f"{TRIED}: the pass of {i['id']} is {f'{age} days old ({date})' if age is not None else f'undated ({date!r})'}, "
+                       f"more than {STALE_DAYS}; run {TRY} {i['id']} again, and see why the weekly run did not")
+    return out
+
+
 def audit(data):
+    try:
+        day = today()
+    except ValueError:
+        return [f"YUNIVERSE_TODAY={os.environ.get('YUNIVERSE_TODAY')!r} is no day; write it as YYYY-MM-DD"]
     public, private = repos(data)
     packages = sorted({(p, re.sub(r"(?<=.)@.*", "", s)) for i in items(data) for p, s in installs(i["text"])
                        if p in REGISTRIES and not re.search(r"[:/]", s)})
@@ -938,7 +1064,7 @@ def audit(data):
             log(f"warning: {w}")
     log(f"audited {len(public)} public repos, {len(private)} private services, {len(packages)} packages, "
         f"{len(urls)} outside links")
-    return [f for faults, _ in results for f in faults]
+    return [f for faults, _ in results for f in faults] + stale_passes(data, day)
 
 
 # --- try ----------------------------------------------------------------------------------------
@@ -997,6 +1123,12 @@ class Bench:
 
     def __exit__(self, *_):
         # The hub's daemon leaves its process group. Its command line names this folder, which no other daemon's does.
+        def alive(pid):
+            try:
+                os.kill(pid, 0)
+                return True
+            except OSError:
+                return False
         for sign in (signal.SIGTERM, signal.SIGKILL):
             listing = subprocess.run(["ps", "-axww", "-o", "pid=,command="], capture_output=True, text=True, errors="replace").stdout
             left = [int(line.split()[0]) for line in listing.splitlines() if os.path.basename(self.root) in line]
@@ -1005,9 +1137,13 @@ class Bench:
                     os.kill(pid, sign)
                 except OSError:
                     pass
+            for _ in range(20 if left else 0):  # up to 2 s, as long as one still runs
+                time.sleep(0.1)
+                left = [pid for pid in left if alive(pid)]
+                if not left:
+                    break
             if not left:
                 break
-            time.sleep(2)
 
         def writable(remove, path, _):
             try:

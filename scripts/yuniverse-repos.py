@@ -6,7 +6,9 @@ public is noticed. A public repo that carries the `yuniverse` topic or the Yuniv
 in the data yet is reported as a new member. The last seen state lives in data/repo-state.json.
 
 When something changed, the last line of probe and report is the command that records exactly the
-heads just reported. A commit that lands after the report is then reported by the next one.
+heads just reported. A commit that lands after the report is then reported by the next one. The line
+before it runs again, with scripts/universe.py try, the published start commands and recipes (not the
+slow ones) of the repos that changed, so a pass recorded at an older commit is checked at the new head.
 
 Usage:
   scripts/yuniverse-repos.py probe    # exit 0 when nothing changed; else print the report, exit 1
@@ -216,7 +218,16 @@ def record_command(report, current):
     return f"{RECORD} --at {','.join(pairs)}" if pairs else RECORD
 
 
-def render(report, current, count):
+def try_command(data, report):
+    """The command that runs again the published items of the reported repos, or ''."""
+    changed = {name for name, _ in report}
+    repo_of = {s["id"]: universe.repo_name(data, s.get("url")) for s in data["services"]}
+    names = [i["id"] for i in universe.items(data)
+             if i["shown"] and not i.get("slow") and any(repo_of.get(s) in changed for s in i["services"])]
+    return f"{universe.TRY} {' '.join(names)}" if names else ""
+
+
+def render(data, report, current, count):
     if not report:
         return f"no change in {count} Yuniverse repos since the last check"
     out = [f"## Yuniverse repos changed ({len(report)} of {count})", ""]
@@ -224,7 +235,8 @@ def render(report, current, count):
         out.append(f"### {name}")
         out += [n if n.startswith("  ") else f"- {n}" for n in notes]
         out.append("")
-    return "\n".join(out + [record_command(report, current)])
+    again = try_command(data, report)
+    return "\n".join(out + ([again] if again else []) + [record_command(report, current)])
 
 
 def record(linked, private, as_of=""):
@@ -315,7 +327,7 @@ def main(argv):
         if command in ("probe", "report"):
             report, current = changes(data, linked, private)
             log(f"{command}: {len(report)} change(s) across {len(linked)} repos")
-            print(render(report, current, len(linked)))  # last, so it ends with the record command
+            print(render(data, report, current, len(linked)))  # last, so it ends with the record command
             return 1 if command == "probe" and report else 0
     except GitHubError as error:
         log(str(error))

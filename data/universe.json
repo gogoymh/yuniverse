@@ -887,6 +887,200 @@
       "recipe": "goa"
     }
   ],
+  "flows": [
+    {
+      "title": {
+        "en": "Research & Language Learning → Ontology Memory",
+        "ko": "리서치·언어 학습 → 온톨로지 축적"
+      },
+      "summary": {
+        "en": "Academic insights and language expressions don't stay trapped in notes—they feed directly into a reusable personal knowledge graph.",
+        "ko": "논문에서 얻은 인사이트와 학습한 문장 표현이 흩어지지 않고 재사용 가능한 개인 지식 그래프로 축적됩니다."
+      },
+      "steps": [
+        {
+          "name": {
+            "en": "Capture",
+            "ko": "수집"
+          },
+          "text": {
+            "en": "Extract paper insights and citations in `scholar-monster` and language patterns in `sentence-monster`.",
+            "ko": "`scholar-monster`에서 논문 인사이트와 인용을 정리하고 `sentence-monster`에서 언어 표현과 패턴을 학습합니다."
+          },
+          "edges": [
+            "scholar-monster -> auto-ontology-mcp",
+            "sentence-monster -> ontology-anything"
+          ]
+        },
+        {
+          "name": {
+            "en": "Structure",
+            "ko": "구조화"
+          },
+          "text": {
+            "en": "Normalize concepts and relationships with `ontology-anything`.",
+            "ko": "`ontology-anything`으로 개념과 관계를 일관된 온톨로지 스키마로 정리합니다."
+          },
+          "edges": [
+            "ontology-anything -> meta-ontology-lean"
+          ]
+        },
+        {
+          "name": {
+            "en": "Verify",
+            "ko": "검증"
+          },
+          "text": {
+            "en": "Check how the new concepts map onto existing ontologies with `meta-ontology-lean`, so only mappings that hold reach memory.",
+            "ko": "`meta-ontology-lean`으로 새 개념이 기존 온톨로지와 어떻게 이어지는지 검사해, 성립하는 매핑만 지식 베이스에 들어가게 합니다."
+          },
+          "edges": [
+            "meta-ontology-lean -> auto-ontology-mcp"
+          ]
+        },
+        {
+          "name": {
+            "en": "Recall",
+            "ko": "활용"
+          },
+          "text": {
+            "en": "Query the semantic layer from any MCP-compatible AI client via `auto-ontology-mcp`.",
+            "ko": "`auto-ontology-mcp`를 통해 어떤 MCP 클라이언트에서도 개인 지식 베이스를 바로 조회합니다."
+          },
+          "edges": []
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Hub-Driven Agent Collaboration & Git-Ontology Control",
+        "ko": "허브 중심 에이전트 협업 & Git 온톨로지 제어"
+      },
+      "summary": {
+        "en": "Complex multi-step tasks run inside a unified workspace where mid-task direction changes are handled safely through Git and ontology rules.",
+        "ko": "복잡한 작업도 하나의 워크스페이스에서 실행하고, 중간 방향 수정은 Git 브랜치와 온톨로지 규칙으로 안전하게 제어합니다."
+      },
+      "steps": [
+        {
+          "name": {
+            "en": "Orchestrate",
+            "ko": "오케스트레이션"
+          },
+          "text": {
+            "en": "Launch and monitor agent sessions in `preconquer`.",
+            "ko": "`preconquer`에서 여러 에이전트 세션을 한눈에 관리합니다."
+          },
+          "edges": []
+        },
+        {
+          "name": {
+            "en": "Route",
+            "ko": "라우팅"
+          },
+          "text": {
+            "en": "Connect every sub-MCP through `meta-agentic-mcp` with 4 meta-tools, zero-restart hot-swap, and isolated secrets.",
+            "ko": "`meta-agentic-mcp`를 단일 진입점으로 삼아 4개 메타 툴, 무재시작 핫스왑, 시크릿 격리로 모든 하위 MCP를 연결합니다."
+          },
+          "edges": [
+            "preconquer <-> meta-agentic-mcp"
+          ]
+        },
+        {
+          "name": {
+            "en": "Ground",
+            "ko": "컨텍스트 주입"
+          },
+          "text": {
+            "en": "Inject personal and project ontology context from `auto-ontology-mcp`.",
+            "ko": "`auto-ontology-mcp`에서 프로젝트와 개인 지식 컨텍스트를 공급합니다."
+          },
+          "edges": [
+            "meta-agentic-mcp <-> auto-ontology-mcp",
+            "auto-ontology-mcp -> git-ontology-agent"
+          ]
+        },
+        {
+          "name": {
+            "en": "Branch & Merge",
+            "ko": "브랜치·병합 제어"
+          },
+          "text": {
+            "en": "Steer agents mid-task with `git-ontology-agent` so every request maps to a clean Git branch with ontology-guided merging.",
+            "ko": "`git-ontology-agent`로 작업 중 요청을 브랜치 단위로 나누고 온톨로지 기준으로 병합합니다."
+          },
+          "edges": [
+            "preconquer <-> git-ontology-agent",
+            "meta-agentic-mcp -> git-ontology-agent"
+          ]
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Visual Sorting & Knowledge → Creative Output",
+        "ko": "시각 데이터 분류·지식 구조화 → 창작·시각화"
+      },
+      "summary": {
+        "en": "Organized photo libraries and structured concepts become direct inputs for AI-assisted visual creation.",
+        "ko": "분류된 사진 컬렉션과 구조화된 개념이 AI 기반 시각 창작의 재료로 이어집니다."
+      },
+      "steps": [
+        {
+          "name": {
+            "en": "Curate",
+            "ko": "분류"
+          },
+          "text": {
+            "en": "Automatically group visual references and photos with `fewshot-ai-photo-sorter`.",
+            "ko": "`fewshot-ai-photo-sorter`로 레퍼런스 이미지와 사진을 자동 정리합니다."
+          },
+          "edges": [
+            "fewshot-ai-photo-sorter -> ontology-anything"
+          ]
+        },
+        {
+          "name": {
+            "en": "Connect",
+            "ko": "연결"
+          },
+          "text": {
+            "en": "Link visual categories with semantic concepts: `ontology-anything` turns them into an ontology, and `auto-ontology-mcp` keeps it.",
+            "ko": "분류된 시각 데이터를 `ontology-anything`으로 온톨로지 개념과 연결하고 `auto-ontology-mcp`에 보관합니다."
+          },
+          "edges": [
+            "ontology-anything -> auto-ontology-mcp"
+          ]
+        },
+        {
+          "name": {
+            "en": "Create",
+            "ko": "창작"
+          },
+          "text": {
+            "en": "Generate illustrations, layered artwork, diagrams, and SVGs from those concepts via `drawing-mcp`.",
+            "ko": "`drawing-mcp`를 통해 그 개념으로 일러스트, 레이어 아트워크, 다이어그램, SVG를 생성합니다."
+          },
+          "edges": [
+            "auto-ontology-mcp -> drawing-mcp"
+          ]
+        },
+        {
+          "name": {
+            "en": "Compose",
+            "ko": "작곡"
+          },
+          "text": {
+            "en": "Produce multitrack music, synthesis, DSP mixing, and hybrid-ear audio analysis via `composing-mcp`, added to the same `meta-agentic-mcp` hub.",
+            "ko": "같은 `meta-agentic-mcp` 허브에 붙인 `composing-mcp`로 멀티트랙 작곡, 합성, DSP 믹싱, 하이브리드 청음 오디오 분석을 수행합니다."
+          },
+          "edges": [
+            "meta-agentic-mcp <-> auto-ontology-mcp",
+            "meta-agentic-mcp -> composing-mcp"
+          ]
+        }
+      ]
+    }
+  ],
   "projects": [
     {
       "id": "d-means",

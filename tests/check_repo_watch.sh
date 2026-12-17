@@ -16,8 +16,11 @@ check_unit() {
   trap 'rm -rf "$t"' RETURN
   mkdir -p "$t/root/data" "$t/fake"
   cat > "$t/root/data/universe.json" <<'JSON'
-{"services": [{"id": "alpha", "url": "https://github.com/gogoymh/alpha", "visibility": "public"},
+{"services": [{"id": "alpha", "url": "https://github.com/gogoymh/alpha", "visibility": "public", "start": {"command": "npx alpha init"}},
               {"id": "secret-monster", "visibility": "private"}],
+ "recipes": [{"id": "alpha-hub", "services": ["alpha"], "command": "npx alpha add hub"},
+             {"id": "alpha-slow", "services": ["alpha"], "command": "npx alpha build", "try": {"slow": true}},
+             {"id": "alpha-hidden", "services": ["alpha"], "command": "npx alpha x", "shown": false}],
  "projects": [{"id": "beta", "url": "https://github.com/gogoymh/beta"}]}
 JSON
 
@@ -64,6 +67,7 @@ PY
   [ -f "$t/root/data/repo-state.json" ] || fail "record wrote no state"
   run probe > "$t/out" 2>/dev/null || fail "probe after record: $(cat "$t/out")"
   grep -q 'no change in 2 Yuniverse repos' "$t/out" || fail "quiet probe output: $(cat "$t/out")"
+  ! grep -q 'universe.py try' "$t/out" || fail "a quiet probe prints a try command"
 
   # New commits on alpha, new description on beta.
   graphql a2 b1 'Beta tool, now faster' null ''
@@ -73,6 +77,10 @@ PY
     || fail "commit report: $(cat "$t/out")"
   grep -q "^### beta$" "$t/out" && grep -q "description: 'Beta tool' -> 'Beta tool, now faster'" "$t/out" \
     || fail "description report: $(cat "$t/out")"
+  # Right before the record line: run again the published, quick items of the changed repo.
+  [ "$(tail -2 "$t/out" | head -1)" = "python3 -I scripts/universe.py try alpha alpha-hub" ] \
+    || fail "the line before the record line must be the try command: $(tail -2 "$t/out")"
+  tail -1 "$t/out" | grep -q '^python3 scripts/yuniverse-repos.py record --at ' || fail "the record line is not last: $(tail -1 "$t/out")"
   run report > /dev/null 2>&1 || fail "report must exit 0"
   run record 2>/dev/null
   run probe > /dev/null 2>&1 || fail "probe after second record"
@@ -88,6 +96,7 @@ PY
   grep -q 'secret-monster' "$t/out" && grep -q 'is now public' "$t/out" || fail "private->public: $(cat "$t/out")"
   grep -q 'gamma' "$t/out" && grep -q 'has the `yuniverse` topic' "$t/out" || fail "topic member: $(cat "$t/out")"
   grep -q 'delta' "$t/out" && grep -q 'Yuniverse banner' "$t/out" || fail "banner member: $(cat "$t/out")"
+  ! grep -q 'universe.py try' "$t/out" || fail "a try command for repos with nothing published: $(cat "$t/out")"
 
   # A linked repo that disappears, and GitHub being down.
   printf '{"data":{"r0":null,"r1":%s,"r2":null,"owner":{"repositories":{"nodes":[]}}}}' "$(node beta b1 'Beta tool, now faster' PUBLIC yuniverse)" > "$t/fake/graphql.json"
@@ -96,7 +105,7 @@ PY
   touch "$t/fake/down"
   set +e; run probe > /dev/null 2>&1; local code=$?; set -e
   [ "$code" -eq 2 ] || fail "GitHub error must exit 2, got $code"
-  echo "ok unit (record, quiet probe, commits, description, private->public, new members, missing repo, GitHub error)"
+  echo "ok unit (record, quiet probe, commits, try line, description, private->public, new members, missing repo, GitHub error)"
 }
 
 check_live() {
