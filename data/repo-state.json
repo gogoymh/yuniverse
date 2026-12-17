@@ -1,8 +1,8 @@
 {
-  "checked_at": "2026-12-16T06:54:30Z",
+  "checked_at": "2026-12-17T07:01:10Z",
   "repos": {
     "auto-ontology-mcp": {
-      "sha": "5dc02ad30b08063cfc452b624f49598ce95e2583",
+      "sha": "d72c7b62c2e9fc3b53656bbfad5c79f7189e4b90",
       "description": "NVIDIA Auto Ontology's semantic layer and a personal knowledge base as an MCP server for Claude, ChatGPT and other MCP clients. No LLM API key needed.",
       "visibility": "public",
       "archived": false,
@@ -110,7 +110,7 @@
       ]
     },
     "git-ontology-agent": {
-      "sha": "02d43f3807f216ecb895fe0a69d4e0fe601865dc",
+      "sha": "7eb062fbd77b32c4c1dd28f3a93f2520a3975226",
       "description": "Talk to your agent mid-task: every request is a git branch, an ontology decides what to redo and how to merge. OpenAI, Anthropic, Gemini, xAI, Meta, OpenRouter + Typesafe Jev, OpenAI, Gemini, Cloudflare decision models.",
       "visibility": "public",
       "archived": false,
@@ -146,7 +146,7 @@
       ]
     },
     "meta-agentic-mcp": {
-      "sha": "35cf59a9682662b9cba80bdd7d9e01e28292674f",
+      "sha": "43989c0aecf9e8780823dea70af23aeeb8d931b5",
       "description": "Single-entrypoint agentic MCP router with auto-updating and zero-restart hot-swap",
       "visibility": "public",
       "archived": false,
@@ -167,7 +167,7 @@
       ]
     },
     "meta-ontology-lean": {
-      "sha": "e8c248393a3b18a02f3f18b15a05eb6f0b60fecb",
+      "sha": "558668442a78b58a300072eb5aee8ff7e00db294",
       "description": "Connect ontologies written by different groups, and let Lean 4 say which connections hold.",
       "visibility": "public",
       "archived": false,
@@ -189,7 +189,7 @@
       ]
     },
     "ontology-anything": {
-      "sha": "e645e0975c9c14063156827c52707e8212b11cf0",
+      "sha": "c8062efda4b32a903580683417b8824e30aa6348",
       "description": "Turn any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with provenance — stateless Rust CLI, HTTP & gRPC engine.",
       "visibility": "public",
       "archived": false,
