@@ -275,7 +275,7 @@ Preconquer is the **Command & Hub** of **[Yuniverse](https://github.com/gogoymh/
 
 | Open-source project | Role in the ecosystem |
 | --- | --- |
-| [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | Universal single-entrypoint MCP hub and router with 4 meta-tools, zero-restart hot-swap, and isolated secrets |
+| [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | Universal single-entrypoint MCP hub and router with 4 meta-tools, zero-restart hot-swap, isolated secrets, and approvals only from you |
 | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Semantic layer and personal knowledge base served over MCP |
 | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Stateless Rust CLI & service turning text, documents, images, audio, and video into schema-grounded ontologies |
 | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Mid-task conversational agent guided by an ontology to steer branches and revisions |
