@@ -186,7 +186,7 @@ PY
     local out
     total=$((total + 1))
     if out="$(universe "$t" check 2>&1)"; then echo "missed: $1"
-    elif printf '%s\n' "$out" | grep -qF "$2"; then caught=$((caught + 1)); echo "caught: $1"
+    elif grep -qF -- "$2" <<< "$out"; then caught=$((caught + 1)); echo "caught: $1"
     else echo "missed: $1 (failed without naming $2: $out)"; fi
   }
   line() { grep -m1 -E "$2" "$clean/$1"; }
@@ -246,7 +246,7 @@ check_diagrams() {
     copy "$t"; replace "$t/$2" "$3" "$4"
     n="$(grep -nF -- "${6:-$4}" "$t/$2" | head -1 | cut -d: -f1)"
     ! out="$(universe "$t" check 2>&1)" || fail "check passes: $1"
-    printf '%s\n' "$out" | grep -qF -- "$2:$n: the diagram draws $5" || fail "$1: no '$2:$n: the diagram draws $5' in: $out"
+    grep -qF -- "$2:$n: the diagram draws $5" <<< "$out" || fail "$1: no '$2:$n: the diagram draws $5' in: $out"
     caught=$((caught + 1)); echo "caught: $1"
   }
   local none='an arrow data/universe.json has no edge for'
@@ -269,7 +269,7 @@ $old
 
 ## Brand Banner & Icon" "scholar-monster -> ontology-anything, $none" "$old"
   local said; said="$(universe "$t" check 2>&1 || true)"
-  printf '%s\n' "$said" | grep -qF "sentence-monster -> ontology-anything solid (-->)" || fail "the unproved half of the node is not named: $said"
+  grep -qF -- "sentence-monster -> ontology-anything solid (-->)" <<< "$said" || fail "the unproved half of the node is not named: $said"
   echo "ok diagrams ($caught wrong arrows named with file:line; the clean pages, the trilogy and non-service diagrams pass)"
 }
 
