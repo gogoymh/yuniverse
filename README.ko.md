@@ -189,6 +189,36 @@ npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path
 
 ---
 
+## 지금 실행할 수 있는 일
+
+<!-- universe:jobs:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
+
+- `auto-ontology-mcp -> meta-agentic-mcp -> git-ontology-agent -> preconquer`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/
+- `auto-ontology-mcp -> meta-agentic-mcp -> preconquer -> git-ontology-agent`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; https://goyodrive.com/product/preconquer/; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`
+- `git-ontology-agent -> preconquer -> meta-agentic-mcp -> auto-ontology-mcp`: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`
+- `git-ontology-agent -> preconquer -> meta-agentic-mcp -> composing-mcp`: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/composing-mcp.git`
+- `git-ontology-agent -> preconquer -> meta-agentic-mcp -> drawing-mcp`: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/drawing-mcp.git`
+- `preconquer -> meta-agentic-mcp -> auto-ontology-mcp -> drawing-mcp`: https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `git clone https://github.com/gogoymh/drawing-mcp.git`
+- `auto-ontology-mcp -> meta-agentic-mcp -> composing-mcp`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/composing-mcp.git`
+- `auto-ontology-mcp -> meta-agentic-mcp -> drawing-mcp`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/drawing-mcp.git`
+- `auto-ontology-mcp -> meta-agentic-mcp -> git-ontology-agent`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`
+- `auto-ontology-mcp -> meta-agentic-mcp -> preconquer`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; https://goyodrive.com/product/preconquer/
+- `git-ontology-agent -> preconquer -> meta-agentic-mcp`: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`
+- `meta-agentic-mcp -> auto-ontology-mcp -> drawing-mcp`: `npx meta-agentic-mcp init`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `git clone https://github.com/gogoymh/drawing-mcp.git`
+
+나머지 28개 중 12개
+
+### 예전 커밋에서 실행함
+
+예전 커밋에서 실행한 경로가 24개입니다.
+
+- `cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything`: ontology-anything 실행 `f803890`, 헤드 `3067cf7`
+- `lake exe meta-ontology check demo`: meta-ontology-lean 실행 `2c91de9`, 헤드 `9fedd2e`
+
+<!-- universe:jobs:end -->
+
+---
+
 ## 대표 연계 시나리오 (Connected Workflows)
 
 <!-- universe:flows:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
@@ -213,7 +243,7 @@ flowchart LR
   MOL -->|"검증된 매핑"| AOM
 ```
 
-- **수집:** `scholar-monster`에서 논문 인사이트와 인용을 정리하고 `sentence-monster`에서 언어 표현과 패턴을 학습합니다.
+- **수집:** `scholar-monster`에서 논문 인사이트와 인용을 정리하고 `sentence-monster`에서 언어 표현과 패턴을 학습합니다. 아직 실행으로 확인하지 않음
 - **구조화:** `ontology-anything`으로 개념과 관계를 일관된 온톨로지 스키마로 정리합니다.
 - **검증:** `meta-ontology-lean`으로 새 개념이 기존 온톨로지와 어떻게 이어지는지 검사해, 성립하는 매핑만 지식 베이스에 들어가게 합니다.
 - **활용:** `auto-ontology-mcp`를 통해 어떤 MCP 클라이언트에서도 개인 지식 베이스를 바로 조회합니다.
@@ -238,7 +268,7 @@ flowchart LR
 
 - **오케스트레이션:** `preconquer`에서 여러 에이전트 세션을 한눈에 관리합니다.
 - **라우팅:** `meta-agentic-mcp`를 단일 진입점으로 삼아 4개 메타 툴, 무재시작 핫스왑, 시크릿 격리로 모든 하위 MCP를 연결합니다.
-- **컨텍스트 주입:** `auto-ontology-mcp`에서 프로젝트와 개인 지식 컨텍스트를 공급합니다.
+- **컨텍스트 주입:** `auto-ontology-mcp`에서 프로젝트와 개인 지식 컨텍스트를 공급합니다. 아직 실행으로 확인하지 않음
 - **브랜치·병합 제어:** `git-ontology-agent`로 작업 중 요청을 브랜치 단위로 나누고 온톨로지 기준으로 병합합니다.
 
 ### 3. 시각 데이터 분류·지식 구조화 → 창작·시각화
@@ -261,7 +291,7 @@ flowchart LR
   AMC -->|"음악·오디오 합성"| CMP
 ```
 
-- **분류:** `fewshot-ai-photo-sorter`로 레퍼런스 이미지와 사진을 자동 정리합니다.
+- **분류:** `fewshot-ai-photo-sorter`로 레퍼런스 이미지와 사진을 자동 정리합니다. 아직 실행으로 확인하지 않음
 - **연결:** 분류된 시각 데이터를 `ontology-anything`으로 온톨로지 개념과 연결하고 `auto-ontology-mcp`에 보관합니다.
 - **창작:** `drawing-mcp`를 통해 그 개념으로 일러스트, 레이어 아트워크, 다이어그램, SVG를 생성합니다.
 - **작곡:** 같은 `meta-agentic-mcp` 허브에 붙인 `composing-mcp`로 멀티트랙 작곡, 합성, DSP 믹싱, 하이브리드 청음 오디오 분석을 수행합니다.

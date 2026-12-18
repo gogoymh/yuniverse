@@ -189,6 +189,36 @@ Then ask your agent: "Save the concept Orbit in knowledge, search for it, then d
 
 ---
 
+## Jobs you can run now
+
+<!-- universe:jobs:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
+
+- `auto-ontology-mcp -> meta-agentic-mcp -> git-ontology-agent -> preconquer`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/
+- `auto-ontology-mcp -> meta-agentic-mcp -> preconquer -> git-ontology-agent`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; https://goyodrive.com/product/preconquer/; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`
+- `git-ontology-agent -> preconquer -> meta-agentic-mcp -> auto-ontology-mcp`: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`
+- `git-ontology-agent -> preconquer -> meta-agentic-mcp -> composing-mcp`: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/composing-mcp.git`
+- `git-ontology-agent -> preconquer -> meta-agentic-mcp -> drawing-mcp`: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/drawing-mcp.git`
+- `preconquer -> meta-agentic-mcp -> auto-ontology-mcp -> drawing-mcp`: https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `git clone https://github.com/gogoymh/drawing-mcp.git`
+- `auto-ontology-mcp -> meta-agentic-mcp -> composing-mcp`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/composing-mcp.git`
+- `auto-ontology-mcp -> meta-agentic-mcp -> drawing-mcp`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/drawing-mcp.git`
+- `auto-ontology-mcp -> meta-agentic-mcp -> git-ontology-agent`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`
+- `auto-ontology-mcp -> meta-agentic-mcp -> preconquer`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; https://goyodrive.com/product/preconquer/
+- `git-ontology-agent -> preconquer -> meta-agentic-mcp`: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`
+- `meta-agentic-mcp -> auto-ontology-mcp -> drawing-mcp`: `npx meta-agentic-mcp init`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `git clone https://github.com/gogoymh/drawing-mcp.git`
+
+12 of 28
+
+### Tried at an older commit
+
+24 proved paths were tried at an older commit.
+
+- `cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything`: ontology-anything tried `f803890`, head `3067cf7`
+- `lake exe meta-ontology check demo`: meta-ontology-lean tried `2c91de9`, head `9fedd2e`
+
+<!-- universe:jobs:end -->
+
+---
+
 ## Connected Workflows
 
 <!-- universe:flows:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
@@ -213,7 +243,7 @@ flowchart LR
   MOL -->|"Checked mappings"| AOM
 ```
 
-- **Capture:** Extract paper insights and citations in `scholar-monster` and language patterns in `sentence-monster`.
+- **Capture:** Extract paper insights and citations in `scholar-monster` and language patterns in `sentence-monster`. not run yet
 - **Structure:** Normalize concepts and relationships with `ontology-anything`.
 - **Verify:** Check how the new concepts map onto existing ontologies with `meta-ontology-lean`, so only mappings that hold reach memory.
 - **Recall:** Query the semantic layer from any MCP-compatible AI client via `auto-ontology-mcp`.
@@ -238,7 +268,7 @@ flowchart LR
 
 - **Orchestrate:** Launch and monitor agent sessions in `preconquer`.
 - **Route:** Connect every sub-MCP through `meta-agentic-mcp` with 4 meta-tools, zero-restart hot-swap, and isolated secrets.
-- **Ground:** Inject personal and project ontology context from `auto-ontology-mcp`.
+- **Ground:** Inject personal and project ontology context from `auto-ontology-mcp`. not run yet
 - **Branch & Merge:** Steer agents mid-task with `git-ontology-agent` so every request maps to a clean Git branch with ontology-guided merging.
 
 ### 3. Visual Sorting & Knowledge → Creative Output
@@ -261,7 +291,7 @@ flowchart LR
   AMC -->|"Music & audio synthesis"| CMP
 ```
 
-- **Curate:** Automatically group visual references and photos with `fewshot-ai-photo-sorter`.
+- **Curate:** Automatically group visual references and photos with `fewshot-ai-photo-sorter`. not run yet
 - **Connect:** Link visual categories with semantic concepts: `ontology-anything` turns them into an ontology, and `auto-ontology-mcp` keeps it.
 - **Create:** Generate illustrations, layered artwork, diagrams, and SVGs from those concepts via `drawing-mcp`.
 - **Compose:** Produce multitrack music, synthesis, DSP mixing, and hybrid-ear audio analysis via `composing-mcp`, added to the same `meta-agentic-mcp` hub.

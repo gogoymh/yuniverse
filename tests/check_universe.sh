@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks for data/universe.json and what is built on it. Offline: temporary copies, a fake gh, a fake
 # registry and stand-ins for the tools only.
-# Usage: tests/check_universe.sh add|faults|diagrams|try|tried-gate|registry|publish-gate|banner-safe|baseline|audit|all
+# Usage: tests/check_universe.sh add|faults|diagrams|try|tried-gate|registry|publish-gate|banner-safe|baseline|audit|jobs|all
 #   add           a service added to the data alone reaches all four pages and llms.txt
 #   faults        universe.py check catches 32 faults injected one at a time
 #   diagrams      check names the line of an arrow between services that the data does not back
@@ -12,6 +12,7 @@
 #   banner-safe   add-yuniverse-icon.sh never touches a README with unpaired markers
 #   baseline      a commit that lands after a report is still reported next time
 #   audit         universe.py audit fails on definite faults and stale passes, and only warns on the rest
+#   jobs          proved paths match a recount, and a command tried at another commit leaves the current list
 #   all           every section at once, each in its own temporary folder; output in the order above
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -21,7 +22,7 @@ trap 'rm -rf "$TMP"' EXIT
 export PYTHONDONTWRITEBYTECODE=1
 unset YUNIVERSE_NPM YUNIVERSE_PYPI YUNIVERSE_TRY_LIMIT YUNIVERSE_ROOT YUNIVERSE_STATE YUNIVERSE_GH YUNIVERSE_OWNER PROFILE_REPO PRECONQUER_PROFILE_REPO
 export YUNIVERSE_TODAY=2026-12-20  # audit counts the age of a pass from here, so no check depends on the calendar
-SECTIONS="add faults diagrams try tried-gate registry publish-gate banner-safe baseline audit"
+SECTIONS="add faults diagrams try tried-gate registry publish-gate banner-safe baseline audit jobs"
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
@@ -185,7 +186,7 @@ PY
     local out
     total=$((total + 1))
     if out="$(universe "$t" check 2>&1)"; then echo "missed: $1"
-    elif printf '%s\n' "$out" | grep -qF "$2"; then caught=$((caught + 1)); echo "caught: $1"
+    elif grep -qF -- "$2" <<< "$out"; then caught=$((caught + 1)); echo "caught: $1"
     else echo "missed: $1 (failed without naming $2: $out)"; fi
   }
   line() { grep -m1 -E "$2" "$clean/$1"; }
@@ -245,7 +246,7 @@ check_diagrams() {
     copy "$t"; replace "$t/$2" "$3" "$4"
     n="$(grep -nF -- "${6:-$4}" "$t/$2" | head -1 | cut -d: -f1)"
     ! out="$(universe "$t" check 2>&1)" || fail "check passes: $1"
-    printf '%s\n' "$out" | grep -qF -- "$2:$n: the diagram draws $5" || fail "$1: no '$2:$n: the diagram draws $5' in: $out"
+    grep -qF -- "$2:$n: the diagram draws $5" <<< "$out" || fail "$1: no '$2:$n: the diagram draws $5' in: $out"
     caught=$((caught + 1)); echo "caught: $1"
   }
   local none='an arrow data/universe.json has no edge for'
@@ -268,7 +269,7 @@ $old
 
 ## Brand Banner & Icon" "scholar-monster -> ontology-anything, $none" "$old"
   local said; said="$(universe "$t" check 2>&1 || true)"
-  printf '%s\n' "$said" | grep -qF "sentence-monster -> ontology-anything solid (-->)" || fail "the unproved half of the node is not named: $said"
+  grep -qF -- "sentence-monster -> ontology-anything solid (-->)" <<< "$said" || fail "the unproved half of the node is not named: $said"
   echo "ok diagrams ($caught wrong arrows named with file:line; the clean pages, the trilogy and non-service diagrams pass)"
 }
 
@@ -442,6 +443,7 @@ check_tried_gate() {
   replace "$t/data/universe.json" '"command": "git clone https://github.com/gogoymh/git-ontology-agent && cd' '"command": "git clone --depth 1 https://github.com/gogoymh/git-ontology-agent && cd'
   refused git-ontology-agent "a changed start command"
   pass "$t" git-ontology-agent
+  universe "$t" build 2>/dev/null
   universe "$t" check || fail "check fails although the new command passed"
   publish || fail "a proved command is not published: $(cat "$TMP/out")"
   copy "$t"; rm -f "$f/puts.log"
@@ -612,6 +614,120 @@ check_audit() {
   echo "ok audit (8 definite faults fail, a stale pass among them; rate limits and unreachable links warn)"
 }
 
+check_jobs() {
+  local t="$TMP/jobs" a="$TMP/jobs-a" b="$TMP/jobs-b" tried_short head_short
+  copy "$t"
+  universe "$t" jobs > "$TMP/jobs-out"
+  python3 -I - "$t" "$TMP/jobs-out" <<'PY' || fail "jobs output is not the paths recounted from the data"
+import collections, json, sys
+root, out_path = sys.argv[1:]
+data = json.load(open(root + "/data/universe.json", encoding="utf-8"))
+tried = json.load(open(root + "/data/tried.json", encoding="utf-8"))
+recipes = {r["id"]: r for r in data.get("recipes", [])}
+
+def passed(name):
+    recipe = recipes.get(name)
+    if not recipe:
+        return False
+    text = recipe.get("command") or recipe["ask"]["en"]
+    return (tried.get(name) or {}).get("command") == text
+
+def proved(edge):
+    return bool(edge.get("evidence") or (edge.get("recipe") and passed(edge["recipe"])))
+
+graph = collections.defaultdict(set)
+for edge in data["edges"]:
+    if not proved(edge):
+        continue
+    graph[edge["from"]].add(edge["to"])
+    if edge["arrow"] == "<->":
+        graph[edge["to"]].add(edge["from"])
+nodes = sorted(set(graph) | {name for ends in graph.values() for name in ends})
+found = set()
+
+def walk(path):
+    if 2 <= len(path) <= 4:
+        found.add(" -> ".join(path))
+    if len(path) == 4:
+        return
+    for nxt in graph.get(path[-1], ()):
+        if nxt not in path:
+            walk(path + (nxt,))
+
+for start in nodes:
+    walk((start,))
+out = [line for line in open(out_path, encoding="utf-8").read().splitlines() if line]
+if out != sorted(found):
+    missing, extra = sorted(found - set(out)), sorted(set(out) - found)
+    raise SystemExit(f"recount {len(found)} printed {len(out)} missing {missing[:3]} extra {extra[:3]}")
+if len(out) < 40:
+    raise SystemExit(f"only {len(out)} paths")
+PY
+  grep -qF 'scholar-monster' "$TMP/jobs-out" && fail "a job names scholar-monster"
+  grep -qF 'sentence-monster' "$TMP/jobs-out" && fail "a job names sentence-monster"
+  grep -qF 'fewshot-ai-photo-sorter -> ontology-anything' "$TMP/jobs-out" && fail "an unproved photo edge is a job"
+  grep -qF 'auto-ontology-mcp -> git-ontology-agent' "$TMP/jobs-out" && fail "the unproved one-hop to git-ontology-agent is a job"
+  grep -qxF 'auto-ontology-mcp -> meta-agentic-mcp -> git-ontology-agent' "$TMP/jobs-out" \
+    || fail "the proved path through the hub is missing"
+  # Every --current line is one of those paths.
+  universe "$t" jobs --current > "$TMP/jobs-current"
+  python3 -I - "$TMP/jobs-out" "$TMP/jobs-current" <<'PY' || fail "--current is not a subset of jobs"
+import sys
+all_paths = set(open(sys.argv[1], encoding="utf-8").read().splitlines())
+current = [line for line in open(sys.argv[2], encoding="utf-8").read().splitlines() if line]
+assert current == sorted(current) and set(current) <= all_paths
+PY
+
+  universe "$t" build 2>/dev/null
+  universe "$t" check || fail "the unmodified copy does not pass"
+  cp -R "$t" "$a"
+  universe "$a" build 2>/dev/null
+  diff -r "$t" "$a" > /dev/null || fail "a second build changed something"
+  ! grep -q 'universe:jobs' "$t/profile/README.md" "$t/profile/preconquer/README.md" || fail "a profile page gained a jobs block"
+  ! grep -qF 'not run yet' "$t/data/universe.json" || fail "a flow sentence in the data was edited"
+  ! grep -q '아직 실행으로 확인하지 않음' "$t/data/universe.json" || fail "a flow sentence in the data was edited"
+  grep -qF 'not run yet' "$t/README.md" || fail "an unproved flow step does not say it was not run"
+  grep -q '아직 실행으로 확인하지 않음' "$t/README.ko.md" || fail "an unproved Korean flow step does not say it was not run"
+  grep -qF 'Jobs you can run now' "$t/llms.txt" || fail "llms.txt has no current jobs"
+  grep -qF 'proved paths were tried at an older commit' "$t/llms.txt" || fail "llms.txt has no older-commit count"
+  for secret in github.com/gogoymh/scholar-monster github.com/gogoymh/sentence-monster github.com/gogoymh/preconquer; do
+    grep -R -qF "$secret" "$t/README.md" "$t/README.ko.md" "$t/llms.txt" "$t/profile" && fail "private GitHub URL $secret"
+  done
+
+  copy "$b"
+  python3 -I - "$b" "$TMP/jobs-hashes" <<'PY'
+import json, sys
+root, dest = sys.argv[1:]
+state = json.load(open(root + "/data/repo-state.json", encoding="utf-8"))
+tried = json.load(open(root + "/data/tried.json", encoding="utf-8"))
+new = "fedcba9876543210fedcba9876543210fedcba98"
+assert len(new) == 40 and new != state["repos"]["meta-agentic-mcp"]["sha"]
+state["repos"]["meta-agentic-mcp"]["sha"] = new
+json.dump(state, open(root + "/data/repo-state.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+open(root + "/data/repo-state.json", "a", encoding="utf-8").write("\n")
+open(dest, "w", encoding="utf-8").write(tried["meta-agentic-mcp"]["commits"]["meta-agentic-mcp"][:7] + "\n" + new[:7] + "\n")
+PY
+  tried_short="$(sed -n 1p "$TMP/jobs-hashes")"
+  head_short="$(sed -n 2p "$TMP/jobs-hashes")"
+  universe "$b" build 2>/dev/null
+  universe "$b" check || fail "check fails after the head moves: a current job still depends on the old commit"
+  python3 -I - "$b" "$tried_short" "$head_short" <<'PY' || fail "a command of the moved repo stayed in the current jobs, or a short hash is missing"
+import re, sys
+root, tried_short, head_short = sys.argv[1:]
+for page in ("README.md", "README.ko.md"):
+    text = open(f"{root}/{page}", encoding="utf-8").read()
+    assert tried_short in text and head_short in text, page
+    block = re.search(r"<!-- universe:jobs:start\b.*?-->(.*)<!-- universe:jobs:end -->", text, re.S).group(1)
+    current = block.split("### ", 1)[0]
+    assert "npx meta-agentic-mcp" not in current, page
+PY
+  replace "$b/README.md" '<!-- universe:jobs:end -->' '- `made-up -> drawing-mcp`: `true`
+<!-- universe:jobs:end -->'
+  ! universe "$b" check > "$TMP/out" 2>&1 || fail "check passes with a job that was not generated"
+  grep -q jobs "$TMP/out" || fail "check does not name the jobs block: $(cat "$TMP/out")"
+  echo "ok jobs (paths match a recount, a moved head leaves the current list, a made-up line fails check)"
+}
+
 check_all() { # every section in its own process and temporary folder; their output in section order
   local s failed="" i=0 self="$REPO/tests/check_universe.sh"
   PIDS=()  # global: the trap reads it after this function returned
@@ -629,6 +745,7 @@ check_all() { # every section in its own process and temporary folder; their out
 case "${1:-all}" in
   add) check_add ;; faults) check_faults ;; diagrams) check_diagrams ;; try) check_try ;; tried-gate) check_tried_gate ;; registry) check_registry ;;
   publish-gate) check_publish_gate ;; banner-safe) check_banner_safe ;; baseline) check_baseline ;; audit) check_audit ;;
+  jobs) check_jobs ;;
   all) check_all ;;
   *) echo "unknown check: $1" >&2; exit 2 ;;
 esac
