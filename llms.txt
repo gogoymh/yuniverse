@@ -15,9 +15,9 @@ Each command was tried in an empty home folder before it was published, without 
 
 ### Ontology & Agent Core
 
-- [ontology-anything](https://github.com/gogoymh/ontology-anything): Turns any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with provenance for every fact; one stateless Rust CLI and HTTP/gRPC engine that reads tables and nested JSON, YAML or XML with no model and no schema, runs on a local model such as Ollama with no API key, swaps the extraction algorithm or output format with one flag, and merges a whole folder into one ontology; a property mapping that adds a domain, range, subproperty, functionality or symmetry one side did not have does not stay the same under Meta Ontology Lean, and a relation that can have no pair is refuted. Public repo. Start: `cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything`
-- [meta-ontology-lean](https://github.com/gogoymh/meta-ontology-lean): Connects ontologies written by different groups, from OWL/RDF, SHACL shapes, SQL DDL, JSON Schema or GraphQL SDL, lets Lean 4 judge which mappings hold, checks data against SHACL shapes and other constraints, and reviews schemas against held facts; only what logic and data cannot settle is left for a person, and its 0.2.0 GitHub Action posts a semantic diff when a pull request changes an ontology file. Public repo. Start: `lake exe meta-ontology check demo` (inside a clone of the repo)
-- [auto-ontology-mcp](https://github.com/gogoymh/auto-ontology-mcp): Semantic layer and personal knowledge base exposed as an MCP server for Claude, ChatGPT and other MCP clients, with no LLM API key needed; it reads databases, plain CSV, JSON and Excel files or your Obsidian vault, warns about SQL that runs but answers wrongly, flags figures in an answer that the rows do not hold, and after a change re-runs only the saved queries and reports that depend on it. Public repo. Start: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp` (for Claude Code; other clients are in its README)
+- [ontology-anything](https://github.com/gogoymh/ontology-anything): Builds an ontology from files and flags OWL keys or lists of allowed values it cannot import. Public repo. Start: `cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything`
+- [meta-ontology-lean](https://github.com/gogoymh/meta-ontology-lean): Checks ontology mappings with Lean 4 and compares query results across data sets. Public repo. Start: `lake exe meta-ontology check demo` (inside a clone of the repo)
+- [auto-ontology-mcp](https://github.com/gogoymh/auto-ontology-mcp): Lets AI assistants query your knowledge base over MCP and flags SQL filters that omit, replace or add values from a list. Public repo. Start: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp` (for Claude Code; other clients are in its README)
 - [git-ontology-agent](https://github.com/gogoymh/git-ontology-agent): Mid-task conversational agent where requests become Git branches and an ontology decides what to redo and how to merge. Public repo. Start: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`
 
 ### Creative & Visual
@@ -98,7 +98,7 @@ Then ask your agent: "Save the concept Orbit in knowledge, search for it, then d
 ## Connections documented in a project's README or proved by a real run
 
 - ontology-anything -> meta-ontology-lean: property_graph
-- meta-ontology-lean -> auto-ontology-mcp: Checked mappings
+- meta-ontology-lean -> auto-ontology-mcp: Checked mappings & diagnostics
 - ontology-anything -> auto-ontology-mcp: Records & passages
 - auto-ontology-mcp -> ontology-anything: Schemas & known keys
 - preconquer <-> meta-agentic-mcp: Single MCP entrypoint

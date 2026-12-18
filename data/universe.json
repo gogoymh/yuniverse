@@ -108,31 +108,30 @@
       "visibility": "public",
       "node": "OAN",
       "label": {
-        "en": "I · Extract",
-        "ko": "I · 추출"
+        "en": "I. Extract relations",
+        "ko": "I. 관계 추출"
       },
       "role": {
-        "en": "Turns any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with provenance for every fact; one stateless Rust CLI and HTTP/gRPC engine that reads tables and nested JSON, YAML or XML with no model and no schema, runs on a local model such as Ollama with no API key, swaps the extraction algorithm or output format with one flag, and merges a whole folder into one ontology; a property mapping that adds a domain, range, subproperty, functionality or symmetry one side did not have does not stay the same under Meta Ontology Lean, and a relation that can have no pair is refuted",
-        "ko": "텍스트·PDF·Office·HWP·이미지·오디오·비디오 등 어떤 데이터든 사실마다 출처(provenance)가 붙은 검증된 스키마 기반 온톨로지로 바꾸는 무상태 Rust CLI·HTTP/gRPC 엔진. 표와 중첩된 JSON·YAML·XML은 모델도 스키마도 없이 읽고, Ollama 같은 로컬 모델로 API 키 없이 돌리며, 플래그 하나로 추출 알고리즘과 출력 형식을 바꾸고, 폴더 전체를 온톨로지 하나로 합칠 수 있고, Meta Ontology Lean에서는 한쪽에 없던 도메인, 범위, 하위 속성, 함수성, 대칭을 더하는 속성 매핑이 같은 매핑으로 남지 않으며, 쌍이 있을 수 없는 관계는 반박됨"
+        "en": "Builds an ontology from files and flags OWL keys or lists of allowed values it cannot import",
+        "ko": "파일에서 온톨로지를 만들고 가져오지 못한 OWL 키나 허용값 목록을 알려 줍니다"
       },
       "trilogy": {
         "chapter": "I",
         "step": {
-          "en": "Extract",
-          "ko": "추출"
+          "en": "Extract relations",
+          "ko": "관계 추출"
         },
         "does": {
-          "en": "Turns any file (text, PDF, Office, HWP, images, audio, video) into an ontology, with the source of every fact, and takes its schema straight from an OWL ontology, SQL DDL, JSON Schema or GraphQL SDL",
-          "ko": "텍스트·PDF·Office·HWP·이미지·오디오·비디오 등 어떤 파일이든 사실마다 출처가 붙은 온톨로지로 바꾸고, 스키마는 OWL 온톨로지·SQL DDL·JSON Schema·GraphQL SDL에서 바로 읽음"
+          "en": "Extracts facts with their sources and reads JSON Schema rules for length, numeric bounds, email addresses and URLs.",
+          "ko": "사실과 출처를 함께 추출하고 JSON Schema에서 길이, 숫자 범위, 이메일 주소와 URL 형식 규칙을 읽습니다."
         },
         "passes": {
-          "en": "`property_graph` to II, records to III",
-          "ko": "II에 `property_graph`, III에 레코드"
+          "en": "`property_graph` to II, records and partition keys to III",
+          "ko": "II에 `property_graph`, III에 레코드와 파티션 키"
         },
-        "profile": "**Extract.** Turns any file into an ontology, with the source of every fact, and takes its schema straight from an OWL ontology, SQL DDL, JSON Schema or GraphQL SDL"
+        "profile": "**Extracts** relations from a sentence using your schema and keeps the source of each fact."
       },
-      "profile": "Turns any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with the source of every fact. One stateless Rust CLI and HTTP/gRPC engine that reads tables and nested JSON, YAML or XML with no model and no schema, runs on a local model such as Ollama with no API key, swaps the extraction algorithm or output format with one flag, and merges a whole folder into one ontology; a property mapping that adds a domain, range, subproperty, functionality or symmetry one side did not have does not stay the same under Meta Ontology Lean, and a relation that can have no pair is refuted",
-      "preconquer": "Stateless Rust CLI & service turning text, documents, images, audio, and video into schema-grounded ontologies",
+      "preconquer": "Preserves OWL self-relations and inverse properties when it builds an ontology from files.",
       "preconquer_order": 3,
       "task": {
         "en": "Turn files into an ontology",
@@ -162,30 +161,31 @@
       "visibility": "public",
       "node": "MOL",
       "label": {
-        "en": "II · Verify with Lean 4",
-        "ko": "II · Lean 4 검증"
+        "en": "II. Compare answers",
+        "ko": "II. 질의 결과 비교"
       },
       "role": {
-        "en": "Connects ontologies written by different groups, from OWL/RDF, SHACL shapes, SQL DDL, JSON Schema or GraphQL SDL, lets Lean 4 judge which mappings hold, checks data against SHACL shapes and other constraints, and reviews schemas against held facts; only what logic and data cannot settle is left for a person, and its 0.2.0 GitHub Action posts a semantic diff when a pull request changes an ontology file",
-        "ko": "여러 그룹이 OWL/RDF·SHACL shape·SQL DDL·JSON Schema·GraphQL SDL로 따로 만든 온톨로지를 서로 잇고, 어떤 매핑이 성립하는지 Lean 4가 판정하며, 데이터가 SHACL shape 등 제약을 지키는지 검사하고 보류된 사실로 스키마 오류도 검토. 논리와 데이터로 가릴 수 없는 것만 사람에게 남기고, 0.2.0 GitHub Action은 풀 리퀘스트에서 온톨로지 파일이 바뀌면 의미 차이를 댓글로 남김"
+        "en": "Checks ontology mappings with Lean 4 and compares query results across data sets",
+        "ko": "Lean 4로 온톨로지 간 매핑을 검증하고 두 데이터셋에서 같은 질의의 결과를 비교합니다"
       },
       "trilogy": {
         "chapter": "II",
         "step": {
-          "en": "Verify",
-          "ko": "검증"
+          "en": "Check mappings with Lean 4",
+          "ko": "Lean 4로 매핑 검증"
         },
         "does": {
-          "en": "Reads ontologies and schemas from OWL/RDF, SHACL shapes, SQL DDL, JSON Schema and GraphQL SDL, checks the mappings between them, checks data against its constraints and reviews schemas against held facts, with Lean 4 as a judge: every proved mapping is a theorem the Lean kernel checks, with a certificate that shows any tampering, and its 0.2.0 GitHub Action posts a semantic diff when a pull request changes an ontology file",
-          "ko": "OWL/RDF·SHACL shape·SQL DDL·JSON Schema·GraphQL SDL로 된 온톨로지와 스키마를 읽어 그 사이의 매핑을 Lean 4로 판정하고, 데이터가 제약을 지키는지 검사하며 보류된 사실로 스키마를 검토. 증명된 매핑은 모두 Lean 커널이 검사한 정리이며, 위변조를 드러내는 인증서가 함께 붙고, 0.2.0 GitHub Action은 풀 리퀘스트에서 온톨로지 파일이 바뀌면 의미 차이를 댓글로 남김"
+          "en": "Reads OWL rules for self-relations, inverse properties, single-property keys and lists of allowed values.",
+          "ko": "OWL에서 자기 자신과의 관계, 역속성, 단일 속성 키와 허용값 목록을 읽습니다."
         },
         "passes": {
-          "en": "checked mappings to III, revised schemas to I",
-          "ko": "III에 검증된 매핑, I에 수정된 스키마"
+          "en": "checked mappings and diagnostics to III, revised schemas to I",
+          "ko": "III에 검증한 매핑과 진단 결과, I에 수정한 스키마"
         },
-        "profile": "**Verify.** Checks mappings between ontologies from OWL/RDF, SHACL shapes, SQL DDL, JSON Schema or GraphQL SDL, checks data against its constraints and reviews schemas against held facts, with Lean 4 as a judge, and its 0.2.0 GitHub Action posts a semantic diff when a pull request changes an ontology file"
+        "profile": "**Verifies** mappings with Lean 4 and explains why it withholds a query result."
       },
-      "profile": "Connects ontologies written by different groups, from OWL/RDF, SHACL shapes, SQL DDL, JSON Schema or GraphQL SDL, lets Lean 4 say which connections hold, checks data against SHACL shapes and other constraints, and reviews schemas against held facts; only what logic and data cannot settle is left for a person, and its 0.2.0 GitHub Action posts a semantic diff when a pull request changes an ontology file",
+      "preconquer": "Checks ontology mappings with Lean 4 and compares query results across data sets.",
+      "preconquer_order": 4,
       "task": {
         "en": "Check mappings between ontologies",
         "ko": "서로 다른 온톨로지 사이의 매핑 검증하기"
@@ -218,31 +218,30 @@
       "visibility": "public",
       "node": "AOM",
       "label": {
-        "en": "III · Serve over MCP",
-        "ko": "III · MCP 제공"
+        "en": "III. Query over MCP",
+        "ko": "III. MCP로 조회"
       },
       "role": {
-        "en": "Semantic layer and personal knowledge base exposed as an MCP server for Claude, ChatGPT and other MCP clients, with no LLM API key needed; it reads databases, plain CSV, JSON and Excel files or your Obsidian vault, warns about SQL that runs but answers wrongly, flags figures in an answer that the rows do not hold, and after a change re-runs only the saved queries and reports that depend on it",
-        "ko": "시맨틱 레이어와 개인 지식 베이스를 Claude, ChatGPT 등 MCP 클라이언트에 MCP 서버로 제공하는 지식 코어. LLM API 키가 필요 없고, 데이터베이스와 CSV·JSON·Excel 파일, Obsidian 볼트까지 그대로 읽으며, 실행은 되지만 답이 틀리는 SQL을 경고하고, 답에 적힌 숫자가 조회 결과에 없으면 짚어 주고, 무언가 바뀌면 거기에 기대는 저장된 쿼리와 리포트만 다시 돌림"
+        "en": "Lets AI assistants query your knowledge base over MCP and flags SQL filters that omit, replace or add values from a list",
+        "ko": "MCP로 지식 베이스를 조회할 때 SQL 필터가 질문에 나온 목록 값을 빼거나 바꾸거나 더하면 경고합니다"
       },
       "trilogy": {
         "chapter": "III",
         "step": {
-          "en": "Serve",
-          "ko": "제공"
+          "en": "Apply term mappings",
+          "ko": "용어 매핑 적용"
         },
         "does": {
-          "en": "Keeps ontologies and facts, with the history of superseded and retracted ones, in a store an AI assistant queries over MCP with checked SQL and search, loads an extraction from I or the checked mappings from II in one call, rolls back a batch of writes that breaks a saved check query, and gives each user only the tools their role allows",
-          "ko": "온톨로지와 사실을, 대체되거나 철회된 사실의 이력까지 함께 저장해 두고, AI 어시스턴트가 MCP로 검증된 SQL과 검색을 써서 조회하게 함. I의 추출 결과나 II의 검증된 매핑은 호출 한 번으로 불러오고, 저장해 둔 검사 쿼리를 깨뜨린 쓰기 묶음은 되돌리고, 사용자마다 역할이 허용한 도구만 쓰게 함"
+          "en": "Applies term mappings and shows conflicting facts and reasons for skipped joins before you connect a data source.",
+          "ko": "데이터 소스를 연결하기 전에 용어 매핑을 적용하고 서로 충돌하는 사실과 조인을 건너뛴 이유를 보여 줍니다."
         },
         "passes": {
           "en": "schemas and known keys back to I",
           "ko": "I에 스키마와 기존 키"
         },
-        "profile": "**Serve.** Keeps ontologies and facts in a store an AI assistant queries over MCP, rolls back a batch of writes that breaks a saved check query, and gives each user only the tools their role allows"
+        "profile": "**Applies** term mappings and shows skipped joins and conflicting facts before you connect a data source."
       },
-      "profile": "A semantic layer and personal knowledge base, served over MCP to Claude, ChatGPT and other clients, that reads databases, plain CSV, JSON and Excel files or your Obsidian vault, warns about SQL that runs but answers wrongly, flags answer figures the rows do not hold, and re-runs only the saved queries and reports a change touches",
-      "preconquer": "Semantic layer and personal knowledge base served over MCP",
+      "preconquer": "Lets agents query your knowledge base over MCP and flags changes to list values in SQL filters.",
       "preconquer_order": 2,
       "task": {
         "en": "Let an AI assistant query and cite your knowledge",
@@ -282,7 +281,7 @@
       },
       "profile": "Talk to your agent mid-task: every request becomes a Git branch, and an ontology decides what to redo and how to merge",
       "preconquer": "Mid-task conversational agent guided by an ontology to steer branches and revisions",
-      "preconquer_order": 4,
+      "preconquer_order": 5,
       "task": {
         "en": "Change or add requests while an agent works",
         "ko": "에이전트가 일하는 도중에 요청을 바꾸거나 더하기"
@@ -356,7 +355,7 @@
       },
       "profile": "A canvas and brushes for agents over MCP, with layers, pressure, symmetry, SVG export and animation",
       "preconquer": "MCP paint studio for AI agents with layers, brushes, symmetry, SVG export, and animation",
-      "preconquer_order": 5,
+      "preconquer_order": 6,
       "task": {
         "en": "Give an agent a canvas and brushes",
         "ko": "에이전트에게 캔버스와 브러시 주기"
@@ -397,7 +396,7 @@
       },
       "profile": "Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis ([listen to samples](https://gogoymh.github.io/composing-mcp/))",
       "preconquer": "Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis",
-      "preconquer_order": 6,
+      "preconquer_order": 7,
       "task": {
         "en": "Have an agent compose and mix music",
         "ko": "에이전트에게 작곡과 믹싱 맡기기"
@@ -747,8 +746,8 @@
       "to": "auto-ontology-mcp",
       "arrow": "->",
       "label": {
-        "en": "Checked mappings",
-        "ko": "검증된 매핑"
+        "en": "Checked mappings & diagnostics",
+        "ko": "검증한 매핑과 진단 결과"
       },
       "evidence": {
         "repo": "auto-ontology-mcp",
@@ -918,8 +917,8 @@
             "ko": "구조화"
           },
           "text": {
-            "en": "Normalize concepts and relationships with `ontology-anything`.",
-            "ko": "`ontology-anything`으로 개념과 관계를 일관된 온톨로지 스키마로 정리합니다."
+            "en": "Use `ontology-anything` to extract a relation from your schema when a sentence links two terms.",
+            "ko": "`ontology-anything`으로 한 문장에서 두 용어를 잇는 표현을 찾아 스키마에 정의한 관계를 추출합니다."
           },
           "edges": [
             "ontology-anything -> meta-ontology-lean"
@@ -931,8 +930,8 @@
             "ko": "검증"
           },
           "text": {
-            "en": "Check how the new concepts map onto existing ontologies with `meta-ontology-lean`, so only mappings that hold reach memory.",
-            "ko": "`meta-ontology-lean`으로 새 개념이 기존 온톨로지와 어떻게 이어지는지 검사해, 성립하는 매핑만 지식 베이스에 들어가게 합니다."
+            "en": "Use `meta-ontology-lean` to check the mappings and compare the authors each data set lists for the same paper.",
+            "ko": "`meta-ontology-lean`으로 매핑을 검증하고 두 데이터셋에서 같은 논문의 저자 목록을 비교합니다."
           },
           "edges": [
             "meta-ontology-lean -> auto-ontology-mcp"
@@ -944,8 +943,8 @@
             "ko": "활용"
           },
           "text": {
-            "en": "Query the semantic layer from any MCP-compatible AI client via `auto-ontology-mcp`.",
-            "ko": "`auto-ontology-mcp`를 통해 어떤 MCP 클라이언트에서도 개인 지식 베이스를 바로 조회합니다."
+            "en": "Review conflicting facts in `auto-ontology-mcp` before asking your MCP client to look up an author.",
+            "ko": "`auto-ontology-mcp`에서 서로 충돌하는 사실을 확인한 뒤 MCP 클라이언트로 저자를 조회합니다."
           },
           "edges": []
         }
@@ -1044,8 +1043,8 @@
             "ko": "연결"
           },
           "text": {
-            "en": "Link visual categories with semantic concepts: `ontology-anything` turns them into an ontology, and `auto-ontology-mcp` keeps it.",
-            "ko": "분류된 시각 데이터를 `ontology-anything`으로 온톨로지 개념과 연결하고 `auto-ontology-mcp`에 보관합니다."
+            "en": "Extract concepts from your Obsidian photo notes with `ontology-anything` and keep the vault paths so `auto-ontology-mcp` won’t index the notes twice.",
+            "ko": "`ontology-anything`으로 사진을 정리한 Obsidian 노트에서 개념을 추출할 때 볼트 경로를 보존하면 `auto-ontology-mcp`가 같은 노트를 두 번 색인하지 않습니다."
           },
           "edges": [
             "ontology-anything -> auto-ontology-mcp"

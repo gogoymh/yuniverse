@@ -23,7 +23,7 @@
   "auto-ontology-mcp": {
     "command": "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
     "commits": {
-      "auto-ontology-mcp": "b224de24da02eefe99b3f85a58fc4e0c63ba61d6"
+      "auto-ontology-mcp": "8c5650dc1b96d6d44c7a16fd47a5638d10aa27a7"
     },
     "date": "2026-12-18"
   },
@@ -68,7 +68,7 @@
     "command": "npx meta-agentic-mcp add knowledge --command uvx --args \"--from,git+https://github.com/gogoymh/auto-ontology-mcp,auto-ontology-mcp\"",
     "commits": {
       "meta-agentic-mcp": "a13202ffe5df078c67a107b6520f96ee1cc8b920",
-      "auto-ontology-mcp": "b224de24da02eefe99b3f85a58fc4e0c63ba61d6"
+      "auto-ontology-mcp": "8c5650dc1b96d6d44c7a16fd47a5638d10aa27a7"
     },
     "date": "2026-12-18"
   },
@@ -84,7 +84,7 @@
     "command": "Save the concept Orbit in knowledge, search for it, then draw its name with drawing and save it as an SVG.",
     "commits": {
       "meta-agentic-mcp": "a13202ffe5df078c67a107b6520f96ee1cc8b920",
-      "auto-ontology-mcp": "b224de24da02eefe99b3f85a58fc4e0c63ba61d6",
+      "auto-ontology-mcp": "8c5650dc1b96d6d44c7a16fd47a5638d10aa27a7",
       "drawing-mcp": "4f0eb47cf65ef4c56fe6e2983010847407f788a8"
     },
     "date": "2026-12-18"

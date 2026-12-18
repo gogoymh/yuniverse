@@ -30,6 +30,12 @@ check_content() {
   [ -f "$PRECONQUER_SRC" ] || { echo "missing $PRECONQUER_SRC" >&2; return 1; }
   grep -qF "src=\"$BANNER\"" "$PRECONQUER_SRC" || { echo "missing Yuniverse banner in $PRECONQUER_SRC" >&2; return 1; }
   grep -qF 'https://github.com/gogoymh/yuniverse' "$PRECONQUER_SRC" || { echo "missing Yuniverse link in $PRECONQUER_SRC" >&2; return 1; }
+  local ecosystem repo
+  ecosystem="$(awk '/^## / { show = ($0 == "## Part of Yuniverse") } show' "$PRECONQUER_SRC")"
+  for repo in meta-agentic-mcp auto-ontology-mcp ontology-anything git-ontology-agent drawing-mcp composing-mcp meta-ontology-lean; do
+    grep -qF "| [**$repo**](https://github.com/gogoymh/$repo) |" <<< "$ecosystem" \
+      || { echo "missing $repo link in Part of Yuniverse" >&2; return 1; }
+  done
   grep -qF 'https://goyodrive.com/product/preconquer/' "$PRECONQUER_SRC" || { echo "missing product link in $PRECONQUER_SRC" >&2; return 1; }
   grep -q '^```mermaid$' "$PRECONQUER_SRC" || { echo "missing mermaid diagram in $PRECONQUER_SRC" >&2; return 1; }
   for tool in "Agent orchestrator" "Browser use" "Computer use" "Messenger" "Notes" "Issue tracker"; do
