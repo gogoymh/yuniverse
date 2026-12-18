@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-18T04:47:16Z",
+  "checked_at": "2026-12-18T07:06:24Z",
   "repos": {
     "auto-ontology-mcp": {
       "sha": "b224de24da02eefe99b3f85a58fc4e0c63ba61d6",
@@ -167,7 +167,7 @@
       ]
     },
     "meta-ontology-lean": {
-      "sha": "9fedd2e324d5269059fcdca60d2993288b2c7ca8",
+      "sha": "ab5f8617bf47d2a81c77bb0264d4260737c1397b",
       "description": "Connect ontologies across communities, with Lean as a judge",
       "visibility": "public",
       "archived": false,
@@ -189,7 +189,7 @@
       ]
     },
     "ontology-anything": {
-      "sha": "3067cf7df0f36352934233d7b02a4aa832c74f84",
+      "sha": "1cb553f144e25cdc47e7ed08e2539e538d2c0802",
       "description": "Turn any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with provenance — stateless Rust CLI, HTTP & gRPC engine.",
       "visibility": "public",
       "archived": false,
