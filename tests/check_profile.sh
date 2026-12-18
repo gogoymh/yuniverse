@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks for the GitHub profile READMEs (gogoymh/gogoymh and preconquer/preconquer).
-# Usage: tests/check_profile.sh content|links|live|publish|all
+# Usage: tests/check_profile.sh content|branding [README ...]|links|live|publish|all
 set -euo pipefail
 cd "$(dirname "$0")/.."
 GOGOYMH_SRC="${GOGOYMH_SRC:-profile/README.md}"
@@ -12,6 +12,36 @@ check_no_relative_links() {
   # A profile README lives in another repo, so relative links would break there.
   ! grep -Eq '\]\((\./|assets/|docs/|[A-Za-z0-9_-]+\.md)|src="(\./|assets/)' "$src" \
     || { echo "relative link found in $src" >&2; return 1; }
+}
+
+check_branding() {
+  if [ "$#" -eq 0 ]; then
+    set -- "$GOGOYMH_SRC" README.md README.ko.md
+  fi
+  python3 -I - "$@" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+title = "Preconquer: End to end workplace for AI Agents"
+icon = "https://raw.githubusercontent.com/preconquer/preconquer/main/assets/icon.png"
+for filename in sys.argv[1:]:
+    page = Path(filename).read_text(encoding="utf-8")
+    headings = list(re.finditer(r"^(#{2,3}) " + re.escape(title) + r"$", page, re.M))
+    assert len(headings) == 1, f"{filename}: expected one Preconquer heading with the complete title"
+    heading = headings[0]
+    section = re.split(r"^#{1,3} ", page[heading.end():], maxsplit=1, flags=re.M)[0]
+    blocks = section.strip().split("\n\n")
+    assert re.fullmatch(r'<img src="' + re.escape(icon) + r'" width="96" height="96" alt="[^"]+">', blocks[0]), (
+        f"{filename}: expected the Preconquer helmet directly below the heading"
+    )
+    assert len(blocks) > 1, f"{filename}: missing product description"
+    description = blocks[1]
+    for detail in ("https://goyodrive.com/product/preconquer/", "https://github.com/preconquer", "macOS", "Windows", "Linux"):
+        assert detail in description, f"{filename}: missing {detail} in the product description below the helmet"
+    assert "**End to end workplace for AI Agents.**" not in section, f"{filename}: repeated Preconquer tagline"
+print("ok branding (" + ", ".join(sys.argv[1:]) + ")")
+PY
 }
 
 check_content() {
@@ -61,12 +91,7 @@ check_links() {
   done
   [ "$(gh api "repos/preconquer/preconquer" --jq .visibility)" = public ] \
     || { echo "not public: https://github.com/preconquer/preconquer" >&2; return 1; }
-  awk '/^### Preconquer$/ { in_sec=1; next } /^### / { in_sec=0 } in_sec' "$GOGOYMH_SRC" \
-    | grep -qF 'https://goyodrive.com/product/preconquer/' \
-    || { echo "Preconquer product link missing from ### Preconquer in $GOGOYMH_SRC" >&2; return 1; }
-  awk '/^### Preconquer$/ { in_sec=1; next } /^### / { in_sec=0 } in_sec' "$GOGOYMH_SRC" \
-    | grep -qF 'https://github.com/preconquer' \
-    || { echo "Preconquer GitHub link missing from ### Preconquer in $GOGOYMH_SRC" >&2; return 1; }
+  check_branding
   ! awk '/^### Also in the universe$/ { in_sec=1; next } /^### / { in_sec=0 } in_sec' "$GOGOYMH_SRC" \
     | grep -qi 'preconquer' \
     || { echo "Preconquer should not be duplicated under Also in the universe in $GOGOYMH_SRC" >&2; return 1; }
@@ -95,6 +120,7 @@ check_publish() {
 
 case "${1:-all}" in
   content) check_content ;; links) check_links ;; live) check_live ;; publish) check_publish ;;
+  branding) shift; check_branding "$@" ;;
   all) check_content; check_links; check_live; check_publish ;;
   *) echo "unknown check: $1" >&2; exit 2 ;;
 esac

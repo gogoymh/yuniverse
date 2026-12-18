@@ -80,11 +80,13 @@ flowchart LR
 
 ---
 
-## Preconquer
+<a name="preconquer"></a>
 
-**End to end workplace for AI Agents.**
+## Preconquer: End to end workplace for AI Agents
 
-[**Preconquer**](https://goyodrive.com/product/preconquer/)는 여러 AI 에이전트가 한 책상 위에서 함께 일하는 Yuniverse의 Command & Hub입니다. 에이전트 오케스트레이터, 브라우저 유즈, 컴퓨터 유즈, 메신저, 메일, 노트, 이슈 트래커, CRM을 한곳에 묶고 자동 채점 미션, 봇, 워크플로우로 작업을 끝까지 밀어줍니다. macOS, Windows, Linux에서 쓸 수 있으며 [제품 페이지](https://goyodrive.com/product/preconquer/)와 [Preconquer GitHub 프로필](https://github.com/preconquer)에서 확인할 수 있습니다.
+<img src="https://raw.githubusercontent.com/preconquer/preconquer/main/assets/icon.png" width="96" height="96" alt="Preconquer의 검은 투구">
+
+[**Preconquer**](https://goyodrive.com/product/preconquer/)는 여러 AI 에이전트를 실행하고 미션마다 정한 완료 기준을 충족했는지 자동으로 확인하는 Yuniverse의 작업 공간입니다. 에이전트 관리, 브라우저와 데스크톱 앱 조작, 메신저, 메일, 노트, 이슈 추적, CRM, 봇, 워크플로우를 한곳에서 쓸 수 있습니다. macOS, Windows, Linux를 지원합니다. [제품 페이지](https://goyodrive.com/product/preconquer/)와 [Preconquer GitHub 프로필](https://github.com/preconquer)에서 자세히 볼 수 있습니다.
 
 ---
 
