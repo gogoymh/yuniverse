@@ -1,8 +1,8 @@
 {
-  "checked_at": "2026-12-17T07:01:10Z",
+  "checked_at": "2026-12-18T04:47:16Z",
   "repos": {
     "auto-ontology-mcp": {
-      "sha": "d72c7b62c2e9fc3b53656bbfad5c79f7189e4b90",
+      "sha": "b224de24da02eefe99b3f85a58fc4e0c63ba61d6",
       "description": "NVIDIA Auto Ontology's semantic layer and a personal knowledge base as an MCP server for Claude, ChatGPT and other MCP clients. No LLM API key needed.",
       "visibility": "public",
       "archived": false,
@@ -110,7 +110,7 @@
       ]
     },
     "git-ontology-agent": {
-      "sha": "7eb062fbd77b32c4c1dd28f3a93f2520a3975226",
+      "sha": "4763b0878159b8da248e062ec16039d32fa34d9c",
       "description": "Talk to your agent mid-task: every request is a git branch, an ontology decides what to redo and how to merge. OpenAI, Anthropic, Gemini, xAI, Meta, OpenRouter + Typesafe Jev, OpenAI, Gemini, Cloudflare decision models.",
       "visibility": "public",
       "archived": false,
@@ -146,7 +146,7 @@
       ]
     },
     "meta-agentic-mcp": {
-      "sha": "43989c0aecf9e8780823dea70af23aeeb8d931b5",
+      "sha": "a13202ffe5df078c67a107b6520f96ee1cc8b920",
       "description": "Single-entrypoint agentic MCP router with auto-updating and zero-restart hot-swap",
       "visibility": "public",
       "archived": false,
@@ -167,8 +167,8 @@
       ]
     },
     "meta-ontology-lean": {
-      "sha": "558668442a78b58a300072eb5aee8ff7e00db294",
-      "description": "Connect ontologies written by different groups, and let Lean 4 say which connections hold.",
+      "sha": "9fedd2e324d5269059fcdca60d2993288b2c7ca8",
+      "description": "Connect ontologies across communities, with Lean as a judge",
       "visibility": "public",
       "archived": false,
       "homepage": "https://goyodrive.com/",
@@ -189,7 +189,7 @@
       ]
     },
     "ontology-anything": {
-      "sha": "c8062efda4b32a903580683417b8824e30aa6348",
+      "sha": "3067cf7df0f36352934233d7b02a4aa832c74f84",
       "description": "Turn any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with provenance — stateless Rust CLI, HTTP & gRPC engine.",
       "visibility": "public",
       "archived": false,

@@ -5,6 +5,10 @@ Usage:
   scripts/universe.py build   # write the generated blocks of the four pages, and llms.txt
   scripts/universe.py check   # offline: one line per problem on the pages, exit 1 when there is any
   scripts/universe.py audit   # online: the data still matches GitHub, the member READMEs, npm/PyPI and the web
+  scripts/universe.py jobs [--current]
+                              # proved paths, one `a -> b -> c` a line (2 to 4 services, none repeated).
+                              # --current keeps a path only when every start is a link or was tried at the
+                              # head in data/repo-state.json, and every recipe on the path was tried there too
   scripts/universe.py try [--quick] [--no-record] [name ...]
                               # run the start commands and recipes for real, in a throwaway HOME
 
@@ -14,8 +18,12 @@ An edge is drawn solid when it has `evidence` (text quoted from the README of a 
 Preconquer `page` here) or a `recipe` that passed `try`; any other edge is dotted.
 `start.readme` holds the text of the member README where our command differs from it on purpose.
 `flows` are the Connected Workflows of the hub READMEs: each step names the edges it uses ("from -> to"), and
-only those are drawn. In every mermaid diagram of the four pages, an arrow between two services must be an edge
-of the data with its direction and kind, solid when proved and dotted otherwise; `check` names the line if not.
+only those are drawn. A step that uses an edge with no evidence and no passing recipe ends with "not run yet"
+(한글 "아직 실행으로 확인하지 않음"); the step sentence in the data stays as it is. `jobs` lists every simple
+path of those proved edges. The hub READMEs show at most 12 paths that were tried at the recorded head, and
+the count of paths left out because a command was tried at an older commit, with both short hashes. In every
+mermaid diagram of the four pages, an arrow between two services must be an edge of the data with its direction
+and kind, solid when proved and dotted otherwise; `check` names the line if not.
 
 A start command or recipe goes public only after `try` ran it: a pass is kept in data/tried.json, and `check`
 fails while the text on the pages has none. `try` beside a command says how to run it (default: the command):
@@ -59,7 +67,7 @@ ROOT = os.environ.get("YUNIVERSE_ROOT") or os.path.dirname(os.path.dirname(os.pa
 # A routine may run with a bare PATH, so look where gh is usually installed too.
 GH = os.environ.get("YUNIVERSE_GH") or shutil.which("gh") or next(
     (p for p in ("/opt/homebrew/bin/gh", "/usr/local/bin/gh", "/usr/bin/gh") if os.path.exists(p)), "gh")
-DATA, TRIED = "data/universe.json", "data/tried.json"
+DATA, TRIED, STATE = "data/universe.json", "data/tried.json", "data/repo-state.json"
 BUILD = "python3 scripts/universe.py build"
 TRY = "python3 -I scripts/universe.py try"
 HUBS = {"README.md": "en", "README.ko.md": "ko"}
@@ -79,6 +87,13 @@ TEXT = {
         "before": "Run `{hub}` once, set up each tool you want with its Quick start, then add it to the hub. "
                   "Replace `/path/to` with the folder you cloned into.",
         "ask": "Then ask your agent: \"{ask}\"",
+        "not_run": "not run yet",
+        "jobs_older": "### Tried at an older commit",
+        "jobs_older_count": "{n} proved paths were tried at an older commit.",
+        "jobs_more": "12 of {n}",
+        "jobs_tried": "tried",
+        "jobs_head": "head",
+        "jobs_no_head": "head is not in data/repo-state.json",
     },
     "ko": {
         "legend": "실선은 프로젝트 README에 적혀 있거나 실제로 실행해 확인한 연결이고, 점선은 직접 설정해서 쓰는 조합입니다.",
@@ -90,8 +105,16 @@ TEXT = {
         "before": "먼저 `{hub}`을 한 번 실행하고, 쓰려는 도구를 각 README의 Quick start대로 준비한 다음 허브에 추가하세요. "
                   "`/path/to`는 레포를 클론한 폴더로 바꿔 주세요.",
         "ask": "이제 에이전트에게 이렇게 부탁해 보세요. \"{ask}\"",
+        "not_run": "아직 실행으로 확인하지 않음",
+        "jobs_older": "### 예전 커밋에서 실행함",
+        "jobs_older_count": "예전 커밋에서 실행한 경로가 {n}개입니다.",
+        "jobs_more": "나머지 {n}개 중 12개",
+        "jobs_tried": "실행",
+        "jobs_head": "헤드",
+        "jobs_no_head": "헤드는 data/repo-state.json에 없습니다",
     },
 }
+JOBS_ON_PAGE = 12
 SECRETS = re.compile(
     r"gh[pousr]_\w{20,}|github_pat_\w{20,}|\bsk-[\w-]{20,}|\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bAIza[\w-]{30,}"
     r"|\bxox[abprs]-[\w-]{10,}|\bnpm_\w{30,}|\bglpat-[\w-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----")
@@ -204,6 +227,173 @@ def flow_services(data, flow):
     said = " ".join(step["text"]["en"] for step in flow["steps"])
     drawn = {x for e in flow_edges(data, flow) for x in (e["from"], e["to"])}
     return sorted(drawn, key=lambda name: re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", said).start())
+
+
+def step_unproved(data, step):
+    """True when a step draws an edge that has no evidence and no passing recipe."""
+    return any(not proved(data, edge) for edge in (edge_of(data, ref) for ref in step.get("edges", [])) if edge)
+
+
+def edge_between(data, left, right):
+    """The proved-or-not edge that runs from left to right, treating `<->` as both ways."""
+    for edge in data["edges"]:
+        if edge["from"] == left and edge["to"] == right:
+            return edge
+        if edge["arrow"] == "<->" and edge["from"] == right and edge["to"] == left:
+            return edge
+    return None
+
+
+def repo_heads():
+    """The recorded head of each repo, or {} when data/repo-state.json cannot be read."""
+    try:
+        state = json.loads(read(STATE))
+    except (OSError, ValueError):
+        return {}
+    repos = state.get("repos") if isinstance(state, dict) else None
+    return {name: (info or {}).get("sha") or "" for name, info in (repos or {}).items() if isinstance(info, dict)}
+
+
+def commits_match(record, heads):
+    """True when every commit of this pass is the head recorded for that repo."""
+    commits = (record or {}).get("commits") or {}
+    return bool(commits) and all(heads.get(repo) == sha and sha for repo, sha in commits.items())
+
+
+def service_current(data, name, heads):
+    """A link needs no commit. A command is current only at the head recorded for its repo."""
+    service = next(s for s in data["services"] if s["id"] == name)
+    start = service.get("start") or {}
+    command = start.get("command")
+    if not command:
+        return bool(start.get("link"))
+    record = tried().get(name) or {}
+    if record.get("command") != command or name not in (record.get("commits") or {}):
+        return False
+    if not heads.get(name):
+        return False
+    return commits_match(record, heads)
+
+
+def recipe_current(data, name, heads):
+    item = next(i for i in items(data) if i["id"] == name)
+    record = tried().get(name) or {}
+    return record.get("command") == item["text"] and commits_match(record, heads)
+
+
+def job_paths(data):
+    """Sorted `a -> b -> c` lines: proved edges only, 2 to 4 services, no service repeated."""
+    graph = collections.defaultdict(set)
+    for edge in data["edges"]:
+        if not proved(data, edge):
+            continue
+        graph[edge["from"]].add(edge["to"])
+        if edge["arrow"] == "<->":
+            graph[edge["to"]].add(edge["from"])
+    nodes = sorted(set(graph) | {name for ends in graph.values() for name in ends})
+    found = set()
+
+    def walk(path):
+        if 2 <= len(path) <= 4:
+            found.add(" -> ".join(path))
+        if len(path) == 4:
+            return
+        for nxt in graph.get(path[-1], ()):
+            if nxt not in path:
+                walk(path + (nxt,))
+
+    for start in nodes:
+        walk((start,))
+    return sorted(found)
+
+
+def path_current(data, path, heads):
+    """Every start is a link or was tried at the recorded head, and so was every recipe on the path."""
+    names = path.split(" -> ")
+    if not all(service_current(data, name, heads) for name in names):
+        return False
+    for left, right in zip(names, names[1:]):
+        recipe = (edge_between(data, left, right) or {}).get("recipe")
+        if recipe and not recipe_current(data, recipe, heads):
+            return False
+    return True
+
+
+def current_paths(data, heads=None):
+    heads = repo_heads() if heads is None else heads
+    return [path for path in job_paths(data) if path_current(data, path, heads)]
+
+
+def job_bullet(data, path):
+    """The path plus each service's start command or link, in the words the data already uses."""
+    services = {s["id"]: s for s in data["services"]}
+    parts = []
+    for name in path.split(" -> "):
+        start = (services[name].get("start") or {})
+        if start.get("command"):
+            parts.append(f"`{start['command']}`")
+        elif start.get("link"):
+            parts.append(start["link"])
+    return f"- `{path}`: " + "; ".join(parts)
+
+
+def stale_commands(data, heads):
+    """Start commands and recipes that keep a proved path off the current list, with the commits that differ."""
+    current = set(current_paths(data, heads))
+    services = {s["id"]: s for s in data["services"]}
+    groups = {}
+
+    def add(command, record):
+        bad = groups.setdefault(command, {})
+        for repo, sha in ((record or {}).get("commits") or {}).items():
+            head = heads.get(repo) or ""
+            if sha != head:
+                bad[repo] = (sha, head)
+
+    for path in job_paths(data):
+        if path in current:
+            continue
+        names = path.split(" -> ")
+        for name in names:
+            start = services[name].get("start") or {}
+            if start.get("command"):
+                add(start["command"], tried().get(name))
+        for left, right in zip(names, names[1:]):
+            recipe = (edge_between(data, left, right) or {}).get("recipe")
+            if recipe:
+                item = next(i for i in items(data) if i["id"] == recipe)
+                add(item["text"], tried().get(recipe))
+    out = []
+    for command in sorted(groups):
+        repos = [(repo, sha, head) for repo, (sha, head) in sorted(groups[command].items())]
+        if repos:
+            out.append((command, repos))
+    return out
+
+
+def jobs_block(data, lang):
+    """Current paths (at most 12, longer first) and the commands tried at an older commit."""
+    text, heads = TEXT[lang], repo_heads()
+    current = sorted(current_paths(data, heads), key=lambda path: (-len(path.split(" -> ")), path))
+    lines = [job_bullet(data, path) for path in current[:JOBS_ON_PAGE]]
+    if len(current) > JOBS_ON_PAGE:
+        lines += ["", text["jobs_more"].format(n=len(current))]
+    lines += ["", text["jobs_older"], "", text["jobs_older_count"].format(n=len(job_paths(data)) - len(current)), ""]
+    for command, repos in stale_commands(data, heads):
+        bits = []
+        for repo, sha, head in repos:
+            if head:
+                bits.append(f"{repo} {text['jobs_tried']} `{sha[:7]}`, {text['jobs_head']} `{head[:7]}`")
+            else:
+                bits.append(f"{repo} {text['jobs_tried']} `{sha[:7]}`, {text['jobs_no_head']}")
+        lines.append(f"- `{command}`: " + "; ".join(bits))
+    return "\n".join(lines).strip()
+
+
+def jobs_command(data, current_only):
+    paths = current_paths(data) if current_only else job_paths(data)
+    sys.stdout.write("".join(f"{path}\n" for path in paths))
+    return 0
 
 
 def item_problems(data):
@@ -389,8 +579,13 @@ def flows(data, lang):
         edges = flow_edges(data, flow)
         lines = [f'  {node_of[name]}["{name}"]' for name in flow_services(data, flow)]
         lines += [f'  {node_of[e["from"]]} {arrow(data, e)}|"{e["label"][lang]}"| {node_of[e["to"]]}' for e in edges]
-        out += [f"### {n}. {flow['title'][lang]}\n\n{flow['summary'][lang]}", mermaid(lines),
-                "\n".join(f"- **{step['name'][lang]}:** {step['text'][lang]}" for step in flow["steps"])]
+        steps = []
+        for step in flow["steps"]:
+            line = f"- **{step['name'][lang]}:** {step['text'][lang]}"
+            if step_unproved(data, step):
+                line += " " + TEXT[lang]["not_run"]
+            steps.append(line)
+        out += [f"### {n}. {flow['title'][lang]}\n\n{flow['summary'][lang]}", mermaid(lines), "\n".join(steps)]
     return "\n\n".join(out)
 
 
@@ -446,7 +641,7 @@ def blocks(data, page):
     if page in HUBS:
         lang = HUBS[page]
         return {"map": universe_map(data, lang), "trilogy": trilogy_loop(data, lang), "tasks": tasks(data, lang), "recipes": recipes(data, lang),
-                "count": count(data, lang), "catalog": catalog(data, lang), "flows": flows(data, lang)}
+                "count": count(data, lang), "catalog": catalog(data, lang), "jobs": jobs_block(data, lang), "flows": flows(data, lang)}
     if page == PROFILE:
         public = [s for s in services if s["visibility"] == "public"] + data.get("projects", [])
         private = [s for s in services if s["visibility"] == "private" and s.get("profile")]
@@ -493,6 +688,13 @@ def llms(data):
     out += ["", "## Connected workflows", ""]
     for flow in data.get("flows", []):
         out.append(f"- {flow['title']['en']}: {flow['summary']['en']} Services: {', '.join(flow_services(data, flow))}.")
+    heads = repo_heads()
+    current = sorted(current_paths(data, heads), key=lambda path: (-len(path.split(" -> ")), path))
+    dropped = len(job_paths(data)) - len(current)
+    out += ["", "## Jobs you can run now"]
+    if current:
+        out += ["", *(job_bullet(data, path) for path in current)]
+    out += ["", "## Tried at an older commit", "", f"{dropped} proved paths were tried at an older commit."]
     for heading, solid in (("Connections documented in a project's README or proved by a real run", True),
                            ("Combinations you set up yourself", False)):
         edges = [e for e in data["edges"] if proved(data, e) is solid]
@@ -807,6 +1009,95 @@ def file_problems():
     return out
 
 
+PATH_LINE = re.compile(r"^- `([^`]+)`", re.M)
+PATH_TEXT = re.compile(r"[\w.-]+(?: -> [\w.-]+)+")
+
+
+def current_section(text):
+    """The current-jobs half of a jobs block, or None when the page has no jobs markers."""
+    span = block_span(text, "jobs")
+    if not span:
+        return None
+    body = text[span[0]:span[1]]
+    for lang in LANGS:
+        at = body.find(TEXT[lang]["jobs_older"])
+        if at != -1:
+            return body[:at]
+    return body
+
+
+def paths_in_current(text):
+    section = current_section(text)
+    if section is None:
+        return None
+    return {raw for raw in PATH_LINE.findall(section) if PATH_TEXT.fullmatch(raw)}
+
+
+def flow_note_problems(data, page, text):
+    """A flow step that draws an unproved edge has to say so, in that step's own line."""
+    if page not in HUBS:
+        return []
+    lang, note = HUBS[page], TEXT[HUBS[page]]["not_run"]
+    span = block_span(text, "flows")
+    body = text[span[0]:span[1]] if span else ""
+    out = []
+    for n, flow in enumerate(data.get("flows", []), 1):
+        for k, step in enumerate(flow.get("steps") or [], 1):
+            if not step_unproved(data, step):
+                continue
+            shown = step["text"][lang]
+            at = body.find(shown)
+            end = body.find("\n", at) if at != -1 else -1
+            line = "" if at < 0 else body[at:end if end != -1 else None]
+            if note not in line:
+                out.append(f"{page}: flow {n} step {k} uses an edge that was not run, and does not say {note!r}")
+    return out
+
+
+def jobs_problems(data, texts):
+    """Current jobs stay on proved edges tried at the recorded head, and both hub pages list the same paths."""
+    out, heads = [], repo_heads()
+    paths, current = job_paths(data), current_paths(data, heads)
+    for path in paths:
+        names = path.split(" -> ")
+        for left, right in zip(names, names[1:]):
+            edge = edge_between(data, left, right)
+            if edge is None or not proved(data, edge):
+                out.append(f"jobs: {left} -> {right} is listed, but that edge is not proved")
+    for path in current:
+        for name in path.split(" -> "):
+            if not service_current(data, name, heads):
+                out.append(f"jobs: {path} is current, but {name} was not tried at the head in {STATE}")
+        names = path.split(" -> ")
+        for left, right in zip(names, names[1:]):
+            recipe = (edge_between(data, left, right) or {}).get("recipe")
+            if recipe and not recipe_current(data, recipe, heads):
+                out.append(f"jobs: {path} is current, but recipe {recipe} was not tried at the head in {STATE}")
+    shown = {page: paths_in_current(texts[page]) for page in HUBS if page in texts}
+    if all(page in shown and shown[page] is not None for page in HUBS) and shown["README.md"] != shown["README.ko.md"]:
+        out.append("README.ko.md: current jobs differ from README.md")
+    for page, found in shown.items():
+        if not found:
+            continue
+        for path in sorted(found):
+            names = path.split(" -> ")
+            for left, right in zip(names, names[1:]):
+                edge = edge_between(data, left, right)
+                if edge is None or not proved(data, edge):
+                    out.append(f"{page}: current jobs include {left} -> {right}, which is not proved")
+            for name in names:
+                if not service_current(data, name, heads):
+                    out.append(f"{page}: current jobs include {path}, but {name} was not tried at the head in {STATE}")
+            for left, right in zip(names, names[1:]):
+                recipe = (edge_between(data, left, right) or {}).get("recipe")
+                if recipe and not recipe_current(data, recipe, heads):
+                    out.append(f"{page}: current jobs include {path}, but recipe {recipe} was not tried at the head in {STATE}")
+    for page in HUBS:
+        if page in texts:
+            out += flow_note_problems(data, page, texts[page])
+    return out
+
+
 def check(data):
     problems = data_problems(data)
     if problems:
@@ -914,7 +1205,7 @@ def check(data):
         if proof.get("page") in texts and proof["text"] not in texts[proof["page"]]:
             problems.append(f"{proof['page']}: no longer says what {DATA} quotes for {e['from']} {e['arrow']} {e['to']}: {proof['text']}; "
                             "quote what it says now, or set the evidence to null")
-    return problems + file_problems()
+    return problems + jobs_problems(data, texts) + file_problems()
 
 
 def own_file(data, url):
@@ -1321,7 +1612,9 @@ def try_all(data, names, quick, record):
 def main(argv):
     command, rest = (argv[1] if len(argv) > 1 else ""), argv[2:]
     flags = {a for a in rest if a.startswith("-")}
-    if command not in ("build", "check", "audit", "try") or (rest and command != "try") or flags - {"--quick", "--no-record"}:
+    names = [a for a in rest if a not in flags]
+    allowed = {"build": set(), "check": set(), "audit": set(), "try": {"--quick", "--no-record"}, "jobs": {"--current"}}
+    if command not in allowed or flags - allowed[command] or (names and command != "try"):
         print(__doc__.strip(), file=sys.stderr)
         return 2
     try:
@@ -1332,11 +1625,13 @@ def main(argv):
     try:
         if command == "build":
             return build(data)
+        if command == "jobs":
+            return jobs_command(data, "--current" in flags)
         if command == "try":
             problems = data_problems(data)
             for p in problems:
                 log(p)
-            return 1 if problems else try_all(data, [a for a in rest if a not in flags], "--quick" in flags, "--no-record" not in flags)
+            return 1 if problems else try_all(data, names, "--quick" in flags, "--no-record" not in flags)
         problems = check(data) if command == "check" else audit(data)
     except KeyError as error:
         log(f"{DATA}: an entry has no {error} field; add it")

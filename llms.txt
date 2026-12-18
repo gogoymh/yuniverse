@@ -60,6 +60,41 @@ Then ask your agent: "Save the concept Orbit in knowledge, search for it, then d
 - Hub-Driven Agent Collaboration & Git-Ontology Control: Complex multi-step tasks run inside a unified workspace where mid-task direction changes are handled safely through Git and ontology rules. Services: preconquer, meta-agentic-mcp, auto-ontology-mcp, git-ontology-agent.
 - Visual Sorting & Knowledge → Creative Output: Organized photo libraries and structured concepts become direct inputs for AI-assisted visual creation. Services: fewshot-ai-photo-sorter, ontology-anything, auto-ontology-mcp, drawing-mcp, composing-mcp, meta-agentic-mcp.
 
+## Jobs you can run now
+
+- `auto-ontology-mcp -> meta-agentic-mcp -> git-ontology-agent -> preconquer`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/
+- `auto-ontology-mcp -> meta-agentic-mcp -> preconquer -> git-ontology-agent`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; https://goyodrive.com/product/preconquer/; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`
+- `git-ontology-agent -> preconquer -> meta-agentic-mcp -> auto-ontology-mcp`: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`
+- `git-ontology-agent -> preconquer -> meta-agentic-mcp -> composing-mcp`: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/composing-mcp.git`
+- `git-ontology-agent -> preconquer -> meta-agentic-mcp -> drawing-mcp`: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/drawing-mcp.git`
+- `preconquer -> meta-agentic-mcp -> auto-ontology-mcp -> drawing-mcp`: https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `git clone https://github.com/gogoymh/drawing-mcp.git`
+- `auto-ontology-mcp -> meta-agentic-mcp -> composing-mcp`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/composing-mcp.git`
+- `auto-ontology-mcp -> meta-agentic-mcp -> drawing-mcp`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/drawing-mcp.git`
+- `auto-ontology-mcp -> meta-agentic-mcp -> git-ontology-agent`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`
+- `auto-ontology-mcp -> meta-agentic-mcp -> preconquer`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; https://goyodrive.com/product/preconquer/
+- `git-ontology-agent -> preconquer -> meta-agentic-mcp`: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`
+- `meta-agentic-mcp -> auto-ontology-mcp -> drawing-mcp`: `npx meta-agentic-mcp init`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `git clone https://github.com/gogoymh/drawing-mcp.git`
+- `meta-agentic-mcp -> git-ontology-agent -> preconquer`: `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/
+- `meta-agentic-mcp -> preconquer -> git-ontology-agent`: `npx meta-agentic-mcp init`; https://goyodrive.com/product/preconquer/; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`
+- `preconquer -> meta-agentic-mcp -> auto-ontology-mcp`: https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`
+- `preconquer -> meta-agentic-mcp -> composing-mcp`: https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/composing-mcp.git`
+- `preconquer -> meta-agentic-mcp -> drawing-mcp`: https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/drawing-mcp.git`
+- `preconquer -> meta-agentic-mcp -> git-ontology-agent`: https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`
+- `auto-ontology-mcp -> drawing-mcp`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `git clone https://github.com/gogoymh/drawing-mcp.git`
+- `auto-ontology-mcp -> meta-agentic-mcp`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`
+- `git-ontology-agent -> preconquer`: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/
+- `meta-agentic-mcp -> auto-ontology-mcp`: `npx meta-agentic-mcp init`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`
+- `meta-agentic-mcp -> composing-mcp`: `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/composing-mcp.git`
+- `meta-agentic-mcp -> drawing-mcp`: `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/drawing-mcp.git`
+- `meta-agentic-mcp -> git-ontology-agent`: `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`
+- `meta-agentic-mcp -> preconquer`: `npx meta-agentic-mcp init`; https://goyodrive.com/product/preconquer/
+- `preconquer -> git-ontology-agent`: https://goyodrive.com/product/preconquer/; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`
+- `preconquer -> meta-agentic-mcp`: https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`
+
+## Tried at an older commit
+
+24 proved paths were tried at an older commit.
+
 ## Connections documented in a project's README or proved by a real run
 
 - ontology-anything -> meta-ontology-lean: property_graph
