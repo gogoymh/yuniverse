@@ -39,9 +39,9 @@ flowchart LR
 
   subgraph ONT["Ontology & Agent Core"]
     subgraph TRI["Ontology Trilogy"]
-      OAN["ontology-anything<br/>(I · Extract · Public)"]
-      MOL["meta-ontology-lean<br/>(II · Verify with Lean 4 · Public)"]
-      AOM["auto-ontology-mcp<br/>(III · Serve over MCP · Public)"]
+      OAN["ontology-anything<br/>(I. Extract relations · Public)"]
+      MOL["meta-ontology-lean<br/>(II. Compare answers · Public)"]
+      AOM["auto-ontology-mcp<br/>(III. Query over MCP · Public)"]
     end
     GOA["git-ontology-agent<br/>(Branch & Merge Agent · Public)"]
   end
@@ -60,7 +60,7 @@ flowchart LR
   SCM -.->|"Insights & citations"| AOM
   SNM -.->|"Language patterns"| OAN
   OAN -->|"property_graph"| MOL
-  MOL -->|"Checked mappings"| AOM
+  MOL -->|"Checked mappings & diagnostics"| AOM
   OAN -->|"Records & passages"| AOM
   AOM -->|"Schemas & known keys"| OAN
   PRE <-->|"Single MCP entrypoint"| AMC
@@ -97,17 +97,17 @@ Three open projects take a group's raw data all the way to knowledge an AI assis
 ```mermaid
 %%{init: {"look": "classic"}}%%
 flowchart LR
-  I["I · ontology-anything<br/>Extract"] -->|"property_graph"| II["II · meta-ontology-lean<br/>Verify"]
-  II -->|"Checked mappings"| III["III · auto-ontology-mcp<br/>Serve"]
+  I["I · ontology-anything<br/>Extract relations"] -->|"property_graph"| II["II · meta-ontology-lean<br/>Check mappings with Lean 4"]
+  II -->|"Checked mappings & diagnostics"| III["III · auto-ontology-mcp<br/>Apply term mappings"]
   I -->|"Records, concepts & passages"| III
   III -->|"Schemas & known keys"| I
 ```
 
 | | Project | What it does | Passes on |
 |:-:|---|---|---|
-| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Turns any file (text, PDF, Office, HWP, images, audio, video) into an ontology, with the source of every fact, and takes its schema straight from an OWL ontology, SQL DDL, JSON Schema or GraphQL SDL | `property_graph` to II, records to III |
-| II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Reads ontologies and schemas from OWL/RDF, SHACL shapes, SQL DDL, JSON Schema and GraphQL SDL, checks the mappings between them, checks data against its constraints and reviews schemas against held facts, with Lean 4 as a judge: every proved mapping is a theorem the Lean kernel checks, with a certificate that shows any tampering, and its 0.2.0 GitHub Action posts a semantic diff when a pull request changes an ontology file | checked mappings to III, revised schemas to I |
-| III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Keeps ontologies and facts, with the history of superseded and retracted ones, in a store an AI assistant queries over MCP with checked SQL and search, loads an extraction from I or the checked mappings from II in one call, rolls back a batch of writes that breaks a saved check query, and gives each user only the tools their role allows | schemas and known keys back to I |
+| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Extracts facts with their sources and reads JSON Schema rules for length, numeric bounds, email addresses and URLs. | `property_graph` to II, records and partition keys to III |
+| II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Reads OWL rules for self-relations, inverse properties, single-property keys and lists of allowed values. | checked mappings and diagnostics to III, revised schemas to I |
+| III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Applies term mappings and shows conflicting facts and reasons for skipped joins before you connect a data source. | schemas and known keys back to I |
 
 <!-- universe:trilogy:end -->
 
@@ -175,9 +175,9 @@ Then ask your agent: "Save the concept Orbit in knowledge, search for it, then d
 | --- | --- | --- | --- |
 | **Command & Hub** | [**preconquer**](https://goyodrive.com/product/preconquer/) | The end-to-end workplace for AI agents ([GitHub profile](https://github.com/preconquer)) | 🔒 Private |
 | **Command & Hub** | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | Universal single-entrypoint MCP hub and router with 4 meta-tools and zero-restart hot-swap; it finds new MCP servers in the official MCP Registry, runs a batch of calls in one round trip, takes approvals from you rather than the agent, and runs its router on a hosted API, a local model such as Ollama, or a signed-in CLI | [Public Repo ↗](https://github.com/gogoymh/meta-agentic-mcp) |
-| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Turns any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with provenance for every fact; one stateless Rust CLI and HTTP/gRPC engine that reads tables and nested JSON, YAML or XML with no model and no schema, runs on a local model such as Ollama with no API key, swaps the extraction algorithm or output format with one flag, and merges a whole folder into one ontology; a property mapping that adds a domain, range, subproperty, functionality or symmetry one side did not have does not stay the same under Meta Ontology Lean, and a relation that can have no pair is refuted | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
-| **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Connects ontologies written by different groups, from OWL/RDF, SHACL shapes, SQL DDL, JSON Schema or GraphQL SDL, lets Lean 4 judge which mappings hold, checks data against SHACL shapes and other constraints, and reviews schemas against held facts; only what logic and data cannot settle is left for a person, and its 0.2.0 GitHub Action posts a semantic diff when a pull request changes an ontology file | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
-| **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Semantic layer and personal knowledge base exposed as an MCP server for Claude, ChatGPT and other MCP clients, with no LLM API key needed; it reads databases, plain CSV, JSON and Excel files or your Obsidian vault, warns about SQL that runs but answers wrongly, flags figures in an answer that the rows do not hold, and after a change re-runs only the saved queries and reports that depend on it | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
+| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Builds an ontology from files and flags OWL keys or lists of allowed values it cannot import | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
+| **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Checks ontology mappings with Lean 4 and compares query results across data sets | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
+| **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Lets AI assistants query your knowledge base over MCP and flags SQL filters that omit, replace or add values from a list | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
 | **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Mid-task conversational agent where requests become Git branches and an ontology decides what to redo and how to merge | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
 | **Creative & Visual** | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | MCP paint studio for AI agents with layers, brushes, symmetry, SVG export, and animation | [Public Repo ↗](https://github.com/gogoymh/drawing-mcp) |
 | **Creative & Visual** | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis ([listen to samples](https://gogoymh.github.io/composing-mcp/)) | [Public Repo ↗](https://github.com/gogoymh/composing-mcp) |
@@ -212,8 +212,8 @@ Then ask your agent: "Save the concept Orbit in knowledge, search for it, then d
 
 24 proved paths were tried at an older commit.
 
-- `cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything`: ontology-anything tried `f803890`, head `1cb553f`
-- `lake exe meta-ontology check demo`: meta-ontology-lean tried `2c91de9`, head `ab5f861`
+- `cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything`: ontology-anything tried `f803890`, head `85d7a44`
+- `lake exe meta-ontology check demo`: meta-ontology-lean tried `2c91de9`, head `bc57f0f`
 
 <!-- universe:jobs:end -->
 
@@ -240,13 +240,13 @@ flowchart LR
   SCM -.->|"Insights & citations"| AOM
   SNM -.->|"Language patterns"| OAN
   OAN -->|"property_graph"| MOL
-  MOL -->|"Checked mappings"| AOM
+  MOL -->|"Checked mappings & diagnostics"| AOM
 ```
 
 - **Capture:** Extract paper insights and citations in `scholar-monster` and language patterns in `sentence-monster`. not run yet
-- **Structure:** Normalize concepts and relationships with `ontology-anything`.
-- **Verify:** Check how the new concepts map onto existing ontologies with `meta-ontology-lean`, so only mappings that hold reach memory.
-- **Recall:** Query the semantic layer from any MCP-compatible AI client via `auto-ontology-mcp`.
+- **Structure:** Use `ontology-anything` to extract a relation from your schema when a sentence links two terms.
+- **Verify:** Use `meta-ontology-lean` to check the mappings and compare the authors each data set lists for the same paper.
+- **Recall:** Review conflicting facts in `auto-ontology-mcp` before asking your MCP client to look up an author.
 
 ### 2. Hub-Driven Agent Collaboration & Git-Ontology Control
 
@@ -292,7 +292,7 @@ flowchart LR
 ```
 
 - **Curate:** Automatically group visual references and photos with `fewshot-ai-photo-sorter`. not run yet
-- **Connect:** Link visual categories with semantic concepts: `ontology-anything` turns them into an ontology, and `auto-ontology-mcp` keeps it.
+- **Connect:** Extract concepts from your Obsidian photo notes with `ontology-anything` and keep the vault paths so `auto-ontology-mcp` won’t index the notes twice.
 - **Create:** Generate illustrations, layered artwork, diagrams, and SVGs from those concepts via `drawing-mcp`.
 - **Compose:** Produce multitrack music, synthesis, DSP mixing, and hybrid-ear audio analysis via `composing-mcp`, added to the same `meta-agentic-mcp` hub.
 

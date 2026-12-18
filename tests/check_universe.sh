@@ -207,7 +207,7 @@ PY
 
   inject_data "a mistyped npx package" "fetches meta-agentic-mpc" 'npx meta-agentic-mcp' 'npx meta-agentic-mpc'
   inject_data "cargo install from another owner" "gogoymhh/ontology-anything, which is not" '--git https://github.com/gogoymh/' '--git https://github.com/gogoymhh/'
-  inject_data "edge evidence one letter long" "evidence needs the sentence" '`--schema` also takes a schema exported from auto-ontology-mcp' 'a'
+  inject_data "edge evidence one letter long" "evidence needs the sentence" 'A schema exported from auto-ontology-mcp or Meta Ontology Lean' 'a'
   inject_data "a start command that pipes a download into sh" "one line without |" '"command": "npx meta-agentic-mcp init"' '"command": "curl -fsSL https://goyodrive.com/x | sh"'
   inject "an image without alt" "README.md:10: an image without alt" README.md ' alt="GitHub"' ''
   inject "a workflow diagram names an unknown service" "names meta-agent-mcp" README.md 'AMC["meta-agentic-mcp"]' 'AMC["meta-agent-mcp"]'
@@ -257,7 +257,7 @@ check_diagrams() {
     "preconquer -> meta-agentic-mcp, $none"
   wrong "an unproved edge drawn solid" README.md '  AOM -.->|"Decision ontology"| GOA' '  AOM -->|"Decision ontology"| GOA' \
     "auto-ontology-mcp -> git-ontology-agent solid (-->), but the edge has no evidence or passing recipe; draw it dotted"
-  wrong "a proved edge drawn dotted" profile/README.md '  MOL -->|"Checked mappings"| AOM' '  MOL -.->|"Checked mappings"| AOM' \
+  wrong "a proved edge drawn dotted" profile/README.md '  MOL -->|' '  MOL -.->|' \
     "meta-ontology-lean -> auto-ontology-mcp dotted (-.->), but the edge is proved; draw it solid"
   wrong "a trilogy chapter node drawn dotted" README.ko.md '  II -->|' '  II -.->|' "meta-ontology-lean -> auto-ontology-mcp dotted"
   # The hand-written diagram this gate was made for: a node that names two services, and an unproved edge drawn solid.

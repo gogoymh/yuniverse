@@ -28,9 +28,9 @@ flowchart LR
 
   subgraph ONT["Ontology & Agent Core"]
     subgraph TRI["Ontology Trilogy"]
-      OAN["ontology-anything<br/>(I · Extract · Public)"]
-      MOL["meta-ontology-lean<br/>(II · Verify with Lean 4 · Public)"]
-      AOM["auto-ontology-mcp<br/>(III · Serve over MCP · Public)"]
+      OAN["ontology-anything<br/>(I. Extract relations · Public)"]
+      MOL["meta-ontology-lean<br/>(II. Compare answers · Public)"]
+      AOM["auto-ontology-mcp<br/>(III. Query over MCP · Public)"]
     end
     GOA["git-ontology-agent<br/>(Branch & Merge Agent · Public)"]
   end
@@ -49,7 +49,7 @@ flowchart LR
   SCM -.->|"Insights & citations"| AOM
   SNM -.->|"Language patterns"| OAN
   OAN -->|"property_graph"| MOL
-  MOL -->|"Checked mappings"| AOM
+  MOL -->|"Checked mappings & diagnostics"| AOM
   OAN -->|"Records & passages"| AOM
   AOM -->|"Schemas & known keys"| OAN
   PRE <-->|"Single MCP entrypoint"| AMC
@@ -81,9 +81,9 @@ Three of these projects form the **[Ontology Trilogy](https://github.com/gogoymh
 
 | | Project | Role |
 | :-: | --- | --- |
-| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | **Extract.** Turns any file into an ontology, with the source of every fact, and takes its schema straight from an OWL ontology, SQL DDL, JSON Schema or GraphQL SDL |
-| II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | **Verify.** Checks mappings between ontologies from OWL/RDF, SHACL shapes, SQL DDL, JSON Schema or GraphQL SDL, checks data against its constraints and reviews schemas against held facts, with Lean 4 as a judge, and its 0.2.0 GitHub Action posts a semantic diff when a pull request changes an ontology file |
-| III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | **Serve.** Keeps ontologies and facts in a store an AI assistant queries over MCP, rolls back a batch of writes that breaks a saved check query, and gives each user only the tools their role allows |
+| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | **Extracts** relations from a sentence using your schema and keeps the source of each fact. |
+| II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | **Verifies** mappings with Lean 4 and explains why it withholds a query result. |
+| III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | **Applies** term mappings and shows skipped joins and conflicting facts before you connect a data source. |
 
 <!-- universe:trilogy:end -->
 
@@ -94,9 +94,9 @@ Three of these projects form the **[Ontology Trilogy](https://github.com/gogoymh
 | Project | What it does |
 | --- | --- |
 | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | One shared MCP hub for every AI client — routes requests through 4 meta-tools with zero-restart hot-swap and isolated secrets, finds new servers in the MCP Registry, batches calls and takes approvals only from you, on a hosted API, a local model or a signed-in CLI |
-| [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Turns any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with the source of every fact. One stateless Rust CLI and HTTP/gRPC engine that reads tables and nested JSON, YAML or XML with no model and no schema, runs on a local model such as Ollama with no API key, swaps the extraction algorithm or output format with one flag, and merges a whole folder into one ontology; a property mapping that adds a domain, range, subproperty, functionality or symmetry one side did not have does not stay the same under Meta Ontology Lean, and a relation that can have no pair is refuted |
-| [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Connects ontologies written by different groups, from OWL/RDF, SHACL shapes, SQL DDL, JSON Schema or GraphQL SDL, lets Lean 4 say which connections hold, checks data against SHACL shapes and other constraints, and reviews schemas against held facts; only what logic and data cannot settle is left for a person, and its 0.2.0 GitHub Action posts a semantic diff when a pull request changes an ontology file |
-| [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | A semantic layer and personal knowledge base, served over MCP to Claude, ChatGPT and other clients, that reads databases, plain CSV, JSON and Excel files or your Obsidian vault, warns about SQL that runs but answers wrongly, flags answer figures the rows do not hold, and re-runs only the saved queries and reports a change touches |
+| [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Builds an ontology from files and flags OWL keys or lists of allowed values it cannot import |
+| [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Checks ontology mappings with Lean 4 and compares query results across data sets |
+| [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Lets AI assistants query your knowledge base over MCP and flags SQL filters that omit, replace or add values from a list |
 | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Talk to your agent mid-task: every request becomes a Git branch, and an ontology decides what to redo and how to merge |
 | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | A canvas and brushes for agents over MCP, with layers, pressure, symmetry, SVG export and animation |
 | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis ([listen to samples](https://gogoymh.github.io/composing-mcp/)) |
