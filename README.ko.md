@@ -106,7 +106,7 @@ flowchart LR
 | | 프로젝트 | 하는 일 | 넘겨주는 것 |
 |:-:|---|---|---|
 | I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 텍스트·PDF·Office·HWP·이미지·오디오·비디오 등 어떤 파일이든 사실마다 출처가 붙은 온톨로지로 바꾸고, 스키마는 OWL 온톨로지·SQL DDL·JSON Schema·GraphQL SDL에서 바로 읽음 | II에 `property_graph`, III에 레코드 |
-| II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | OWL/RDF·SHACL shape·SQL DDL·JSON Schema·GraphQL SDL로 된 온톨로지와 스키마를 읽어 그 사이의 매핑을 Lean 4로 판정하고, 데이터가 제약을 지키는지 검사하며 보류된 사실로 스키마를 검토. 증명된 매핑은 모두 Lean 커널이 검사한 정리이며, 위변조를 드러내는 인증서가 함께 붙음 | III에 검증된 매핑, I에 수정된 스키마 |
+| II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | OWL/RDF·SHACL shape·SQL DDL·JSON Schema·GraphQL SDL로 된 온톨로지와 스키마를 읽어 그 사이의 매핑을 Lean 4로 판정하고, 데이터가 제약을 지키는지 검사하며 보류된 사실로 스키마를 검토. 증명된 매핑은 모두 Lean 커널이 검사한 정리이며, 위변조를 드러내는 인증서가 함께 붙고, 0.2.0 GitHub Action은 풀 리퀘스트에서 온톨로지 파일이 바뀌면 의미 차이를 댓글로 남김 | III에 검증된 매핑, I에 수정된 스키마 |
 | III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | 온톨로지와 사실을, 대체되거나 철회된 사실의 이력까지 함께 저장해 두고, AI 어시스턴트가 MCP로 검증된 SQL과 검색을 써서 조회하게 함. I의 추출 결과나 II의 검증된 매핑은 호출 한 번으로 불러오고, 저장해 둔 검사 쿼리를 깨뜨린 쓰기 묶음은 되돌리고, 사용자마다 역할이 허용한 도구만 쓰게 함 | I에 스키마와 기존 키 |
 
 <!-- universe:trilogy:end -->
@@ -175,8 +175,8 @@ npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path
 | --- | --- | --- | --- |
 | **Command & Hub** | [**preconquer**](https://goyodrive.com/product/preconquer/) | AI 에이전트를 위한 엔드투엔드 워크플레이스 ([GitHub 프로필](https://github.com/preconquer)) | 🔒 Private |
 | **Command & Hub** | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | 4개 메타 툴과 무재시작 핫스왑을 갖춘 단일 진입점 통합 MCP 허브·라우터. 공식 MCP Registry에서 새 MCP 서버를 찾고, 여러 호출을 한 번에 묶어 실행하며, 승인은 에이전트가 아닌 사용자에게서만 받음. 라우터는 호스팅 API, Ollama 같은 로컬 모델, 로그인된 CLI 중 무엇으로든 돌아감 | [Public Repo ↗](https://github.com/gogoymh/meta-agentic-mcp) |
-| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 텍스트·PDF·Office·HWP·이미지·오디오·비디오 등 어떤 데이터든 사실마다 출처(provenance)가 붙은 검증된 스키마 기반 온톨로지로 바꾸는 무상태 Rust CLI·HTTP/gRPC 엔진. 표와 중첩된 JSON·YAML·XML은 모델도 스키마도 없이 읽고, Ollama 같은 로컬 모델로 API 키 없이 돌리며, 플래그 하나로 추출 알고리즘과 출력 형식을 바꾸고, 폴더 전체를 온톨로지 하나로 합칠 수 있음 | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
-| **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | 여러 그룹이 OWL/RDF·SHACL shape·SQL DDL·JSON Schema·GraphQL SDL로 따로 만든 온톨로지를 서로 잇고, 어떤 매핑이 성립하는지 Lean 4가 판정하며, 데이터가 SHACL shape 등 제약을 지키는지 검사하고 보류된 사실로 스키마 오류도 검토. 논리와 데이터로 가릴 수 없는 것만 사람에게 남김 | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
+| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 텍스트·PDF·Office·HWP·이미지·오디오·비디오 등 어떤 데이터든 사실마다 출처(provenance)가 붙은 검증된 스키마 기반 온톨로지로 바꾸는 무상태 Rust CLI·HTTP/gRPC 엔진. 표와 중첩된 JSON·YAML·XML은 모델도 스키마도 없이 읽고, Ollama 같은 로컬 모델로 API 키 없이 돌리며, 플래그 하나로 추출 알고리즘과 출력 형식을 바꾸고, 폴더 전체를 온톨로지 하나로 합칠 수 있고, Meta Ontology Lean에서는 한쪽에 없던 도메인, 범위, 하위 속성, 함수성, 대칭을 더하는 속성 매핑이 같은 매핑으로 남지 않으며, 쌍이 있을 수 없는 관계는 반박됨 | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
+| **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | 여러 그룹이 OWL/RDF·SHACL shape·SQL DDL·JSON Schema·GraphQL SDL로 따로 만든 온톨로지를 서로 잇고, 어떤 매핑이 성립하는지 Lean 4가 판정하며, 데이터가 SHACL shape 등 제약을 지키는지 검사하고 보류된 사실로 스키마 오류도 검토. 논리와 데이터로 가릴 수 없는 것만 사람에게 남기고, 0.2.0 GitHub Action은 풀 리퀘스트에서 온톨로지 파일이 바뀌면 의미 차이를 댓글로 남김 | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
 | **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | 시맨틱 레이어와 개인 지식 베이스를 Claude, ChatGPT 등 MCP 클라이언트에 MCP 서버로 제공하는 지식 코어. LLM API 키가 필요 없고, 데이터베이스와 CSV·JSON·Excel 파일, Obsidian 볼트까지 그대로 읽으며, 실행은 되지만 답이 틀리는 SQL을 경고하고, 답에 적힌 숫자가 조회 결과에 없으면 짚어 주고, 무언가 바뀌면 거기에 기대는 저장된 쿼리와 리포트만 다시 돌림 | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
 | **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | 작업 중 대화를 Git 브랜치로 분리하고 온톨로지 기반으로 재작업·병합을 결정하는 에이전트 | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
 | **Creative & Visual** | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | 레이어, 브러시, 대칭, SVG 내보내기, 애니메이션을 지원하는 AI 에이전트용 MCP 페인트 스튜디오 | [Public Repo ↗](https://github.com/gogoymh/drawing-mcp) |
@@ -212,8 +212,8 @@ npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path
 
 예전 커밋에서 실행한 경로가 24개입니다.
 
-- `cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything`: ontology-anything 실행 `f803890`, 헤드 `3067cf7`
-- `lake exe meta-ontology check demo`: meta-ontology-lean 실행 `2c91de9`, 헤드 `9fedd2e`
+- `cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything`: ontology-anything 실행 `f803890`, 헤드 `1cb553f`
+- `lake exe meta-ontology check demo`: meta-ontology-lean 실행 `2c91de9`, 헤드 `ab5f861`
 
 <!-- universe:jobs:end -->
 
