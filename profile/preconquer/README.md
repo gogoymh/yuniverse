@@ -107,7 +107,7 @@ Every mission is a card that moves itself across the board as the agent works. A
 <details>
 <summary><b>CRM</b></summary>
 
-Accounts, contacts, and deals moving through pipeline stages, with a weighted forecast. Close days land on the calendar, and a deal that stops moving gets a follow-up issue on its own. A built-in bot monitors public posts on Hacker News and YouTube channels that name your projects or accounts every six hours, with no keys required, and files each new one as a lead.
+Accounts, contacts, and deals moving through pipeline stages, with a weighted forecast. Close days land on the calendar, and a deal that stops moving gets a follow-up issue on its own. Press the × on a deal and its card leaves the board in that same moment, before the save finishes. A column that shows two deals or more offers Delete all deals in that stage. One press removes every deal the column shows. Either way, Undo sits at the bottom right of the page for five seconds and puts those deals back as they were, and Cmd+Z or Ctrl+Z does the same. If the save fails, the cards come back. A built-in bot monitors public posts on Hacker News and YouTube channels that name your projects or accounts every six hours, with no keys required. A new story or video is filed as one lead. Comments on the same Hacker News story stay on that one lead. A later comment is added to it. A story whose lead you removed does not come back as a new lead. Leads that an older version kept as one comment each become that story's oldest lead the next time the bot runs.
 
 </details>
 
