@@ -81,22 +81,43 @@ check_content() {
   echo "ok content (gogoymh + preconquer)"
 }
 
-check_links() {
-  local repos
+check_public_repo() {
+  local url="$1" errors="$2" visibility attempt
+  local transient='\(HTTP (500|502|503|504)\)'
+  for attempt in 1 2 3; do
+    if visibility=$(gh api "repos/${url#https://github.com/}" --jq .visibility 2>"$errors"); then
+      case "$visibility" in
+        public) return 0 ;;
+        private|internal) echo "not public: $url" >&2 ;;
+        *) echo "unexpected visibility for $url: '$visibility'" >&2 ;;
+      esac
+      return 1
+    fi
+    if (( attempt == 3 )) || ! grep -Eq "$transient" "$errors"; then
+      echo "lookup failed: $url" >&2
+      cat "$errors" >&2
+      return 1
+    fi
+    sleep "$attempt"
+  done
+}
+
+check_links() (
+  local repos url errors
+  errors=$(mktemp)
+  trap 'rm -f "$errors"' EXIT
   repos="$(grep -ohE 'https://github\.com/gogoymh/[A-Za-z0-9._-]+' "$GOGOYMH_SRC" "$PRECONQUER_SRC" | sort -u)"
   [ -n "$repos" ]
   for url in $repos; do
-    local name="${url##*/}"
-    [ "$(gh api "repos/gogoymh/$name" --jq .visibility)" = public ] || { echo "not public: $url" >&2; return 1; }
+    check_public_repo "$url" "$errors"
   done
-  [ "$(gh api "repos/preconquer/preconquer" --jq .visibility)" = public ] \
-    || { echo "not public: https://github.com/preconquer/preconquer" >&2; return 1; }
+  check_public_repo "https://github.com/preconquer/preconquer" "$errors"
   check_branding
   ! awk '/^### Also in the universe$/ { in_sec=1; next } /^### / { in_sec=0 } in_sec' "$GOGOYMH_SRC" \
     | grep -qi 'preconquer' \
     || { echo "Preconquer should not be duplicated under Also in the universe in $GOGOYMH_SRC" >&2; return 1; }
   echo "ok links ($(echo "$repos" | wc -l | tr -d ' ') public gogoymh repos + preconquer/preconquer)"
-}
+)
 
 check_live() {
   bash scripts/publish-profile.sh --check
