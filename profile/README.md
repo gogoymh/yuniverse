@@ -67,11 +67,13 @@ Solid links are documented in a project's README or passed a real run. Dotted li
 
 <!-- universe:map:end -->
 
-### Preconquer
+<a name="preconquer"></a>
 
-**End to end workplace for AI Agents.**
+### Preconquer: End to end workplace for AI Agents
 
-[**Preconquer**](https://goyodrive.com/product/preconquer/) is the Command & Hub of Yuniverse where a fleet of AI agents works on one desk. It brings together an Agent orchestrator, Browser use, Computer use, Messenger, Mail, Notes, Issue tracker, and CRM with auto-graded missions, bots, and workflows. It runs on macOS, Windows, and Linux; see the [product page](https://goyodrive.com/product/preconquer/) or the [Preconquer GitHub profile](https://github.com/preconquer).
+<img src="https://raw.githubusercontent.com/preconquer/preconquer/main/assets/icon.png" width="96" height="96" alt="Preconquer's black helmet">
+
+[**Preconquer**](https://goyodrive.com/product/preconquer/) is Yuniverse's workspace for running multiple AI agents and automatically checking their work against each mission's completion criteria. It brings agent orchestration, browser and desktop app control, messaging, mail, notes, issue tracking, CRM, bots, and workflows together on macOS, Windows, and Linux. See the [product page](https://goyodrive.com/product/preconquer/) or the [Preconquer GitHub profile](https://github.com/preconquer).
 
 ### The Ontology Trilogy
 
