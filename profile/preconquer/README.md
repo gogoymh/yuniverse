@@ -58,7 +58,11 @@ Each tool in one line. Open any of them for the details.
 <details>
 <summary><b>Agent orchestrator</b></summary>
 
-Run Claude, Codex, Antigravity, Grok, Muse, and GOA side by side, each mission in its own worktree and terminal. Every agent, Grok, Muse, and GOA included, starts with the Preconquer tools and your MCP hub already connected, can reach another project's issues, missions, notes, channels, and CRM by naming that project, reads the same project rules, and is stopped from editing the shared checkout, so its code changes go into a mission of their own. That guard holds on Windows too, for Codex as much as for the rest. Choose an agent, a model, and an effort level for a project once, and every new session there keeps them. New sessions start on an account with usage left. When Claude runs out on one model, the same session carries on with that model on your next signed-in account, then steps down to the next lower Claude model, and the work moves to another agent only when every Claude model is spent. An agent that finishes its turn and sits idle is put to sleep: its program ends and frees its memory, its last screen stays on view, and it wakes into the same conversation when you come back. Claude, Codex, Antigravity, and Grok all sleep this way, on every account you have signed in. When a session needs your answer, a mission waits on you, or a bot raises an alert while you are looking at something else, it waits at the top of the right pane's Screens tab, and you handle it there without switching.
+Choose the default agent, model, and effort level for your project. Each mission has its own worktree and terminal. Each agent reads the project rules and starts with the Preconquer tools and your MCP hub already connected. New sessions start on an account with usage left.
+
+Open the usage readout at the bottom of the sidebar. If a login has expired, choose **Sign in again** beside that account. If an agent hits its limit, check when it resets, switch to the suggested agent if one is available, or choose **Resume** to try the original agent again.
+
+On a paired phone, open **Usage limits**. Signing in again opens the selected account’s sign-in on your Mac. Tap **Show me** to find the available actions. If an agent has already switched or has no replacement, the guide points to **Resume now**. When all accounts are healthy and within their limits, it highlights the status message and **Back**.
 
 </details>
 
@@ -178,6 +182,8 @@ The phone app for iOS and Android is coming soon.
 - **Reachable from outside.** Each project has its own webhook address. Other services can post events to it, one at a time or as a batch that lands whole or not at all, list the project's bots, and read recent events. Reading one bot's status, asking it, or triggering it through that address stays off until you turn it on for the project.
 
 **Workflows** chain shell commands and agent instructions into steps you run with one click, on a routine, or on a trigger of their own.
+
+In Workflows, **Show me** points to the new workflow button or the name field when the editor is open. It highlights the schedule control and the latest run when they are on screen.
 
 - **Triggers that cost nothing to watch.** A workflow can watch a folder, a branch, a channel, or a page and run the moment it changes, without spending a model call to check or any of the bot's daily budget. Its trigger is its own, kept apart from the bots: narrow it to changes that contain every word you list or match a pattern, let a burst of changes settle before it fires, and check it once by hand to see what it would wake. Pause a trigger to keep its setup, and resume it when you need it again.
 - **Steps that wake bots.** An emit step posts an event straight to the project, so the bots listening for it start without any outside script.
