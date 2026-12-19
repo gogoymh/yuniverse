@@ -107,9 +107,9 @@ flowchart LR
 
 | | Project | What it does | Passes on |
 |:-:|---|---|---|
-| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Extracts facts with their sources and reads JSON Schema rules for length, numeric bounds, email addresses and URLs. | `property_graph` to II, records and partition keys to III |
-| II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Reads OWL rules for self-relations, inverse properties, single-property keys and lists of allowed values. | checked mappings and diagnostics to III, revised schemas to I |
-| III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Applies term mappings and shows conflicting facts and reasons for skipped joins before you connect a data source. | schemas and known keys back to I |
+| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Keeps a separate source for each file when you extract a folder without merging it. | `property_graph` to II, records and partition keys to III |
+| II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | The Meta Ontology Lean GitHub Action compares ontology versions and reports breaking changes on pull requests. | checked mappings and diagnostics to III, revised schemas to I |
+| III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Returns the cited value that applied on a given date, using only what the source knew at the time you choose. | schemas and known keys back to I |
 
 <!-- universe:trilogy:end -->
 
@@ -176,11 +176,11 @@ Then ask your agent: "Save the concept Orbit in knowledge, search for it, then d
 | Constellation | Service | Role | Visibility |
 | --- | --- | --- | --- |
 | **Command & Hub** | [**preconquer**](https://goyodrive.com/product/preconquer/) | The end-to-end workplace for AI agents ([GitHub profile](https://github.com/preconquer)) | 🔒 Private |
-| **Command & Hub** | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | Universal single-entrypoint MCP hub and router with 4 meta-tools and zero-restart hot-swap; it finds new MCP servers in the official MCP Registry, runs a batch of calls in one round trip, takes approvals from you rather than the agent, and runs its router on a hosted API, a local model such as Ollama, or a signed-in CLI | [Public Repo ↗](https://github.com/gogoymh/meta-agentic-mcp) |
-| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Builds an ontology from files and flags OWL keys or lists of allowed values it cannot import | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
-| **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Checks ontology mappings with Lean 4 and compares query results across data sets | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
-| **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Lets AI assistants query your knowledge base over MCP and flags SQL filters that omit, replace or add values from a list | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
-| **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Mid-task conversational agent where requests become Git branches and an ontology decides what to redo and how to merge | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
+| **Command & Hub** | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | Routes requests across MCP servers, runs independent reads together and gives you a job ID to check on long calls. | [Public Repo ↗](https://github.com/gogoymh/meta-agentic-mcp) |
+| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Extracts facts from files and keeps each correction with its source and the time the source recorded it. | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
+| **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Checks ontology mappings against a baseline and reports which mappings appeared, disappeared or received a different verdict. | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
+| **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Lets you query a knowledge base over MCP and warns when a SQL filter misses or reverses a condition such as “unfinished repairs.” | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
+| **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Tracks each request on a Git branch and uses high reasoning effort by default when you sign in with Claude Code or Codex. | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
 | **Creative & Visual** | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | MCP paint studio for AI agents with layers, brushes, symmetry, SVG export, and animation | [Public Repo ↗](https://github.com/gogoymh/drawing-mcp) |
 | **Creative & Visual** | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis ([listen to samples](https://gogoymh.github.io/composing-mcp/)) | [Public Repo ↗](https://github.com/gogoymh/composing-mcp) |
 | **Creative & Visual** | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | Few-shot AI image and photo classification tool for organizing visual collections | [Public Repo ↗](https://github.com/gogoymh/fewshot-ai-photo-sorter) |
@@ -214,8 +214,8 @@ Then ask your agent: "Save the concept Orbit in knowledge, search for it, then d
 
 24 proved paths were tried at an older commit.
 
-- `cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything`: ontology-anything tried `f803890`, head `85d7a44`
-- `lake exe meta-ontology check demo`: meta-ontology-lean tried `2c91de9`, head `bc57f0f`
+- `cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything`: ontology-anything tried `f803890`, head `2876020`
+- `lake exe meta-ontology check demo`: meta-ontology-lean tried `2c91de9`, head `968b39e`
 
 <!-- universe:jobs:end -->
 

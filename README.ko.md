@@ -107,9 +107,9 @@ flowchart LR
 
 | | 프로젝트 | 하는 일 | 넘겨주는 것 |
 |:-:|---|---|---|
-| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 사실과 출처를 함께 추출하고 JSON Schema에서 길이, 숫자 범위, 이메일 주소와 URL 형식 규칙을 읽습니다. | II에 `property_graph`, III에 레코드와 파티션 키 |
-| II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | OWL에서 자기 자신과의 관계, 역속성, 단일 속성 키와 허용값 목록을 읽습니다. | III에 검증한 매핑과 진단 결과, I에 수정한 스키마 |
-| III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | 데이터 소스를 연결하기 전에 용어 매핑을 적용하고 서로 충돌하는 사실과 조인을 건너뛴 이유를 보여 줍니다. | I에 스키마와 기존 키 |
+| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 폴더를 병합하지 않고 추출하면 파일별 출처를 보존합니다. | II에 `property_graph`, III에 레코드와 파티션 키 |
+| II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Meta Ontology Lean GitHub Action은 온톨로지 버전을 비교하고 호환성을 깨는 변경을 풀 리퀘스트에 표시합니다. | III에 검증한 매핑과 진단 결과, I에 수정한 스키마 |
+| III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | 값이 적용되는 날짜와 출처의 기록 시점을 지정하면 당시 알려진 값과 그 근거를 돌려줍니다. | I에 스키마와 기존 키 |
 
 <!-- universe:trilogy:end -->
 
@@ -176,11 +176,11 @@ npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path
 | 영역 (Constellation) | 서비스 | 역할 | 공개 상태 |
 | --- | --- | --- | --- |
 | **Command & Hub** | [**preconquer**](https://goyodrive.com/product/preconquer/) | AI 에이전트를 위한 엔드투엔드 워크플레이스 ([GitHub 프로필](https://github.com/preconquer)) | 🔒 Private |
-| **Command & Hub** | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | 4개 메타 툴과 무재시작 핫스왑을 갖춘 단일 진입점 통합 MCP 허브·라우터. 공식 MCP Registry에서 새 MCP 서버를 찾고, 여러 호출을 한 번에 묶어 실행하며, 승인은 에이전트가 아닌 사용자에게서만 받음. 라우터는 호스팅 API, Ollama 같은 로컬 모델, 로그인된 CLI 중 무엇으로든 돌아감 | [Public Repo ↗](https://github.com/gogoymh/meta-agentic-mcp) |
-| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 파일에서 온톨로지를 만들고 가져오지 못한 OWL 키나 허용값 목록을 알려 줍니다 | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
-| **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Lean 4로 온톨로지 간 매핑을 검증하고 두 데이터셋에서 같은 질의의 결과를 비교합니다 | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
-| **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | MCP로 지식 베이스를 조회할 때 SQL 필터가 질문에 나온 목록 값을 빼거나 바꾸거나 더하면 경고합니다 | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
-| **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | 작업 중 대화를 Git 브랜치로 분리하고 온톨로지 기반으로 재작업·병합을 결정하는 에이전트 | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
+| **Command & Hub** | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | 여러 MCP 서버에 요청을 보내고, 서로 독립적인 조회를 동시에 실행하며, 오래 걸리는 호출은 작업 ID로 진행 상황을 확인할 수 있습니다. | [Public Repo ↗](https://github.com/gogoymh/meta-agentic-mcp) |
+| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 파일에서 사실을 추출하고 정정 전후의 값마다 출처와 기록 시점을 보존합니다. | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
+| **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | 온톨로지 매핑을 이전 검사와 비교해 새로 생긴 매핑, 사라진 매핑, 판정이 달라진 매핑을 보여 줍니다. | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
+| **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | MCP로 지식 베이스를 조회할 때 SQL 필터가 ‘미완료 수리’ 같은 조건을 빠뜨리거나 반대로 적용하면 알려 줍니다. | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
+| **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | 요청마다 Git 브랜치를 만들고 Claude Code나 Codex로 로그인하면 기본적으로 높은 추론 강도로 계획을 세웁니다. | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
 | **Creative & Visual** | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | 레이어, 브러시, 대칭, SVG 내보내기, 애니메이션을 지원하는 AI 에이전트용 MCP 페인트 스튜디오 | [Public Repo ↗](https://github.com/gogoymh/drawing-mcp) |
 | **Creative & Visual** | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | 멀티트랙 작곡, 신시시스, DSP 믹싱, 하이브리드 청음 오디오 분석을 지원하는 자체 완결형 MCP 서버 ([샘플 듣기](https://gogoymh.github.io/composing-mcp/)) | [Public Repo ↗](https://github.com/gogoymh/composing-mcp) |
 | **Creative & Visual** | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | 퓨샷(Few-shot) AI 기반으로 사진과 시각 자료를 자동 분류하는 도구 | [Public Repo ↗](https://github.com/gogoymh/fewshot-ai-photo-sorter) |
@@ -214,8 +214,8 @@ npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path
 
 예전 커밋에서 실행한 경로가 24개입니다.
 
-- `cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything`: ontology-anything 실행 `f803890`, 헤드 `85d7a44`
-- `lake exe meta-ontology check demo`: meta-ontology-lean 실행 `2c91de9`, 헤드 `bc57f0f`
+- `cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything`: ontology-anything 실행 `f803890`, 헤드 `2876020`
+- `lake exe meta-ontology check demo`: meta-ontology-lean 실행 `2c91de9`, 헤드 `968b39e`
 
 <!-- universe:jobs:end -->
 

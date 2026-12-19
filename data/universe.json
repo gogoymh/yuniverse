@@ -75,11 +75,11 @@
         "ko": "통합 MCP 허브"
       },
       "role": {
-        "en": "Universal single-entrypoint MCP hub and router with 4 meta-tools and zero-restart hot-swap; it finds new MCP servers in the official MCP Registry, runs a batch of calls in one round trip, takes approvals from you rather than the agent, and runs its router on a hosted API, a local model such as Ollama, or a signed-in CLI",
-        "ko": "4개 메타 툴과 무재시작 핫스왑을 갖춘 단일 진입점 통합 MCP 허브·라우터. 공식 MCP Registry에서 새 MCP 서버를 찾고, 여러 호출을 한 번에 묶어 실행하며, 승인은 에이전트가 아닌 사용자에게서만 받음. 라우터는 호스팅 API, Ollama 같은 로컬 모델, 로그인된 CLI 중 무엇으로든 돌아감"
+        "en": "Routes requests across MCP servers, runs independent reads together and gives you a job ID to check on long calls.",
+        "ko": "여러 MCP 서버에 요청을 보내고, 서로 독립적인 조회를 동시에 실행하며, 오래 걸리는 호출은 작업 ID로 진행 상황을 확인할 수 있습니다."
       },
-      "profile": "One shared MCP hub for every AI client — routes requests through 4 meta-tools with zero-restart hot-swap and isolated secrets, finds new servers in the MCP Registry, batches calls and takes approvals only from you, on a hosted API, a local model or a signed-in CLI",
-      "preconquer": "Universal single-entrypoint MCP hub and router with 4 meta-tools, zero-restart hot-swap, isolated secrets, and approvals only from you",
+      "profile": "Routes requests across MCP servers, runs independent reads together and gives you a job ID to check on long calls.",
+      "preconquer": "Routes requests across MCP servers, runs independent reads together and gives you a job ID to check on long calls.",
       "preconquer_order": 1,
       "task": {
         "en": "Share one MCP hub across all your AI clients",
@@ -112,8 +112,8 @@
         "ko": "I. 관계 추출"
       },
       "role": {
-        "en": "Builds an ontology from files and flags OWL keys or lists of allowed values it cannot import",
-        "ko": "파일에서 온톨로지를 만들고 가져오지 못한 OWL 키나 허용값 목록을 알려 줍니다"
+        "en": "Extracts facts from files and keeps each correction with its source and the time the source recorded it.",
+        "ko": "파일에서 사실을 추출하고 정정 전후의 값마다 출처와 기록 시점을 보존합니다."
       },
       "trilogy": {
         "chapter": "I",
@@ -122,16 +122,16 @@
           "ko": "관계 추출"
         },
         "does": {
-          "en": "Extracts facts with their sources and reads JSON Schema rules for length, numeric bounds, email addresses and URLs.",
-          "ko": "사실과 출처를 함께 추출하고 JSON Schema에서 길이, 숫자 범위, 이메일 주소와 URL 형식 규칙을 읽습니다."
+          "en": "Keeps a separate source for each file when you extract a folder without merging it.",
+          "ko": "폴더를 병합하지 않고 추출하면 파일별 출처를 보존합니다."
         },
         "passes": {
           "en": "`property_graph` to II, records and partition keys to III",
           "ko": "II에 `property_graph`, III에 레코드와 파티션 키"
         },
-        "profile": "**Extracts** relations from a sentence using your schema and keeps the source of each fact."
+        "profile": "Keeps a separate source for each file when you extract a folder without merging it."
       },
-      "preconquer": "Preserves OWL self-relations and inverse properties when it builds an ontology from files.",
+      "preconquer": "Extracts facts from files and keeps each correction with its source and the time the source recorded it.",
       "preconquer_order": 3,
       "task": {
         "en": "Turn files into an ontology",
@@ -165,8 +165,8 @@
         "ko": "II. 질의 결과 비교"
       },
       "role": {
-        "en": "Checks ontology mappings with Lean 4 and compares query results across data sets",
-        "ko": "Lean 4로 온톨로지 간 매핑을 검증하고 두 데이터셋에서 같은 질의의 결과를 비교합니다"
+        "en": "Checks ontology mappings against a baseline and reports which mappings appeared, disappeared or received a different verdict.",
+        "ko": "온톨로지 매핑을 이전 검사와 비교해 새로 생긴 매핑, 사라진 매핑, 판정이 달라진 매핑을 보여 줍니다."
       },
       "trilogy": {
         "chapter": "II",
@@ -175,16 +175,16 @@
           "ko": "Lean 4로 매핑 검증"
         },
         "does": {
-          "en": "Reads OWL rules for self-relations, inverse properties, single-property keys and lists of allowed values.",
-          "ko": "OWL에서 자기 자신과의 관계, 역속성, 단일 속성 키와 허용값 목록을 읽습니다."
+          "en": "The Meta Ontology Lean GitHub Action compares ontology versions and reports breaking changes on pull requests.",
+          "ko": "Meta Ontology Lean GitHub Action은 온톨로지 버전을 비교하고 호환성을 깨는 변경을 풀 리퀘스트에 표시합니다."
         },
         "passes": {
           "en": "checked mappings and diagnostics to III, revised schemas to I",
           "ko": "III에 검증한 매핑과 진단 결과, I에 수정한 스키마"
         },
-        "profile": "**Verifies** mappings with Lean 4 and explains why it withholds a query result."
+        "profile": "The Meta Ontology Lean GitHub Action compares ontology versions and reports breaking changes on pull requests."
       },
-      "preconquer": "Checks ontology mappings with Lean 4 and compares query results across data sets.",
+      "preconquer": "Checks ontology mappings against a baseline and reports which mappings appeared, disappeared or received a different verdict.",
       "preconquer_order": 4,
       "task": {
         "en": "Check mappings between ontologies",
@@ -222,8 +222,8 @@
         "ko": "III. MCP로 조회"
       },
       "role": {
-        "en": "Lets AI assistants query your knowledge base over MCP and flags SQL filters that omit, replace or add values from a list",
-        "ko": "MCP로 지식 베이스를 조회할 때 SQL 필터가 질문에 나온 목록 값을 빼거나 바꾸거나 더하면 경고합니다"
+        "en": "Lets you query a knowledge base over MCP and warns when a SQL filter misses or reverses a condition such as “unfinished repairs.”",
+        "ko": "MCP로 지식 베이스를 조회할 때 SQL 필터가 ‘미완료 수리’ 같은 조건을 빠뜨리거나 반대로 적용하면 알려 줍니다."
       },
       "trilogy": {
         "chapter": "III",
@@ -232,16 +232,16 @@
           "ko": "용어 매핑 적용"
         },
         "does": {
-          "en": "Applies term mappings and shows conflicting facts and reasons for skipped joins before you connect a data source.",
-          "ko": "데이터 소스를 연결하기 전에 용어 매핑을 적용하고 서로 충돌하는 사실과 조인을 건너뛴 이유를 보여 줍니다."
+          "en": "Returns the cited value that applied on a given date, using only what the source knew at the time you choose.",
+          "ko": "값이 적용되는 날짜와 출처의 기록 시점을 지정하면 당시 알려진 값과 그 근거를 돌려줍니다."
         },
         "passes": {
           "en": "schemas and known keys back to I",
           "ko": "I에 스키마와 기존 키"
         },
-        "profile": "**Applies** term mappings and shows skipped joins and conflicting facts before you connect a data source."
+        "profile": "Returns the cited value that applied on a given date, using only what the source knew at the time you choose."
       },
-      "preconquer": "Lets agents query your knowledge base over MCP and flags changes to list values in SQL filters.",
+      "preconquer": "Lets you query a knowledge base over MCP and warns when a SQL filter misses or reverses a condition such as “unfinished repairs.”",
       "preconquer_order": 2,
       "task": {
         "en": "Let an AI assistant query and cite your knowledge",
@@ -276,11 +276,11 @@
         "ko": "브랜치·병합 에이전트"
       },
       "role": {
-        "en": "Mid-task conversational agent where requests become Git branches and an ontology decides what to redo and how to merge",
-        "ko": "작업 중 대화를 Git 브랜치로 분리하고 온톨로지 기반으로 재작업·병합을 결정하는 에이전트"
+        "en": "Tracks each request on a Git branch and uses high reasoning effort by default when you sign in with Claude Code or Codex.",
+        "ko": "요청마다 Git 브랜치를 만들고 Claude Code나 Codex로 로그인하면 기본적으로 높은 추론 강도로 계획을 세웁니다."
       },
-      "profile": "Talk to your agent mid-task: every request becomes a Git branch, and an ontology decides what to redo and how to merge",
-      "preconquer": "Mid-task conversational agent guided by an ontology to steer branches and revisions",
+      "profile": "Tracks each request on a Git branch and uses high reasoning effort by default when you sign in with Claude Code or Codex.",
+      "preconquer": "Tracks each request on a Git branch and uses high reasoning effort by default when you sign in with Claude Code or Codex.",
       "preconquer_order": 5,
       "task": {
         "en": "Change or add requests while an agent works",

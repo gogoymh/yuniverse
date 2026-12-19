@@ -281,11 +281,11 @@ Preconquer is the **Command & Hub** of **[Yuniverse](https://github.com/gogoymh/
 
 | Open-source project | Role in the ecosystem |
 | --- | --- |
-| [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | Universal single-entrypoint MCP hub and router with 4 meta-tools, zero-restart hot-swap, isolated secrets, and approvals only from you |
-| [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Lets agents query your knowledge base over MCP and flags changes to list values in SQL filters. |
-| [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Preserves OWL self-relations and inverse properties when it builds an ontology from files. |
-| [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Checks ontology mappings with Lean 4 and compares query results across data sets. |
-| [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Mid-task conversational agent guided by an ontology to steer branches and revisions |
+| [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | Routes requests across MCP servers, runs independent reads together and gives you a job ID to check on long calls. |
+| [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Lets you query a knowledge base over MCP and warns when a SQL filter misses or reverses a condition such as “unfinished repairs.” |
+| [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Extracts facts from files and keeps each correction with its source and the time the source recorded it. |
+| [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Checks ontology mappings against a baseline and reports which mappings appeared, disappeared or received a different verdict. |
+| [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Tracks each request on a Git branch and uses high reasoning effort by default when you sign in with Claude Code or Codex. |
 | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | MCP paint studio for AI agents with layers, brushes, symmetry, SVG export, and animation |
 | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis |
 
