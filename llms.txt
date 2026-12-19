@@ -11,14 +11,14 @@ Each command was tried in an empty home folder before it was published, without 
 ### Command & Hub
 
 - [preconquer](https://goyodrive.com/product/preconquer/): The end-to-end workplace for AI agents ([GitHub profile](https://github.com/preconquer)). Private, no public repo. Start: https://goyodrive.com/product/preconquer/
-- [meta-agentic-mcp](https://github.com/gogoymh/meta-agentic-mcp): Universal single-entrypoint MCP hub and router with 4 meta-tools and zero-restart hot-swap; it finds new MCP servers in the official MCP Registry, runs a batch of calls in one round trip, takes approvals from you rather than the agent, and runs its router on a hosted API, a local model such as Ollama, or a signed-in CLI. Public repo. Start: `npx meta-agentic-mcp init`
+- [meta-agentic-mcp](https://github.com/gogoymh/meta-agentic-mcp): Routes requests across MCP servers, runs independent reads together and gives you a job ID to check on long calls.. Public repo. Start: `npx meta-agentic-mcp init`
 
 ### Ontology & Agent Core
 
-- [ontology-anything](https://github.com/gogoymh/ontology-anything): Builds an ontology from files and flags OWL keys or lists of allowed values it cannot import. Public repo. Start: `cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything`
-- [meta-ontology-lean](https://github.com/gogoymh/meta-ontology-lean): Checks ontology mappings with Lean 4 and compares query results across data sets. Public repo. Start: `lake exe meta-ontology check demo` (inside a clone of the repo)
-- [auto-ontology-mcp](https://github.com/gogoymh/auto-ontology-mcp): Lets AI assistants query your knowledge base over MCP and flags SQL filters that omit, replace or add values from a list. Public repo. Start: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp` (for Claude Code; other clients are in its README)
-- [git-ontology-agent](https://github.com/gogoymh/git-ontology-agent): Mid-task conversational agent where requests become Git branches and an ontology decides what to redo and how to merge. Public repo. Start: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`
+- [ontology-anything](https://github.com/gogoymh/ontology-anything): Extracts facts from files and keeps each correction with its source and the time the source recorded it.. Public repo. Start: `cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything`
+- [meta-ontology-lean](https://github.com/gogoymh/meta-ontology-lean): Checks ontology mappings against a baseline and reports which mappings appeared, disappeared or received a different verdict.. Public repo. Start: `lake exe meta-ontology check demo` (inside a clone of the repo)
+- [auto-ontology-mcp](https://github.com/gogoymh/auto-ontology-mcp): Lets you query a knowledge base over MCP and warns when a SQL filter misses or reverses a condition such as “unfinished repairs.”. Public repo. Start: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp` (for Claude Code; other clients are in its README)
+- [git-ontology-agent](https://github.com/gogoymh/git-ontology-agent): Tracks each request on a Git branch and uses high reasoning effort by default when you sign in with Claude Code or Codex.. Public repo. Start: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`
 
 ### Creative & Visual
 

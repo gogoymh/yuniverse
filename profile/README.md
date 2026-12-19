@@ -83,9 +83,9 @@ Three of these projects form the **[Ontology Trilogy](https://github.com/gogoymh
 
 | | Project | Role |
 | :-: | --- | --- |
-| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | **Extracts** relations from a sentence using your schema and keeps the source of each fact. |
-| II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | **Verifies** mappings with Lean 4 and explains why it withholds a query result. |
-| III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | **Applies** term mappings and shows skipped joins and conflicting facts before you connect a data source. |
+| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Keeps a separate source for each file when you extract a folder without merging it. |
+| II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | The Meta Ontology Lean GitHub Action compares ontology versions and reports breaking changes on pull requests. |
+| III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Returns the cited value that applied on a given date, using only what the source knew at the time you choose. |
 
 <!-- universe:trilogy:end -->
 
@@ -95,11 +95,11 @@ Three of these projects form the **[Ontology Trilogy](https://github.com/gogoymh
 
 | Project | What it does |
 | --- | --- |
-| [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | One shared MCP hub for every AI client — routes requests through 4 meta-tools with zero-restart hot-swap and isolated secrets, finds new servers in the MCP Registry, batches calls and takes approvals only from you, on a hosted API, a local model or a signed-in CLI |
-| [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Builds an ontology from files and flags OWL keys or lists of allowed values it cannot import |
-| [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Checks ontology mappings with Lean 4 and compares query results across data sets |
-| [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Lets AI assistants query your knowledge base over MCP and flags SQL filters that omit, replace or add values from a list |
-| [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Talk to your agent mid-task: every request becomes a Git branch, and an ontology decides what to redo and how to merge |
+| [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | Routes requests across MCP servers, runs independent reads together and gives you a job ID to check on long calls. |
+| [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Extracts facts from files and keeps each correction with its source and the time the source recorded it. |
+| [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Checks ontology mappings against a baseline and reports which mappings appeared, disappeared or received a different verdict. |
+| [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Lets you query a knowledge base over MCP and warns when a SQL filter misses or reverses a condition such as “unfinished repairs.” |
+| [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Tracks each request on a Git branch and uses high reasoning effort by default when you sign in with Claude Code or Codex. |
 | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | A canvas and brushes for agents over MCP, with layers, pressure, symmetry, SVG export and animation |
 | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis ([listen to samples](https://gogoymh.github.io/composing-mcp/)) |
 | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | Sort a few photos by hand, and the AI on your iPhone sorts the rest |
