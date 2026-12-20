@@ -29,7 +29,7 @@ Run a fleet of AI agents on one desk. Say once what done means. Preconquer grade
 
 Agents write fast. Checking is the slow part. Ten agents means ten terminals, ten sets of changes, and no easy way to tell which one is waiting for you. Preconquer moves the checking into the app, so your time goes to the few decisions that are really yours.
 
-The name is the promise: the work is conquered before it reaches you. The black helmet is its mark, calm on the outside and in full command underneath.
+Preconquer takes its name from a promise to finish the work before it reaches you. The black helmet symbolizes presence and power.
 
 - **Read less.** Every result arrives graded against criteria you already agreed to.
 - **Decide less.** Agents take the recommended option and report it in one line, stepping back only when a choice is truly yours.
@@ -43,7 +43,7 @@ The name is the promise: the work is conquered before it reaches you. The black 
 | Tool | What it does |
 | --- | --- |
 | **Agent orchestrator** | Run Claude, Codex, Antigravity, Grok, Muse, and GOA side by side, each mission in its own worktree and terminal. |
-| **Browser use** | Agents drive their own windows of your Google Chrome on a virtual monitor, in any of your Chrome profiles, signed in as you. |
+| **Browser use** | Agents work in dedicated windows of your installed Google Chrome, using your existing profiles. |
 | **Computer use** | Agents read and operate desktop apps on macOS, Windows, and Linux through the accessibility tree, without touching your pointer. |
 | **Messenger** | Threaded channels and DMs shared by you, your agents, and your bots. |
 | **Mail** | Your own mail accounts, read, answered, and sent by agents inside the app. |
@@ -69,7 +69,13 @@ On a paired phone, open **Usage limits**. Signing in again opens the selected ac
 <details>
 <summary><b>Browser use</b></summary>
 
-Agents drive dedicated windows of your own Google Chrome on a virtual monitor, so your sign-ins, passkeys, and extensions just work. Preconquer ships no browser of its own. An agent can open its window in any of your Chrome profiles, work, personal, or a client's, and otherwise starts in the one you used last. It can keep several tabs open, list them, and switch between them, and it can read a page's text without taking a screenshot. None of this takes your focus, moves your pointer, or touches your clipboard, on Windows as on macOS. They see and answer Chrome's own prompts, pop-ups, and sign-in windows, and hand you only a passkey, CAPTCHA, 2FA, or payment step. When the work ends, agents close their windows, and a window an agent lost track of is closed for it, so none stay behind in your Chrome. On Windows, shortcuts such as Ctrl+A, Shift+Tab, and Shift+Arrow reach the page with their modifier keys held only for that window, never on your own keyboard. Chrome's menus, autofill lists, and pop-up bubbles also appear in the live view and take the agent's clicks, and the agent reads the real address from Chrome's address bar, so a redirect to a blocked page is caught. While an agent drives a window, a colored border and a strip across the top of the live view show that the frame is being shared, and they change color when a step is handed to you. Each window streams live into the app; click into it to take over.
+Agents can use saved sign-ins and handle routine prompts in your last-used Chrome profile or another profile you choose.
+
+On macOS, watch the agent’s Chrome window live in **Screens**, including Chrome menus and sign-in pop-ups as they appear.
+
+When a passkey, CAPTCHA, or two-factor prompt needs your input, the agent pauses. Preconquer brings the Chrome window to the foreground and gives keyboard focus to the sign-in pop-up if one is open. Finish the step in Chrome, then click **Done** in Preconquer to return control to the agent.
+
+The handoff works on macOS, Windows, and Linux on X11. If Preconquer can’t bring the window forward, click **Show again** to retry or **Cancel** to end the handoff.
 
 </details>
 
