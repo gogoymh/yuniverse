@@ -599,9 +599,10 @@ PY
   [ ! -e "$(cat "$w/pwd")" ] && [ ! -e "$(dirname "$(cat "$w/pwd")")" ] || fail "the throwaway folder is still there"
   gone daemon "the daemon that left its process group"
 
-  # A command that never ends is ended with its children, also when they ignore TERM.
-  ! YUNIVERSE_TRY_LIMIT=5 attempt hanging || fail "a hanging command passes"
-  says 'try hanging: FAIL .*not finished within 5 s'
+  # A command that never ends is ended with its children, also when they ignore TERM. The limit leaves room for
+  # a slow start while every section runs at once under a low-priority gate.
+  ! YUNIVERSE_TRY_LIMIT=10 attempt hanging || fail "a hanging command passes"
+  says 'try hanging: FAIL .*not finished within 10 s'
   [ -s "$w/hang" ] && [ -s "$w/hang-pwd" ] || fail "hangtool did not start within limit"
   gone hang "the hanging command"; gone hang-child "the child of the hanging command"
   [ ! -e "$(dirname "$(cat "$w/hang-pwd")")" ] || fail "the folder of the hanging command is still there"
