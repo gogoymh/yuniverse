@@ -55,9 +55,10 @@ flowchart LR
   PRE <-->|"Single MCP entrypoint"| AMC
   AMC <-->|"MCP context & memory"| AOM
   PRE <-->|"Mid-task branching"| GOA
-  AOM -.->|"Decision ontology"| GOA
+  AOM -->|"Decision ontology"| GOA
   FPS -.->|"Sorted visual datasets"| OAN
   AOM -->|"Structured concepts"| DRW
+  AOM -->|"Structured motifs & themes"| CMP
   AMC -->|"Visual generation"| DRW
   AMC -->|"Music & audio synthesis"| CMP
   AMC -->|"Mid-task requests"| GOA

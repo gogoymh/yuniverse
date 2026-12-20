@@ -1,8 +1,8 @@
 {
-  "checked_at": "2026-12-19T07:07:36Z",
+  "checked_at": "2026-12-20T02:24:31Z",
   "repos": {
     "auto-ontology-mcp": {
-      "sha": "853f707f5a461f47806d9821565fa8b8bdeac801",
+      "sha": "11ef290aa25fec908a95948caaa1760e9268c2a1",
       "description": "NVIDIA Auto Ontology's semantic layer and a personal knowledge base as an MCP server for Claude, ChatGPT and other MCP clients. No LLM API key needed.",
       "visibility": "public",
       "archived": false,
@@ -110,7 +110,7 @@
       ]
     },
     "git-ontology-agent": {
-      "sha": "dc2c516a8e0ea47ee9508833e0c8d8c56bda5873",
+      "sha": "808a351a1b75132de7c66b55b16147135c43a450",
       "description": "Talk to your agent mid-task: every request is a git branch, an ontology decides what to redo and how to merge. OpenAI, Anthropic, Gemini, xAI, Meta, OpenRouter + Typesafe Jev, OpenAI, Gemini, Cloudflare decision models.",
       "visibility": "public",
       "archived": false,

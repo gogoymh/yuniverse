@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Checks for data/universe.json and what is built on it. Offline: temporary copies, a fake gh, a fake
 # registry and stand-ins for the tools only.
-# Usage: tests/check_universe.sh add|faults|diagrams|try|tried-gate|registry|publish-gate|banner-safe|baseline|audit|jobs|all
-#   add           a service added to the data alone reaches all four pages and llms.txt
-#   faults        universe.py check catches 32 faults injected one at a time
+# Usage: tests/check_universe.sh add|faults|diagrams|try|tried-gate|registry|publish-gate|banner-safe|baseline|audit|jobs|catalog|plan|doctor|all
+#   add           a service added to the data alone reaches all four pages, llms.txt, and data/catalog.json
+#   faults        universe.py check catches 39 faults injected one at a time
 #   diagrams      check names the line of an arrow between services that the data does not back
 #   try           universe.py try runs commands in a throwaway HOME and leaves nothing behind
 #   tried-gate    a command without a recorded pass is neither accepted nor published
@@ -13,6 +13,9 @@
 #   baseline      a commit that lands after a report is still reported next time
 #   audit         universe.py audit fails on definite faults and stale passes, and only warns on the rest
 #   jobs          proved paths match a recount, and a command tried at another commit leaves the current list
+#   catalog       data/catalog.json holds services, edges, recipes, jobs and fails check when stale
+#   plan          universe.py plan outputs shortest/all proved paths, needs, commands, asks and exit codes
+#   doctor        universe.py doctor checks local runtimes via shutil.which and ranks missing runtimes
 #   all           every section at once, each in its own temporary folder; output in the order above
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -22,7 +25,7 @@ trap 'rm -rf "$TMP"' EXIT
 export PYTHONDONTWRITEBYTECODE=1
 unset YUNIVERSE_NPM YUNIVERSE_PYPI YUNIVERSE_TRY_LIMIT YUNIVERSE_ROOT YUNIVERSE_STATE YUNIVERSE_GH YUNIVERSE_OWNER PROFILE_REPO PRECONQUER_PROFILE_REPO
 export YUNIVERSE_TODAY=2026-12-20  # audit counts the age of a pass from here, so no check depends on the calendar
-SECTIONS="add faults diagrams try tried-gate registry publish-gate banner-safe baseline audit jobs"
+SECTIONS="add faults diagrams try tried-gate registry publish-gate banner-safe baseline audit jobs catalog plan doctor"
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
@@ -43,15 +46,20 @@ open(path, "w", encoding="utf-8").write(text.replace(old, new, 1))
 PY
 }
 
-pass() { # root item: record the text of this item as run
+pass() { # root item: record the text of this item as run with a 40-char hex SHA
   python3 -I - "$@" <<'PY'
 import json, sys
 root, name = sys.argv[1:]
+sys.dont_write_bytecode = True
+sys.path.insert(0, root + "/scripts")
+import universe
 data = json.load(open(root + "/data/universe.json", encoding="utf-8"))
-text = next(s["start"]["command"] for s in data["services"] if s["id"] == name)
+item = next(i for i in universe.items(data) if i["id"] == name)
+sha = "c0" * 20
 tried = json.load(open(root + "/data/tried.json", encoding="utf-8"))
-tried[name] = {"command": text, "commits": {name: "c0"}, "date": "2026-12-16"}
-json.dump(tried, open(root + "/data/tried.json", "w", encoding="utf-8"))
+tried[name] = {"command": item["text"], "commits": {s: sha for s in item["services"]}, "date": "2026-12-16"}
+json.dump(tried, open(root + "/data/tried.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+open(root + "/data/tried.json", "a", encoding="utf-8").write("\n")
 PY
 }
 
@@ -130,7 +138,7 @@ json.dump(data, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False, in
 PY
   universe "$t" check > /dev/null 2>&1 && fail "check passes although the pages lack the new service"
   universe "$t" build 2>/dev/null
-  for f in README.md README.ko.md profile/README.md profile/preconquer/README.md llms.txt; do
+  for f in README.md README.ko.md profile/README.md profile/preconquer/README.md llms.txt data/catalog.json; do
     grep -qF 'https://github.com/gogoymh/made-up-mcp' "$t/$f" || fail "the new service is not in $f"
   done
   for f in README.md README.ko.md profile/README.md; do
@@ -142,6 +150,7 @@ PY
   ! universe "$t" check > "$TMP/out" 2>&1 || fail "check passes although the new command was never run"
   grep -qF 'universe.py try made-up-mcp' "$TMP/out" || fail "check does not name the command to run: $(cat "$TMP/out")"
   pass "$t" made-up-mcp
+  universe "$t" build 2>/dev/null
   universe "$t" check || fail "check fails after build"
   cp -R "$t" "$t-again"
   universe "$t-again" build 2>/dev/null
@@ -169,6 +178,17 @@ check_faults() {
     copy "$t"
     replace "$t/$3" "$4" "$5" || fail "could not inject: $1"
     judge "$1" "$2"
+  }
+  inject_both() { # name expected-message en_old en_new ko_old ko_new: caught by rule, NOT by links differ
+    local out
+    copy "$t"
+    replace "$t/README.md" "$3" "$4" || fail "could not inject README.md: $1"
+    replace "$t/README.ko.md" "$5" "$6" || fail "could not inject README.ko.md: $1"
+    total=$((total + 1))
+    if out="$(universe "$t" check 2>&1)"; then echo "missed: $1"
+    elif grep -qF -- "links differ" <<< "$out"; then echo "missed: $1 (only caught via links differ: $out)"
+    elif grep -qF -- "$2" <<< "$out"; then caught=$((caught + 1)); echo "caught: $1"
+    else echo "missed: $1 (failed without naming $2: $out)"; fi
   }
   inject_data() { # name text-the-message-must-hold old new: everywhere in the data, and the pages built from it
     copy "$t"
@@ -229,12 +249,30 @@ PY
 ## "
   inject "a script inside the banner" "assets/yuniverse-banner.svg" assets/yuniverse-banner.svg '</svg>' '<script>alert(1)</script></svg>'
   inject "a link that runs code" "a link that runs code" profile/README.md '](https://goyodrive.com)' '](javascript:alert(1))'
-  inject "a link without https on one page" "README.ko.md: links differ" README.md '(https://goyodrive.com)' '(http://goyodrive.com)'
-  inject "a look-alike domain on one page" "README.ko.md: links differ" README.ko.md '(https://goyodrive.com)' '(https://goyodrlve.com)'
-  inject "a broken heading anchor on one page" "README.ko.md: links differ" README.md '## Creator' '## Creator [more](#nowhere)'
-  inject "a private network address on one page" "README.ko.md: links differ" README.md '## Creator' '## Creator [more](http://192.168.0.10/)'
+  inject_both "plain http link on both hub pages" "uses plain http://" \
+    '(https://goyodrive.com)' '(http://goyodrive.com)' '(https://goyodrive.com)' '(http://goyodrive.com)'
+  inject_both "look-alike domain on both hub pages" "uses a look-alike domain" \
+    '(https://goyodrive.com)' '(https://goyodrlve.com)' '(https://goyodrive.com)' '(https://goyodrlve.com)'
+  inject_both "broken heading anchor on both hub pages" "broken anchor #nowhere" \
+    '## Creator' '## Creator [more](#nowhere)' '## 창작자 (Creator)' '## 창작자 (Creator) [more](#nowhere)'
+  inject_both "private IPv4 address on both hub pages" "points to a private or loopback address" \
+    '## Creator' '## Creator [more](https://192.168.0.10/)' '## 창작자 (Creator)' '## 창작자 (Creator) [more](https://192.168.0.10/)'
+  inject "IPv6 loopback address in profile" "points to a private or loopback address" profile/README.md \
+    '### Research code' '### Research code [local](https://[::1]:8080/)'
+  inject "punycode host in profile" "uses a punycode host" profile/README.md \
+    'https://goyodrive.com)' 'https://xn--goyodrive-99a.com)'
+  inject_data "a recipe command with command substitution" "a recipe command is one line without |" \
+    'npx meta-agentic-mcp add drawing --command node' 'npx meta-agentic-mcp add $(id) --command node'
+  copy "$t"; echo '["not-an-object"]' > "$t/data/tried.json"; judge "corrupted non-object tried.json" "data/tried.json: must be a JSON object"
+  copy "$t"
+  python3 -I -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["meta-agentic-mcp"]["date"]="2026-12-25"; json.dump(d,open(p,"w"))' "$t/data/tried.json"
+  judge "future date in tried.json" "is in the future"
+  copy "$t"
+  python3 -I -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["meta-agentic-mcp"]["commits"]["meta-agentic-mcp"]="deadbeef"; json.dump(d,open(p,"w"))' "$t/data/tried.json"
+  judge "non-40-char commit SHA in tried.json" "must be a 40-char hex SHA"
+  copy "$t"; echo '{}' > "$t/data/catalog.json"; judge "stale data/catalog.json" "data/catalog.json: differs from data/universe.json"
   echo "caught $caught/$total"
-  [ "$caught" -eq 32 ] && [ "$total" -eq 32 ]
+  [ "$caught" -eq 39 ] && [ "$total" -eq 39 ]
 }
 
 check_diagrams() {
@@ -255,8 +293,8 @@ check_diagrams() {
     "meta-ontology-lean -> ontology-anything, $none"
   wrong "a one-way arrow for a two-way edge" README.md '  PRE <-->|"Single MCP entrypoint"| AMC' '  PRE -->|"Single MCP entrypoint"| AMC' \
     "preconquer -> meta-agentic-mcp, $none"
-  wrong "an unproved edge drawn solid" README.md '  AOM -.->|"Decision ontology"| GOA' '  AOM -->|"Decision ontology"| GOA' \
-    "auto-ontology-mcp -> git-ontology-agent solid (-->), but the edge has no evidence or passing recipe; draw it dotted"
+  wrong "an unproved edge drawn solid" README.md '  FPS -.->|"Sorted visual datasets"| OAN' '  FPS -->|"Sorted visual datasets"| OAN' \
+    "fewshot-ai-photo-sorter -> ontology-anything solid (-->), but the edge has no evidence or passing recipe; draw it dotted"
   wrong "a proved edge drawn dotted" profile/README.md '  MOL -->|' '  MOL -.->|' \
     "meta-ontology-lean -> auto-ontology-mcp dotted (-.->), but the edge is proved; draw it solid"
   wrong "a trilogy chapter node drawn dotted" README.ko.md '  II -->|' '  II -.->|' "meta-ontology-lean -> auto-ontology-mcp dotted"
@@ -558,8 +596,9 @@ PY
   gone daemon "the daemon that left its process group"
 
   # A command that never ends is ended with its children, also when they ignore TERM.
-  ! YUNIVERSE_TRY_LIMIT=2 attempt hanging || fail "a hanging command passes"
-  says 'try hanging: FAIL .*not finished within 2 s'
+  ! YUNIVERSE_TRY_LIMIT=5 attempt hanging || fail "a hanging command passes"
+  says 'try hanging: FAIL .*not finished within 5 s'
+  [ -s "$w/hang" ] && [ -s "$w/hang-pwd" ] || fail "hangtool did not start within limit"
   gone hang "the hanging command"; gone hang-child "the child of the hanging command"
   [ ! -e "$(dirname "$(cat "$w/hang-pwd")")" ] || fail "the folder of the hanging command is still there"
   ! grep -q hanging "$t/data/tried.json" || fail "a hanging command is recorded"
@@ -666,7 +705,8 @@ PY
   grep -qF 'scholar-monster' "$TMP/jobs-out" && fail "a job names scholar-monster"
   grep -qF 'sentence-monster' "$TMP/jobs-out" && fail "a job names sentence-monster"
   grep -qF 'fewshot-ai-photo-sorter -> ontology-anything' "$TMP/jobs-out" && fail "an unproved photo edge is a job"
-  grep -qF 'auto-ontology-mcp -> git-ontology-agent' "$TMP/jobs-out" && fail "the unproved one-hop to git-ontology-agent is a job"
+  grep -qxF 'auto-ontology-mcp -> git-ontology-agent' "$TMP/jobs-out" || fail "the proved one-hop to git-ontology-agent is missing"
+  grep -qxF 'auto-ontology-mcp -> composing-mcp' "$TMP/jobs-out" || fail "the proved one-hop to composing-mcp is missing"
   grep -qxF 'auto-ontology-mcp -> meta-agentic-mcp -> git-ontology-agent' "$TMP/jobs-out" \
     || fail "the proved path through the hub is missing"
   # Every --current line is one of those paths.
@@ -728,6 +768,114 @@ PY
   echo "ok jobs (paths match a recount, a moved head leaves the current list, a made-up line fails check)"
 }
 
+check_catalog() {
+  local t="$TMP/catalog"
+  copy "$t"
+  universe "$t" build 2>/dev/null
+  [ -s "$t/data/catalog.json" ] || fail "catalog.json was not written"
+  python3 -I - "$t" <<'PY' || fail "catalog.json schema or contents invalid"
+import json, sys
+root = sys.argv[1]
+cat = json.load(open(root + "/data/catalog.json", encoding="utf-8"))
+for key in ("hub", "owner", "constellations", "services", "edges", "recipes", "jobs", "stale_commands"):
+    assert key in cat, f"missing {key}"
+assert cat["owner"] == "gogoymh" and len(cat["constellations"]) == 4 and len(cat["services"]) >= 11
+by_svc = {s["id"]: s for s in cat["services"]}
+assert by_svc["auto-ontology-mcp"]["visibility"] == "public" and "uvx" in by_svc["auto-ontology-mcp"]["needs"]
+assert by_svc["auto-ontology-mcp"]["tried"]["passed"] is True
+assert by_svc["scholar-monster"]["visibility"] == "private" and by_svc["scholar-monster"]["url"] is None
+by_rec = {r["id"]: r for r in cat["recipes"]}
+assert {"knowledge-to-goa", "concept-to-music"} <= set(by_rec)
+assert by_rec["knowledge-to-goa"]["passed"] is True and by_rec["concept-to-music"]["passed"] is True
+jobs = cat["jobs"]
+assert jobs["total"] == jobs["current_count"] + jobs["stale_count"] and jobs["total"] == len(jobs["paths"])
+assert jobs["total"] > 52
+assert all("path" in p and isinstance(p["current"], bool) and isinstance(p["commands"], list) for p in jobs["paths"])
+raw = open(root + "/data/catalog.json", encoding="utf-8").read()
+for secret in ("github.com/gogoymh/scholar-monster", "github.com/gogoymh/sentence-monster", "github.com/gogoymh/preconquer"):
+    assert secret not in raw, secret
+PY
+  cp "$t/data/catalog.json" "$TMP/catalog-once.json"
+  universe "$t" build 2>/dev/null
+  cmp -s "$t/data/catalog.json" "$TMP/catalog-once.json" || fail "catalog.json is not deterministic"
+  rm "$t/data/catalog.json"
+  ! universe "$t" check > "$TMP/out" 2>&1 || fail "check passed when catalog.json was missing"
+  grep -qF 'data/catalog.json: missing' "$TMP/out" || fail "missing catalog not named: $(cat "$TMP/out")"
+  echo " " >> "$TMP/catalog-once.json"; cp "$TMP/catalog-once.json" "$t/data/catalog.json"
+  ! universe "$t" check > "$TMP/out" 2>&1 || fail "check passed when catalog.json differed by one byte"
+  grep -qF 'data/catalog.json: differs' "$TMP/out" || fail "byte mismatch not named: $(cat "$TMP/out")"
+  echo "ok catalog (deterministic schema verified, missing and 1-byte drift caught)"
+}
+
+check_plan() {
+  local t="$TMP/plan" code
+  copy "$t"
+  universe "$t" plan auto-ontology-mcp drawing-mcp > "$TMP/plan-txt"
+  grep -qF 'Path: auto-ontology-mcp -> drawing-mcp' "$TMP/plan-txt" || fail "text plan missing path: $(cat "$TMP/plan-txt")"
+  grep -qF 'meta-agentic-mcp add' "$TMP/plan-txt" || fail "text plan missing hub add commands: $(cat "$TMP/plan-txt")"
+  grep -qF 'Orbit' "$TMP/plan-txt" || fail "text plan missing verified ask: $(cat "$TMP/plan-txt")"
+
+  universe "$t" plan auto-ontology-mcp drawing-mcp --json > "$TMP/plan.json"
+  universe "$t" plan auto-ontology-mcp drawing-mcp --all --json > "$TMP/plan-all.json"
+  universe "$t" plan auto-ontology-mcp git-ontology-agent --json > "$TMP/plan-goa.json"
+  universe "$t" plan auto-ontology-mcp composing-mcp --json > "$TMP/plan-music.json"
+  universe "$t" plan --service ontology-anything --json > "$TMP/plan-svc.json"
+  python3 -I - "$TMP/plan.json" "$TMP/plan-all.json" "$TMP/plan-goa.json" "$TMP/plan-music.json" "$TMP/plan-svc.json" <<'PY' || fail "plan JSON checks failed"
+import json, sys
+one, many, goa, music, svc = (json.load(open(p, encoding="utf-8")) for p in sys.argv[1:])
+assert one["ok"] and len(one["paths"]) == 1 and one["paths"][0]["path"] == "auto-ontology-mcp -> drawing-mcp"
+assert one["steps"] and set(one["needs"]) >= {"git", "node", "npx", "uvx"}
+assert len(one["needs"]) == len(set(one["needs"]))
+assert any("meta-agentic-mcp add drawing" in c for c in one["connect_commands"])
+assert any("Orbit" in a for a in one["asks"])
+assert len(many["paths"]) > 1 and all(p["hops"] <= 4 for p in many["paths"])
+assert goa["paths"][0]["path"] == "auto-ontology-mcp -> git-ontology-agent" and goa["asks"]
+assert music["paths"][0]["path"] == "auto-ontology-mcp -> composing-mcp" and music["asks"]
+assert svc["ok"] and svc["service"] == "ontology-anything" and svc["current"] is False and svc["stale"]
+PY
+  set +e; universe "$t" plan --service ontology-anything --current > /dev/null 2>&1; code=$?; set -e
+  [ "$code" -eq 1 ] || fail "stale service with --current must exit 1, got $code"
+  set +e; universe "$t" plan scholar-monster drawing-mcp > /dev/null 2>&1; code=$?; set -e
+  [ "$code" -eq 1 ] || fail "unproved path must exit 1, got $code"
+  set +e; universe "$t" plan unknown-svc drawing-mcp > /dev/null 2>&1; code=$?; set -e
+  [ "$code" -eq 2 ] || fail "unknown service must exit 2, got $code"
+  set +e; universe "$t" plan --bogus > /dev/null 2>&1; code=$?; set -e
+  [ "$code" -eq 2 ] || fail "bad flag must exit 2, got $code"
+  echo "ok plan (shortest/all/service plans, after ordering, stale commits and exit codes 0/1/2 verified)"
+}
+
+check_doctor() {
+  local t="$TMP/doctor" bare="$TMP/bare-bin"
+  copy "$t"
+  universe "$t" doctor > "$TMP/doc-txt"
+  grep -qF 'Runnable services:' "$TMP/doc-txt" && grep -qF 'Runnable jobs:' "$TMP/doc-txt" || fail "doctor text output incomplete"
+  universe "$t" doctor --json > "$TMP/doc-full.json"
+
+  mkdir -p "$bare"
+  ln -s "$(command -v git)" "$bare/git"
+  ln -s "$(command -v python3)" "$bare/python3"
+  PATH="$bare" python3 -I "$t/scripts/universe.py" doctor --json > "$TMP/doc-bare.json"
+  PATH="$bare" python3 -I "$t/scripts/universe.py" doctor > "$TMP/doc-bare.txt"
+  grep -qF 'Install priority:' "$TMP/doc-bare.txt" || fail "doctor with missing runtimes showed no install priority"
+
+  python3 -I - "$TMP/doc-full.json" "$TMP/doc-bare.json" <<'PY' || fail "doctor JSON checks failed"
+import json, sys
+full, bare = (json.load(open(p, encoding="utf-8")) for p in sys.argv[1:])
+expected = {"git", "node", "npx", "python3", "uv", "uvx", "cargo", "lake", "gh"}
+assert expected <= set(full["runtimes"]) and expected <= set(bare["runtimes"])
+assert isinstance(full["runnable_jobs"], int) and isinstance(full["runnable_current_jobs"], int)
+assert bare["runtimes"]["git"]["installed"] is True and bare["runtimes"]["python3"]["installed"] is True
+assert bare["runtimes"]["cargo"]["installed"] is False and bare["runtimes"]["gh"]["installed"] is False
+assert "git-ontology-agent" in bare["runnable_services"] and "ontology-anything" in bare["blocked_services"]
+assert bare["runnable_jobs"] < full["runnable_jobs"]
+missing = bare["missing_runtimes"]
+names = [m["runtime"] for m in missing]
+assert "gh" in names and names[-1] == "gh", f"gh should rank after job-unlocking runtimes: {missing}"
+assert missing[0]["unlocks_jobs"] > 0 or missing[0]["needed_by_jobs"] > 0
+PY
+  echo "ok doctor (runtimes checked via shutil.which, runnable counts and missing priority verified)"
+}
+
 check_all() { # every section in its own process and temporary folder; their output in section order
   local s failed="" i=0 self="$REPO/tests/check_universe.sh"
   PIDS=()  # global: the trap reads it after this function returned
@@ -745,7 +893,7 @@ check_all() { # every section in its own process and temporary folder; their out
 case "${1:-all}" in
   add) check_add ;; faults) check_faults ;; diagrams) check_diagrams ;; try) check_try ;; tried-gate) check_tried_gate ;; registry) check_registry ;;
   publish-gate) check_publish_gate ;; banner-safe) check_banner_safe ;; baseline) check_baseline ;; audit) check_audit ;;
-  jobs) check_jobs ;;
+  jobs) check_jobs ;; catalog) check_catalog ;; plan) check_plan ;; doctor) check_doctor ;;
   all) check_all ;;
   *) echo "unknown check: $1" >&2; exit 2 ;;
 esac

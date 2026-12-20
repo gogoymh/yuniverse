@@ -77,13 +77,41 @@ PY
     || fail "commit report: $(cat "$t/out")"
   grep -q "^### beta$" "$t/out" && grep -q "description: 'Beta tool' -> 'Beta tool, now faster'" "$t/out" \
     || fail "description report: $(cat "$t/out")"
-  # Right before the record line: run again the published, quick items of the changed repo.
-  [ "$(tail -2 "$t/out" | head -1)" = "python3 -I scripts/universe.py try alpha alpha-hub" ] \
-    || fail "the line before the record line must be the try command: $(tail -2 "$t/out")"
+  # Right before the record line: run again the published, quick items of the changed repo, then slow/hidden ones.
+  [ "$(tail -3 "$t/out" | head -1)" = "python3 -I scripts/universe.py try alpha alpha-hub" ] \
+    || fail "the quick try line is wrong: $(tail -3 "$t/out")"
+  [ "$(tail -2 "$t/out" | head -1)" = "# slow: python3 -I scripts/universe.py try alpha-slow alpha-hidden" ] \
+    || fail "the slow try comment line is wrong: $(tail -3 "$t/out")"
   tail -1 "$t/out" | grep -q '^python3 scripts/yuniverse-repos.py record --at ' || fail "the record line is not last: $(tail -1 "$t/out")"
   run report > /dev/null 2>&1 || fail "report must exit 0"
   run record 2>/dev/null
   run probe > /dev/null 2>&1 || fail "probe after second record"
+
+  # A repo with only a slow start command still prints `# slow:` right before `record --at`.
+  cat > "$t/root/data/universe.json" <<'JSON'
+{"services": [{"id": "alpha", "url": "https://github.com/gogoymh/alpha", "visibility": "public",
+               "start": {"command": "cargo install --git https://github.com/gogoymh/alpha", "try": {"slow": true}}},
+              {"id": "secret-monster", "visibility": "private"}],
+ "recipes": [{"id": "alpha-hidden", "services": ["alpha"], "command": "sh alpha.sh", "shown": false}],
+ "projects": [{"id": "beta", "url": "https://github.com/gogoymh/beta"}]}
+JSON
+  graphql a3 b1 'Beta tool, now faster' null ''
+  if run probe > "$t/out" 2>/dev/null; then fail "probe missed slow repo commit"; fi
+  ! grep -q '^python3 -I scripts/universe.py try' "$t/out" || fail "slow-only repo printed an uncommented quick try line: $(cat "$t/out")"
+  [ "$(tail -2 "$t/out" | head -1)" = "# slow: python3 -I scripts/universe.py try alpha alpha-hidden" ] \
+    || fail "slow-only repo missing # slow: line before record: $(tail -2 "$t/out")"
+  tail -1 "$t/out" | grep -q '^python3 scripts/yuniverse-repos.py record --at alpha=a3$' \
+    || fail "record --at must stay last for slow-only repo: $(tail -1 "$t/out")"
+  cat > "$t/root/data/universe.json" <<'JSON'
+{"services": [{"id": "alpha", "url": "https://github.com/gogoymh/alpha", "visibility": "public", "start": {"command": "npx alpha init"}},
+              {"id": "secret-monster", "visibility": "private"}],
+ "recipes": [{"id": "alpha-hub", "services": ["alpha"], "command": "npx alpha add hub"},
+             {"id": "alpha-slow", "services": ["alpha"], "command": "npx alpha build", "try": {"slow": true}},
+             {"id": "alpha-hidden", "services": ["alpha"], "command": "npx alpha x", "shown": false}],
+ "projects": [{"id": "beta", "url": "https://github.com/gogoymh/beta"}]}
+JSON
+  graphql a2 b1 'Beta tool, now faster' null ''
+  run record 2>/dev/null
 
   # A private service goes public, and a new repo joins by topic and another by banner.
   local secret gamma delta

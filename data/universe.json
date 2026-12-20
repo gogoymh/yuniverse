@@ -681,6 +681,114 @@
       }
     },
     {
+      "id": "knowledge-to-goa",
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp",
+        "git-ontology-agent"
+      ],
+      "ask": {
+        "en": "Save the decision rule Merge Gate in knowledge, search for it, then check the branch state with goa.",
+        "ko": "knowledge에 Merge Gate 의사결정 규칙을 저장하고 다시 검색한 다음, goa로 브랜치 상태를 확인해 줘."
+      },
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "goa",
+          "knowledge"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "save_concept",
+              "arguments": {
+                "name": "Merge Gate",
+                "body": "Run every completion check on its branch before merging."
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "search",
+              "arguments": {
+                "query": "Merge Gate"
+              }
+            },
+            "expect": "Merge Gate (knowledge)"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "goa",
+              "tool": "goa_state",
+              "arguments": {}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-to-music",
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp",
+        "composing-mcp"
+      ],
+      "ask": {
+        "en": "Save the musical motif Nocturne in knowledge, search for it, then list the instrument presets with composing.",
+        "ko": "knowledge에 Nocturne 음악 모티프를 저장하고 다시 검색한 다음, composing으로 악기 프리셋 목록을 불러와 줘."
+      },
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "composing",
+          "knowledge"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "save_concept",
+              "arguments": {
+                "name": "Nocturne",
+                "body": "A quiet lyrical motif over a slow accompaniment."
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "search",
+              "arguments": {
+                "query": "Nocturne"
+              }
+            },
+            "expect": "Nocturne (knowledge)"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "preset_list",
+              "arguments": {}
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "trilogy",
       "shown": false,
       "services": [
@@ -829,7 +937,8 @@
         "en": "Decision ontology",
         "ko": "의사결정 온톨로지"
       },
-      "evidence": null
+      "evidence": null,
+      "recipe": "knowledge-to-goa"
     },
     {
       "from": "fewshot-ai-photo-sorter",
@@ -851,6 +960,17 @@
       },
       "evidence": null,
       "recipe": "concept-to-drawing"
+    },
+    {
+      "from": "auto-ontology-mcp",
+      "to": "composing-mcp",
+      "arrow": "->",
+      "label": {
+        "en": "Structured motifs & themes",
+        "ko": "구조화된 모티프와 테마"
+      },
+      "evidence": null,
+      "recipe": "concept-to-music"
     },
     {
       "from": "meta-agentic-mcp",

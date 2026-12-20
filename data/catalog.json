@@ -1,0 +1,1368 @@
+{
+  "hub": "https://github.com/gogoymh/yuniverse",
+  "owner": "gogoymh",
+  "constellations": [
+    {
+      "id": "HUB",
+      "name": "Command & Hub"
+    },
+    {
+      "id": "ONT",
+      "name": "Ontology & Agent Core"
+    },
+    {
+      "id": "CRE",
+      "name": "Creative & Visual"
+    },
+    {
+      "id": "SCH",
+      "name": "Language & Scholar"
+    }
+  ],
+  "services": [
+    {
+      "id": "preconquer",
+      "constellation": "HUB",
+      "visibility": "private",
+      "url": "https://goyodrive.com/product/preconquer/",
+      "label": {
+        "en": "Workspace Hub",
+        "ko": "워크스페이스 허브"
+      },
+      "role": {
+        "en": "The end-to-end workplace for AI agents ([GitHub profile](https://github.com/preconquer))",
+        "ko": "AI 에이전트를 위한 엔드투엔드 워크플레이스 ([GitHub 프로필](https://github.com/preconquer))"
+      },
+      "start": {
+        "kind": "link",
+        "link": "https://goyodrive.com/product/preconquer/",
+        "label": {
+          "en": "Product page",
+          "ko": "제품 페이지"
+        }
+      },
+      "needs": [],
+      "current": true,
+      "tried": null
+    },
+    {
+      "id": "meta-agentic-mcp",
+      "constellation": "HUB",
+      "visibility": "public",
+      "url": "https://github.com/gogoymh/meta-agentic-mcp",
+      "label": {
+        "en": "Universal MCP Hub",
+        "ko": "통합 MCP 허브"
+      },
+      "role": {
+        "en": "Routes requests across MCP servers, runs independent reads together and gives you a job ID to check on long calls.",
+        "ko": "여러 MCP 서버에 요청을 보내고, 서로 독립적인 조회를 동시에 실행하며, 오래 걸리는 호출은 작업 ID로 진행 상황을 확인할 수 있습니다."
+      },
+      "start": {
+        "kind": "command",
+        "command": "npx meta-agentic-mcp init"
+      },
+      "needs": [
+        "node",
+        "npx"
+      ],
+      "current": true,
+      "tried": {
+        "passed": true,
+        "command": "npx meta-agentic-mcp init",
+        "commits": {
+          "meta-agentic-mcp": "e5b25186c1ec05be48c20141400818448a599e79"
+        }
+      }
+    },
+    {
+      "id": "ontology-anything",
+      "constellation": "ONT",
+      "visibility": "public",
+      "url": "https://github.com/gogoymh/ontology-anything",
+      "label": {
+        "en": "I. Extract relations",
+        "ko": "I. 관계 추출"
+      },
+      "role": {
+        "en": "Extracts facts from files and keeps each correction with its source and the time the source recorded it.",
+        "ko": "파일에서 사실을 추출하고 정정 전후의 값마다 출처와 기록 시점을 보존합니다."
+      },
+      "start": {
+        "kind": "command",
+        "command": "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything"
+      },
+      "needs": [
+        "git",
+        "cargo"
+      ],
+      "current": false,
+      "tried": {
+        "passed": true,
+        "command": "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
+        "commits": {
+          "ontology-anything": "f803890fe2cff57884f955cf01212860514e9e83"
+        }
+      }
+    },
+    {
+      "id": "meta-ontology-lean",
+      "constellation": "ONT",
+      "visibility": "public",
+      "url": "https://github.com/gogoymh/meta-ontology-lean",
+      "label": {
+        "en": "II. Compare answers",
+        "ko": "II. 질의 결과 비교"
+      },
+      "role": {
+        "en": "Checks ontology mappings against a baseline and reports which mappings appeared, disappeared or received a different verdict.",
+        "ko": "온톨로지 매핑을 이전 검사와 비교해 새로 생긴 매핑, 사라진 매핑, 판정이 달라진 매핑을 보여 줍니다."
+      },
+      "start": {
+        "kind": "command",
+        "command": "lake exe meta-ontology check demo",
+        "note": {
+          "en": "inside a clone of the repo",
+          "ko": "클론한 레포 안에서 실행"
+        }
+      },
+      "needs": [
+        "git",
+        "lake"
+      ],
+      "current": false,
+      "tried": {
+        "passed": true,
+        "command": "lake exe meta-ontology check demo",
+        "commits": {
+          "meta-ontology-lean": "2c91de994fd9739f646d75c3c798a5544175dc5e"
+        }
+      }
+    },
+    {
+      "id": "auto-ontology-mcp",
+      "constellation": "ONT",
+      "visibility": "public",
+      "url": "https://github.com/gogoymh/auto-ontology-mcp",
+      "label": {
+        "en": "III. Query over MCP",
+        "ko": "III. MCP로 조회"
+      },
+      "role": {
+        "en": "Lets you query a knowledge base over MCP and warns when a SQL filter misses or reverses a condition such as “unfinished repairs.”",
+        "ko": "MCP로 지식 베이스를 조회할 때 SQL 필터가 ‘미완료 수리’ 같은 조건을 빠뜨리거나 반대로 적용하면 알려 줍니다."
+      },
+      "start": {
+        "kind": "command",
+        "command": "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+        "note": {
+          "en": "for Claude Code; other clients are in its README",
+          "ko": "Claude Code 기준, 다른 클라이언트는 README 참고"
+        }
+      },
+      "needs": [
+        "git",
+        "uvx"
+      ],
+      "current": true,
+      "tried": {
+        "passed": true,
+        "command": "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+        "commits": {
+          "auto-ontology-mcp": "11ef290aa25fec908a95948caaa1760e9268c2a1"
+        }
+      }
+    },
+    {
+      "id": "git-ontology-agent",
+      "constellation": "ONT",
+      "visibility": "public",
+      "url": "https://github.com/gogoymh/git-ontology-agent",
+      "label": {
+        "en": "Branch & Merge Agent",
+        "ko": "브랜치·병합 에이전트"
+      },
+      "role": {
+        "en": "Tracks each request on a Git branch and uses high reasoning effort by default when you sign in with Claude Code or Codex.",
+        "ko": "요청마다 Git 브랜치를 만들고 Claude Code나 Codex로 로그인하면 기본적으로 높은 추론 강도로 계획을 세웁니다."
+      },
+      "start": {
+        "kind": "command",
+        "command": "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install"
+      },
+      "needs": [
+        "git",
+        "python3"
+      ],
+      "current": true,
+      "tried": {
+        "passed": true,
+        "command": "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
+        "commits": {
+          "git-ontology-agent": "808a351a1b75132de7c66b55b16147135c43a450"
+        }
+      }
+    },
+    {
+      "id": "drawing-mcp",
+      "constellation": "CRE",
+      "visibility": "public",
+      "url": "https://github.com/gogoymh/drawing-mcp",
+      "label": {
+        "en": "MCP Paint Studio",
+        "ko": "MCP 페인트 스튜디오"
+      },
+      "role": {
+        "en": "MCP paint studio for AI agents with layers, brushes, symmetry, SVG export, and animation",
+        "ko": "레이어, 브러시, 대칭, SVG 내보내기, 애니메이션을 지원하는 AI 에이전트용 MCP 페인트 스튜디오"
+      },
+      "start": {
+        "kind": "command",
+        "command": "git clone https://github.com/gogoymh/drawing-mcp.git",
+        "note": {
+          "en": "then follow Quick start in its README",
+          "ko": "이어서 README의 Quick start를 따라 진행"
+        }
+      },
+      "needs": [
+        "git",
+        "node"
+      ],
+      "current": true,
+      "tried": {
+        "passed": true,
+        "command": "git clone https://github.com/gogoymh/drawing-mcp.git",
+        "commits": {
+          "drawing-mcp": "4f0eb47cf65ef4c56fe6e2983010847407f788a8"
+        }
+      }
+    },
+    {
+      "id": "composing-mcp",
+      "constellation": "CRE",
+      "visibility": "public",
+      "url": "https://github.com/gogoymh/composing-mcp",
+      "label": {
+        "en": "MCP Composing Studio",
+        "ko": "MCP 작곡 스튜디오"
+      },
+      "role": {
+        "en": "Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis ([listen to samples](https://gogoymh.github.io/composing-mcp/))",
+        "ko": "멀티트랙 작곡, 신시시스, DSP 믹싱, 하이브리드 청음 오디오 분석을 지원하는 자체 완결형 MCP 서버 ([샘플 듣기](https://gogoymh.github.io/composing-mcp/))"
+      },
+      "start": {
+        "kind": "command",
+        "command": "git clone https://github.com/gogoymh/composing-mcp.git",
+        "note": {
+          "en": "then follow Quick start in its README",
+          "ko": "이어서 README의 Quick start를 따라 진행"
+        }
+      },
+      "needs": [
+        "git",
+        "uv"
+      ],
+      "current": true,
+      "tried": {
+        "passed": true,
+        "command": "git clone https://github.com/gogoymh/composing-mcp.git",
+        "commits": {
+          "composing-mcp": "be1f658eafe2fa4a548d95bc4678ec70919a700d"
+        }
+      }
+    },
+    {
+      "id": "fewshot-ai-photo-sorter",
+      "constellation": "CRE",
+      "visibility": "public",
+      "url": "https://github.com/gogoymh/fewshot-ai-photo-sorter",
+      "label": {
+        "en": "Few-Shot Photo Sorter",
+        "ko": "퓨샷 사진 분류"
+      },
+      "role": {
+        "en": "Few-shot AI image and photo classification tool for organizing visual collections",
+        "ko": "퓨샷(Few-shot) AI 기반으로 사진과 시각 자료를 자동 분류하는 도구"
+      },
+      "start": {
+        "kind": "link",
+        "link": "https://apps.apple.com/app/fewshot-ai-photo-sorter/id6824167683",
+        "label": {
+          "en": "App Store",
+          "ko": "App Store"
+        }
+      },
+      "needs": [],
+      "current": true,
+      "tried": null
+    },
+    {
+      "id": "sentence-monster",
+      "constellation": "SCH",
+      "visibility": "private",
+      "url": null,
+      "label": {
+        "en": "Language & Sentences",
+        "ko": "문장·언어 학습"
+      },
+      "role": {
+        "en": "Sentence and language learning service for building expressive fluency",
+        "ko": "문장 표현과 언어 학습을 돕는 서비스"
+      },
+      "start": null,
+      "needs": [],
+      "current": false,
+      "tried": null
+    },
+    {
+      "id": "scholar-monster",
+      "constellation": "SCH",
+      "visibility": "private",
+      "url": null,
+      "label": {
+        "en": "Research & Papers",
+        "ko": "논문·학술 리서치"
+      },
+      "role": {
+        "en": "Academic paper reading, research synthesis, and scholarly learning service",
+        "ko": "논문 읽기, 학술 리서치 정리 및 학습을 돕는 서비스"
+      },
+      "start": null,
+      "needs": [],
+      "current": false,
+      "tried": null
+    }
+  ],
+  "edges": [
+    {
+      "from": "scholar-monster",
+      "to": "auto-ontology-mcp",
+      "arrow": "->",
+      "label": {
+        "en": "Insights & citations",
+        "ko": "학술 인사이트·인용"
+      },
+      "proved": false,
+      "evidence": null,
+      "recipe": null
+    },
+    {
+      "from": "sentence-monster",
+      "to": "ontology-anything",
+      "arrow": "->",
+      "label": {
+        "en": "Language patterns",
+        "ko": "언어 표현·패턴"
+      },
+      "proved": false,
+      "evidence": null,
+      "recipe": null
+    },
+    {
+      "from": "ontology-anything",
+      "to": "meta-ontology-lean",
+      "arrow": "->",
+      "label": {
+        "en": "property_graph",
+        "ko": "property_graph"
+      },
+      "proved": true,
+      "evidence": {
+        "repo": "ontology-anything",
+        "text": "[Meta Ontology Lean](https://github.com/gogoymh/meta-ontology-lean) reads the default `property_graph` output of each group as it is and checks the mappings between them with the Lean prover."
+      },
+      "recipe": null
+    },
+    {
+      "from": "meta-ontology-lean",
+      "to": "auto-ontology-mcp",
+      "arrow": "->",
+      "label": {
+        "en": "Checked mappings & diagnostics",
+        "ko": "검증한 매핑과 진단 결과"
+      },
+      "proved": true,
+      "evidence": {
+        "repo": "auto-ontology-mcp",
+        "text": "**Connect groups with [Meta Ontology Lean](https://github.com/gogoymh/meta-ontology-lean).** It checks the mappings between several groups' ontologies in Lean and exports the checked ones as this server's tool arguments"
+      },
+      "recipe": null
+    },
+    {
+      "from": "ontology-anything",
+      "to": "auto-ontology-mcp",
+      "arrow": "->",
+      "label": {
+        "en": "Records & passages",
+        "ko": "레코드·원문 구절"
+      },
+      "proved": true,
+      "evidence": {
+        "repo": "ontology-anything",
+        "text": "every key in the response is already the argument of an [Auto Ontology MCP](https://github.com/gogoymh/auto-ontology-mcp) tool"
+      },
+      "recipe": null
+    },
+    {
+      "from": "auto-ontology-mcp",
+      "to": "ontology-anything",
+      "arrow": "->",
+      "label": {
+        "en": "Schemas & known keys",
+        "ko": "스키마·기존 키"
+      },
+      "proved": true,
+      "evidence": {
+        "repo": "ontology-anything",
+        "text": "A schema exported from auto-ontology-mcp or Meta Ontology Lean"
+      },
+      "recipe": null
+    },
+    {
+      "from": "preconquer",
+      "to": "meta-agentic-mcp",
+      "arrow": "<->",
+      "label": {
+        "en": "Single MCP entrypoint",
+        "ko": "단일 MCP 진입점"
+      },
+      "proved": true,
+      "evidence": {
+        "page": "profile/preconquer/README.md",
+        "text": "starts with the Preconquer tools and your MCP hub already connected"
+      },
+      "recipe": null
+    },
+    {
+      "from": "meta-agentic-mcp",
+      "to": "auto-ontology-mcp",
+      "arrow": "<->",
+      "label": {
+        "en": "MCP context & memory",
+        "ko": "MCP 컨텍스트·메모리"
+      },
+      "proved": true,
+      "evidence": null,
+      "recipe": "knowledge"
+    },
+    {
+      "from": "preconquer",
+      "to": "git-ontology-agent",
+      "arrow": "<->",
+      "label": {
+        "en": "Mid-task branching",
+        "ko": "작업 중 브랜치 제어"
+      },
+      "proved": true,
+      "evidence": {
+        "page": "profile/preconquer/README.md",
+        "text": "Behind it runs git-ontology-agent, which keeps each conversation as its own history"
+      },
+      "recipe": null
+    },
+    {
+      "from": "auto-ontology-mcp",
+      "to": "git-ontology-agent",
+      "arrow": "->",
+      "label": {
+        "en": "Decision ontology",
+        "ko": "의사결정 온톨로지"
+      },
+      "proved": true,
+      "evidence": null,
+      "recipe": "knowledge-to-goa"
+    },
+    {
+      "from": "fewshot-ai-photo-sorter",
+      "to": "ontology-anything",
+      "arrow": "->",
+      "label": {
+        "en": "Sorted visual datasets",
+        "ko": "분류된 시각 데이터"
+      },
+      "proved": false,
+      "evidence": null,
+      "recipe": null
+    },
+    {
+      "from": "auto-ontology-mcp",
+      "to": "drawing-mcp",
+      "arrow": "->",
+      "label": {
+        "en": "Structured concepts",
+        "ko": "구조화된 개념"
+      },
+      "proved": true,
+      "evidence": null,
+      "recipe": "concept-to-drawing"
+    },
+    {
+      "from": "auto-ontology-mcp",
+      "to": "composing-mcp",
+      "arrow": "->",
+      "label": {
+        "en": "Structured motifs & themes",
+        "ko": "구조화된 모티프와 테마"
+      },
+      "proved": true,
+      "evidence": null,
+      "recipe": "concept-to-music"
+    },
+    {
+      "from": "meta-agentic-mcp",
+      "to": "drawing-mcp",
+      "arrow": "->",
+      "label": {
+        "en": "Visual generation",
+        "ko": "시각 산출물 생성"
+      },
+      "proved": true,
+      "evidence": null,
+      "recipe": "drawing"
+    },
+    {
+      "from": "meta-agentic-mcp",
+      "to": "composing-mcp",
+      "arrow": "->",
+      "label": {
+        "en": "Music & audio synthesis",
+        "ko": "음악·오디오 합성"
+      },
+      "proved": true,
+      "evidence": null,
+      "recipe": "composing"
+    },
+    {
+      "from": "meta-agentic-mcp",
+      "to": "git-ontology-agent",
+      "arrow": "->",
+      "label": {
+        "en": "Mid-task requests",
+        "ko": "작업 중 요청"
+      },
+      "proved": true,
+      "evidence": null,
+      "recipe": "goa"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "drawing",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "drawing-mcp"
+      ],
+      "command": "npx meta-agentic-mcp add drawing --command node --args \"/path/to/drawing-mcp/src/server.js\"",
+      "ask": null,
+      "needs": [
+        "git",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "composing",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "composing-mcp"
+      ],
+      "command": "npx meta-agentic-mcp add composing --command uv --args \"--directory,/path/to/composing-mcp,run,composing-mcp\"",
+      "ask": null,
+      "needs": [
+        "git",
+        "uv",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "knowledge",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp"
+      ],
+      "command": "npx meta-agentic-mcp add knowledge --command uvx --args \"--from,git+https://github.com/gogoymh/auto-ontology-mcp,auto-ontology-mcp\"",
+      "ask": null,
+      "needs": [
+        "git",
+        "uvx",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "goa",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "git-ontology-agent"
+      ],
+      "command": "npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args \"mcp,--repo,/path/to/goa-conversation,--llm,offline,--decision,local\"",
+      "ask": null,
+      "needs": [
+        "git",
+        "python3",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "concept-to-drawing",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp",
+        "drawing-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Save the concept Orbit in knowledge, search for it, then draw its name with drawing and save it as an SVG.",
+        "ko": "knowledge에 Orbit이라는 개념을 저장하고 다시 검색한 다음, 그 이름을 drawing으로 그려서 SVG로 저장해 줘."
+      },
+      "needs": [
+        "git",
+        "node",
+        "npx",
+        "uvx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "knowledge-to-goa",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp",
+        "git-ontology-agent"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Save the decision rule Merge Gate in knowledge, search for it, then check the branch state with goa.",
+        "ko": "knowledge에 Merge Gate 의사결정 규칙을 저장하고 다시 검색한 다음, goa로 브랜치 상태를 확인해 줘."
+      },
+      "needs": [
+        "git",
+        "python3",
+        "node",
+        "npx",
+        "uvx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "concept-to-music",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp",
+        "composing-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Save the musical motif Nocturne in knowledge, search for it, then list the instrument presets with composing.",
+        "ko": "knowledge에 Nocturne 음악 모티프를 저장하고 다시 검색한 다음, composing으로 악기 프리셋 목록을 불러와 줘."
+      },
+      "needs": [
+        "git",
+        "uv",
+        "node",
+        "npx",
+        "uvx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "trilogy",
+      "shown": false,
+      "services": [
+        "ontology-anything",
+        "meta-ontology-lean",
+        "auto-ontology-mcp"
+      ],
+      "command": "sh meta-ontology-lean/scripts/trilogy.sh ~/.cargo/bin/ontology-anything \"$PWD/aom/bin/python\" \"$PWD/trilogy\"",
+      "ask": null,
+      "needs": [
+        "git",
+        "cargo",
+        "lake",
+        "uv"
+      ],
+      "passed": true,
+      "current": false
+    }
+  ],
+  "jobs": {
+    "total": 69,
+    "current_count": 37,
+    "stale_count": 32,
+    "paths": [
+      {
+        "path": "auto-ontology-mcp -> composing-mcp",
+        "current": true,
+        "commands": [
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/composing-mcp.git"
+        ]
+      },
+      {
+        "path": "auto-ontology-mcp -> drawing-mcp",
+        "current": true,
+        "commands": [
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/drawing-mcp.git"
+        ]
+      },
+      {
+        "path": "auto-ontology-mcp -> git-ontology-agent",
+        "current": true,
+        "commands": [
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install"
+        ]
+      },
+      {
+        "path": "auto-ontology-mcp -> git-ontology-agent -> preconquer",
+        "current": true,
+        "commands": [
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
+          "https://goyodrive.com/product/preconquer/"
+        ]
+      },
+      {
+        "path": "auto-ontology-mcp -> git-ontology-agent -> preconquer -> meta-agentic-mcp",
+        "current": true,
+        "commands": [
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
+          "https://goyodrive.com/product/preconquer/",
+          "npx meta-agentic-mcp init"
+        ]
+      },
+      {
+        "path": "auto-ontology-mcp -> meta-agentic-mcp",
+        "current": true,
+        "commands": [
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "npx meta-agentic-mcp init"
+        ]
+      },
+      {
+        "path": "auto-ontology-mcp -> meta-agentic-mcp -> composing-mcp",
+        "current": true,
+        "commands": [
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "npx meta-agentic-mcp init",
+          "git clone https://github.com/gogoymh/composing-mcp.git"
+        ]
+      },
+      {
+        "path": "auto-ontology-mcp -> meta-agentic-mcp -> drawing-mcp",
+        "current": true,
+        "commands": [
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "npx meta-agentic-mcp init",
+          "git clone https://github.com/gogoymh/drawing-mcp.git"
+        ]
+      },
+      {
+        "path": "auto-ontology-mcp -> meta-agentic-mcp -> git-ontology-agent",
+        "current": true,
+        "commands": [
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "npx meta-agentic-mcp init",
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install"
+        ]
+      },
+      {
+        "path": "auto-ontology-mcp -> meta-agentic-mcp -> git-ontology-agent -> preconquer",
+        "current": true,
+        "commands": [
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "npx meta-agentic-mcp init",
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
+          "https://goyodrive.com/product/preconquer/"
+        ]
+      },
+      {
+        "path": "auto-ontology-mcp -> meta-agentic-mcp -> preconquer",
+        "current": true,
+        "commands": [
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "npx meta-agentic-mcp init",
+          "https://goyodrive.com/product/preconquer/"
+        ]
+      },
+      {
+        "path": "auto-ontology-mcp -> meta-agentic-mcp -> preconquer -> git-ontology-agent",
+        "current": true,
+        "commands": [
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "npx meta-agentic-mcp init",
+          "https://goyodrive.com/product/preconquer/",
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install"
+        ]
+      },
+      {
+        "path": "auto-ontology-mcp -> ontology-anything",
+        "current": false,
+        "commands": [
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything"
+        ]
+      },
+      {
+        "path": "auto-ontology-mcp -> ontology-anything -> meta-ontology-lean",
+        "current": false,
+        "commands": [
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
+          "lake exe meta-ontology check demo"
+        ]
+      },
+      {
+        "path": "git-ontology-agent -> preconquer",
+        "current": true,
+        "commands": [
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
+          "https://goyodrive.com/product/preconquer/"
+        ]
+      },
+      {
+        "path": "git-ontology-agent -> preconquer -> meta-agentic-mcp",
+        "current": true,
+        "commands": [
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
+          "https://goyodrive.com/product/preconquer/",
+          "npx meta-agentic-mcp init"
+        ]
+      },
+      {
+        "path": "git-ontology-agent -> preconquer -> meta-agentic-mcp -> auto-ontology-mcp",
+        "current": true,
+        "commands": [
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
+          "https://goyodrive.com/product/preconquer/",
+          "npx meta-agentic-mcp init",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp"
+        ]
+      },
+      {
+        "path": "git-ontology-agent -> preconquer -> meta-agentic-mcp -> composing-mcp",
+        "current": true,
+        "commands": [
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
+          "https://goyodrive.com/product/preconquer/",
+          "npx meta-agentic-mcp init",
+          "git clone https://github.com/gogoymh/composing-mcp.git"
+        ]
+      },
+      {
+        "path": "git-ontology-agent -> preconquer -> meta-agentic-mcp -> drawing-mcp",
+        "current": true,
+        "commands": [
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
+          "https://goyodrive.com/product/preconquer/",
+          "npx meta-agentic-mcp init",
+          "git clone https://github.com/gogoymh/drawing-mcp.git"
+        ]
+      },
+      {
+        "path": "meta-agentic-mcp -> auto-ontology-mcp",
+        "current": true,
+        "commands": [
+          "npx meta-agentic-mcp init",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp"
+        ]
+      },
+      {
+        "path": "meta-agentic-mcp -> auto-ontology-mcp -> composing-mcp",
+        "current": true,
+        "commands": [
+          "npx meta-agentic-mcp init",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/composing-mcp.git"
+        ]
+      },
+      {
+        "path": "meta-agentic-mcp -> auto-ontology-mcp -> drawing-mcp",
+        "current": true,
+        "commands": [
+          "npx meta-agentic-mcp init",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/drawing-mcp.git"
+        ]
+      },
+      {
+        "path": "meta-agentic-mcp -> auto-ontology-mcp -> git-ontology-agent",
+        "current": true,
+        "commands": [
+          "npx meta-agentic-mcp init",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install"
+        ]
+      },
+      {
+        "path": "meta-agentic-mcp -> auto-ontology-mcp -> git-ontology-agent -> preconquer",
+        "current": true,
+        "commands": [
+          "npx meta-agentic-mcp init",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
+          "https://goyodrive.com/product/preconquer/"
+        ]
+      },
+      {
+        "path": "meta-agentic-mcp -> auto-ontology-mcp -> ontology-anything",
+        "current": false,
+        "commands": [
+          "npx meta-agentic-mcp init",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything"
+        ]
+      },
+      {
+        "path": "meta-agentic-mcp -> auto-ontology-mcp -> ontology-anything -> meta-ontology-lean",
+        "current": false,
+        "commands": [
+          "npx meta-agentic-mcp init",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
+          "lake exe meta-ontology check demo"
+        ]
+      },
+      {
+        "path": "meta-agentic-mcp -> composing-mcp",
+        "current": true,
+        "commands": [
+          "npx meta-agentic-mcp init",
+          "git clone https://github.com/gogoymh/composing-mcp.git"
+        ]
+      },
+      {
+        "path": "meta-agentic-mcp -> drawing-mcp",
+        "current": true,
+        "commands": [
+          "npx meta-agentic-mcp init",
+          "git clone https://github.com/gogoymh/drawing-mcp.git"
+        ]
+      },
+      {
+        "path": "meta-agentic-mcp -> git-ontology-agent",
+        "current": true,
+        "commands": [
+          "npx meta-agentic-mcp init",
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install"
+        ]
+      },
+      {
+        "path": "meta-agentic-mcp -> git-ontology-agent -> preconquer",
+        "current": true,
+        "commands": [
+          "npx meta-agentic-mcp init",
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
+          "https://goyodrive.com/product/preconquer/"
+        ]
+      },
+      {
+        "path": "meta-agentic-mcp -> preconquer",
+        "current": true,
+        "commands": [
+          "npx meta-agentic-mcp init",
+          "https://goyodrive.com/product/preconquer/"
+        ]
+      },
+      {
+        "path": "meta-agentic-mcp -> preconquer -> git-ontology-agent",
+        "current": true,
+        "commands": [
+          "npx meta-agentic-mcp init",
+          "https://goyodrive.com/product/preconquer/",
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install"
+        ]
+      },
+      {
+        "path": "meta-ontology-lean -> auto-ontology-mcp",
+        "current": false,
+        "commands": [
+          "lake exe meta-ontology check demo",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp"
+        ]
+      },
+      {
+        "path": "meta-ontology-lean -> auto-ontology-mcp -> composing-mcp",
+        "current": false,
+        "commands": [
+          "lake exe meta-ontology check demo",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/composing-mcp.git"
+        ]
+      },
+      {
+        "path": "meta-ontology-lean -> auto-ontology-mcp -> drawing-mcp",
+        "current": false,
+        "commands": [
+          "lake exe meta-ontology check demo",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/drawing-mcp.git"
+        ]
+      },
+      {
+        "path": "meta-ontology-lean -> auto-ontology-mcp -> git-ontology-agent",
+        "current": false,
+        "commands": [
+          "lake exe meta-ontology check demo",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install"
+        ]
+      },
+      {
+        "path": "meta-ontology-lean -> auto-ontology-mcp -> git-ontology-agent -> preconquer",
+        "current": false,
+        "commands": [
+          "lake exe meta-ontology check demo",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
+          "https://goyodrive.com/product/preconquer/"
+        ]
+      },
+      {
+        "path": "meta-ontology-lean -> auto-ontology-mcp -> meta-agentic-mcp",
+        "current": false,
+        "commands": [
+          "lake exe meta-ontology check demo",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "npx meta-agentic-mcp init"
+        ]
+      },
+      {
+        "path": "meta-ontology-lean -> auto-ontology-mcp -> meta-agentic-mcp -> composing-mcp",
+        "current": false,
+        "commands": [
+          "lake exe meta-ontology check demo",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "npx meta-agentic-mcp init",
+          "git clone https://github.com/gogoymh/composing-mcp.git"
+        ]
+      },
+      {
+        "path": "meta-ontology-lean -> auto-ontology-mcp -> meta-agentic-mcp -> drawing-mcp",
+        "current": false,
+        "commands": [
+          "lake exe meta-ontology check demo",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "npx meta-agentic-mcp init",
+          "git clone https://github.com/gogoymh/drawing-mcp.git"
+        ]
+      },
+      {
+        "path": "meta-ontology-lean -> auto-ontology-mcp -> meta-agentic-mcp -> git-ontology-agent",
+        "current": false,
+        "commands": [
+          "lake exe meta-ontology check demo",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "npx meta-agentic-mcp init",
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install"
+        ]
+      },
+      {
+        "path": "meta-ontology-lean -> auto-ontology-mcp -> meta-agentic-mcp -> preconquer",
+        "current": false,
+        "commands": [
+          "lake exe meta-ontology check demo",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "npx meta-agentic-mcp init",
+          "https://goyodrive.com/product/preconquer/"
+        ]
+      },
+      {
+        "path": "meta-ontology-lean -> auto-ontology-mcp -> ontology-anything",
+        "current": false,
+        "commands": [
+          "lake exe meta-ontology check demo",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything"
+        ]
+      },
+      {
+        "path": "ontology-anything -> auto-ontology-mcp",
+        "current": false,
+        "commands": [
+          "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp"
+        ]
+      },
+      {
+        "path": "ontology-anything -> auto-ontology-mcp -> composing-mcp",
+        "current": false,
+        "commands": [
+          "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/composing-mcp.git"
+        ]
+      },
+      {
+        "path": "ontology-anything -> auto-ontology-mcp -> drawing-mcp",
+        "current": false,
+        "commands": [
+          "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/drawing-mcp.git"
+        ]
+      },
+      {
+        "path": "ontology-anything -> auto-ontology-mcp -> git-ontology-agent",
+        "current": false,
+        "commands": [
+          "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install"
+        ]
+      },
+      {
+        "path": "ontology-anything -> auto-ontology-mcp -> git-ontology-agent -> preconquer",
+        "current": false,
+        "commands": [
+          "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
+          "https://goyodrive.com/product/preconquer/"
+        ]
+      },
+      {
+        "path": "ontology-anything -> auto-ontology-mcp -> meta-agentic-mcp",
+        "current": false,
+        "commands": [
+          "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "npx meta-agentic-mcp init"
+        ]
+      },
+      {
+        "path": "ontology-anything -> auto-ontology-mcp -> meta-agentic-mcp -> composing-mcp",
+        "current": false,
+        "commands": [
+          "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "npx meta-agentic-mcp init",
+          "git clone https://github.com/gogoymh/composing-mcp.git"
+        ]
+      },
+      {
+        "path": "ontology-anything -> auto-ontology-mcp -> meta-agentic-mcp -> drawing-mcp",
+        "current": false,
+        "commands": [
+          "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "npx meta-agentic-mcp init",
+          "git clone https://github.com/gogoymh/drawing-mcp.git"
+        ]
+      },
+      {
+        "path": "ontology-anything -> auto-ontology-mcp -> meta-agentic-mcp -> git-ontology-agent",
+        "current": false,
+        "commands": [
+          "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "npx meta-agentic-mcp init",
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install"
+        ]
+      },
+      {
+        "path": "ontology-anything -> auto-ontology-mcp -> meta-agentic-mcp -> preconquer",
+        "current": false,
+        "commands": [
+          "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "npx meta-agentic-mcp init",
+          "https://goyodrive.com/product/preconquer/"
+        ]
+      },
+      {
+        "path": "ontology-anything -> meta-ontology-lean",
+        "current": false,
+        "commands": [
+          "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
+          "lake exe meta-ontology check demo"
+        ]
+      },
+      {
+        "path": "ontology-anything -> meta-ontology-lean -> auto-ontology-mcp",
+        "current": false,
+        "commands": [
+          "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
+          "lake exe meta-ontology check demo",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp"
+        ]
+      },
+      {
+        "path": "ontology-anything -> meta-ontology-lean -> auto-ontology-mcp -> composing-mcp",
+        "current": false,
+        "commands": [
+          "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
+          "lake exe meta-ontology check demo",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/composing-mcp.git"
+        ]
+      },
+      {
+        "path": "ontology-anything -> meta-ontology-lean -> auto-ontology-mcp -> drawing-mcp",
+        "current": false,
+        "commands": [
+          "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
+          "lake exe meta-ontology check demo",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/drawing-mcp.git"
+        ]
+      },
+      {
+        "path": "ontology-anything -> meta-ontology-lean -> auto-ontology-mcp -> git-ontology-agent",
+        "current": false,
+        "commands": [
+          "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
+          "lake exe meta-ontology check demo",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install"
+        ]
+      },
+      {
+        "path": "ontology-anything -> meta-ontology-lean -> auto-ontology-mcp -> meta-agentic-mcp",
+        "current": false,
+        "commands": [
+          "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
+          "lake exe meta-ontology check demo",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "npx meta-agentic-mcp init"
+        ]
+      },
+      {
+        "path": "preconquer -> git-ontology-agent",
+        "current": true,
+        "commands": [
+          "https://goyodrive.com/product/preconquer/",
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install"
+        ]
+      },
+      {
+        "path": "preconquer -> meta-agentic-mcp",
+        "current": true,
+        "commands": [
+          "https://goyodrive.com/product/preconquer/",
+          "npx meta-agentic-mcp init"
+        ]
+      },
+      {
+        "path": "preconquer -> meta-agentic-mcp -> auto-ontology-mcp",
+        "current": true,
+        "commands": [
+          "https://goyodrive.com/product/preconquer/",
+          "npx meta-agentic-mcp init",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp"
+        ]
+      },
+      {
+        "path": "preconquer -> meta-agentic-mcp -> auto-ontology-mcp -> composing-mcp",
+        "current": true,
+        "commands": [
+          "https://goyodrive.com/product/preconquer/",
+          "npx meta-agentic-mcp init",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/composing-mcp.git"
+        ]
+      },
+      {
+        "path": "preconquer -> meta-agentic-mcp -> auto-ontology-mcp -> drawing-mcp",
+        "current": true,
+        "commands": [
+          "https://goyodrive.com/product/preconquer/",
+          "npx meta-agentic-mcp init",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/drawing-mcp.git"
+        ]
+      },
+      {
+        "path": "preconquer -> meta-agentic-mcp -> auto-ontology-mcp -> git-ontology-agent",
+        "current": true,
+        "commands": [
+          "https://goyodrive.com/product/preconquer/",
+          "npx meta-agentic-mcp init",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install"
+        ]
+      },
+      {
+        "path": "preconquer -> meta-agentic-mcp -> auto-ontology-mcp -> ontology-anything",
+        "current": false,
+        "commands": [
+          "https://goyodrive.com/product/preconquer/",
+          "npx meta-agentic-mcp init",
+          "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
+          "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything"
+        ]
+      },
+      {
+        "path": "preconquer -> meta-agentic-mcp -> composing-mcp",
+        "current": true,
+        "commands": [
+          "https://goyodrive.com/product/preconquer/",
+          "npx meta-agentic-mcp init",
+          "git clone https://github.com/gogoymh/composing-mcp.git"
+        ]
+      },
+      {
+        "path": "preconquer -> meta-agentic-mcp -> drawing-mcp",
+        "current": true,
+        "commands": [
+          "https://goyodrive.com/product/preconquer/",
+          "npx meta-agentic-mcp init",
+          "git clone https://github.com/gogoymh/drawing-mcp.git"
+        ]
+      },
+      {
+        "path": "preconquer -> meta-agentic-mcp -> git-ontology-agent",
+        "current": true,
+        "commands": [
+          "https://goyodrive.com/product/preconquer/",
+          "npx meta-agentic-mcp init",
+          "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install"
+        ]
+      }
+    ]
+  },
+  "stale_commands": [
+    {
+      "command": "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
+      "repos": [
+        {
+          "repo": "ontology-anything",
+          "tried": "f803890fe2cff57884f955cf01212860514e9e83",
+          "head": "287602076f6c68f99362643f63bb2d7e3c973abc"
+        }
+      ]
+    },
+    {
+      "command": "lake exe meta-ontology check demo",
+      "repos": [
+        {
+          "repo": "meta-ontology-lean",
+          "tried": "2c91de994fd9739f646d75c3c798a5544175dc5e",
+          "head": "968b39e89d3bd4811b11db51149b05ddcccf5bfd"
+        }
+      ]
+    }
+  ]
+}
