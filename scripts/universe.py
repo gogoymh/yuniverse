@@ -2,13 +2,18 @@
 """Build and check the Yuniverse pages from data/universe.json, the only place facts about services live.
 
 Usage:
-  scripts/universe.py build   # write the generated blocks of the four pages, and llms.txt
-  scripts/universe.py check   # offline: one line per problem on the pages, exit 1 when there is any
+  scripts/universe.py build   # write the generated blocks of the four pages, llms.txt, and data/catalog.json
+  scripts/universe.py check   # offline: one line per problem on the pages or data, exit 1 when there is any
   scripts/universe.py audit   # online: the data still matches GitHub, the member READMEs, npm/PyPI and the web
   scripts/universe.py jobs [--current]
                               # proved paths, one `a -> b -> c` a line (2 to 4 services, none repeated).
                               # --current keeps a path only when every start is a link or was tried at the
                               # head in data/repo-state.json, and every recipe on the path was tried there too
+  scripts/universe.py plan <from> <to> [--current] [--all] [--json]
+  scripts/universe.py plan --service <id> [--current] [--json]
+                              # execution plan for the shortest proved path (or all <=4-hop paths with --all)
+  scripts/universe.py doctor [--json]
+                              # check local runtimes and count runnable services, recipes, and proved jobs
   scripts/universe.py try [--quick] [--no-record] [name ...]
                               # run the start commands and recipes for real, in a throwaway HOME
 
@@ -49,6 +54,7 @@ import datetime
 import difflib
 import functools
 import html
+import ipaddress
 import json
 import os
 import re
@@ -61,19 +67,33 @@ import threading
 import time
 import unicodedata
 import urllib.error
+import urllib.parse
 import urllib.request
 
 ROOT = os.environ.get("YUNIVERSE_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # A routine may run with a bare PATH, so look where gh is usually installed too.
 GH = os.environ.get("YUNIVERSE_GH") or shutil.which("gh") or next(
     (p for p in ("/opt/homebrew/bin/gh", "/usr/local/bin/gh", "/usr/bin/gh") if os.path.exists(p)), "gh")
-DATA, TRIED, STATE = "data/universe.json", "data/tried.json", "data/repo-state.json"
+DATA, TRIED, STATE, CATALOG = "data/universe.json", "data/tried.json", "data/repo-state.json", "data/catalog.json"
 BUILD = "python3 scripts/universe.py build"
 TRY = "python3 -I scripts/universe.py try"
 HUBS = {"README.md": "en", "README.ko.md": "ko"}
 PROFILE, PRECONQUER, LLMS = "profile/README.md", "profile/preconquer/README.md", "llms.txt"
 PAGES = [*HUBS, PROFILE, PRECONQUER]
 LANGS = ("en", "ko")
+RUNTIMES = ("git", "node", "npx", "python3", "uv", "uvx", "cargo", "lake", "gh")
+TRUSTED_HOSTS = (
+    "github.com",
+    "raw.githubusercontent.com",
+    "goyodrive.com",
+    "scholar.google.com",
+    "linkedin.com",
+    "arxiv.org",
+    "apps.apple.com",
+    "img.shields.io",
+    "gogoymh.github.io",
+    "goyo-drive.github.io",
+)
 LAST = 10**6
 STALE_DAYS = 14  # two weekly runs missed
 TEXT = {
@@ -127,7 +147,9 @@ INVISIBLE = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u00ad\u034f\u061c\u
                        "\u2028-\u202e\u2060-\u206f\u3164\ufeff\uffa0\ufff9-\ufffb\U000e0000-\U000e007f]")
 BAD_SVG = re.compile(r"""<(?:\w+:)?(?:script|foreignObject|iframe|embed|object)\b|\son\w+\s*=|@import|<!ENTITY"""
                      r"""|\b(?:href|src)\s*=\s*["']?(?!["'#]|data:image/)|url\(\s*["']?(?!["'#]|data:image/)""", re.I)
-URL = re.compile(r"https?://[^\s<>\"'`)\]|]+")
+URL = re.compile(r"https?://(?:\[[0-9A-Fa-f:.%]+\][^\s<>\"'`)\]|]*|[^\s<>\"'`)\]|]+)")
+GIT_USE = re.compile(r"\bgit\b|git\+https?://|--git\b")
+CMD_INJECTION = re.compile(r"[|`\n]|\$\(")
 
 
 def log(message):
@@ -183,11 +205,12 @@ def missing_quotes(data, repo, readme):
 
 @functools.lru_cache(maxsize=None)
 def tried():
-    """The recorded passes by item name; empty when there is no readable record."""
+    """The recorded passes by item name; empty when there is no readable object record."""
     try:
-        return json.loads(read(TRIED))
+        parsed = json.loads(read(TRIED))
     except (OSError, ValueError):
         return {}
+    return parsed if isinstance(parsed, dict) else {}
 
 
 def items(data):
@@ -396,6 +419,526 @@ def jobs_command(data, current_only):
     return 0
 
 
+def dedup(seq):
+    return list(dict.fromkeys(seq))
+
+
+def direct_needs(lines, explicit):
+    out = []
+    if any(GIT_USE.search(line or "") for line in lines):
+        out.append("git")
+    for binary in explicit or ():
+        if binary not in out:
+            out.append(binary)
+            if binary == "npx" and "node" not in out:
+                out.insert(out.index("npx"), "node")
+    return out
+
+
+def service_needs(service):
+    start = service.get("start") or {}
+    if not start.get("command"):
+        return []
+    how = start.get("try") or {}
+    return direct_needs([start["command"], *how.get("run", []), how.get("mcp", "")], how.get("needs", []))
+
+
+def item_needs(data, name):
+    by_id = {i["id"]: i for i in items(data)}
+    services = {s["id"]: s for s in data["services"]}
+    seen = set()
+
+    def collect(cur):
+        if cur in seen or cur not in by_id:
+            return []
+        seen.add(cur)
+        item = by_id[cur]
+        acc = []
+        for other in item.get("after", []):
+            acc += collect(other)
+        if cur in services:
+            acc += service_needs(services[cur])
+        else:
+            acc += direct_needs([item["text"], *lines_of(item), item.get("mcp", "")], item.get("needs", []))
+        return dedup(acc)
+
+    return collect(name)
+
+
+def path_needs(data, path):
+    services = {s["id"]: s for s in data["services"]}
+    names = path.split(" -> ")
+    acc = []
+    for name in names:
+        acc += service_needs(services[name])
+    for left, right in zip(names, names[1:]):
+        edge = edge_between(data, left, right) or {}
+        if edge.get("recipe") and not edge.get("evidence") and passed(data, edge["recipe"]):
+            acc += item_needs(data, edge["recipe"])
+    return dedup(acc)
+
+
+def catalog_data(data):
+    heads = repo_heads()
+    all_paths = job_paths(data)
+    cur_set = set(current_paths(data, heads))
+    services_by_id = {s["id"]: s for s in data["services"]}
+    services_out = []
+    for _, s in in_catalog_order(data):
+        start = s.get("start") or {}
+        start_out = None
+        if start.get("command"):
+            start_out = {"kind": "command", "command": start["command"]}
+            if start.get("note"):
+                start_out["note"] = start["note"]
+        elif start.get("link"):
+            start_out = {"kind": "link", "link": start["link"]}
+            if start.get("label"):
+                start_out["label"] = start["label"]
+        rec = tried().get(s["id"])
+        tried_out = (
+            {
+                "passed": passed(data, s["id"]),
+                "command": rec.get("command"),
+                "commits": dict(sorted((rec.get("commits") or {}).items())),
+            }
+            if rec
+            else None
+        )
+        services_out.append({
+            "id": s["id"],
+            "constellation": s["constellation"],
+            "visibility": s["visibility"],
+            "url": s.get("url"),
+            "label": s["label"],
+            "role": s["role"],
+            "start": start_out,
+            "needs": service_needs(s),
+            "current": service_current(data, s["id"], heads),
+            "tried": tried_out,
+        })
+    edges_out = [
+        {
+            "from": e["from"],
+            "to": e["to"],
+            "arrow": e["arrow"],
+            "label": e["label"],
+            "proved": proved(data, e),
+            "evidence": e.get("evidence"),
+            "recipe": e.get("recipe"),
+        }
+        for e in data["edges"]
+    ]
+    recipes_out = [
+        {
+            "id": r["id"],
+            "shown": r.get("shown", True),
+            "services": list(r["services"]),
+            "command": r.get("command"),
+            "ask": r.get("ask"),
+            "needs": item_needs(data, r["id"]),
+            "passed": passed(data, r["id"]),
+            "current": recipe_current(data, r["id"], heads),
+        }
+        for r in data.get("recipes", [])
+    ]
+    job_items = []
+    for p in all_paths:
+        cmds = []
+        for name in p.split(" -> "):
+            st = services_by_id[name].get("start") or {}
+            if st.get("command"):
+                cmds.append(st["command"])
+            elif st.get("link"):
+                cmds.append(st["link"])
+        job_items.append({
+            "path": p,
+            "current": p in cur_set,
+            "commands": cmds,
+        })
+    stale_out = [
+        {
+            "command": cmd,
+            "repos": [{"repo": repo, "tried": sha, "head": head} for repo, sha, head in repos_list],
+        }
+        for cmd, repos_list in stale_commands(data, heads)
+    ]
+    return {
+        "hub": data["hub"],
+        "owner": owner(data),
+        "constellations": [{"id": c["id"], "name": c["name"]} for c in by(data["constellations"], "catalog_order")],
+        "services": services_out,
+        "edges": edges_out,
+        "recipes": recipes_out,
+        "jobs": {
+            "total": len(all_paths),
+            "current_count": len(cur_set),
+            "stale_count": len(all_paths) - len(cur_set),
+            "paths": job_items,
+        },
+        "stale_commands": stale_out,
+    }
+
+
+def catalog_json(data):
+    return json.dumps(catalog_data(data), ensure_ascii=False, indent=2) + "\n"
+
+
+def item_stale_diffs(item_id, command, heads):
+    rec = tried().get(item_id) or {}
+    diffs = []
+    if rec.get("command") != command:
+        diffs.append({"item": item_id, "command": command, "repo": item_id, "tried": "", "head": heads.get(item_id, "")})
+        return diffs
+    commits = rec.get("commits") or {}
+    if not commits:
+        diffs.append({"item": item_id, "command": command, "repo": item_id, "tried": "", "head": heads.get(item_id, "")})
+        return diffs
+    for repo, sha in sorted(commits.items()):
+        head = heads.get(repo) or ""
+        if sha != head:
+            diffs.append({"item": item_id, "command": command, "repo": repo, "tried": sha, "head": head})
+    return diffs
+
+
+def path_stale_diffs(data, names, heads):
+    services = {s["id"]: s for s in data["services"]}
+    by_item = {i["id"]: i for i in items(data)}
+    diffs, seen = [], set()
+
+    def push(entry):
+        key = (entry["item"], entry["repo"], entry["tried"], entry["head"])
+        if key not in seen:
+            seen.add(key)
+            diffs.append(entry)
+
+    for name in names:
+        start = services[name].get("start") or {}
+        if start.get("command"):
+            for d in item_stale_diffs(name, start["command"], heads):
+                push(d)
+    for left, right in zip(names, names[1:]):
+        recipe = (edge_between(data, left, right) or {}).get("recipe")
+        if recipe and recipe in by_item:
+            for d in item_stale_diffs(recipe, by_item[recipe]["text"], heads):
+                push(d)
+    return diffs
+
+
+def proved_paths_between(data, src, dst, max_hops=4):
+    graph = collections.defaultdict(set)
+    for edge in data["edges"]:
+        if not proved(data, edge):
+            continue
+        graph[edge["from"]].add(edge["to"])
+        if edge["arrow"] == "<->":
+            graph[edge["to"]].add(edge["from"])
+    found = []
+
+    def walk(path):
+        if len(path) > 1 and path[-1] == dst:
+            found.append(list(path))
+            return
+        if len(path) - 1 >= max_hops:
+            return
+        for nxt in sorted(graph.get(path[-1], ())):
+            if nxt not in path:
+                walk(path + (nxt,))
+
+    walk((src,))
+    return found
+
+
+def build_plan(data, src=None, dst=None, service_id=None, current_only=False, all_paths_flag=False):
+    heads = repo_heads()
+    services_by_id = {s["id"]: s for s in data["services"]}
+    recipes_by_id = {r["id"]: r for r in data.get("recipes", [])}
+    items_by_id = {i["id"]: i for i in items(data)}
+
+    if service_id is not None:
+        svc = services_by_id[service_id]
+        start = svc.get("start") or {}
+        is_proved = bool(start.get("link") or (start.get("command") and passed(data, service_id)))
+        is_cur = service_current(data, service_id, heads)
+        if not is_proved or (current_only and not is_cur):
+            return {"ok": False, "service": service_id, "from": None, "to": None, "current": False,
+                    "paths": [], "needs": [], "start_commands": [], "connect_commands": [], "asks": [], "stale": [], "steps": []}
+        raw_paths = [[service_id]]
+    else:
+        candidates = proved_paths_between(data, src, dst, max_hops=4)
+        scored = []
+        for p in candidates:
+            p_str = " -> ".join(p)
+            is_cur = path_current(data, p_str, heads)
+            if current_only and not is_cur:
+                continue
+            scored.append((len(p) - 1, not is_cur, p_str, p))
+        scored.sort()
+        if not scored:
+            return {"ok": False, "service": None, "from": src, "to": dst, "current": False,
+                    "paths": [], "needs": [], "start_commands": [], "connect_commands": [], "asks": [], "stale": [], "steps": []}
+        raw_paths = [entry[3] for entry in (scored if all_paths_flag else scored[:1])]
+
+    paths_out, all_stale, seen_stale = [], [], set()
+    for p in raw_paths:
+        p_str = " -> ".join(p)
+        is_cur = service_current(data, p[0], heads) if len(p) == 1 else path_current(data, p_str, heads)
+        diffs = path_stale_diffs(data, p, heads)
+        for d in diffs:
+            key = (d["item"], d["repo"], d["tried"], d["head"])
+            if key not in seen_stale:
+                seen_stale.add(key)
+                all_stale.append(d)
+        paths_out.append({
+            "path": p_str,
+            "services": p,
+            "hops": len(p) - 1,
+            "current": is_cur,
+            "stale": diffs,
+        })
+
+    ordered_nodes = dedup(n for p in raw_paths for n in p)
+    node_set = set(ordered_nodes)
+    edge_recipes = []
+    for p in raw_paths:
+        for left, right in zip(p, p[1:]):
+            rec_id = (edge_between(data, left, right) or {}).get("recipe")
+            if rec_id and passed(data, rec_id) and (not current_only or recipe_current(data, rec_id, heads)):
+                edge_recipes.append(rec_id)
+    edge_recipes = dedup(edge_recipes)
+
+    wanted_recipes = list(edge_recipes)
+    for r in data.get("recipes", []):
+        rid = r["id"]
+        if not r.get("shown", True) or not passed(data, rid):
+            continue
+        if current_only and not recipe_current(data, rid, heads):
+            continue
+        if r.get("command") and "meta-agentic-mcp" in node_set and set(r["services"]) <= node_set:
+            wanted_recipes.append(rid)
+        if r.get("ask") and len(node_set) >= 2:
+            non_hub = set(r["services"]) - {"meta-agentic-mcp"}
+            if len(non_hub) >= 2 and non_hub <= node_set:
+                wanted_recipes.append(rid)
+    wanted_recipes = dedup(wanted_recipes)
+
+    ordered_items = []
+    visited = set()
+
+    def visit(item_id):
+        if item_id in visited:
+            return
+        visited.add(item_id)
+        item = items_by_id.get(item_id)
+        if item:
+            for dep in item.get("after", []):
+                visit(dep)
+            if item_id in recipes_by_id and "meta-agentic-mcp" in recipes_by_id[item_id].get("services", []):
+                visit("meta-agentic-mcp")
+        ordered_items.append(item_id)
+
+    for rid in wanted_recipes:
+        if rid in recipes_by_id and "meta-agentic-mcp" in recipes_by_id[rid].get("services", []):
+            visit("meta-agentic-mcp")
+    for n in ordered_nodes:
+        visit(n)
+    for rid in wanted_recipes:
+        visit(rid)
+
+    needs_acc = []
+    start_commands, connect_commands, asks = [], [], []
+    steps = []
+    for item_id in ordered_items:
+        if item_id in services_by_id:
+            svc = services_by_id[item_id]
+            needs_acc += service_needs(svc)
+            st = svc.get("start") or {}
+            if st.get("command"):
+                start_commands.append(st["command"])
+                steps.append({"kind": "start", "id": item_id, "service": item_id, "command": st["command"]})
+            elif st.get("link"):
+                start_commands.append(st["link"])
+                steps.append({"kind": "link", "id": item_id, "service": item_id, "link": st["link"]})
+    for item_id in ordered_items:
+        if item_id in recipes_by_id:
+            r = recipes_by_id[item_id]
+            needs_acc += item_needs(data, item_id)
+            if r.get("command") and r.get("shown", True):
+                connect_commands.append(r["command"])
+                steps.append({"kind": "connect", "id": item_id, "services": list(r["services"]), "command": r["command"]})
+    for item_id in ordered_items:
+        if item_id in recipes_by_id:
+            r = recipes_by_id[item_id]
+            if r.get("ask") and r.get("shown", True):
+                asks.append(r["ask"]["en"])
+                steps.append({"kind": "ask", "id": item_id, "services": list(r["services"]),
+                              "ask": r["ask"]["en"], "ask_ko": r["ask"]["ko"]})
+
+    return {
+        "ok": True,
+        "service": service_id,
+        "from": src,
+        "to": dst,
+        "current": all(p["current"] for p in paths_out),
+        "paths": paths_out,
+        "needs": dedup(needs_acc),
+        "start_commands": dedup(start_commands),
+        "connect_commands": dedup(connect_commands),
+        "asks": dedup(asks),
+        "stale": all_stale,
+        "steps": steps,
+    }
+
+
+def plan_command(data, src=None, dst=None, service_id=None, current_only=False, all_paths_flag=False, as_json=False):
+    plan = build_plan(data, src=src, dst=dst, service_id=service_id, current_only=current_only, all_paths_flag=all_paths_flag)
+    if as_json:
+        sys.stdout.write(json.dumps(plan, ensure_ascii=False, indent=2) + "\n")
+        return 0 if plan["ok"] else 1
+    if not plan["ok"]:
+        target = service_id if service_id else f"{src} -> {dst}"
+        suffix = " at current HEAD" if current_only else ""
+        log(f"plan: no proved path for {target}{suffix}")
+        return 1
+    lines = []
+    for idx, p in enumerate(plan["paths"], 1):
+        label = "Path" if len(plan["paths"]) == 1 else f"Path {idx}"
+        state = "current" if p["current"] else "stale"
+        lines.append(f"{label}: {p['path']} ({state})")
+    if plan["stale"]:
+        lines.append("Stale commits:")
+        for d in plan["stale"]:
+            head_part = d["head"][:7] if d["head"] else "missing"
+            tried_part = d["tried"][:7] if d["tried"] else "unrecorded"
+            lines.append(f"  - {d['repo']}: tried {tried_part}, head {head_part} ({d['command']})")
+    lines.append("Needs: " + (", ".join(plan["needs"]) if plan["needs"] else "none"))
+    if plan["start_commands"]:
+        lines.append("Start:")
+        for idx, cmd in enumerate(plan["start_commands"], 1):
+            lines.append(f"  {idx}. {cmd}")
+    if plan["connect_commands"]:
+        lines.append("Connect:")
+        for cmd in plan["connect_commands"]:
+            lines.append(f"  - {cmd}")
+    if plan["asks"]:
+        lines.append("Ask:")
+        for prompt in plan["asks"]:
+            lines.append(f'  - "{prompt}"')
+    sys.stdout.write("\n".join(lines) + "\n")
+    return 0
+
+
+def doctor_data(data):
+    extra = [n for s in data["services"] for n in service_needs(s)] + [n for r in data.get("recipes", []) for n in item_needs(data, r["id"])]
+    runtime_names = dedup([*RUNTIMES, *extra])
+    runtimes = {}
+    installed = set()
+    for rt in runtime_names:
+        found = shutil.which(rt)
+        runtimes[rt] = {"installed": bool(found), "path": found}
+        if found:
+            installed.add(rt)
+
+    heads = repo_heads()
+    runnable_services, blocked_services = [], []
+    service_missing = {}
+    for s in data["services"]:
+        sid = s["id"]
+        st = s.get("start") or {}
+        if not (st.get("link") or (st.get("command") and passed(data, sid))):
+            continue
+        miss = set(service_needs(s)) - installed
+        service_missing[sid] = miss
+        if not miss:
+            runnable_services.append(sid)
+        else:
+            blocked_services.append(sid)
+
+    runnable_recipes, blocked_recipes = [], []
+    for r in data.get("recipes", []):
+        rid = r["id"]
+        if not passed(data, rid):
+            continue
+        miss = set(item_needs(data, rid)) - installed
+        if not miss:
+            runnable_recipes.append(rid)
+        else:
+            blocked_recipes.append(rid)
+
+    all_jobs = job_paths(data)
+    cur_set = set(current_paths(data, heads))
+    job_missing = {}
+    runnable_jobs_list, runnable_current_list = [], []
+    for p in all_jobs:
+        miss = set(path_needs(data, p)) - installed
+        job_missing[p] = miss
+        if not miss:
+            runnable_jobs_list.append(p)
+            if p in cur_set:
+                runnable_current_list.append(p)
+
+    missing_runtimes = []
+    for rt in runtime_names:
+        if rt in installed:
+            continue
+        unlocks_services = [sid for sid, miss in service_missing.items() if miss == {rt}]
+        unlocks_jobs = sum(1 for miss in job_missing.values() if miss == {rt})
+        needed_services = [sid for sid, miss in service_missing.items() if rt in miss]
+        needed_jobs = sum(1 for miss in job_missing.values() if rt in miss)
+        missing_runtimes.append({
+            "runtime": rt,
+            "unlocks_services": len(unlocks_services),
+            "unlocks_jobs": unlocks_jobs,
+            "needed_by_services": len(needed_services),
+            "needed_by_jobs": needed_jobs,
+            "services": needed_services,
+        })
+    missing_runtimes.sort(key=lambda x: (-x["unlocks_jobs"], -x["unlocks_services"], -x["needed_by_jobs"], -x["needed_by_services"], x["runtime"]))
+
+    return {
+        "runtimes": runtimes,
+        "installed_count": len(installed),
+        "total_runtimes": len(runtime_names),
+        "runnable_services": runnable_services,
+        "blocked_services": blocked_services,
+        "runnable_recipes": runnable_recipes,
+        "blocked_recipes": blocked_recipes,
+        "runnable_jobs": len(runnable_jobs_list),
+        "total_jobs": len(all_jobs),
+        "runnable_current_jobs": len(runnable_current_list),
+        "total_current_jobs": len(cur_set),
+        "missing_runtimes": missing_runtimes,
+    }
+
+
+def doctor_command(data, as_json=False):
+    report = doctor_data(data)
+    if as_json:
+        sys.stdout.write(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+        return 0
+    lines = ["Runtimes:"]
+    for rt, info in report["runtimes"].items():
+        status = info["path"] if info["installed"] else "MISSING"
+        lines.append(f"  {rt}: {status}")
+    total_svc = len(report["runnable_services"]) + len(report["blocked_services"])
+    total_rec = len(report["runnable_recipes"]) + len(report["blocked_recipes"])
+    lines.append(f"Runnable services: {len(report['runnable_services'])}/{total_svc}"
+                 + (f" ({', '.join(report['runnable_services'])})" if report["runnable_services"] else ""))
+    lines.append(f"Runnable recipes: {len(report['runnable_recipes'])}/{total_rec}"
+                 + (f" ({', '.join(report['runnable_recipes'])})" if report["runnable_recipes"] else ""))
+    lines.append(f"Runnable jobs: {report['runnable_jobs']}/{report['total_jobs']}")
+    lines.append(f"Runnable current jobs: {report['runnable_current_jobs']}/{report['total_current_jobs']}")
+    if report["missing_runtimes"]:
+        lines.append("Install priority:")
+        for item in report["missing_runtimes"]:
+            lines.append(
+                f"  - {item['runtime']}: unlocks {item['unlocks_services']} service(s) and {item['unlocks_jobs']} job(s) now"
+                f" (needed by {item['needed_by_services']} service(s), {item['needed_by_jobs']} job(s))"
+            )
+    sys.stdout.write("\n".join(lines) + "\n")
+    return 0
+
+
 def item_problems(data):
     """Faults that would let a pass stand for something that was not run."""
     out, before = [], set()
@@ -456,8 +999,8 @@ def data_problems(data):
             start = s.get("start") or {}
             if bool(start.get("command")) == bool(start.get("link")):
                 out.append(f"{name}: start needs either a command or a link")
-            elif start.get("command") and (s["visibility"] != "public" or re.search(r"[|`\n]", start["command"])):
-                out.append(f"{name}: a start command is one line without | or `, of a public service")
+            elif start.get("command") and (s["visibility"] != "public" or CMD_INJECTION.search(start["command"])):
+                out.append(f"{name}: a start command is one line without | or ` or $(, of a public service")
             if start.get("link"):
                 both(f"{name}: start label", start.get("label"))
             elif "note" in start:
@@ -494,6 +1037,9 @@ def data_problems(data):
         out += [f"{where}: the {lang} steps never name {name}, which the diagram draws; name it in the step that uses it"
                 for lang in LANGS for name in sorted(drawn) if not re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", said[lang])]
     for r in data.get("recipes", []):
+        if "command" in r:
+            if not isinstance(r["command"], str) or not r["command"].strip() or CMD_INJECTION.search(r["command"]):
+                out.append(f"{r['id']}: a recipe command is one line without | or ` or $(")
         if "ask" in r:
             both(f"{r['id']}: ask", r["ask"])
         elif not r.get("command"):
@@ -679,7 +1225,9 @@ def llms(data):
             out += ["", f"### {c['name']}", ""]
             last = c
         mark = "Public repo." if s["visibility"] == "public" else "Private, no public repo."
-        out.append(f"- {link(s)}: {s['role']['en']}. {mark}{start(s)}")
+        role = s["role"]["en"].strip()
+        sep = "" if role.endswith((".", "!", "?", '."', ".'", ".”", ".’")) else "."
+        out.append(f"- {link(s)}: {role}{sep} {mark}{start(s)}")
     out += ["", "## Pick a tool by task", ""]
     out += [f"- {s['task']['en']}: {link(s)}" for s in data["services"] if s.get("task")]
     commands, asks = recipe_parts(data, "en")
@@ -733,7 +1281,7 @@ def render(data, page, text):
 
 def build(data):
     problems = data_problems(data)
-    new = {LLMS: llms(data)} if not problems else {}
+    new = {LLMS: llms(data), CATALOG: catalog_json(data)} if not problems else {}
     for page in PAGES if not problems else []:
         try:
             new[page] = render(data, page, read(page))
@@ -849,10 +1397,198 @@ def diagram_problems(data, page, text):
 def links(text):
     """Every web address on a page, then its relative links."""
     found = [u.rstrip(".,;:") for u in URL.findall(text)]
-    for a, b in re.findall(r"\]\(([^)\s]+)\)|(?:src|href)=\"([^\"]+)\"", text):
+    for a, b in re.findall(r"\]\(([^)\s]+)\)|(?:src|href)=[\"']([^\"']+)[\"']", text):
         if not (a or b).startswith("http"):
             found.append(a or b)
     return found
+
+
+def without_fences(text):
+    """The page with fenced code blocks and HTML comments blanked out, preserving line numbers."""
+    kept, fence = [], ""
+    for line in text.splitlines():
+        mark = re.match(r" {0,3}(`{3,}(?=[^`]*$)|~{3,})(.*)", line)
+        if fence and not (mark and mark.group(1).startswith(fence) and not mark.group(2).strip()):
+            kept.append("")
+        elif mark:
+            fence = "" if fence else mark.group(1)
+            kept.append("")
+        else:
+            kept.append(line)
+    return re.sub(r"<!--.*?-->", lambda m: "\n" * m.group().count("\n"), "\n".join(kept), flags=re.S)
+
+
+def heading_slug(raw):
+    text = re.sub(r"\s+#+\s*$", "", raw.strip())
+    text = re.sub(r"!\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"<[^>]+>", "", text)
+    text = html.unescape(text).replace("`", "").replace("*", "")
+    text = re.sub(r"[^\w\- ]", "", text.strip().lower(), flags=re.UNICODE)
+    return text.replace(" ", "-")
+
+
+def markdown_anchors(text):
+    """All valid fragment targets of a Markdown page: GitHub heading slugs (with -1, -2), <a name>, and id."""
+    plain = without_fences(text)
+    anchors = set()
+    counts = {}
+    for m in re.finditer(r"^ {0,3}#{1,6}[ \t]+(.+)$", plain, re.M):
+        slug = heading_slug(m.group(1))
+        if not slug:
+            continue
+        if slug not in anchors and slug not in counts:
+            counts[slug] = 0
+            anchors.add(slug)
+        else:
+            k = counts.get(slug, 0) + 1
+            while f"{slug}-{k}" in anchors:
+                k += 1
+            counts[slug] = k
+            anchors.add(f"{slug}-{k}")
+    for m in re.finditer(r"""<a\b[^>]*\bname\s*=\s*["']([^"']+)["']""", plain, re.I):
+        anchors.add(m.group(1))
+    for m in re.finditer(r"""<[A-Za-z][\w-]*\b[^>]*\bid\s*=\s*["']([^"']+)["']""", plain, re.I):
+        anchors.add(m.group(1))
+    return anchors
+
+
+def anchor_problems(data, page, text, anchors_cache):
+    """Broken #anchor links on a Markdown page (same-page #frag, relative file.md#frag, or hub#frag)."""
+    plain, _, _ = without_code(text)
+    out = []
+
+    def anchors_of(rel_path):
+        if rel_path not in anchors_cache:
+            try:
+                anchors_cache[rel_path] = markdown_anchors(read(rel_path))
+            except OSError:
+                anchors_cache[rel_path] = None
+        return anchors_cache[rel_path]
+
+    for m in re.finditer(r"\]\(([^)\s]+)\)|\bhref\s*=\s*[\"']([^\"']+)[\"']", plain, re.I):
+        target = m.group(1) if m.group(1) is not None else m.group(2)
+        where = f"{page}:{line_of(plain, m.start())}"
+        if target.startswith("#"):
+            frag = urllib.parse.unquote(target[1:])
+            valid = anchors_of(page) or set()
+            if not frag or frag not in valid:
+                out.append(f"{where}: broken anchor {target}; no such heading or anchor in {page}")
+            continue
+        if "#" not in target or target.startswith("mailto:"):
+            continue
+        if target.startswith(("http://", "https://")):
+            base, _, raw_frag = target.partition("#")
+            if base.rstrip("/") == data["hub"].rstrip("/"):
+                dest = "README.md"
+            else:
+                own = own_file(data, target)
+                dest = own if own.endswith(".md") else ""
+        else:
+            rel, _, raw_frag = target.partition("#")
+            dest = os.path.normpath(os.path.join(os.path.dirname(page), rel)) if rel.endswith(".md") else ""
+        if dest:
+            frag = urllib.parse.unquote(raw_frag)
+            valid = anchors_of(dest)
+            if valid is not None and (not frag or frag not in valid):
+                out.append(f"{where}: broken anchor #{raw_frag} in {dest}; no such heading or anchor")
+    return out
+
+
+def url_security_problems(where, url):
+    """Block plain http://, private/loopback/local addresses, punycode hosts, and look-alike domains."""
+    out = []
+    if url.lower().startswith("http://"):
+        out.append(f"{where}: {url} uses plain http://; use https://")
+    try:
+        parts = urllib.parse.urlsplit(url)
+        raw_host = (parts.hostname or "").rstrip(".")
+    except ValueError:
+        return out + [f"{where}: {url} is not a valid URL"]
+    host = raw_host.lower()
+    if not host:
+        return out + [f"{where}: {url} has no host"]
+    is_local = host == "localhost" or host.endswith(".localhost") or host.endswith(".local")
+    is_ip = False
+    try:
+        ip = ipaddress.ip_address(host.split("%")[0])
+        is_ip = True
+        addrs = [ip, ip.ipv4_mapped] if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped else [ip]
+        if any(a.is_private or a.is_loopback or a.is_link_local or a.is_unspecified or a.is_reserved or a.is_multicast or not a.is_global
+               for a in addrs):
+            is_local = True
+    except ValueError:
+        pass
+    if is_local:
+        out.append(f"{where}: {url} points to a private or loopback address ({host}); remove it")
+        return out
+    if is_ip:
+        return out
+    ascii_host = host
+    if not host.isascii():
+        try:
+            ascii_host = host.encode("idna").decode("ascii").lower()
+        except UnicodeError:
+            ascii_host = "xn--invalid"
+    if "xn--" in ascii_host or any(lbl.startswith("xn--") for lbl in ascii_host.split(".")):
+        out.append(f"{where}: {url} uses a punycode host ({host}); use an ASCII trusted host")
+        return out
+    bare = host[4:] if host.startswith("www.") else host
+    if bare not in TRUSTED_HOSTS:
+        for trusted in TRUSTED_HOSTS:
+            ratio = max(difflib.SequenceMatcher(None, host, trusted).ratio(),
+                        difflib.SequenceMatcher(None, bare, trusted).ratio())
+            if ratio >= 0.85:
+                out.append(f"{where}: {url} uses a look-alike domain ({host} resembles {trusted}); fix the host")
+                break
+    return out
+
+
+def tried_problems(data):
+    """Schema, item id, date (no future date vs YUNIVERSE_TODAY), and 40-char hex commit SHA checks on data/tried.json."""
+    try:
+        raw_text = read(TRIED)
+    except OSError:
+        return [f"{TRIED}: missing; run {TRY}"]
+    try:
+        parsed = json.loads(raw_text)
+    except ValueError as error:
+        return [f"{TRIED}: invalid JSON ({error})"]
+    if not isinstance(parsed, dict):
+        return [f"{TRIED}: must be a JSON object"]
+    try:
+        day = today()
+    except ValueError:
+        return [f"YUNIVERSE_TODAY={os.environ.get('YUNIVERSE_TODAY')!r} is no day; write it as YYYY-MM-DD"]
+    known_items = {i["id"] for i in items(data)}
+    out = []
+    for name, entry in parsed.items():
+        if name not in known_items:
+            out.append(f"{TRIED}: unknown item {name!r}; remove it or add it to {DATA}")
+        if not isinstance(entry, dict):
+            out.append(f"{TRIED}: {name} must be a JSON object")
+            continue
+        if not isinstance(entry.get("command"), str) or not entry["command"].strip():
+            out.append(f"{TRIED}: {name} needs a non-empty command string")
+        date_val = entry.get("date")
+        if not isinstance(date_val, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_val):
+            out.append(f"{TRIED}: {name} has invalid date {date_val!r}; expected YYYY-MM-DD")
+        else:
+            try:
+                parsed_day = datetime.date.fromisoformat(date_val)
+            except ValueError:
+                out.append(f"{TRIED}: {name} has invalid date {date_val!r}; expected YYYY-MM-DD")
+            else:
+                if parsed_day > day:
+                    out.append(f"{TRIED}: {name} date {date_val} is in the future (today is {day.isoformat()})")
+        commits = entry.get("commits")
+        if not isinstance(commits, dict) or not commits:
+            out.append(f"{TRIED}: {name} needs a non-empty commits object")
+        else:
+            for repo, sha in commits.items():
+                if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-fA-F]{40}", sha):
+                    out.append(f"{TRIED}: {name} commit for {repo} must be a 40-char hex SHA, got {sha!r}")
+    return out
 
 
 def without_code(text):
@@ -1125,6 +1861,26 @@ def check(data):
                                 f"edit the data if the page is right, then run {BUILD}")
     if LLMS in texts and texts[LLMS] != llms(data):
         problems.append(f"{LLMS}: differs from {DATA}; run {BUILD}")
+    catalog_path = os.path.join(ROOT, CATALOG)
+    try:
+        with open(catalog_path, "rb") as f:
+            catalog_bytes = f.read()
+    except OSError:
+        problems.append(f"{CATALOG}: missing; run {BUILD}")
+    else:
+        if catalog_bytes != catalog_json(data).encode("utf-8"):
+            problems.append(f"{CATALOG}: differs from {DATA}; run {BUILD}")
+
+    try:
+        data_raw = read(DATA)
+    except OSError:
+        data_raw = ""
+    seen_data_urls = set()
+    for m in URL.finditer(data_raw):
+        u = m.group(0).rstrip(".,;:")
+        if u not in seen_data_urls:
+            seen_data_urls.add(u)
+            problems += url_security_problems(f"{DATA}:{line_of(data_raw, m.start())}", u)
 
     # Both hub READMEs say the same.
     if all(p in texts for p in HUBS):
@@ -1157,14 +1913,18 @@ def check(data):
     papers = {p["arxiv"] for p in data["papers"]}
     creator = data["creator"]
     hosts = {"scholar.google.com": creator["Google Scholar"], "linkedin.com": creator["LinkedIn"]}
+    anchors_cache = {p: markdown_anchors(texts[p]) for p in PAGES if p in texts}
     for page, text in texts.items():
         for start, lines in mermaid_blocks(text):
             problems += [f"{page}:{start + n}: mermaid {what}; fix the diagram" for n, what in flowchart(lines)[2]]
         if page in PAGES:
             problems += diagram_problems(data, page, text)
+            problems += anchor_problems(data, page, text, anchors_cache)
         seen = list(dict.fromkeys(links(text)))
         for url in seen:
             where = f"{page}:{line_of(text, text.index(url))}"
+            if url.lower().startswith(("http://", "https://")):
+                problems += url_security_problems(where, url)
             repo = repo_name(data, url).lower()
             if repo in hidden:
                 problems.append(f"{where}: links the private repo {repo}; remove the link and keep 🔒 Private")
@@ -1197,6 +1957,7 @@ def check(data):
                          if m.group() not in text]
 
     # Nothing is published that was not run, and no quote is made up.
+    problems += tried_problems(data)
     for i in items(data):
         if i["shown"] and not passed(data, i["id"]):
             problems.append(f"{TRIED}: no pass for exactly `{i['text']}`; run {TRY} {i['id']}")
@@ -1603,20 +2364,69 @@ def try_all(data, names, quick, record):
             with open(os.path.join(ROOT, TRIED), "w", encoding="utf-8") as f:
                 json.dump(new, f, ensure_ascii=False, indent=2)
                 f.write("\n")
+            tried.cache_clear()
             log(f"try: recorded in {TRIED}; now run {BUILD}, as a recipe that passed draws its link solid")
     count = collections.Counter(results.values())
     log(f"try: {count['ok']} ok, {count['FAIL']} failed, {count['skipped']} skipped")
     return 1 if count["FAIL"] else 0
 
 
+def parse_plan_args(rest):
+    flags = set()
+    names = []
+    service_id = None
+    idx = 0
+    while idx < len(rest):
+        arg = rest[idx]
+        if arg in ("--current", "--all", "--json"):
+            flags.add(arg)
+        elif arg == "--service":
+            if service_id is not None or idx + 1 >= len(rest) or rest[idx + 1].startswith("-"):
+                return None
+            service_id = rest[idx + 1]
+            idx += 1
+        elif arg.startswith("--service="):
+            val = arg.split("=", 1)[1]
+            if service_id is not None or not val:
+                return None
+            service_id = val
+        elif arg.startswith("-"):
+            return None
+        else:
+            names.append(arg)
+        idx += 1
+    if service_id is not None:
+        if names or "--all" in flags:
+            return None
+        return (None, None, service_id, flags)
+    if len(names) != 2 or names[0] == names[1]:
+        return None
+    return (names[0], names[1], None, flags)
+
+
 def main(argv):
     command, rest = (argv[1] if len(argv) > 1 else ""), argv[2:]
-    flags = {a for a in rest if a.startswith("-")}
-    names = [a for a in rest if a not in flags]
-    allowed = {"build": set(), "check": set(), "audit": set(), "try": {"--quick", "--no-record"}, "jobs": {"--current"}}
-    if command not in allowed or flags - allowed[command] or (names and command != "try"):
-        print(__doc__.strip(), file=sys.stderr)
-        return 2
+    if command == "plan":
+        parsed_plan = parse_plan_args(rest)
+        if not parsed_plan:
+            print(__doc__.strip(), file=sys.stderr)
+            return 2
+        flags, names = parsed_plan[3], []
+    else:
+        parsed_plan = None
+        flags = {a for a in rest if a.startswith("-")}
+        names = [a for a in rest if a not in flags]
+        allowed = {
+            "build": set(),
+            "check": set(),
+            "audit": set(),
+            "try": {"--quick", "--no-record"},
+            "jobs": {"--current"},
+            "doctor": {"--json"},
+        }
+        if command not in allowed or flags - allowed[command] or (names and command != "try"):
+            print(__doc__.strip(), file=sys.stderr)
+            return 2
     try:
         data = load()
     except (OSError, ValueError) as error:
@@ -1627,6 +2437,25 @@ def main(argv):
             return build(data)
         if command == "jobs":
             return jobs_command(data, "--current" in flags)
+        if command == "doctor":
+            return doctor_command(data, as_json="--json" in flags)
+        if command == "plan":
+            src, dst, service_id, plan_flags = parsed_plan
+            known_ids = {s["id"] for s in data["services"]}
+            targets = [service_id] if service_id is not None else [src, dst]
+            unknown = [t for t in targets if t not in known_ids]
+            if unknown:
+                log(f"plan: unknown service {', '.join(unknown)}")
+                return 2
+            return plan_command(
+                data,
+                src=src,
+                dst=dst,
+                service_id=service_id,
+                current_only="--current" in plan_flags,
+                all_paths_flag="--all" in plan_flags,
+                as_json="--json" in plan_flags,
+            )
         if command == "try":
             problems = data_problems(data)
             for p in problems:

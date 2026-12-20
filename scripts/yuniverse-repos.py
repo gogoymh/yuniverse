@@ -227,6 +227,15 @@ def try_command(data, report):
     return f"{universe.TRY} {' '.join(names)}" if names else ""
 
 
+def slow_try_command(data, report):
+    """The commented command for slow or hidden items of the reported repos, or ''."""
+    changed = {name for name, _ in report}
+    repo_of = {s["id"]: universe.repo_name(data, s.get("url")) for s in data["services"]}
+    names = [i["id"] for i in universe.items(data)
+             if (not i["shown"] or i.get("slow")) and any(repo_of.get(s) in changed for s in i["services"])]
+    return f"# slow: {universe.TRY} {' '.join(names)}" if names else ""
+
+
 def render(data, report, current, count):
     if not report:
         return f"no change in {count} Yuniverse repos since the last check"
@@ -236,7 +245,9 @@ def render(data, report, current, count):
         out += [n if n.startswith("  ") else f"- {n}" for n in notes]
         out.append("")
     again = try_command(data, report)
-    return "\n".join(out + ([again] if again else []) + [record_command(report, current)])
+    slow = slow_try_command(data, report)
+    tail = [line for line in (again, slow, record_command(report, current)) if line]
+    return "\n".join(out + tail)
 
 
 def record(linked, private, as_of=""):
