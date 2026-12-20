@@ -283,9 +283,9 @@ Preconquer is the **Command & Hub** of **[Yuniverse](https://github.com/gogoymh/
 | --- | --- |
 | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | Routes requests across MCP servers, runs independent reads together and gives you a job ID to check on long calls. |
 | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Lets you query a knowledge base over MCP and warns when a SQL filter misses or reverses a condition such as “unfinished repairs.” |
-| [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Extracts facts from files and keeps each correction with its source and the time the source recorded it. |
-| [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Checks ontology mappings against a baseline and reports which mappings appeared, disappeared or received a different verdict. |
-| [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Tracks each request on a Git branch and uses high reasoning effort by default when you sign in with Claude Code or Codex. |
+| [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Extracts facts from files, reading tables, nested documents and SQLite rows without a model, and keeps each fact's source. |
+| [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Checks ontology mappings against a baseline and proves in the Lean kernel that each rule it blames is needed. |
+| [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Tracks each request on a Git branch, previews a merge before it happens, and checks past commits for missing dependencies and stale results. |
 | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | MCP paint studio for AI agents with layers, brushes, symmetry, SVG export, and animation |
 | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis |
 
