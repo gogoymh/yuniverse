@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-20T02:24:31Z",
+  "checked_at": "2026-12-20T05:25:16Z",
   "repos": {
     "auto-ontology-mcp": {
       "sha": "11ef290aa25fec908a95948caaa1760e9268c2a1",
@@ -110,7 +110,7 @@
       ]
     },
     "git-ontology-agent": {
-      "sha": "808a351a1b75132de7c66b55b16147135c43a450",
+      "sha": "542ecc1b7c49920998a20995f4abf7b86455238d",
       "description": "Talk to your agent mid-task: every request is a git branch, an ontology decides what to redo and how to merge. OpenAI, Anthropic, Gemini, xAI, Meta, OpenRouter + Typesafe Jev, OpenAI, Gemini, Cloudflare decision models.",
       "visibility": "public",
       "archived": false,
@@ -167,7 +167,7 @@
       ]
     },
     "meta-ontology-lean": {
-      "sha": "968b39e89d3bd4811b11db51149b05ddcccf5bfd",
+      "sha": "9d39ed8cab4abd7d5039a90783c82742b8cbaad1",
       "description": "Connect ontologies across communities, with Lean as a judge",
       "visibility": "public",
       "archived": false,
@@ -189,7 +189,7 @@
       ]
     },
     "ontology-anything": {
-      "sha": "287602076f6c68f99362643f63bb2d7e3c973abc",
+      "sha": "7437feb5fb181ebd2c4a0113a97fcb402ade9aca",
       "description": "Turn any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with provenance — stateless Rust CLI, HTTP & gRPC engine.",
       "visibility": "public",
       "archived": false,

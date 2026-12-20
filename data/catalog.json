@@ -85,8 +85,8 @@
         "ko": "I. 관계 추출"
       },
       "role": {
-        "en": "Extracts facts from files and keeps each correction with its source and the time the source recorded it.",
-        "ko": "파일에서 사실을 추출하고 정정 전후의 값마다 출처와 기록 시점을 보존합니다."
+        "en": "Extracts facts from files, reading tables, nested documents and SQLite rows without a model, and keeps each fact's source.",
+        "ko": "파일에서 사실을 추출하고, 표와 중첩 문서와 SQLite 행은 모델 없이 읽으며, 사실마다 출처를 보존합니다."
       },
       "start": {
         "kind": "command",
@@ -115,8 +115,8 @@
         "ko": "II. 질의 결과 비교"
       },
       "role": {
-        "en": "Checks ontology mappings against a baseline and reports which mappings appeared, disappeared or received a different verdict.",
-        "ko": "온톨로지 매핑을 이전 검사와 비교해 새로 생긴 매핑, 사라진 매핑, 판정이 달라진 매핑을 보여 줍니다."
+        "en": "Checks ontology mappings against a baseline and proves in the Lean kernel that each rule it blames is needed.",
+        "ko": "온톨로지 매핑을 이전 검사와 비교하고, 문제의 원인으로 지목한 규칙이 모두 필요한지 Lean 커널에서 증명합니다."
       },
       "start": {
         "kind": "command",
@@ -183,8 +183,8 @@
         "ko": "브랜치·병합 에이전트"
       },
       "role": {
-        "en": "Tracks each request on a Git branch and uses high reasoning effort by default when you sign in with Claude Code or Codex.",
-        "ko": "요청마다 Git 브랜치를 만들고 Claude Code나 Codex로 로그인하면 기본적으로 높은 추론 강도로 계획을 세웁니다."
+        "en": "Tracks each request on a Git branch, previews a merge before it happens, and checks past commits for missing dependencies and stale results.",
+        "ko": "요청마다 Git 브랜치를 만들고, 병합하기 전에 결과를 미리 보여 주며, 지난 커밋에서 빠진 의존성과 낡은 결과를 찾아냅니다."
       },
       "start": {
         "kind": "command",
@@ -199,7 +199,7 @@
         "passed": true,
         "command": "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
         "commits": {
-          "git-ontology-agent": "808a351a1b75132de7c66b55b16147135c43a450"
+          "git-ontology-agent": "542ecc1b7c49920998a20995f4abf7b86455238d"
         }
       }
     },
@@ -660,7 +660,7 @@
         "uvx"
       ],
       "passed": true,
-      "current": true
+      "current": false
     },
     {
       "id": "concept-to-music",
@@ -707,8 +707,8 @@
   ],
   "jobs": {
     "total": 69,
-    "current_count": 37,
-    "stale_count": 32,
+    "current_count": 31,
+    "stale_count": 38,
     "paths": [
       {
         "path": "auto-ontology-mcp -> composing-mcp",
@@ -728,7 +728,7 @@
       },
       {
         "path": "auto-ontology-mcp -> git-ontology-agent",
-        "current": true,
+        "current": false,
         "commands": [
           "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
           "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install"
@@ -736,7 +736,7 @@
       },
       {
         "path": "auto-ontology-mcp -> git-ontology-agent -> preconquer",
-        "current": true,
+        "current": false,
         "commands": [
           "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
           "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
@@ -745,7 +745,7 @@
       },
       {
         "path": "auto-ontology-mcp -> git-ontology-agent -> preconquer -> meta-agentic-mcp",
-        "current": true,
+        "current": false,
         "commands": [
           "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
           "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
@@ -909,7 +909,7 @@
       },
       {
         "path": "meta-agentic-mcp -> auto-ontology-mcp -> git-ontology-agent",
-        "current": true,
+        "current": false,
         "commands": [
           "npx meta-agentic-mcp init",
           "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
@@ -918,7 +918,7 @@
       },
       {
         "path": "meta-agentic-mcp -> auto-ontology-mcp -> git-ontology-agent -> preconquer",
-        "current": true,
+        "current": false,
         "commands": [
           "npx meta-agentic-mcp init",
           "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
@@ -1296,7 +1296,7 @@
       },
       {
         "path": "preconquer -> meta-agentic-mcp -> auto-ontology-mcp -> git-ontology-agent",
-        "current": true,
+        "current": false,
         "commands": [
           "https://goyodrive.com/product/preconquer/",
           "npx meta-agentic-mcp init",
@@ -1345,12 +1345,22 @@
   },
   "stale_commands": [
     {
+      "command": "Save the decision rule Merge Gate in knowledge, search for it, then check the branch state with goa.",
+      "repos": [
+        {
+          "repo": "git-ontology-agent",
+          "tried": "808a351a1b75132de7c66b55b16147135c43a450",
+          "head": "542ecc1b7c49920998a20995f4abf7b86455238d"
+        }
+      ]
+    },
+    {
       "command": "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
       "repos": [
         {
           "repo": "ontology-anything",
           "tried": "f803890fe2cff57884f955cf01212860514e9e83",
-          "head": "287602076f6c68f99362643f63bb2d7e3c973abc"
+          "head": "7437feb5fb181ebd2c4a0113a97fcb402ade9aca"
         }
       ]
     },
@@ -1360,7 +1370,7 @@
         {
           "repo": "meta-ontology-lean",
           "tried": "2c91de994fd9739f646d75c3c798a5544175dc5e",
-          "head": "968b39e89d3bd4811b11db51149b05ddcccf5bfd"
+          "head": "9d39ed8cab4abd7d5039a90783c82742b8cbaad1"
         }
       ]
     }

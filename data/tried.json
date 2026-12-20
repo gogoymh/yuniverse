@@ -30,7 +30,7 @@
   "git-ontology-agent": {
     "command": "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
     "commits": {
-      "git-ontology-agent": "808a351a1b75132de7c66b55b16147135c43a450"
+      "git-ontology-agent": "542ecc1b7c49920998a20995f4abf7b86455238d"
     },
     "date": "2026-12-20"
   },
@@ -76,7 +76,7 @@
     "command": "npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args \"mcp,--repo,/path/to/goa-conversation,--llm,offline,--decision,local\"",
     "commits": {
       "meta-agentic-mcp": "e5b25186c1ec05be48c20141400818448a599e79",
-      "git-ontology-agent": "808a351a1b75132de7c66b55b16147135c43a450"
+      "git-ontology-agent": "542ecc1b7c49920998a20995f4abf7b86455238d"
     },
     "date": "2026-12-20"
   },
