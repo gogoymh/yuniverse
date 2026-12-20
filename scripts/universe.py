@@ -42,11 +42,15 @@ fails while the text on the pages has none. `try` beside a command says how to r
 `/path/to/` stands for the work folder. --no-record leaves data/tried.json alone; a failure drops the old pass.
 `audit` fails when a published item last passed more than 14 days ago (the weekly run stopped), and
 scripts/yuniverse-repos.py report ends with the `try` line for the items of the repos that changed.
+A quote (start command, link or evidence) gone from a member README only warns when commits after the head
+recorded in data/repo-state.json, the oldest of them at most 3 days old, removed it: the daily repo watch has
+not reported them yet. Gone at the recorded head, or waiting longer, it fails.
 
 Optional fields: catalog_order and preconquer_order (smaller first, none last), homepage, formerly
 (old names that must not come back), workflows (the hub workflows that must name the service).
 Environment: YUNIVERSE_GH (gh binary), YUNIVERSE_ROOT (repo folder), YUNIVERSE_TRY_LIMIT (seconds a command may
-run), YUNIVERSE_NPM and YUNIVERSE_PYPI (registry addresses), YUNIVERSE_TODAY (the day `audit` counts from, YYYY-MM-DD).
+run), YUNIVERSE_NPM and YUNIVERSE_PYPI (registry addresses), YUNIVERSE_TODAY (the day `audit` counts from, YYYY-MM-DD),
+YUNIVERSE_STATE (the repo watch state file, default data/repo-state.json).
 """
 import collections
 import concurrent.futures
@@ -74,7 +78,10 @@ ROOT = os.environ.get("YUNIVERSE_ROOT") or os.path.dirname(os.path.dirname(os.pa
 # A routine may run with a bare PATH, so look where gh is usually installed too.
 GH = os.environ.get("YUNIVERSE_GH") or shutil.which("gh") or next(
     (p for p in ("/opt/homebrew/bin/gh", "/usr/local/bin/gh", "/usr/bin/gh") if os.path.exists(p)), "gh")
-DATA, TRIED, STATE, CATALOG = "data/universe.json", "data/tried.json", "data/repo-state.json", "data/catalog.json"
+DATA, TRIED, CATALOG = "data/universe.json", "data/tried.json", "data/catalog.json"
+# The heads the repo watch (scripts/yuniverse-repos.py) recorded last; relative to ROOT unless absolute.
+STATE = os.environ.get("YUNIVERSE_STATE") or "data/repo-state.json"
+REPORT = "python3 scripts/yuniverse-repos.py report"
 BUILD = "python3 scripts/universe.py build"
 TRY = "python3 -I scripts/universe.py try"
 HUBS = {"README.md": "en", "README.ko.md": "ko"}
@@ -96,6 +103,7 @@ TRUSTED_HOSTS = (
 )
 LAST = 10**6
 STALE_DAYS = 14  # two weekly runs missed
+PENDING_DAYS = 3  # how long a README change may wait for the daily repo watch before audit fails on it
 TEXT = {
     "en": {
         "legend": "Solid links are documented in a project's README or passed a real run. Dotted links are combinations you set up yourself.",
@@ -2008,11 +2016,42 @@ def audit_repo(data, name, item):
     block = re.search(r"<!-- yuniverse:start -->(.*?)<!-- yuniverse:end -->", readme, re.S)
     if not block or data["hub"] not in block.group(1) or banner not in block.group(1):
         faults.append(f"{where}: README has no Yuniverse banner block; run scripts/add-yuniverse-icon.sh on it")
-    faults += [f"{where}: README no longer contains the {quote}; update {DATA}" for quote in missing_quotes(data, name, readme)]
+    missing = missing_quotes(data, name, readme)
+    if missing:
+        pending, late = unrecorded(data, name, info.get("default_branch") or "HEAD")
+        for quote in missing:
+            if pending:
+                warnings.append(f"{where}: README no longer contains the {quote}, in commits after {pending} that the repo "
+                                f"watch has not recorded yet; {REPORT} lists them")
+            else:
+                faults.append(f"{where}: README no longer contains the {quote}; {late}update {DATA}")
     start = item.get("start") or {}
     if start.get("readme") and start["command"] in readme:
         warnings.append(f"{where}: README has our start command now; remove `readme` from its start in {DATA}")
     return faults, warnings
+
+
+def unrecorded(data, name, branch):
+    """(short recorded sha, "") when the commits after the head the repo watch recorded began at most PENDING_DAYS
+    ago, so a quote they removed waits for the daily report; else ("", what to add to the fault, may be empty)."""
+    sha = repo_heads().get(name)
+    if not sha:
+        return "", ""
+    code, out, err = gh("api", f"repos/{owner(data)}/{name}/compare/{sha}...{branch}")
+    try:
+        if code != 0:
+            raise ValueError((err or out).strip()[:200])
+        answer = json.loads(out)
+        if not answer.get("total_commits"):
+            return "", ""
+        first = min(datetime.date.fromisoformat(c["commit"]["committer"]["date"][:10]) for c in answer["commits"])
+    except (ValueError, KeyError, TypeError) as error:
+        log(f"{owner(data)}/{name}: commits after {sha[:7]} could not be dated: {error}")
+        return "", ""
+    if (today() - first).days <= PENDING_DAYS:
+        return sha[:7], ""
+    return "", (f"the commits after {sha[:7]} began on {first.isoformat()}, and the repo watch has not recorded them "
+                f"in {PENDING_DAYS} days; ")
 
 
 def audit_private(data, name):
