@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks for data/universe.json and what is built on it. Offline: temporary copies, a fake gh, a fake
 # registry and stand-ins for the tools only.
-# Usage: tests/check_universe.sh add|faults|diagrams|try|tried-gate|registry|publish-gate|banner-safe|baseline|audit|jobs|catalog|plan|doctor|all
+# Usage: tests/check_universe.sh add|faults|diagrams|try|tried-gate|registry|publish-gate|banner-safe|baseline|audit|pending|jobs|catalog|plan|doctor|all
 #   add           a service added to the data alone reaches all four pages, llms.txt, and data/catalog.json
 #   faults        universe.py check catches 39 faults injected one at a time
 #   diagrams      check names the line of an arrow between services that the data does not back
@@ -12,6 +12,7 @@
 #   banner-safe   add-yuniverse-icon.sh never touches a README with unpaired markers
 #   baseline      a commit that lands after a report is still reported next time
 #   audit         universe.py audit fails on definite faults and stale passes, and only warns on the rest
+#   pending       a quote gone in commits of the last 3 days that the repo watch has not recorded only warns
 #   jobs          proved paths match a recount, and a command tried at another commit leaves the current list
 #   catalog       data/catalog.json holds services, edges, recipes, jobs and fails check when stale
 #   plan          universe.py plan outputs shortest/all proved paths, needs, commands, asks and exit codes
@@ -25,7 +26,7 @@ trap 'rm -rf "$TMP"' EXIT
 export PYTHONDONTWRITEBYTECODE=1
 unset YUNIVERSE_NPM YUNIVERSE_PYPI YUNIVERSE_TRY_LIMIT YUNIVERSE_ROOT YUNIVERSE_STATE YUNIVERSE_GH YUNIVERSE_OWNER PROFILE_REPO PRECONQUER_PROFILE_REPO
 export YUNIVERSE_TODAY=2026-12-20  # audit counts the age of a pass from here, so no check depends on the calendar
-SECTIONS="add faults diagrams try tried-gate registry publish-gate banner-safe baseline audit jobs catalog plan doctor"
+SECTIONS="add faults diagrams try tried-gate registry publish-gate banner-safe baseline audit pending jobs catalog plan doctor"
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
@@ -64,7 +65,8 @@ PY
 }
 
 # Fake gh. $FAKE holds: repos/<owner>/<name>.json (its REST answer), readme/<name>, live/<owner> (the live
-# profile README), fail (stderr of every read), commits.json (compare), and gets puts.log with each PUT.
+# profile README), fail (stderr of every read), compare/<name>.json (its compare answer, else one undated
+# commit), and gets puts.log with each PUT.
 fake_gh() {
   mkdir -p "$TMP/bin" "$1/repos" "$1/readme" "$1/live"
   cat > "$TMP/bin/gh" <<'PY'
@@ -103,6 +105,8 @@ if path.endswith("/contents/README.md"):
 elif path.endswith("/readme"):
     if load("readme", part[2]) is None: die("gh: Not Found (HTTP 404)")
     sys.stdout.write(load("readme", part[2]))
+elif "/compare/" in path and load("compare", part[2] + ".json") is not None:
+    sys.stdout.write(load("compare", part[2] + ".json"))
 elif "/compare/" in path:
     print(json.dumps({"total_commits": 1, "commits": [{"sha": part[-1].split("...")[1], "commit": {"message": "feat: work"}}], "files": []}))
 elif "/commits/" in path:
@@ -595,9 +599,10 @@ PY
   [ ! -e "$(cat "$w/pwd")" ] && [ ! -e "$(dirname "$(cat "$w/pwd")")" ] || fail "the throwaway folder is still there"
   gone daemon "the daemon that left its process group"
 
-  # A command that never ends is ended with its children, also when they ignore TERM.
-  ! YUNIVERSE_TRY_LIMIT=5 attempt hanging || fail "a hanging command passes"
-  says 'try hanging: FAIL .*not finished within 5 s'
+  # A command that never ends is ended with its children, also when they ignore TERM. The limit leaves room for
+  # a slow start while every section runs at once under a low-priority gate.
+  ! YUNIVERSE_TRY_LIMIT=10 attempt hanging || fail "a hanging command passes"
+  says 'try hanging: FAIL .*not finished within 10 s'
   [ -s "$w/hang" ] && [ -s "$w/hang-pwd" ] || fail "hangtool did not start within limit"
   gone hang "the hanging command"; gone hang-child "the child of the hanging command"
   [ ! -e "$(dirname "$(cat "$w/hang-pwd")")" ] || fail "the folder of the hanging command is still there"
@@ -651,6 +656,35 @@ check_audit() {
   audit || fail "a rate limit must only warn: $(cat "$TMP/out")"
   unset https_proxy http_proxy
   echo "ok audit (8 definite faults fail, a stale pass among them; rate limits and unreachable links warn)"
+}
+
+check_pending() { # the README changed after the last record of the repo watch (data/repo-state.json)
+  local t="$TMP/pending" f="$TMP/pending-gh"
+  fake_gh "$f"; copy "$t"
+  member_repos "$t" "$f"
+  mkdir -p "$f/compare"
+  replace "$f/readme/ontology-anything" 'every key' 'x'
+  audit() { universe "$t" audit > "$TMP/out" 2>&1; }
+  since() { # dates of the commits since the recorded head, oldest first
+    python3 -I -c 'import json, sys
+print(json.dumps({"total_commits": len(sys.argv) - 1, "commits": [{"sha": "f%039d" % i, "commit": {"committer": {"date": d + "T06:24:52Z"}}}
+                                                         for i, d in enumerate(sys.argv[1:])]}))' "$@" > "$f/compare/ontology-anything.json"
+  }
+  broken() { # expected-text
+    ! audit || fail "audit passes: $1: $(cat "$TMP/out")"
+    grep -q "$1" "$TMP/out" || fail "audit does not say '$1': $(cat "$TMP/out")"
+  }
+  since 2026-12-19
+  audit || fail "a quote gone in a commit not recorded yet must only warn: $(cat "$TMP/out")"
+  grep 'warning: gogoymh/ontology-anything: ' "$TMP/out" | grep 'no longer contains the evidence' | grep '7437feb' \
+    | grep -q 'python3 scripts/yuniverse-repos.py report' || fail "the warning lacks the quote, the recorded head or the report: $(cat "$TMP/out")"
+  since 2026-12-16 2026-12-19; broken 'no longer contains the evidence.*2026-12-16'
+  since; broken 'no longer contains the evidence.*update data/universe.json'
+  since 2026-12-19
+  python3 -I -c 'import json, sys; p = sys.argv[1]; s = json.load(open(p)); del s["repos"]["ontology-anything"]; json.dump(s, open(p, "w"))' "$t/data/repo-state.json"
+  broken 'no longer contains the evidence.*update data/universe.json'
+  unset https_proxy http_proxy
+  echo "ok pending (a quote gone in unrecorded commits of the last 3 days warns; older, recorded or unknown heads fail)"
 }
 
 check_jobs() {
@@ -892,7 +926,7 @@ check_all() { # every section in its own process and temporary folder; their out
 
 case "${1:-all}" in
   add) check_add ;; faults) check_faults ;; diagrams) check_diagrams ;; try) check_try ;; tried-gate) check_tried_gate ;; registry) check_registry ;;
-  publish-gate) check_publish_gate ;; banner-safe) check_banner_safe ;; baseline) check_baseline ;; audit) check_audit ;;
+  publish-gate) check_publish_gate ;; banner-safe) check_banner_safe ;; baseline) check_baseline ;; audit) check_audit ;; pending) check_pending ;;
   jobs) check_jobs ;; catalog) check_catalog ;; plan) check_plan ;; doctor) check_doctor ;;
   all) check_all ;;
   *) echo "unknown check: $1" >&2; exit 2 ;;

@@ -33,7 +33,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I lea
 import universe  # noqa: E402
 from universe import ROOT, gh  # noqa: E402
 
-STATE = os.environ.get("YUNIVERSE_STATE") or os.path.join(ROOT, "data", "repo-state.json")
+STATE = os.path.join(ROOT, universe.STATE)  # YUNIVERSE_STATE, else data/repo-state.json
 OWNER = os.environ.get("YUNIVERSE_OWNER", "gogoymh")
 SKIP = {"yuniverse", OWNER}  # the hub itself and the profile repo are not services
 RECORD = "python3 scripts/yuniverse-repos.py record"

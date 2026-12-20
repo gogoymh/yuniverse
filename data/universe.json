@@ -859,7 +859,7 @@
       },
       "evidence": {
         "repo": "auto-ontology-mcp",
-        "text": "**Connect groups with [Meta Ontology Lean](https://github.com/gogoymh/meta-ontology-lean).** It checks the mappings between several groups' ontologies in Lean and exports the checked ones as this server's tool arguments"
+        "text": "**Connect groups with [Meta Ontology Lean](https://github.com/gogoymh/meta-ontology-lean).** Apply Lean-checked `term_relations` and `relationships`"
       }
     },
     {
