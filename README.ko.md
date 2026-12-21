@@ -33,7 +33,7 @@
 %%{init: {"look": "classic"}}%%
 flowchart LR
   subgraph HUB["Command & Hub"]
-    PRE["preconquer<br/>(워크스페이스 허브 · 🔒 Private)"]
+    PRE["preconquer<br/>(워크스페이스 허브 · Live)"]
     AMC["meta-agentic-mcp<br/>(통합 MCP 허브 · Public)"]
   end
 
@@ -47,8 +47,8 @@ flowchart LR
   end
 
   subgraph SCH["Language & Scholar"]
-    SCM["scholar-monster<br/>(논문·학술 리서치 · 🔒 Private)"]
-    SNM["sentence-monster<br/>(문장·언어 학습 · 🔒 Private)"]
+    SCM["scholar-monster<br/>(논문·학술 리서치 · Live)"]
+    SNM["sentence-monster<br/>(문장·언어 학습 · Live)"]
   end
 
   subgraph CRE["Creative & Visual"]
@@ -172,13 +172,13 @@ npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path
 
 <!-- universe:count:end -->
 
-> 공개 저장소는 GitHub로 바로 연결되며, 비공개 서비스는 `🔒 Private`으로 표기합니다.
+> 공개 저장소는 GitHub로, 소스가 비공개인 서비스는 웹사이트나 App Store로 연결됩니다.
 
 <!-- universe:catalog:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
-| 영역 (Constellation) | 서비스 | 역할 | 공개 상태 |
+| 영역 (Constellation) | 서비스 | 역할 | 바로가기 |
 | --- | --- | --- | --- |
-| **Command & Hub** | [**preconquer**](https://goyodrive.com/product/preconquer/) | AI 에이전트를 위한 엔드투엔드 워크플레이스 ([GitHub 프로필](https://github.com/preconquer)) | 🔒 Private |
+| **Command & Hub** | [**preconquer**](https://goyodrive.com/product/preconquer/) | AI 에이전트를 위한 엔드투엔드 워크플레이스 ([GitHub 프로필](https://github.com/preconquer)) | [Website ↗](https://goyodrive.com/product/preconquer/) |
 | **Command & Hub** | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | 여러 MCP 서버에 요청을 보내고, 서로 독립적인 조회를 동시에 실행하며, 오래 걸리는 호출은 작업 ID로 진행 상황을 확인할 수 있습니다. | [Public Repo ↗](https://github.com/gogoymh/meta-agentic-mcp) |
 | **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 직접 만든 스키마나 ohi.dev 카탈로그에서 이름으로 고른 스키마에 맞춰 파일에서 사실을 추출하고, 표는 모델 없이 읽으며, 사실마다 출처를 보존합니다. | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
 | **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | 온톨로지 매핑을 이전 검사와 비교하고, 문제의 원인으로 지목한 규칙이 모두 필요한지 Lean 커널에서 증명합니다. | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
@@ -186,9 +186,9 @@ npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path
 | **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | 요청마다 Git 브랜치를 만들고, 병합하기 전에 결과를 미리 보여 주며, 코드 없이 JSON 파일 하나로 새 작업 유형을 더합니다. | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
 | **Creative & Visual** | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | 레이어, 브러시, 대칭, SVG 내보내기, 애니메이션을 지원하는 AI 에이전트용 MCP 페인트 스튜디오 | [Public Repo ↗](https://github.com/gogoymh/drawing-mcp) |
 | **Creative & Visual** | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | 멀티트랙 작곡, 신시시스, DSP 믹싱, 하이브리드 청음 오디오 분석을 지원하는 자체 완결형 MCP 서버 ([샘플 듣기](https://gogoymh.github.io/composing-mcp/)) | [Public Repo ↗](https://github.com/gogoymh/composing-mcp) |
-| **Creative & Visual** | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | 퓨샷(Few-shot) AI 기반으로 사진과 시각 자료를 자동 분류하는 도구 | [Public Repo ↗](https://github.com/gogoymh/fewshot-ai-photo-sorter) |
-| **Language & Scholar** | **sentence-monster** | 문장 표현과 언어 학습을 돕는 서비스 | 🔒 Private |
-| **Language & Scholar** | **scholar-monster** | 논문 읽기, 학술 리서치 정리 및 학습을 돕는 서비스 | 🔒 Private |
+| **Creative & Visual** | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | 퓨샷(Few-shot) AI 기반으로 사진과 시각 자료를 자동 분류하는 도구 | [Public Repo ↗](https://github.com/gogoymh/fewshot-ai-photo-sorter) · [App Store ↗](https://apps.apple.com/app/fewshot-ai-photo-sorter/id6824167683) |
+| **Language & Scholar** | [**sentence-monster**](https://www.sentencemonster.com/) | 문장 표현과 언어 학습을 돕는 서비스 | [Website ↗](https://www.sentencemonster.com/) · [App Store ↗](https://apps.apple.com/app/sentence-monster/id6769966713) |
+| **Language & Scholar** | [**scholar-monster**](https://scholarmonster.com/) | LaTeX 논문을 함께 쓰고, MCP로 AI 도구를 연결해 AI가 제안한 수정을 검토하는 서비스 | [Website ↗](https://scholarmonster.com/) |
 
 <!-- universe:catalog:end -->
 

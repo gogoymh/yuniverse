@@ -22,7 +22,7 @@ I call the whole set **[Yuniverse](https://github.com/gogoymh/yuniverse)**.
 %%{init: {"look": "classic"}}%%
 flowchart LR
   subgraph HUB["Command & Hub"]
-    PRE["preconquer<br/>(Workspace Hub · 🔒 Private)"]
+    PRE["preconquer<br/>(Workspace Hub · Live)"]
     AMC["meta-agentic-mcp<br/>(Universal MCP Hub · Public)"]
   end
 
@@ -36,8 +36,8 @@ flowchart LR
   end
 
   subgraph SCH["Language & Scholar"]
-    SCM["scholar-monster<br/>(Research & Papers · 🔒 Private)"]
-    SNM["sentence-monster<br/>(Language & Sentences · 🔒 Private)"]
+    SCM["scholar-monster<br/>(Research & Papers · Live)"]
+    SNM["sentence-monster<br/>(Language & Sentences · Live)"]
   end
 
   subgraph CRE["Creative & Visual"]
@@ -103,7 +103,7 @@ Three of these projects form the **[Ontology Trilogy](https://github.com/gogoymh
 | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Tracks each request on a Git branch, previews a merge before it happens, and adds a new kind of task from one JSON file with no code. |
 | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | A canvas and brushes for agents over MCP, with layers, pressure, symmetry, SVG export and animation |
 | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis ([listen to samples](https://gogoymh.github.io/composing-mcp/)) |
-| [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | Sort a few photos by hand, and the AI on your iPhone sorts the rest |
+| [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | Sort a few photos by hand, and the AI on your iPhone sorts the rest ([App Store](https://apps.apple.com/app/fewshot-ai-photo-sorter/id6824167683)) |
 | [**D-means**](https://github.com/gogoymh/d-means) | Clusters texts by topic or intent; a decision model settles the points that sit between groups |
 
 <!-- universe:projects:end -->
@@ -123,9 +123,9 @@ Three of these projects form the **[Ontology Trilogy](https://github.com/gogoymh
 
 <!-- universe:private:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
-| Service | What it does | Status |
+| Service | What it does | Get it |
 | --- | --- | --- |
-| **scholar-monster** | Reads papers and pulls research together | 🔒 Private |
-| **sentence-monster** | Builds fluency one sentence at a time | 🔒 Private |
+| [**scholar-monster**](https://scholarmonster.com/) | Write LaTeX papers together, connect AI tools over MCP and review their suggested edits | [Website](https://scholarmonster.com/) |
+| [**sentence-monster**](https://www.sentencemonster.com/) | Builds fluency one sentence at a time | [Website](https://www.sentencemonster.com/) · [App Store](https://apps.apple.com/app/sentence-monster/id6769966713) |
 
 <!-- universe:private:end -->

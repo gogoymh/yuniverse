@@ -3,6 +3,7 @@
   "hub": "https://github.com/gogoymh/yuniverse",
   "summary": "A connected ecosystem of personal AI agents, MCP servers, ontology engines, creative studios, and scholarly learning tools by Minhyeong Yu.",
   "homepage": "https://goyodrive.com/",
+  "app_store_developer": "1896704546",
   "creator": {
     "GitHub": "https://github.com/gogoymh",
     "Google Scholar": "https://scholar.google.com/citations?user=JtqCb5kAAAAJ&hl=en",
@@ -304,6 +305,7 @@
     {
       "id": "scholar-monster",
       "constellation": "SCH",
+      "url": "https://scholarmonster.com/",
       "visibility": "private",
       "node": "SCM",
       "label": {
@@ -311,10 +313,10 @@
         "ko": "논문·학술 리서치"
       },
       "role": {
-        "en": "Academic paper reading, research synthesis, and scholarly learning service",
-        "ko": "논문 읽기, 학술 리서치 정리 및 학습을 돕는 서비스"
+        "en": "Collaborative LaTeX paper writing that connects your AI tools over MCP and lets you review their suggested edits",
+        "ko": "LaTeX 논문을 함께 쓰고, MCP로 AI 도구를 연결해 AI가 제안한 수정을 검토하는 서비스"
       },
-      "profile": "Reads papers and pulls research together",
+      "profile": "Write LaTeX papers together, connect AI tools over MCP and review their suggested edits",
       "catalog_order": 2,
       "workflows": [
         1
@@ -323,6 +325,8 @@
     {
       "id": "sentence-monster",
       "constellation": "SCH",
+      "url": "https://www.sentencemonster.com/",
+      "app_store": "https://apps.apple.com/app/sentence-monster/id6769966713",
       "visibility": "private",
       "node": "SNM",
       "label": {
@@ -428,6 +432,7 @@
       "url": "https://github.com/gogoymh/fewshot-ai-photo-sorter",
       "visibility": "public",
       "homepage": "https://goyo-drive.github.io/fewshot/",
+      "app_store": "https://apps.apple.com/app/fewshot-ai-photo-sorter/id6824167683",
       "node": "FPS",
       "label": {
         "en": "Few-Shot Photo Sorter",

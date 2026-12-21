@@ -3,7 +3,7 @@
 # registry and stand-ins for the tools only.
 # Usage: tests/check_universe.sh add|faults|diagrams|try|tried-gate|registry|publish-gate|banner-safe|baseline|audit|pending|jobs|catalog|plan|doctor|all
 #   add           a service added to the data alone reaches all four pages, llms.txt, and data/catalog.json
-#   faults        universe.py check catches 39 faults injected one at a time
+#   faults        universe.py check catches 41 faults injected one at a time
 #   diagrams      check names the line of an arrow between services that the data does not back
 #   try           universe.py try runs commands in a throwaway HOME and leaves nothing behind
 #   tried-gate    a command without a recorded pass is neither accepted nor published
@@ -24,7 +24,7 @@ REPO="$PWD"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 export PYTHONDONTWRITEBYTECODE=1
-unset YUNIVERSE_NPM YUNIVERSE_PYPI YUNIVERSE_TRY_LIMIT YUNIVERSE_ROOT YUNIVERSE_STATE YUNIVERSE_GH YUNIVERSE_OWNER PROFILE_REPO PRECONQUER_PROFILE_REPO
+unset YUNIVERSE_NPM YUNIVERSE_PYPI YUNIVERSE_TRY_LIMIT YUNIVERSE_ROOT YUNIVERSE_STATE YUNIVERSE_APP_STORE YUNIVERSE_GH YUNIVERSE_OWNER PROFILE_REPO PRECONQUER_PROFILE_REPO
 export YUNIVERSE_TODAY=2026-12-20  # audit counts the age of a pass from here, so no check depends on the calendar
 SECTIONS="add faults diagrams try tried-gate registry publish-gate banner-safe baseline audit pending jobs catalog plan doctor"
 
@@ -227,7 +227,7 @@ PY
   inject "Korean map loses the fewshot edge" README.ko.md README.ko.md "$(line README.ko.md '^  FPS -')" ""
   inject "profile map differs from the hub map" profile/README.md profile/README.md 'Insights & citations' 'Papers'
   inject "a map edge points to an undefined node" "undefined node XYZ" README.md '"Insights & citations"| AOM' '"Insights & citations"| XYZ'
-  inject "English page links private scholar-monster" "private repo scholar-monster" README.md '| **scholar-monster** |' '| [**scholar-monster**](https://github.com/gogoymh/scholar-monster) |'
+  inject "English page links private scholar-monster" "private repo scholar-monster" README.md '| [**scholar-monster**](https://scholarmonster.com/) |' '| [**scholar-monster**](https://github.com/gogoymh/scholar-monster) |'
   inject "Korean page marks git-ontology-agent private" README.ko.md README.ko.md '[Public Repo ↗](https://github.com/gogoymh/git-ontology-agent)' '🔒 Private'
   inject "wrong Google Scholar id in the Korean page" "not the creator link" README.ko.md 'user=JtqCb5kAAAAJ' 'user=JtqCb5kBBBBJ'
   inject "wrong service count in the English heading" README.md README.md "$(line README.md '^## The .* Services$')" '## The 4 Constellations & 9 Services'
@@ -282,8 +282,28 @@ PY
   python3 -I -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["meta-agentic-mcp"]["commits"]["meta-agentic-mcp"]="deadbeef"; json.dump(d,open(p,"w"))' "$t/data/tried.json"
   judge "non-40-char commit SHA in tried.json" "must be a 40-char hex SHA"
   copy "$t"; echo '{}' > "$t/data/catalog.json"; judge "stale data/catalog.json" "data/catalog.json: differs from data/universe.json"
+  inject_data "an App Store link with a country code" "app_store must be https://apps.apple.com/app/" \
+    'apps.apple.com/app/sentence-monster/' 'apps.apple.com/us/app/sentence-monster/'
+  inject_data "an App Store start link that app_store does not match" "app_store must be that same address" \
+    '"app_store": "https://apps.apple.com/app/fewshot-ai-photo-sorter/id6824167683"' '"app_store": "https://apps.apple.com/app/fewshot/id6824167683"'
+  # A closed-source service with neither a website nor an App Store page stays marked private on every page.
+  copy "$t"
+  python3 -I - "$t/data/universe.json" <<'PY' || fail "could not add secret-monster"
+import json, sys
+path = sys.argv[1]
+data = json.load(open(path, encoding="utf-8"))
+data["services"].append({"id": "secret-monster", "constellation": "SCH", "visibility": "private", "node": "SEC",
+                         "label": {"en": "Secret", "ko": "비밀"}, "role": {"en": "Keeps a secret", "ko": "비밀을 지킨다"},
+                         "profile": "Keeps a secret"})
+json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+PY
+  universe "$t" build > /dev/null 2>&1 || fail "secret-monster does not build"
+  grep -qF '| **secret-monster** | Keeps a secret | 🔒 Private |' "$t/profile/README.md" || fail "secret-monster is not private in the profile"
+  grep -qF '| **secret-monster** | Keeps a secret | 🔒 Private |' "$t/README.md" || fail "secret-monster is not private in the catalog"
+  grep -qF 'secret-monster<br/>(Secret · 🔒 Private)' "$t/README.md" || fail "secret-monster is not private on the map"
+  grep -qF -- '- secret-monster: Keeps a secret. Private, no public repo.' "$t/llms.txt" || fail "secret-monster is not private in llms.txt"
   echo "caught $caught/$total"
-  [ "$caught" -eq 39 ] && [ "$total" -eq 39 ]
+  [ "$caught" -eq 41 ] && [ "$total" -eq 41 ]
 }
 
 check_diagrams() {
@@ -827,7 +847,8 @@ assert cat["owner"] == "gogoymh" and len(cat["constellations"]) == 4 and len(cat
 by_svc = {s["id"]: s for s in cat["services"]}
 assert by_svc["auto-ontology-mcp"]["visibility"] == "public" and "uvx" in by_svc["auto-ontology-mcp"]["needs"]
 assert by_svc["auto-ontology-mcp"]["tried"]["passed"] is True
-assert by_svc["scholar-monster"]["visibility"] == "private" and by_svc["scholar-monster"]["url"] is None
+assert by_svc["scholar-monster"]["visibility"] == "private" and by_svc["scholar-monster"]["url"] == "https://scholarmonster.com/"
+assert by_svc["sentence-monster"]["app_store"] == "https://apps.apple.com/app/sentence-monster/id6769966713"
 by_rec = {r["id"]: r for r in cat["recipes"]}
 assert {"knowledge-to-goa", "concept-to-music"} <= set(by_rec)
 assert by_rec["knowledge-to-goa"]["passed"] is True and by_rec["concept-to-music"]["passed"] is True
