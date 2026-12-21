@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
 # Checks for the GitHub profile READMEs (gogoymh/gogoymh and preconquer/preconquer).
-# Usage: tests/check_profile.sh content|wording|branding [README ...]|links|live|publish|all
+# Usage: tests/check_profile.sh content|wording|branding [README ...]|homepage [DIR]|links|live|publish|all
+#   homepage crawls ${HOMEPAGE_URL:-https://goyodrive.com} (or checks DIR) for the old symbol wording.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 GOGOYMH_SRC="${GOGOYMH_SRC:-profile/README.md}"
 PRECONQUER_SRC=profile/preconquer/README.md
 BANNER="https://raw.githubusercontent.com/gogoymh/yuniverse/main/assets/yuniverse-banner.svg"
+# Preconquer's symbol is a helm ('투구' in Korean); this pattern catches the old wording.
+# It is split so this file does not match itself; no bracket classes, which split Korean
+# into bytes in the C locale and would catch unrelated words.
+OLD_SYMBOL_WORDING="helme""t|헬""멧"
 
 check_no_relative_links() {
   local src="$1"
@@ -45,17 +50,89 @@ PY
 }
 
 check_wording() {
-  # Preconquer's symbol is a helm ('투구' in Korean). Block the old wording in every file.
-  # The pattern is split so this file does not match itself; no bracket classes, which
-  # split Korean into bytes in the C locale and would catch unrelated words.
-  local pat="helme""t|헬""멧" hits
-  if hits="$(grep -rnIiE --exclude-dir=.git "$pat" .)"; then
+  # Block the old symbol wording in every file of this repo.
+  local hits
+  if hits="$(grep -rnIiE --exclude-dir=.git "$OLD_SYMBOL_WORDING" .)"; then
     echo "use 'helm' (English) or '투구' (Korean) for the Preconquer symbol:" >&2
     echo "$hits" >&2
     return 1
   fi
   echo "ok wording"
 }
+
+check_homepage() (
+  # Checks every goyodrive.com page plus its same-origin scripts, styles, icons and texts.
+  # With DIR, checks that folder instead of crawling (used to test the check itself).
+  local dir="${1:-}" base="${HOMEPAGE_URL:-https://goyodrive.com}" work hits pages assets label="${1:-}"
+  if [ -n "$dir" ]; then
+    [ -d "$dir" ] || { echo "homepage: no such folder $dir" >&2; return 1; }
+    pages="$(find "$dir" -type f \( -name '*.html' -o -name '*.htm' \) | wc -l | tr -d ' ')"
+    assets="$(( $(find "$dir" -type f | wc -l) - pages ))"
+  else
+    label="$base"
+    work="$(mktemp -d)"
+    trap 'rm -rf "$work"' EXIT
+    dir="$work/site"
+    # bash 3.2 cannot parse a heredoc inside $(...), so the counts go to a file.
+    python3 -I - "$base" "$dir" > "$work/counts" <<'PY' || return 1
+import re
+import sys
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+base, out = sys.argv[1].rstrip("/"), Path(sys.argv[2])
+origin = urllib.parse.urlsplit(base).netloc
+ASSET_EXT = (".js", ".css", ".svg", ".txt", ".json", ".preconquer")
+
+
+def fetch(url):
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "yuniverse-homepage-check"})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return resp.read()
+    except Exception as exc:
+        print(f"homepage: cannot fetch {url} ({exc})", file=sys.stderr)
+        sys.exit(1)
+
+
+def save(url, body):
+    path = urllib.parse.urlsplit(url).path or "/"
+    if path.endswith("/"):
+        path += "index.html"
+    target = out / path.lstrip("/")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(body)
+
+
+sitemap = f"{base}/sitemap.xml"
+locs = re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", fetch(sitemap).decode("utf-8", "replace"))
+pages = list(dict.fromkeys(locs + [f"{base}/invite/", f"{base}/llms.txt"]))
+if len(locs) < 10:
+    print(f"homepage: cannot fetch {sitemap} (only {len(locs)} pages listed)", file=sys.stderr)
+    sys.exit(1)
+assets = {}
+for url in pages:
+    body = fetch(url)
+    save(url, body)
+    for ref in re.findall(r"""(?:src|href)\s*=\s*["']([^"'#]+)""", body.decode("utf-8", "replace")):
+        full = urllib.parse.urljoin(url, ref)
+        parts = urllib.parse.urlsplit(full)
+        if parts.netloc == origin and parts.path.lower().endswith(ASSET_EXT) and full not in pages:
+            assets[parts._replace(query="", fragment="").geturl()] = True
+for url in assets:
+    save(url, fetch(url))
+print(len(pages), len(assets))
+PY
+    read -r pages assets < "$work/counts"
+  fi
+  if hits="$(cd "$dir" && grep -rnIiE "$OLD_SYMBOL_WORDING" .)"; then
+    echo "homepage: use 'helm' (English) or '투구' (Korean) for the Preconquer symbol in $label:" >&2
+    echo "$hits" | sed 's#^\./#/#' >&2
+    return 1
+  fi
+  echo "ok homepage ($pages pages, $assets assets)"
+)
 
 check_content() {
   check_wording
@@ -156,6 +233,7 @@ check_publish() {
 case "${1:-all}" in
   content) check_content ;; wording) check_wording ;; links) check_links ;; live) check_live ;; publish) check_publish ;;
   branding) shift; check_branding "$@" ;;
-  all) check_content; check_links; check_live; check_publish ;;
+  homepage) shift; check_homepage "$@" ;;
+  all) check_content; check_homepage; check_links; check_live; check_publish ;;
   *) echo "unknown check: $1" >&2; exit 2 ;;
 esac
