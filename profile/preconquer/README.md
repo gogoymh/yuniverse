@@ -77,12 +77,14 @@ When a passkey, CAPTCHA, or two-factor prompt needs your input, the agent pauses
 
 The handoff works on macOS, Windows, and Linux on X11. If Preconquer can’t bring the window forward, click **Show again** to retry or **Cancel** to end the handoff.
 
+In one call an agent can chain clicks, typing, and keys with opening, switching, and closing tabs, so work that spans several tabs needs no round trip between steps. On macOS, while you are using Chrome yourself, any step that would pull Chrome's focus away from you is refused rather than run, so the window you are in never jumps.
+
 </details>
 
 <details>
 <summary><b>Computer use</b></summary>
 
-Agents read a desktop app's window the way you scan it: its text in reading order, each table row on one line, and every control with a number it keeps for as long as it stays on screen. After the first read they get back only what changed, and a long window comes in parts they can search by its words. They point at a control by its number or simply by its label, then press buttons, fill or append to fields, scroll, send keys such as Return or Cmd+C, choose menu items by path such as File > Save As…, open a context menu with a right click, and wait for text to appear, several steps in one call that stops at the first one that fails. When an app has several windows open, an agent can name the one it means, and a label such as Save is then looked for only in that window. On Windows they also open and select items in tree views, nested rows included, and expand, collapse, or open a row apart from selecting it. A right click there opens the app's real context menu, and agents scroll and send shortcuts such as Ctrl+S: the Ctrl, Shift, or Alt is held inside the target app alone, so it never mixes with the keys you are pressing. On Linux a window reads in the same words as on a Mac, so one agent works the same way on every desktop. The app never comes to the front, your pointer never moves, and your keyboard focus stays where you left it.
+Agents read a desktop app's window the way you scan it: its text in reading order, each table row on one line, and every control with a number it keeps for as long as it stays on screen. After the first read they get back only what changed, and a long window comes in parts they can search by its words. They point at a control by its number or simply by its label, then press buttons, fill or append to fields, scroll, send keys such as Return or Cmd+C, choose menu items by path such as File > Save As…, open a context menu with a right click, double-click to open an item a single click only selects, and wait for text to appear, several steps in one call that stops at the first one that fails. When an app has several windows open, an agent can name the one it means, and a label such as Save is then looked for only in that window. On Windows they also open and select items in tree views, nested rows included, and expand, collapse, or open a row apart from selecting it. A right click there opens the app's real context menu, and agents scroll and send shortcuts such as Ctrl+S: the Ctrl, Shift, or Alt is held inside the target app alone, so it never mixes with the keys you are pressing. On Linux a window reads in the same words as on a Mac, so one agent works the same way on every desktop. The app never comes to the front, your pointer never moves, and your keyboard focus stays where you left it.
 
 </details>
 
@@ -141,11 +143,15 @@ Inspect your project's structured data in one place: unified tables for contacts
 
 ## Supreme HQ: one order, every project
 
-The helm in the sidebar opens the Supreme HQ, the layer above all your projects. Type an order in plain words. It answers a question in the chat, does a quick task at once with every Preconquer tool, or turns the order into one mission for each project it concerns. Ask it to switch to dark or light mode and the app changes at once, without starting an agent. Group projects into HQs, each with a one-line purpose and a commander bot that surveys only its projects every day; a new project joins the HQ whose purpose fits it best. The HQ also keeps your daily workflows from piling up at the same hour: it spreads them across the day in every project, and a workflow whose time you pin stays exactly where you set it. If spreading them fails, the HQ card says so in plain words. Tell it something once and it remembers, so every later order is read with what you already said.
+The helm in the sidebar opens the Supreme HQ, the layer above all your projects. Type an order in plain words. It answers a question in the chat, does a quick task at once with every Preconquer tool, or turns the order into one mission for each project it concerns.
 
-The HQ is one endless conversation. Your orders, its answers, and the alerts your bots raise sit in a single thread in the order they happened, and you close an alert right where it appears. Behind it runs git-ontology-agent, which keeps each conversation as its own history. A hard question gets a first answer within a set time, and updates follow in bubbles of their own as the work goes on, so you are never left staring at a spinner. The finished reply comes once, at the end. Ask something else in the meantime and the earlier answer lands at the bottom when it is ready, quoting the question it belongs to.
-
-Type `/model` to choose which agent and model answers you, from Claude, Codex, Antigravity, or Grok, and `/effort` to set how hard it thinks. The choice stays until you change it.
+- **One endless conversation.** Your orders, its answers, and the alerts your bots raise sit in a single thread in the order they happened, and you close an alert right where it appears. Behind it runs git-ontology-agent, which keeps each conversation as its own history.
+- **No spinner to stare at.** A hard question gets a first answer within a set time, and updates follow in bubbles of their own. While several orders are still running, their bubbles stack at the bottom in the order you asked, and each finished reply quotes the question it belongs to.
+- **Reply to the bubble you mean.** On the phone, hold a bubble or swipe it to answer it. The order carries that message, its context starts there, and both the phone and the desktop show what it replies to.
+- **Results come back to the order.** When a mission an order started finishes or is stopped, one line lands under that order, with a ticket that opens the mission. An order that is still waiting says why.
+- **HQs with a purpose.** Group projects into HQs, each with a one-line purpose and a commander bot that surveys only its projects every day. A new project joins the HQ whose purpose fits it best. Daily workflows are spread across the day so they never pile up at one hour, and a time you pin stays where you set it.
+- **Locked means locked.** A project locked in the sidebar is left out: an order that spans several projects goes only to the open ones, and the HQ will not chat inside a locked one.
+- **Yours to tune.** Tell it something once and it remembers. Type `/model` to choose which agent and model answers you, from Claude, Codex, Antigravity, or Grok, and `/effort` to set how hard it thinks. Ask for dark or light mode and the app changes at once, without starting an agent.
 
 If you also run `auto-ontology-mcp` and `ontology-anything` from Yuniverse, what you ask the HQ to remember and the notes you keep go into your own knowledge base, and the HQ looks them up, with their sources, when a later order needs them.
 
@@ -155,12 +161,13 @@ If you also run `auto-ontology-mcp` and `ontology-anything` from Yuniverse, what
 
 Scan a QR code from **Connect Phone** on the desktop and your phone becomes a remote for the whole desk. It talks to your own computer directly, with no server in between reading your data.
 
-- **HQ in the dock.** Supreme HQ has its own tab, with the black helm at the center of its avatar. Give orders from anywhere and watch bot alerts arrive between them in the order they happened.
+- **HQ in the dock.** Supreme HQ has its own tab, with the black helm at the center of its avatar. Give orders from anywhere, hold or swipe a bubble to answer it, and see why an order still waits and how each of its missions ended.
 - **Activity that adds up.** Every alert and notice lands in one Activity list instead of vanishing with a toast, so you catch up in one glance and mark it all read with one tap.
 - **A full Tools tab.** One search across issues, missions, notes, channels, workflows, bots, calendar, CRM, and mail. Notes from every project in one place, scheduled tasks you can cancel, each agent's usage and limits, and the names of your saved keys, never their secrets.
 - **Every project at hand.** Each project shows its missions, issues, channels, files, and a Workflows tab with every routine, its last run, and each step of recent runs. In Tools, workflows from all projects sit together, grouped by project or sorted by what runs next. A mission you paused on the desktop reads as paused on the phone too.
 - **Whole on a small screen.** Every screen fits a small phone in long languages such as German or Russian, in dark and light: tabs, labels, and buttons wrap instead of being cut off.
-- **One tap to unblock.** When an agent stops to ask, its question comes first, and one tap on the recommended answer lets it go on.
+- **One tap to unblock.** When an agent stops to ask, its question waits on the Activity tab as a folded card the size of an issue: who asks, the project, and the question in one line. Open it in place, and one tap on the recommended answer lets the agent go on.
+- **Guided from the first tap.** Sheets show a short guide the first time they open, ringing the real control, so nothing needs a manual.
 
 The phone app for iOS and Android is coming soon.
 
@@ -177,7 +184,9 @@ The phone app for iOS and Android is coming soon.
 - **Nothing gets stuck.** When only part of a mission passes, the passing part is taken in and the rest becomes a follow-up issue. A mission left ungraded for an hour is graded by the app itself, and a stuck one is tried again once its cause clears. You hear about it only when nothing can be taken in, along with the cause and the one thing to do.
 - **Big jobs, smaller code.** A large job splits into several missions that start right away and wait only for the ones they depend on. A diet mission picks a large module that changes often and rewrites it smaller: its tests are frozen as checks, and it passes only when they still pass and the code is 30% shorter.
 - **Waiting says why.** A mission queued to start shows the concrete reason on its card, its sidebar row, and its issue page: the processor is busy, memory is short, other missions are ahead, or it waits for the tickets it depends on.
-- **Pause and pick up later.** A paused mission keeps its worktree, criteria, and unsaved changes, and nothing grades, restarts, or finishes it while it rests. Resume it and a fresh agent session carries on from the same spot.
+- **Pause and pick up later.** A paused mission keeps its worktree, criteria, and unsaved changes, and nothing grades, restarts, or finishes it while it rests. Resume it and a fresh agent session carries on from the same spot. Agents can pause and resume missions too, with the `mission_pause` and `mission_resume` tools.
+- **Missions that talk to each other.** Running missions in a project share a memo board: one line for a fact found, an attempt that failed, or the files a mission is working on, each with evidence another agent can check. Every other mission reads a new memo once, so no one repeats a dead end or edits the same files blind.
+- **One switch to stop a project.** The lock beside a project in the sidebar stops its running sessions, workflows, and bot checks at once, keeping transcripts, run history, and the queue. Nothing new starts there until you unlock it.
 - **Results that stay fresh.** When a result goes stale on its own, such as a price or a ranking, the finished mission leaves a watch behind that checks it again on a routine.
 
 **Bots** are named teammates such as `@reviewer` that live in a project.
@@ -192,6 +201,7 @@ The phone app for iOS and Android is coming soon.
 In Workflows, **Show me** points to the new workflow button or the name field when the editor is open. It highlights the schedule control and the latest run when they are on screen.
 
 - **Triggers that cost nothing to watch.** A workflow can watch a folder, a branch, a channel, or a page and run the moment it changes, without spending a model call to check or any of the bot's daily budget. Its trigger is its own, kept apart from the bots: narrow it to changes that contain every word you list or match a pattern, let a burst of changes settle before it fires, and check it once by hand to see what it would wake. Pause a trigger to keep its setup, and resume it when you need it again.
+- **Run the moment a mission ends.** Mark a workflow as a mission end hook and attach it to a mission; it runs once, right after that mission's work is taken in, without waiting for its schedule.
 - **Steps that wake bots.** An emit step posts an event straight to the project, so the bots listening for it start without any outside script.
 - **Runs that finish.** News that arrives while a workflow is running is gathered into one follow-up run after it ends. Workflows run even while the app is closed, and a run cut short by an app or system restart picks up from the step it was on instead of being marked failed.
 - **A project that gets better every day.** Every project, new or imported, git or not, starts with one daily workflow that sharpens what the project is for. Each morning an agent measures where the project stands, tests what it does best by hand, makes those strengths go further, shrinks its weak spots, and records what changed against that morning's baseline.
