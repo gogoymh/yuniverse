@@ -33,6 +33,11 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 copy() { # fresh copy of the repo in $1
   rm -rf "$1"; mkdir -p "$1"
   cp -R README.md README.ko.md llms.txt assets data docs profile scripts tests "$1/"
+  # A pass recorded after the fixed YUNIVERSE_TODAY would read as one from the future: date it that day.
+  python3 -I -c 'import json, os, sys
+p = sys.argv[1]; t = json.load(open(p, encoding="utf-8")); day = os.environ["YUNIVERSE_TODAY"]
+for r in t.values(): r["date"] = min(r.get("date") or day, day)
+json.dump(t, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=2)' "$1/data/tried.json"
 }
 
 universe() { local root="$1"; shift; python3 -I "$root/scripts/universe.py" "$@"; }
@@ -103,8 +108,10 @@ if path.endswith("/contents/README.md"):
     if live is None: die("gh: Not Found (HTTP 404)")
     print(json.dumps({"sha": "live-sha", "content": base64.b64encode(live.encode()).decode()}))
 elif path.endswith("/readme"):
-    if load("readme", part[2]) is None: die("gh: Not Found (HTTP 404)")
-    sys.stdout.write(load("readme", part[2]))
+    ref = re.search(r"[?&]ref=([^&]+)", a[1])  # readme/<name>@<sha> is the README at that commit, if given
+    body = (ref and load("readme", part[2] + "@" + ref.group(1))) or load("readme", part[2])
+    if body is None: die("gh: Not Found (HTTP 404)")
+    sys.stdout.write(body)
 elif "/compare/" in path and load("compare", part[2] + ".json") is not None:
     sys.stdout.write(load("compare", part[2] + ".json"))
 elif "/compare/" in path:
@@ -663,6 +670,9 @@ check_pending() { # the README changed after the last record of the repo watch (
   fake_gh "$f"; copy "$t"
   member_repos "$t" "$f"
   mkdir -p "$f/compare"
+  # The README at the recorded head still quoted the evidence; the current one lost it.
+  local head; head="$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["repos"]["ontology-anything"]["sha"])' "$t/data/repo-state.json")"
+  cp "$f/readme/ontology-anything" "$f/readme/ontology-anything@$head"
   replace "$f/readme/ontology-anything" 'every key' 'x'
   audit() { universe "$t" audit > "$TMP/out" 2>&1; }
   since() { # dates of the commits since the recorded head, oldest first
@@ -676,7 +686,7 @@ print(json.dumps({"total_commits": len(sys.argv) - 1, "commits": [{"sha": "f%039
   }
   since 2026-12-19
   audit || fail "a quote gone in a commit not recorded yet must only warn: $(cat "$TMP/out")"
-  grep 'warning: gogoymh/ontology-anything: ' "$TMP/out" | grep 'no longer contains the evidence' | grep '7437feb' \
+  grep 'warning: gogoymh/ontology-anything: ' "$TMP/out" | grep 'no longer contains the evidence' | grep "$(cut -c1-7 <<< "$head")" \
     | grep -q 'python3 scripts/yuniverse-repos.py report' || fail "the warning lacks the quote, the recorded head or the report: $(cat "$TMP/out")"
   since 2026-12-16 2026-12-19; broken 'no longer contains the evidence.*2026-12-16'
   since; broken 'no longer contains the evidence.*update data/universe.json'
@@ -844,6 +854,8 @@ PY
 check_plan() {
   local t="$TMP/plan" code
   copy "$t"
+  # ontology-anything passed at an older commit than the recorded head, whatever the real record says today.
+  python3 -I -c 'import json, sys; p = sys.argv[1]; d = json.load(open(p)); d["ontology-anything"]["commits"]["ontology-anything"] = "0" * 40; json.dump(d, open(p, "w"), indent=2)' "$t/data/tried.json"
   universe "$t" plan auto-ontology-mcp drawing-mcp > "$TMP/plan-txt"
   grep -qF 'Path: auto-ontology-mcp -> drawing-mcp' "$TMP/plan-txt" || fail "text plan missing path: $(cat "$TMP/plan-txt")"
   grep -qF 'meta-agentic-mcp add' "$TMP/plan-txt" || fail "text plan missing hub add commands: $(cat "$TMP/plan-txt")"

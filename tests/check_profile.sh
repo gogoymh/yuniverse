@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Checks for the GitHub profile READMEs (gogoymh/gogoymh and preconquer/preconquer).
 # Usage: tests/check_profile.sh content|wording|branding [README ...]|homepage [DIR]|links|live|publish|all
-#   homepage crawls ${HOMEPAGE_URL:-https://goyodrive.com} (or checks DIR) for the old symbol wording.
+#   homepage crawls ${HOMEPAGE_URL:-https://goyodrive.com} (or checks DIR) for the old symbol wording: the sitemap,
+#   every same-origin page they link, and the scripts, styles (with their @import) and texts they load, query kept.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 GOGOYMH_SRC="${GOGOYMH_SRC:-profile/README.md}"
@@ -83,7 +84,10 @@ from pathlib import Path
 
 base, out = sys.argv[1].rstrip("/"), Path(sys.argv[2])
 origin = urllib.parse.urlsplit(base).netloc
-ASSET_EXT = (".js", ".css", ".svg", ".txt", ".json", ".preconquer")
+ASSET_EXT = (".js", ".mjs", ".css", ".svg", ".txt", ".json", ".webmanifest", ".preconquer")
+PAGE_EXT = ("", ".html", ".htm")
+MOST_PAGES = 400  # links outside the sitemap are followed too, up to this many pages
+REF = re.compile(r"""(?:src|href)\s*=\s*["']([^"'#]+)|url\(\s*["']?([^"')#\s]+)|@import\s+["']([^"'#]+)""", re.I)
 
 
 def fetch(url):
@@ -97,31 +101,47 @@ def fetch(url):
 
 
 def save(url, body):
-    path = urllib.parse.urlsplit(url).path or "/"
+    parts = urllib.parse.urlsplit(url)
+    path = parts.path or "/"
     if path.endswith("/"):
         path += "index.html"
+    if parts.query:  # /app.js?variant=legacy is its own file: the query can change the answer
+        path += "?" + parts.query.replace("/", "%2F")
     target = out / path.lstrip("/")
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(body)
 
 
+def kind(url):
+    """'page', 'asset' or '' for a same-origin URL; the query is kept, the fragment dropped."""
+    parts = urllib.parse.urlsplit(url)
+    if parts.netloc != origin or parts.scheme not in ("http", "https"):
+        return ""
+    ext = Path(parts.path).suffix.lower()
+    return "asset" if ext in ASSET_EXT else "page" if ext in PAGE_EXT else ""
+
+
 sitemap = f"{base}/sitemap.xml"
 locs = re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", fetch(sitemap).decode("utf-8", "replace"))
-pages = list(dict.fromkeys(locs + [f"{base}/invite/", f"{base}/llms.txt"]))
 if len(locs) < 10:
     print(f"homepage: cannot fetch {sitemap} (only {len(locs)} pages listed)", file=sys.stderr)
     sys.exit(1)
-assets = {}
-for url in pages:
+queue = list(dict.fromkeys(locs + [f"{base}/invite/", f"{base}/llms.txt"]))
+seen, pages, assets = set(queue), [], []
+while queue:
+    url = queue.pop(0)
     body = fetch(url)
     save(url, body)
-    for ref in re.findall(r"""(?:src|href)\s*=\s*["']([^"'#]+)""", body.decode("utf-8", "replace")):
-        full = urllib.parse.urljoin(url, ref)
-        parts = urllib.parse.urlsplit(full)
-        if parts.netloc == origin and parts.path.lower().endswith(ASSET_EXT) and full not in pages:
-            assets[parts._replace(query="", fragment="").geturl()] = True
-for url in assets:
-    save(url, fetch(url))
+    (assets if kind(url) == "asset" and url not in locs and not url.endswith("/llms.txt") else pages).append(url)
+    if not re.search(r"\.(?:html?|css|svg)$|/$|/[^./]*$", urllib.parse.urlsplit(url).path, re.I):
+        continue  # scripts and texts are checked, not parsed for links
+    for groups in REF.findall(body.decode("utf-8", "replace")):
+        full = urllib.parse.urldefrag(urllib.parse.urljoin(url, next(g for g in groups if g)))[0]
+        found = kind(full)
+        if not found or full in seen or (found == "page" and len(pages) + len(queue) >= MOST_PAGES):
+            continue
+        seen.add(full)
+        queue.append(full)
 print(len(pages), len(assets))
 PY
     read -r pages assets < "$work/counts"

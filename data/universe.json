@@ -112,8 +112,8 @@
         "ko": "I. 관계 추출"
       },
       "role": {
-        "en": "Extracts facts from files, reading tables, nested documents and SQLite rows without a model, and keeps each fact's source.",
-        "ko": "파일에서 사실을 추출하고, 표와 중첩 문서와 SQLite 행은 모델 없이 읽으며, 사실마다 출처를 보존합니다."
+        "en": "Extracts facts from files into your schema or one named from the ohi.dev catalog, reads tables without a model, and keeps each fact's source.",
+        "ko": "직접 만든 스키마나 ohi.dev 카탈로그에서 이름으로 고른 스키마에 맞춰 파일에서 사실을 추출하고, 표는 모델 없이 읽으며, 사실마다 출처를 보존합니다."
       },
       "trilogy": {
         "chapter": "I",
@@ -131,7 +131,7 @@
         },
         "profile": "Keeps a separate source for each file when you extract a folder without merging it."
       },
-      "preconquer": "Extracts facts from files, reading tables, nested documents and SQLite rows without a model, and keeps each fact's source.",
+      "preconquer": "Extracts facts from files into your schema or one named from the ohi.dev catalog, reads tables without a model, and keeps each fact's source.",
       "preconquer_order": 3,
       "task": {
         "en": "Turn files into an ontology",
@@ -276,11 +276,11 @@
         "ko": "브랜치·병합 에이전트"
       },
       "role": {
-        "en": "Tracks each request on a Git branch, previews a merge before it happens, and checks past commits for missing dependencies and stale results.",
-        "ko": "요청마다 Git 브랜치를 만들고, 병합하기 전에 결과를 미리 보여 주며, 지난 커밋에서 빠진 의존성과 낡은 결과를 찾아냅니다."
+        "en": "Tracks each request on a Git branch, previews a merge before it happens, and adds a new kind of task from one JSON file with no code.",
+        "ko": "요청마다 Git 브랜치를 만들고, 병합하기 전에 결과를 미리 보여 주며, 코드 없이 JSON 파일 하나로 새 작업 유형을 더합니다."
       },
-      "profile": "Tracks each request on a Git branch, previews a merge before it happens, and checks past commits for missing dependencies and stale results.",
-      "preconquer": "Tracks each request on a Git branch, previews a merge before it happens, and checks past commits for missing dependencies and stale results.",
+      "profile": "Tracks each request on a Git branch, previews a merge before it happens, and adds a new kind of task from one JSON file with no code.",
+      "preconquer": "Tracks each request on a Git branch, previews a merge before it happens, and adds a new kind of task from one JSON file with no code.",
       "preconquer_order": 5,
       "task": {
         "en": "Change or add requests while an agent works",

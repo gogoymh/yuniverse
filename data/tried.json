@@ -2,118 +2,118 @@
   "meta-agentic-mcp": {
     "command": "npx meta-agentic-mcp init",
     "commits": {
-      "meta-agentic-mcp": "e5b25186c1ec05be48c20141400818448a599e79"
+      "meta-agentic-mcp": "caeef5955565b649fa86119ca9d77cdcf479afd0"
     },
-    "date": "2026-12-19"
+    "date": "2026-12-21"
   },
   "ontology-anything": {
     "command": "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
     "commits": {
-      "ontology-anything": "f803890fe2cff57884f955cf01212860514e9e83"
+      "ontology-anything": "854fd1961ccfa51c1d3fc4801a176d4354f6ce12"
     },
-    "date": "2026-12-16"
+    "date": "2026-12-21"
   },
   "meta-ontology-lean": {
     "command": "lake exe meta-ontology check demo",
     "commits": {
-      "meta-ontology-lean": "2c91de994fd9739f646d75c3c798a5544175dc5e"
+      "meta-ontology-lean": "2047e9785cf0752a50be205f4ee4ea103d5ad9c9"
     },
-    "date": "2026-12-16"
+    "date": "2026-12-21"
   },
   "auto-ontology-mcp": {
     "command": "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
     "commits": {
-      "auto-ontology-mcp": "11ef290aa25fec908a95948caaa1760e9268c2a1"
+      "auto-ontology-mcp": "f9fe256492077ab0112f3a6715b6c856ac26c7e7"
     },
-    "date": "2026-12-20"
+    "date": "2026-12-21"
   },
   "git-ontology-agent": {
     "command": "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
     "commits": {
-      "git-ontology-agent": "542ecc1b7c49920998a20995f4abf7b86455238d"
+      "git-ontology-agent": "116295640478c0625e3d88febb28aa3a5ddde9fa"
     },
-    "date": "2026-12-20"
+    "date": "2026-12-21"
   },
   "drawing-mcp": {
     "command": "git clone https://github.com/gogoymh/drawing-mcp.git",
     "commits": {
       "drawing-mcp": "4f0eb47cf65ef4c56fe6e2983010847407f788a8"
     },
-    "date": "2026-12-20"
+    "date": "2026-12-21"
   },
   "composing-mcp": {
     "command": "git clone https://github.com/gogoymh/composing-mcp.git",
     "commits": {
       "composing-mcp": "be1f658eafe2fa4a548d95bc4678ec70919a700d"
     },
-    "date": "2026-12-20"
+    "date": "2026-12-21"
   },
   "drawing": {
     "command": "npx meta-agentic-mcp add drawing --command node --args \"/path/to/drawing-mcp/src/server.js\"",
     "commits": {
-      "meta-agentic-mcp": "e5b25186c1ec05be48c20141400818448a599e79",
+      "meta-agentic-mcp": "caeef5955565b649fa86119ca9d77cdcf479afd0",
       "drawing-mcp": "4f0eb47cf65ef4c56fe6e2983010847407f788a8"
     },
-    "date": "2026-12-20"
+    "date": "2026-12-21"
   },
   "composing": {
     "command": "npx meta-agentic-mcp add composing --command uv --args \"--directory,/path/to/composing-mcp,run,composing-mcp\"",
     "commits": {
-      "meta-agentic-mcp": "e5b25186c1ec05be48c20141400818448a599e79",
+      "meta-agentic-mcp": "caeef5955565b649fa86119ca9d77cdcf479afd0",
       "composing-mcp": "be1f658eafe2fa4a548d95bc4678ec70919a700d"
     },
-    "date": "2026-12-20"
+    "date": "2026-12-21"
   },
   "knowledge": {
     "command": "npx meta-agentic-mcp add knowledge --command uvx --args \"--from,git+https://github.com/gogoymh/auto-ontology-mcp,auto-ontology-mcp\"",
     "commits": {
-      "meta-agentic-mcp": "e5b25186c1ec05be48c20141400818448a599e79",
-      "auto-ontology-mcp": "11ef290aa25fec908a95948caaa1760e9268c2a1"
+      "meta-agentic-mcp": "caeef5955565b649fa86119ca9d77cdcf479afd0",
+      "auto-ontology-mcp": "f9fe256492077ab0112f3a6715b6c856ac26c7e7"
     },
-    "date": "2026-12-20"
+    "date": "2026-12-21"
   },
   "goa": {
     "command": "npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args \"mcp,--repo,/path/to/goa-conversation,--llm,offline,--decision,local\"",
     "commits": {
-      "meta-agentic-mcp": "e5b25186c1ec05be48c20141400818448a599e79",
-      "git-ontology-agent": "542ecc1b7c49920998a20995f4abf7b86455238d"
+      "meta-agentic-mcp": "caeef5955565b649fa86119ca9d77cdcf479afd0",
+      "git-ontology-agent": "116295640478c0625e3d88febb28aa3a5ddde9fa"
     },
-    "date": "2026-12-20"
+    "date": "2026-12-21"
   },
   "concept-to-drawing": {
     "command": "Save the concept Orbit in knowledge, search for it, then draw its name with drawing and save it as an SVG.",
     "commits": {
-      "meta-agentic-mcp": "e5b25186c1ec05be48c20141400818448a599e79",
-      "auto-ontology-mcp": "11ef290aa25fec908a95948caaa1760e9268c2a1",
+      "meta-agentic-mcp": "caeef5955565b649fa86119ca9d77cdcf479afd0",
+      "auto-ontology-mcp": "f9fe256492077ab0112f3a6715b6c856ac26c7e7",
       "drawing-mcp": "4f0eb47cf65ef4c56fe6e2983010847407f788a8"
     },
-    "date": "2026-12-20"
+    "date": "2026-12-21"
   },
   "knowledge-to-goa": {
     "command": "Save the decision rule Merge Gate in knowledge, search for it, then check the branch state with goa.",
     "commits": {
-      "meta-agentic-mcp": "e5b25186c1ec05be48c20141400818448a599e79",
-      "auto-ontology-mcp": "11ef290aa25fec908a95948caaa1760e9268c2a1",
-      "git-ontology-agent": "808a351a1b75132de7c66b55b16147135c43a450"
+      "meta-agentic-mcp": "caeef5955565b649fa86119ca9d77cdcf479afd0",
+      "auto-ontology-mcp": "f9fe256492077ab0112f3a6715b6c856ac26c7e7",
+      "git-ontology-agent": "116295640478c0625e3d88febb28aa3a5ddde9fa"
     },
-    "date": "2026-12-20"
+    "date": "2026-12-21"
   },
   "concept-to-music": {
     "command": "Save the musical motif Nocturne in knowledge, search for it, then list the instrument presets with composing.",
     "commits": {
-      "meta-agentic-mcp": "e5b25186c1ec05be48c20141400818448a599e79",
-      "auto-ontology-mcp": "11ef290aa25fec908a95948caaa1760e9268c2a1",
+      "meta-agentic-mcp": "caeef5955565b649fa86119ca9d77cdcf479afd0",
+      "auto-ontology-mcp": "f9fe256492077ab0112f3a6715b6c856ac26c7e7",
       "composing-mcp": "be1f658eafe2fa4a548d95bc4678ec70919a700d"
     },
-    "date": "2026-12-20"
+    "date": "2026-12-21"
   },
   "trilogy": {
     "command": "sh meta-ontology-lean/scripts/trilogy.sh ~/.cargo/bin/ontology-anything \"$PWD/aom/bin/python\" \"$PWD/trilogy\"",
     "commits": {
-      "ontology-anything": "f803890fe2cff57884f955cf01212860514e9e83",
-      "meta-ontology-lean": "2c91de994fd9739f646d75c3c798a5544175dc5e",
-      "auto-ontology-mcp": "766c44532e18ac9ee65e5188edd223ccd2278f34"
+      "ontology-anything": "854fd1961ccfa51c1d3fc4801a176d4354f6ce12",
+      "meta-ontology-lean": "2047e9785cf0752a50be205f4ee4ea103d5ad9c9",
+      "auto-ontology-mcp": "f9fe256492077ab0112f3a6715b6c856ac26c7e7"
     },
-    "date": "2026-12-16"
+    "date": "2026-12-21"
   }
 }

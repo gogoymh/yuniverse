@@ -41,6 +41,7 @@ TOPIC = "yuniverse"
 MOST_COMMITS = 20
 MOST_FILES = 15
 MOST_README_LOOKS = 10  # README reads for the banner check in one run
+INTERNAL = re.compile(r"Merge mission|Merge branch|Merge pull request|^(?:\[[\w-]+\]\s*)?chore\b", re.I)
 FIELDS = """name description visibility isArchived isFork pushedAt homepageUrl
   defaultBranchRef { target { oid } }
   repositoryTopics(first: 30) { nodes { topic { name } } }"""
@@ -181,9 +182,15 @@ def changes(data, linked, private):
                 notes.append(f"new commits {before.get('sha', '')[:7]}..{now['sha'][:7]} (compare failed: {files})")
             else:
                 notes.append(f"{total} new commit(s) {before['sha'][:7]}..{now['sha'][:7]}:")
-                notes += [f"  - {line}" for line in lines[-MOST_COMMITS:]]
-                if total > len(lines[-MOST_COMMITS:]):
-                    notes.append(f"  - ... and {total - len(lines[-MOST_COMMITS:])} older")
+                # Merges and chores change nothing a reader sees: count them, list the rest.
+                shown = [line for line in lines if not INTERNAL.search(line.partition(" ")[2])]
+                internal = len(lines) - len(shown)
+                notes += [f"  - {line}" for line in shown[-MOST_COMMITS:]]
+                older = total - internal - len(shown[-MOST_COMMITS:])
+                if older > 0:
+                    notes.append(f"  - ... and {older} older")
+                if internal:
+                    notes.append(f"  + {internal} internal commit{'s' if internal != 1 else ''}")
                 docs = [f for f in files if re.search(r"(^|/)(README[^/]*|docs/.*|CHANGELOG[^/]*)$", f, re.I)]
                 if docs:
                     notes.append("  docs touched: " + ", ".join(docs[:MOST_FILES]))
@@ -282,9 +289,24 @@ def record_at(linked, heads):
     log(f"recorded {len(heads)} reported head(s) in {os.path.relpath(STATE, ROOT)}")
 
 
+def contains(name, sha, saved):
+    """True when the saved head is sha or a later commit on top of it (a newer report was recorded since)."""
+    if not saved:
+        return False
+    try:
+        status = gh_json(f"repos/{OWNER}/{name}/compare/{sha}...{saved}").get("status")
+    except (GitHubError, ValueError):
+        return False
+    if status in ("ahead", "identical"):
+        log(f"{name}: the saved state holds {saved[:7]}, which comes after {sha[:7]}")
+        return True
+    return False
+
+
 def recorded(heads):
     saved = load_state()["repos"]
-    wrong = [n for n, sha in heads.items() if (saved.get(n) or {}).get("sha") != sha]
+    wrong = [n for n, sha in heads.items() if (saved.get(n) or {}).get("sha") != sha
+             and not contains(n, sha, (saved.get(n) or {}).get("sha"))]
     for name in wrong:
         log(f"{name}: the saved state holds {(saved.get(name) or {}).get('sha') or 'nothing'}, not {heads[name]}")
     if not wrong:

@@ -1,8 +1,8 @@
 {
-  "checked_at": "2026-12-20T05:25:16Z",
+  "checked_at": "2026-12-21T04:54:09Z",
   "repos": {
     "auto-ontology-mcp": {
-      "sha": "11ef290aa25fec908a95948caaa1760e9268c2a1",
+      "sha": "f9fe256492077ab0112f3a6715b6c856ac26c7e7",
       "description": "NVIDIA Auto Ontology's semantic layer and a personal knowledge base as an MCP server for Claude, ChatGPT and other MCP clients. No LLM API key needed.",
       "visibility": "public",
       "archived": false,
@@ -110,7 +110,7 @@
       ]
     },
     "git-ontology-agent": {
-      "sha": "542ecc1b7c49920998a20995f4abf7b86455238d",
+      "sha": "116295640478c0625e3d88febb28aa3a5ddde9fa",
       "description": "Talk to your agent mid-task: every request is a git branch, an ontology decides what to redo and how to merge. OpenAI, Anthropic, Gemini, xAI, Meta, OpenRouter + Typesafe Jev, OpenAI, Gemini, Cloudflare decision models.",
       "visibility": "public",
       "archived": false,
@@ -146,7 +146,7 @@
       ]
     },
     "meta-agentic-mcp": {
-      "sha": "e5b25186c1ec05be48c20141400818448a599e79",
+      "sha": "caeef5955565b649fa86119ca9d77cdcf479afd0",
       "description": "Single-entrypoint agentic MCP router with auto-updating and zero-restart hot-swap",
       "visibility": "public",
       "archived": false,
@@ -167,7 +167,7 @@
       ]
     },
     "meta-ontology-lean": {
-      "sha": "9d39ed8cab4abd7d5039a90783c82742b8cbaad1",
+      "sha": "2047e9785cf0752a50be205f4ee4ea103d5ad9c9",
       "description": "Connect ontologies across communities, with Lean as a judge",
       "visibility": "public",
       "archived": false,
@@ -189,7 +189,7 @@
       ]
     },
     "ontology-anything": {
-      "sha": "7437feb5fb181ebd2c4a0113a97fcb402ade9aca",
+      "sha": "854fd1961ccfa51c1d3fc4801a176d4354f6ce12",
       "description": "Turn any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with provenance — stateless Rust CLI, HTTP & gRPC engine.",
       "visibility": "public",
       "archived": false,
