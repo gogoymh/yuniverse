@@ -33,7 +33,7 @@ Rather than treating each project as an isolated utility, Yuniverse connects the
 %%{init: {"look": "classic"}}%%
 flowchart LR
   subgraph HUB["Command & Hub"]
-    PRE["preconquer<br/>(Workspace Hub · 🔒 Private)"]
+    PRE["preconquer<br/>(Workspace Hub · Live)"]
     AMC["meta-agentic-mcp<br/>(Universal MCP Hub · Public)"]
   end
 
@@ -47,8 +47,8 @@ flowchart LR
   end
 
   subgraph SCH["Language & Scholar"]
-    SCM["scholar-monster<br/>(Research & Papers · 🔒 Private)"]
-    SNM["sentence-monster<br/>(Language & Sentences · 🔒 Private)"]
+    SCM["scholar-monster<br/>(Research & Papers · Live)"]
+    SNM["sentence-monster<br/>(Language & Sentences · Live)"]
   end
 
   subgraph CRE["Creative & Visual"]
@@ -172,13 +172,13 @@ Then ask your agent: "Save the musical motif Nocturne in knowledge, search for i
 
 <!-- universe:count:end -->
 
-> Public repositories link directly to GitHub. Non-public services are marked **`🔒 Private`**.
+> Public repositories link to GitHub. Closed-source services link to their website or App Store page.
 
 <!-- universe:catalog:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
-| Constellation | Service | Role | Visibility |
+| Constellation | Service | Role | Get it |
 | --- | --- | --- | --- |
-| **Command & Hub** | [**preconquer**](https://goyodrive.com/product/preconquer/) | The end-to-end workplace for AI agents ([GitHub profile](https://github.com/preconquer)) | 🔒 Private |
+| **Command & Hub** | [**preconquer**](https://goyodrive.com/product/preconquer/) | The end-to-end workplace for AI agents ([GitHub profile](https://github.com/preconquer)) | [Website ↗](https://goyodrive.com/product/preconquer/) |
 | **Command & Hub** | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | Routes requests across MCP servers, runs independent reads together and gives you a job ID to check on long calls. | [Public Repo ↗](https://github.com/gogoymh/meta-agentic-mcp) |
 | **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Extracts facts from files into your schema or one named from the ohi.dev catalog, reads tables without a model, and keeps each fact's source. | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
 | **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Checks ontology mappings against a baseline and proves in the Lean kernel that each rule it blames is needed. | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
@@ -186,9 +186,9 @@ Then ask your agent: "Save the musical motif Nocturne in knowledge, search for i
 | **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Tracks each request on a Git branch, previews a merge before it happens, and adds a new kind of task from one JSON file with no code. | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
 | **Creative & Visual** | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | MCP paint studio for AI agents with layers, brushes, symmetry, SVG export, and animation | [Public Repo ↗](https://github.com/gogoymh/drawing-mcp) |
 | **Creative & Visual** | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis ([listen to samples](https://gogoymh.github.io/composing-mcp/)) | [Public Repo ↗](https://github.com/gogoymh/composing-mcp) |
-| **Creative & Visual** | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | Few-shot AI image and photo classification tool for organizing visual collections | [Public Repo ↗](https://github.com/gogoymh/fewshot-ai-photo-sorter) |
-| **Language & Scholar** | **sentence-monster** | Sentence and language learning service for building expressive fluency | 🔒 Private |
-| **Language & Scholar** | **scholar-monster** | Academic paper reading, research synthesis, and scholarly learning service | 🔒 Private |
+| **Creative & Visual** | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | Few-shot AI image and photo classification tool for organizing visual collections | [Public Repo ↗](https://github.com/gogoymh/fewshot-ai-photo-sorter) · [App Store ↗](https://apps.apple.com/app/fewshot-ai-photo-sorter/id6824167683) |
+| **Language & Scholar** | [**sentence-monster**](https://www.sentencemonster.com/) | Sentence and language learning service for building expressive fluency | [Website ↗](https://www.sentencemonster.com/) · [App Store ↗](https://apps.apple.com/app/sentence-monster/id6769966713) |
+| **Language & Scholar** | [**scholar-monster**](https://scholarmonster.com/) | Collaborative LaTeX paper writing that connects your AI tools over MCP and lets you review their suggested edits | [Website ↗](https://scholarmonster.com/) |
 
 <!-- universe:catalog:end -->
 

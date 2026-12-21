@@ -51,10 +51,13 @@ has not reported it yet. Gone at the recorded head, or removed earlier, it fails
 Either way audit prints `suggest: <text>`, the sentence of the current README most like the lost quote.
 
 Optional fields: catalog_order and preconquer_order (smaller first, none last), homepage, formerly
-(old names that must not come back), workflows (the hub workflows that must name the service).
+(old names that must not come back), workflows (the hub workflows that must name the service), url of a private
+service (its website, never its repo), app_store (https://apps.apple.com/app/<slug>/id<number>, no country code), and
+app_store_developer at the top (audit fails on an app of that account that no service links).
 Environment: YUNIVERSE_GH (gh binary), YUNIVERSE_ROOT (repo folder), YUNIVERSE_TRY_LIMIT (seconds a command may
 run), YUNIVERSE_NPM and YUNIVERSE_PYPI (registry addresses), YUNIVERSE_TODAY (the day `audit` counts from, YYYY-MM-DD),
-YUNIVERSE_STATE (the repo watch state file, default data/repo-state.json).
+YUNIVERSE_STATE (the repo watch state file, default data/repo-state.json), YUNIVERSE_APP_STORE (the App Store lookup
+address, default https://itunes.apple.com).
 """
 import collections
 import concurrent.futures
@@ -105,7 +108,11 @@ TRUSTED_HOSTS = (
     "img.shields.io",
     "gogoymh.github.io",
     "goyo-drive.github.io",
+    "scholarmonster.com",
+    "sentencemonster.com",
 )
+APP_STORE = re.compile(r"https://apps\.apple\.com/app/[a-z0-9]+(?:-[a-z0-9]+)*/id(\d+)")  # no country code: each visitor's own store
+SEP = " \u00b7 "  # between the links of one cell, as the map nodes already join their parts
 LAST = 10**6
 STALE_DAYS = 14  # two weekly runs missed
 PENDING_DAYS = 3  # how long a README change may wait for the daily repo watch before audit fails on it
@@ -114,7 +121,7 @@ TEXT = {
         "legend": "Solid links are documented in a project's README or passed a real run. Dotted links are combinations you set up yourself.",
         "trilogy": "| | Project | What it does | Passes on |",
         "tasks": "| I want to | Project | Start with |",
-        "catalog": "| Constellation | Service | Role | Visibility |",
+        "catalog": "| Constellation | Service | Role | Get it |",
         "count": "## The {c} Constellations & {s} Services",
         "recipes": "Commands for {names}",
         "before": "Run `{hub}` once, set up each tool you want with its Quick start, then add it to the hub. "
@@ -132,7 +139,7 @@ TEXT = {
         "legend": "실선은 프로젝트 README에 적혀 있거나 실제로 실행해 확인한 연결이고, 점선은 직접 설정해서 쓰는 조합입니다.",
         "trilogy": "| | 프로젝트 | 하는 일 | 넘겨주는 것 |",
         "tasks": "| 하려는 일 | 프로젝트 | 시작 |",
-        "catalog": "| 영역 (Constellation) | 서비스 | 역할 | 공개 상태 |",
+        "catalog": "| 영역 (Constellation) | 서비스 | 역할 | 바로가기 |",
         "count": "## {c}개 영역(성좌)과 {s}개 서비스",
         "recipes": "{names} 연결 명령",
         "before": "먼저 `{hub}`을 한 번 실행하고, 쓰려는 도구를 각 README의 Quick start대로 준비한 다음 허브에 추가하세요. "
@@ -569,6 +576,7 @@ def catalog_data(data):
             "constellation": s["constellation"],
             "visibility": s["visibility"],
             "url": s.get("url"),
+            "app_store": s.get("app_store"),
             "label": s["label"],
             "role": s["role"],
             "start": start_out,
@@ -1097,6 +1105,11 @@ def data_problems(data):
             out.append(f"{name}: a public service needs its GitHub repo as url")
         elif s["visibility"] == "private" and repo_name(data, s.get("url")):
             out.append(f"{name}: a private service must not link its GitHub repo")
+        store, link = s.get("app_store"), (s.get("start") or {}).get("link") or ""
+        if store is not None and not (isinstance(store, str) and APP_STORE.fullmatch(store)):
+            out.append(f"{name}: app_store must be https://apps.apple.com/app/<slug>/id<number>, without a country code or query")
+        if link.startswith("https://apps.apple.com/") and link != store:
+            out.append(f"{name}: start link is an App Store page, so app_store must be that same address")
         both(f"{name}: role", s.get("role"))
         label(f"{name}: label", s.get("label"))
         if "task" in s or "start" in s:
@@ -1110,6 +1123,8 @@ def data_problems(data):
                 both(f"{name}: start label", start.get("label"))
             elif "note" in start:
                 both(f"{name}: start note", start["note"])
+    if not re.fullmatch(r"\d+", str(data.get("app_store_developer", "0"))):
+        out.append("app_store_developer must be the number of the App Store developer account")
     for e in data["edges"]:
         name = f"edge {e['from']} {e['arrow']} {e['to']}"
         out += [f"{name}: unknown service {end!r}" for end in (e["from"], e["to"]) if end not in ids]
@@ -1163,6 +1178,24 @@ def title(item):
     return f"[{name}]({item['url']})" if item.get("url") else name
 
 
+def get_links(s):
+    """Where a visitor gets a service, as [(name, url)]: its public repo, else its website; then its App Store page.
+    `visibility` says whether the GitHub repo is public, not whether the service is, so a closed-source service on
+    sale still shows where to use it. Only a service with neither link is marked private."""
+    out = [("Public Repo", s["url"])] if s["visibility"] == "public" else [("Website", s["url"])] if s.get("url") else []
+    return out + ([("App Store", s["app_store"])] if s.get("app_store") else [])
+
+
+def get_it(s, arrow=True):
+    """The links of get_links joined by SEP (with ↗ on the hub pages), or `🔒 Private` when there are none."""
+    return SEP.join(f"[{name}{' ↗' if arrow else ''}]({url})" for name, url in get_links(s)) or "🔒 Private"
+
+
+def status(s):
+    """The word of a map node: Public for a public repo, Live for a closed-source service a visitor can use."""
+    return "Public" if s["visibility"] == "public" else "Live" if get_links(s) else "🔒 Private"
+
+
 def arrow(data, edge):
     line = "-->" if proved(data, edge) else "-.->"
     return "<" + line if edge["arrow"] == "<->" else line
@@ -1186,8 +1219,7 @@ def universe_map(data, lang):
     node_of = {s["id"]: s["node"] for s in data["services"]}
 
     def node(s, indent):
-        mark = "Public" if s["visibility"] == "public" else "🔒 Private"
-        return f'{indent}{s["node"]}["{s["id"]}<br/>({s["label"][lang]} · {mark})"]'
+        return f'{indent}{s["node"]}["{s["id"]}<br/>({s["label"][lang]}{SEP}{status(s)})"]'
 
     lines = []
     for c in data["constellations"]:
@@ -1277,8 +1309,7 @@ def in_catalog_order(data):
 
 def catalog(data, lang):
     return table(TEXT[lang]["catalog"], [
-        (f"**{c['name']}**", title(s), s["role"][lang],
-         f"[Public Repo ↗]({s['url']})" if s["visibility"] == "public" else "🔒 Private")
+        (f"**{c['name']}**", title(s), s["role"][lang], get_it(s))
         for c, s in in_catalog_order(data)])
 
 
@@ -1300,9 +1331,11 @@ def blocks(data, page):
             "map": universe_map(data, "en"),
             "trilogy": table("| | Project | Role |", [(s["trilogy"]["chapter"], title(s), s["trilogy"]["profile"]) for s in chapters(data)],
                              "| :-: | --- | --- |"),
-            "projects": table("| Project | What it does |", [(title(s), s.get("profile") or s["role"]["en"]) for s in public]),
+            "projects": table("| Project | What it does |", [(title(s), (s.get("profile") or s["role"]["en"])
+                                                               + (f" ([App Store]({s['app_store']}))" if s.get("app_store") else ""))
+                                                              for s in public]),
             "papers": table("| Paper | Code |", [(f"[{p['title']}]({p['arxiv']})", title(p)) for p in data["papers"]]),
-            "private": table("| Service | What it does | Status |", [(title(s), s["profile"], "🔒 Private") for s in private]),
+            "private": table("| Service | What it does | Get it |", [(title(s), s["profile"], get_it(s, arrow=False)) for s in private]),
         }
     shown = [s for s in services if s.get("preconquer") and s["visibility"] == "public"]
     return {"ecosystem": table("| Open-source project | Role in the ecosystem |",
@@ -1329,10 +1362,13 @@ def llms(data):
         if c is not last:
             out += ["", f"### {c['name']}", ""]
             last = c
-        mark = "Public repo." if s["visibility"] == "public" else "Private, no public repo."
+        mark = ("Public repo." if s["visibility"] == "public" else
+                "Closed source, live service." if s.get("url") else "Private, no public repo.")
         role = s["role"]["en"].strip()
         sep = "" if role.endswith((".", "!", "?", '."', ".'", ".”", ".’")) else "."
-        out.append(f"- {link(s)}: {role}{sep} {mark}{start(s)}")
+        store = s.get("app_store")
+        store = f" App Store: {store}" if store and store != (s.get("start") or {}).get("link") else ""
+        out.append(f"- {link(s)}: {role}{sep} {mark}{start(s)}{store}")
     out += ["", "## Pick a tool by task", ""]
     out += [f"- {s['task']['en']}: {link(s)}" for s in data["services"] if s.get("task")]
     commands, asks = recipe_parts(data, "en")
@@ -1811,7 +1847,8 @@ def hub_shape(data, text):
     charts = [(sorted(d), [x[:3] for x in e]) for e, d, _ in (flowchart(lines) for _, lines in mermaid_blocks(text))]
     names = [service_words(data, lines)[0] for _, lines in mermaid_blocks(text)]
     return {"sections": [h for h, _ in heads], "workflows": flow, "links": urls, "diagrams": charts, "services in the diagrams": names,
-            "`🔒 Private` marks": plain.count("🔒 Private"), "`Public Repo` links": plain.count("[Public Repo ↗]")}
+            "`🔒 Private` marks": plain.count("🔒 Private"), "`Public Repo` links": plain.count("[Public Repo ↗]"),
+            "`Website` links": plain.count("[Website ↗]"), "`App Store` links": plain.count("[App Store ↗]")}
 
 
 def repo_files():
@@ -2198,6 +2235,29 @@ def audit_link(url):
         return [], [f"{url}: {error}"]
 
 
+def audit_app_store(data):
+    """(faults, warnings): an app of the App Store developer account that no service links in app_store.
+    Only the developer id is sent. A new app on sale fails the daily audit until its service shows it."""
+    developer = data.get("app_store_developer")
+    if not developer:
+        return [], []
+    base = os.environ.get("YUNIVERSE_APP_STORE") or "https://itunes.apple.com"
+    url = f"{base}/lookup?id={urllib.parse.quote(str(developer))}&entity=software&limit=200"
+    try:
+        with urllib.request.urlopen(url, timeout=15) as answer:
+            found = json.load(answer).get("results") or []
+    except urllib.error.HTTPError as error:
+        return [], [f"App Store developer {developer}: the lookup answered HTTP {error.code}"]
+    except Exception as error:  # offline, a timeout or a broken answer says nothing about the apps
+        return [], [f"App Store developer {developer}: {error}"]
+    linked = {APP_STORE.fullmatch(s["app_store"]).group(1) for s in data["services"]
+              if isinstance(s.get("app_store"), str) and APP_STORE.fullmatch(s["app_store"])}
+    apps = [a for a in found if a.get("wrapperType") == "software" and a.get("trackId")]
+    log(f"App Store developer {developer}: {len(apps)} apps, {len(linked)} linked")
+    return [f"App Store app '{a.get('trackName', '?')}' (id{a['trackId']}) is not linked; add app_store to its service in {DATA}"
+            for a in apps if str(a["trackId"]) not in linked], []
+
+
 REGISTRIES = {  # program: (where its packages are described, the fields of the answer that can name the repo)
     "npx": (os.environ.get("YUNIVERSE_NPM") or "https://registry.npmjs.org", "{}/{}/latest"),
     "uvx": (os.environ.get("YUNIVERSE_PYPI") or "https://pypi.org", "{}/pypi/{}/json"),
@@ -2274,6 +2334,7 @@ def audit(data):
         jobs += [pool.submit(audit_private, data, name) for name in private]
         jobs += [pool.submit(audit_package, data, *package) for package in packages]
         jobs += [pool.submit(audit_link, url) for url in sorted(urls)]
+        jobs.append(pool.submit(audit_app_store, data))
         results = [job.result() for job in jobs]
     for _, warnings in results:
         for w in warnings:

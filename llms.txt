@@ -10,7 +10,7 @@ Each command was tried in an empty home folder before it was published, without 
 
 ### Command & Hub
 
-- [preconquer](https://goyodrive.com/product/preconquer/): The end-to-end workplace for AI agents ([GitHub profile](https://github.com/preconquer)). Private, no public repo. Start: https://goyodrive.com/product/preconquer/
+- [preconquer](https://goyodrive.com/product/preconquer/): The end-to-end workplace for AI agents ([GitHub profile](https://github.com/preconquer)). Closed source, live service. Start: https://goyodrive.com/product/preconquer/
 - [meta-agentic-mcp](https://github.com/gogoymh/meta-agentic-mcp): Routes requests across MCP servers, runs independent reads together and gives you a job ID to check on long calls. Public repo. Start: `npx meta-agentic-mcp init`
 
 ### Ontology & Agent Core
@@ -28,8 +28,8 @@ Each command was tried in an empty home folder before it was published, without 
 
 ### Language & Scholar
 
-- sentence-monster: Sentence and language learning service for building expressive fluency. Private, no public repo.
-- scholar-monster: Academic paper reading, research synthesis, and scholarly learning service. Private, no public repo.
+- [sentence-monster](https://www.sentencemonster.com/): Sentence and language learning service for building expressive fluency. Closed source, live service. App Store: https://apps.apple.com/app/sentence-monster/id6769966713
+- [scholar-monster](https://scholarmonster.com/): Collaborative LaTeX paper writing that connects your AI tools over MCP and lets you review their suggested edits. Closed source, live service.
 
 ## Pick a tool by task
 

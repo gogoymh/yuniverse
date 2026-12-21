@@ -220,7 +220,7 @@ class Site(http.server.ThreadingHTTPServer):
 
 
 def serve(pages):
-    """A local site: {path with query: body}; the sitemap lists /p0.html .. /p9.html plus the root."""
+    """A local site: {path with query: body, or an HTTP error code}; the sitemap lists /p0.html .. /p9.html plus the root."""
     sitemap = "<urlset>" + "".join(f"<loc>{{base}}/p{i}.html</loc>" for i in range(10)) + "<loc>{base}/</loc></urlset>"
     files = {"/sitemap.xml": sitemap, "/invite/": "<p>invite</p>", "/llms.txt": "fine",
              **{f"/p{i}.html": "<p>fine</p>" for i in range(10)}, **pages}
@@ -228,8 +228,8 @@ def serve(pages):
     class Handler(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
             body = files.get(self.path)
-            if body is None:
-                self.send_error(404)
+            if body is None or isinstance(body, int):
+                self.send_error(body or 404)
                 return
             data = body.replace("{base}", base).encode()
             self.send_response(200)
@@ -276,6 +276,49 @@ class HomepageTests(Case):
         code, out = self.check({"/": '<a href="/guide.html">Guide</a><script src="/app.js?v=2"></script>',
                                 "/guide.html": "<p>helm</p>", "/app.js?v=2": "ok();"})
         self.assertEqual(code, 0, f"a clean site passes: {out}")
+
+
+# --- YUN-99: audit compares the App Store developer account with the services that link an app ---------
+
+LOOKUP = "/lookup?id=1896704546&entity=software&limit=200"
+SENTENCE = "https://apps.apple.com/app/sentence-monster/id6769966713"
+
+
+def app(track, name):
+    return {"wrapperType": "software", "kind": "software", "trackId": track, "trackName": name}
+
+
+class AppStoreTests(Case):
+    def audit(self, answer):
+        server, base = serve({LOOKUP: answer})
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        closed = {"id": "sentence-monster", "constellation": "C", "visibility": "private",
+                  "url": "https://www.sentencemonster.com/", "app_store": SENTENCE}
+        root = self.root({"services": [closed], "edges": [], "app_store_developer": "1896704546"})
+        os.environ["YUNIVERSE_APP_STORE"] = base
+        self.addCleanup(os.environ.pop, "YUNIVERSE_APP_STORE", None)
+        return root.run(UNIVERSE, "audit")
+
+    def test_unlinked_app_fails(self):
+        answer = {"resultCount": 3, "results": [{"wrapperType": "artist", "artistId": 1896704546},
+                                                app(6769966713, "Sentence Monster"), app(6824167683, "Fewshot")]}
+        code, out = self.audit(json.dumps(answer))
+        self.assertEqual(code, 1, out)
+        self.assertIn("App Store app 'Fewshot' (id6824167683) is not linked; add app_store to its service in data/universe.json", out)
+        self.assertNotIn("'Sentence Monster'", out)
+
+    def test_all_linked_passes(self):
+        answer = {"resultCount": 2, "results": [{"wrapperType": "artist", "artistId": 1896704546},
+                                                app(6769966713, "Sentence Monster")]}
+        code, out = self.audit(json.dumps(answer))
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("is not linked", out)
+
+    def test_server_error_only_warns(self):
+        code, out = self.audit(500)
+        self.assertEqual(code, 0, out)
+        self.assertRegex(out, r"(?m)^\[yuniverse-hub\] warning: App Store developer 1896704546: the lookup answered HTTP 500")
 
 
 # --- #85: probe counts internal commits ----------------------------------------------------------

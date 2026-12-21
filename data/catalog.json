@@ -25,6 +25,7 @@
       "constellation": "HUB",
       "visibility": "private",
       "url": "https://goyodrive.com/product/preconquer/",
+      "app_store": null,
       "label": {
         "en": "Workspace Hub",
         "ko": "워크스페이스 허브"
@@ -50,6 +51,7 @@
       "constellation": "HUB",
       "visibility": "public",
       "url": "https://github.com/gogoymh/meta-agentic-mcp",
+      "app_store": null,
       "label": {
         "en": "Universal MCP Hub",
         "ko": "통합 MCP 허브"
@@ -80,6 +82,7 @@
       "constellation": "ONT",
       "visibility": "public",
       "url": "https://github.com/gogoymh/ontology-anything",
+      "app_store": null,
       "label": {
         "en": "I. Extract relations",
         "ko": "I. 관계 추출"
@@ -110,6 +113,7 @@
       "constellation": "ONT",
       "visibility": "public",
       "url": "https://github.com/gogoymh/meta-ontology-lean",
+      "app_store": null,
       "label": {
         "en": "II. Compare answers",
         "ko": "II. 질의 결과 비교"
@@ -144,6 +148,7 @@
       "constellation": "ONT",
       "visibility": "public",
       "url": "https://github.com/gogoymh/auto-ontology-mcp",
+      "app_store": null,
       "label": {
         "en": "III. Query over MCP",
         "ko": "III. MCP로 조회"
@@ -179,6 +184,7 @@
       "constellation": "ONT",
       "visibility": "public",
       "url": "https://github.com/gogoymh/git-ontology-agent",
+      "app_store": null,
       "label": {
         "en": "Branch & Merge Agent",
         "ko": "브랜치·병합 에이전트"
@@ -209,6 +215,7 @@
       "constellation": "CRE",
       "visibility": "public",
       "url": "https://github.com/gogoymh/drawing-mcp",
+      "app_store": null,
       "label": {
         "en": "MCP Paint Studio",
         "ko": "MCP 페인트 스튜디오"
@@ -243,6 +250,7 @@
       "constellation": "CRE",
       "visibility": "public",
       "url": "https://github.com/gogoymh/composing-mcp",
+      "app_store": null,
       "label": {
         "en": "MCP Composing Studio",
         "ko": "MCP 작곡 스튜디오"
@@ -277,6 +285,7 @@
       "constellation": "CRE",
       "visibility": "public",
       "url": "https://github.com/gogoymh/fewshot-ai-photo-sorter",
+      "app_store": "https://apps.apple.com/app/fewshot-ai-photo-sorter/id6824167683",
       "label": {
         "en": "Few-Shot Photo Sorter",
         "ko": "퓨샷 사진 분류"
@@ -301,7 +310,8 @@
       "id": "sentence-monster",
       "constellation": "SCH",
       "visibility": "private",
-      "url": null,
+      "url": "https://www.sentencemonster.com/",
+      "app_store": "https://apps.apple.com/app/sentence-monster/id6769966713",
       "label": {
         "en": "Language & Sentences",
         "ko": "문장·언어 학습"
@@ -319,14 +329,15 @@
       "id": "scholar-monster",
       "constellation": "SCH",
       "visibility": "private",
-      "url": null,
+      "url": "https://scholarmonster.com/",
+      "app_store": null,
       "label": {
         "en": "Research & Papers",
         "ko": "논문·학술 리서치"
       },
       "role": {
-        "en": "Academic paper reading, research synthesis, and scholarly learning service",
-        "ko": "논문 읽기, 학술 리서치 정리 및 학습을 돕는 서비스"
+        "en": "Collaborative LaTeX paper writing that connects your AI tools over MCP and lets you review their suggested edits",
+        "ko": "LaTeX 논문을 함께 쓰고, MCP로 AI 도구를 연결해 AI가 제안한 수정을 검토하는 서비스"
       },
       "start": null,
       "needs": [],
