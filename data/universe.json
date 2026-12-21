@@ -814,7 +814,7 @@
         ],
         "slow": true,
         "run": [
-          "uv venv aom && uv pip install --python aom/bin/python git+https://github.com/gogoymh/auto-ontology-mcp",
+          "uv venv --python 3.12 aom && uv pip install --python aom/bin/python git+https://github.com/gogoymh/auto-ontology-mcp",
           "sh meta-ontology-lean/scripts/trilogy.sh ~/.cargo/bin/ontology-anything \"$PWD/aom/bin/python\" \"$PWD/trilogy\""
         ]
       }

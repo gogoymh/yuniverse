@@ -9,7 +9,7 @@
   "ontology-anything": {
     "command": "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
     "commits": {
-      "ontology-anything": "854fd1961ccfa51c1d3fc4801a176d4354f6ce12"
+      "ontology-anything": "47ffd5b89303c5c4cd312fe10ae5a5d58c6d0da1"
     },
     "date": "2026-12-21"
   },
@@ -110,7 +110,7 @@
   "trilogy": {
     "command": "sh meta-ontology-lean/scripts/trilogy.sh ~/.cargo/bin/ontology-anything \"$PWD/aom/bin/python\" \"$PWD/trilogy\"",
     "commits": {
-      "ontology-anything": "854fd1961ccfa51c1d3fc4801a176d4354f6ce12",
+      "ontology-anything": "47ffd5b89303c5c4cd312fe10ae5a5d58c6d0da1",
       "meta-ontology-lean": "2047e9785cf0752a50be205f4ee4ea103d5ad9c9",
       "auto-ontology-mcp": "f9fe256492077ab0112f3a6715b6c856ac26c7e7"
     },
