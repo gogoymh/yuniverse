@@ -104,7 +104,7 @@
         "passed": true,
         "command": "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
         "commits": {
-          "ontology-anything": "854fd1961ccfa51c1d3fc4801a176d4354f6ce12"
+          "ontology-anything": "47ffd5b89303c5c4cd312fe10ae5a5d58c6d0da1"
         }
       }
     },
