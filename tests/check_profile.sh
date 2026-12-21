@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks for the GitHub profile READMEs (gogoymh/gogoymh and preconquer/preconquer).
-# Usage: tests/check_profile.sh content|branding [README ...]|links|live|publish|all
+# Usage: tests/check_profile.sh content|wording|branding [README ...]|links|live|publish|all
 set -euo pipefail
 cd "$(dirname "$0")/.."
 GOGOYMH_SRC="${GOGOYMH_SRC:-profile/README.md}"
@@ -33,18 +33,32 @@ for filename in sys.argv[1:]:
     section = re.split(r"^#{1,3} ", page[heading.end():], maxsplit=1, flags=re.M)[0]
     blocks = section.strip().split("\n\n")
     assert re.fullmatch(r'<img src="' + re.escape(icon) + r'" width="96" height="96" alt="[^"]+">', blocks[0]), (
-        f"{filename}: expected the Preconquer helmet directly below the heading"
+        f"{filename}: expected the Preconquer helm directly below the heading"
     )
     assert len(blocks) > 1, f"{filename}: missing product description"
     description = blocks[1]
     for detail in ("https://goyodrive.com/product/preconquer/", "https://github.com/preconquer", "macOS", "Windows", "Linux"):
-        assert detail in description, f"{filename}: missing {detail} in the product description below the helmet"
+        assert detail in description, f"{filename}: missing {detail} in the product description below the helm"
     assert "**End to end workplace for AI Agents.**" not in section, f"{filename}: repeated Preconquer tagline"
 print("ok branding (" + ", ".join(sys.argv[1:]) + ")")
 PY
 }
 
+check_wording() {
+  # Preconquer's symbol is a helm ('투구' in Korean). Block the old wording in every file.
+  # The pattern is split so this file does not match itself; no bracket classes, which
+  # split Korean into bytes in the C locale and would catch unrelated words.
+  local pat="helme""t|헬""멧" hits
+  if hits="$(grep -rnIiE --exclude-dir=.git "$pat" .)"; then
+    echo "use 'helm' (English) or '투구' (Korean) for the Preconquer symbol:" >&2
+    echo "$hits" >&2
+    return 1
+  fi
+  echo "ok wording"
+}
+
 check_content() {
+  check_wording
   # Services, links and private marks come from data/universe.json.
   python3 -I scripts/universe.py check
 
@@ -140,7 +154,7 @@ check_publish() {
 }
 
 case "${1:-all}" in
-  content) check_content ;; links) check_links ;; live) check_live ;; publish) check_publish ;;
+  content) check_content ;; wording) check_wording ;; links) check_links ;; live) check_live ;; publish) check_publish ;;
   branding) shift; check_branding "$@" ;;
   all) check_content; check_links; check_live; check_publish ;;
   *) echo "unknown check: $1" >&2; exit 2 ;;

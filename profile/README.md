@@ -72,7 +72,7 @@ Solid links are documented in a project's README or passed a real run. Dotted li
 
 ### Preconquer: End to end workplace for AI Agents
 
-<img src="https://raw.githubusercontent.com/preconquer/preconquer/main/assets/icon.png" width="96" height="96" alt="Preconquer's black helmet">
+<img src="https://raw.githubusercontent.com/preconquer/preconquer/main/assets/icon.png" width="96" height="96" alt="Preconquer's black helm">
 
 [**Preconquer**](https://goyodrive.com/product/preconquer/) is Yuniverse's workspace for running multiple AI agents and automatically checking their work against each mission's completion criteria. It brings agent orchestration, browser and desktop app control, messaging, mail, notes, issue tracking, CRM, bots, and workflows together on macOS, Windows, and Linux. See the [product page](https://goyodrive.com/product/preconquer/) or the [Preconquer GitHub profile](https://github.com/preconquer).
 
