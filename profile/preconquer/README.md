@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/preconquer/preconquer/main/assets/icon.png" width="96" height="96" alt="Preconquer's black helmet">
+<img src="https://raw.githubusercontent.com/preconquer/preconquer/main/assets/icon.png" width="96" height="96" alt="Preconquer's black helm">
 
 # Preconquer
 
@@ -29,7 +29,7 @@ Run a fleet of AI agents on one desk. Say once what done means. Preconquer grade
 
 Agents write fast. Checking is the slow part. Ten agents means ten terminals, ten sets of changes, and no easy way to tell which one is waiting for you. Preconquer moves the checking into the app, so your time goes to the few decisions that are really yours.
 
-Preconquer takes its name from a promise to finish the work before it reaches you. The black helmet symbolizes presence and power.
+Preconquer takes its name from a promise to finish the work before it reaches you. The black helm symbolizes presence and power.
 
 - **Read less.** Every result arrives graded against criteria you already agreed to.
 - **Decide less.** Agents take the recommended option and report it in one line, stepping back only when a choice is truly yours.
@@ -141,7 +141,7 @@ Inspect your project's structured data in one place: unified tables for contacts
 
 ## Supreme HQ: one order, every project
 
-The helmet in the sidebar opens the Supreme HQ, the layer above all your projects. Type an order in plain words. It answers a question in the chat, does a quick task at once with every Preconquer tool, or turns the order into one mission for each project it concerns. Ask it to switch to dark or light mode and the app changes at once, without starting an agent. Group projects into HQs, each with a one-line purpose and a commander bot that surveys only its projects every day; a new project joins the HQ whose purpose fits it best. The HQ also keeps your daily workflows from piling up at the same hour: it spreads them across the day in every project, and a workflow whose time you pin stays exactly where you set it. If spreading them fails, the HQ card says so in plain words. Tell it something once and it remembers, so every later order is read with what you already said.
+The helm in the sidebar opens the Supreme HQ, the layer above all your projects. Type an order in plain words. It answers a question in the chat, does a quick task at once with every Preconquer tool, or turns the order into one mission for each project it concerns. Ask it to switch to dark or light mode and the app changes at once, without starting an agent. Group projects into HQs, each with a one-line purpose and a commander bot that surveys only its projects every day; a new project joins the HQ whose purpose fits it best. The HQ also keeps your daily workflows from piling up at the same hour: it spreads them across the day in every project, and a workflow whose time you pin stays exactly where you set it. If spreading them fails, the HQ card says so in plain words. Tell it something once and it remembers, so every later order is read with what you already said.
 
 The HQ is one endless conversation. Your orders, its answers, and the alerts your bots raise sit in a single thread in the order they happened, and you close an alert right where it appears. Behind it runs git-ontology-agent, which keeps each conversation as its own history. A hard question gets a first answer within a set time, and updates follow in bubbles of their own as the work goes on, so you are never left staring at a spinner. The finished reply comes once, at the end. Ask something else in the meantime and the earlier answer lands at the bottom when it is ready, quoting the question it belongs to.
 
@@ -155,7 +155,7 @@ If you also run `auto-ontology-mcp` and `ontology-anything` from Yuniverse, what
 
 Scan a QR code from **Connect Phone** on the desktop and your phone becomes a remote for the whole desk. It talks to your own computer directly, with no server in between reading your data.
 
-- **HQ in the dock.** Supreme HQ has its own tab, with the black helmet at the center of its avatar. Give orders from anywhere and watch bot alerts arrive between them in the order they happened.
+- **HQ in the dock.** Supreme HQ has its own tab, with the black helm at the center of its avatar. Give orders from anywhere and watch bot alerts arrive between them in the order they happened.
 - **Activity that adds up.** Every alert and notice lands in one Activity list instead of vanishing with a toast, so you catch up in one glance and mark it all read with one tap.
 - **A full Tools tab.** One search across issues, missions, notes, channels, workflows, bots, calendar, CRM, and mail. Notes from every project in one place, scheduled tasks you can cancel, each agent's usage and limits, and the names of your saved keys, never their secrets.
 - **Every project at hand.** Each project shows its missions, issues, channels, files, and a Workflows tab with every routine, its last run, and each step of recent runs. In Tools, workflows from all projects sit together, grouped by project or sorted by what runs next. A mission you paused on the desktop reads as paused on the phone too.
