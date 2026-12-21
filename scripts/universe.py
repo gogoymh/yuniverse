@@ -11,9 +11,12 @@ Usage:
                               # head in data/repo-state.json, and every recipe on the path was tried there too
   scripts/universe.py plan <from> <to> [--current] [--all] [--json]
   scripts/universe.py plan --service <id> [--current] [--json]
-                              # execution plan for the shortest proved path (or all <=4-hop paths with --all)
+                              # execution plan for the shortest proved path of any length (or all <=4-hop paths
+                              # with --all); --current also drops a path whose plan runs a recipe tried at an
+                              # older commit than the head in data/repo-state.json
   scripts/universe.py doctor [--json]
-                              # check local runtimes and count runnable services, recipes, and proved jobs
+                              # check local runtimes and count runnable services, recipes, and proved jobs;
+                              # a service runs only when its start command's first program is on PATH
   scripts/universe.py try [--quick] [--no-record] [name ...]
                               # run the start commands and recipes for real, in a throwaway HOME
 
@@ -42,9 +45,10 @@ fails while the text on the pages has none. `try` beside a command says how to r
 `/path/to/` stands for the work folder. --no-record leaves data/tried.json alone; a failure drops the old pass.
 `audit` fails when a published item last passed more than 14 days ago (the weekly run stopped), and
 scripts/yuniverse-repos.py report ends with the `try` line for the items of the repos that changed.
-A quote (start command, link or evidence) gone from a member README only warns when commits after the head
-recorded in data/repo-state.json, the oldest of them at most 3 days old, removed it: the daily repo watch has
-not reported them yet. Gone at the recorded head, or waiting longer, it fails.
+A quote (start command, link or evidence) gone from a member README only warns when the README at the head
+recorded in data/repo-state.json still had it and a commit of the last 3 days removed it: the daily repo watch
+has not reported it yet. Gone at the recorded head, or removed earlier, it fails, whatever else changed lately.
+Either way audit prints `suggest: <text>`, the sentence of the current README most like the lost quote.
 
 Optional fields: catalog_order and preconquer_order (smaller first, none last), homepage, formerly
 (old names that must not come back), workflows (the hub workflows that must name the service).
@@ -62,6 +66,7 @@ import ipaddress
 import json
 import os
 import re
+import shlex
 import shutil
 import signal
 import subprocess
@@ -198,17 +203,45 @@ def repos(data):
     return public, [s["id"] for s in data["services"] if s["visibility"] == "private"]
 
 
-def missing_quotes(data, repo, readme):
-    """What the data quotes from this repo's README that the README no longer contains."""
+def quotes_missing(data, repo, readme):
+    """(label, quoted text, the repo a replacement should link to) of what the data quotes from this repo's README
+    that the README does not contain."""
     quotes = []
     start = repos(data)[0].get(repo, {}).get("start") or {}
     for key in ("command", "link"):
         if start.get(key) and start[key] not in readme:  # a README that caught up with ours is fine
-            quotes.append((f"start {key}", start.get("readme", start[key])))
+            quotes.append((f"start {key}", start.get("readme", start[key]), repo))
     for edge in data.get("edges", []):
         if (edge.get("evidence") or {}).get("repo") == repo:
-            quotes.append((f"evidence for {edge['from']} {edge['arrow']} {edge['to']}", edge["evidence"]["text"]))
-    return [f"{kind}: {text}" for kind, text in quotes if text not in readme]
+            other = edge["to"] if edge["from"] == repo else edge["from"]
+            quotes.append((f"evidence for {edge['from']} {edge['arrow']} {edge['to']}", edge["evidence"]["text"], other))
+    return [(f"{kind}: {text}", text, other) for kind, text, other in quotes if text not in readme]
+
+
+def missing_quotes(data, repo, readme):
+    """What the data quotes from this repo's README that the README no longer contains."""
+    return [label for label, _, _ in quotes_missing(data, repo, readme)]
+
+
+def suggest_quote(data, old, readme, linked=""):
+    """The sentence or line of the README most like a quote it lost, or '': a paragraph that links the repo
+    the quote is about counts for more, so a rewritten sentence about the same repo is found."""
+    link = f"github.com/{owner(data)}/{linked}" if linked else ""
+    best, best_score = "", 0.0
+    for paragraph in re.split(r"\n\s*\n", readme):
+        linked_here = bool(link) and link in paragraph
+        for line in paragraph.splitlines():
+            for piece in {line.strip(), *re.split(r"(?<=[.!?])\s+(?=[A-Z*`\[])", line.strip())}:
+                piece = re.sub(r"^(?:[>*+-]\s+|#+\s+)+", "", piece).strip()
+                if len(piece) < 12:
+                    continue
+                matcher = difflib.SequenceMatcher(None, old, piece, autojunk=False)
+                if matcher.real_quick_ratio() + 0.3 < best_score:
+                    continue
+                score = matcher.ratio() + (0.3 if linked_here and link in piece else 0.15 if linked_here else 0)
+                if score > best_score:
+                    best, best_score = piece, score
+    return best if best_score >= 0.4 else ""
 
 
 @functools.lru_cache(maxsize=None)
@@ -443,12 +476,30 @@ def direct_needs(lines, explicit):
     return out
 
 
+def start_program(command):
+    """The program a start command runs first: `claude` in `claude mcp add ...`, or ''."""
+    try:
+        words = shlex.split(command or "")
+    except ValueError:
+        words = (command or "").split()
+    while words and re.fullmatch(r"[A-Za-z_]\w*=.*", words[0]):  # FOO=bar cmd
+        words = words[1:]
+    return os.path.basename(words[0]) if words else ""
+
+
 def service_needs(service):
+    """What a visitor must have on PATH: the start command's own program first, then what it runs."""
     start = service.get("start") or {}
     if not start.get("command"):
         return []
     how = start.get("try") or {}
-    return direct_needs([start["command"], *how.get("run", []), how.get("mcp", "")], how.get("needs", []))
+    needs = direct_needs([start["command"], *how.get("run", []), how.get("mcp", "")], how.get("needs", []))
+    first = start_program(start["command"])
+    if first and first not in needs:
+        needs.append(first)
+        if first == "npx" and "node" not in needs:
+            needs.insert(needs.index("npx"), "node")
+    return needs
 
 
 def item_needs(data, name):
@@ -633,7 +684,7 @@ def path_stale_diffs(data, names, heads):
     return diffs
 
 
-def proved_paths_between(data, src, dst, max_hops=4):
+def proved_graph(data):
     graph = collections.defaultdict(set)
     for edge in data["edges"]:
         if not proved(data, edge):
@@ -641,6 +692,22 @@ def proved_paths_between(data, src, dst, max_hops=4):
         graph[edge["from"]].add(edge["to"])
         if edge["arrow"] == "<->":
             graph[edge["to"]].add(edge["from"])
+    return graph
+
+
+def proved_hops(data, src, dst):
+    """The fewest proved hops from src to dst (breadth-first, no limit), or None."""
+    graph, seen, frontier, hops = proved_graph(data), {src}, [src], 0
+    while frontier:
+        hops += 1
+        frontier = [n for cur in frontier for n in sorted(graph.get(cur, ())) if n not in seen and not seen.add(n)]
+        if dst in frontier:
+            return hops
+    return None
+
+
+def proved_paths_between(data, src, dst, max_hops=4):
+    graph = proved_graph(data)
     found = []
 
     def walk(path):
@@ -657,54 +724,10 @@ def proved_paths_between(data, src, dst, max_hops=4):
     return found
 
 
-def build_plan(data, src=None, dst=None, service_id=None, current_only=False, all_paths_flag=False):
-    heads = repo_heads()
-    services_by_id = {s["id"]: s for s in data["services"]}
+def plan_items(data, raw_paths, heads, current_only=False):
+    """The services and recipes a plan for these paths starts, in run order (each after what it needs)."""
     recipes_by_id = {r["id"]: r for r in data.get("recipes", [])}
     items_by_id = {i["id"]: i for i in items(data)}
-
-    if service_id is not None:
-        svc = services_by_id[service_id]
-        start = svc.get("start") or {}
-        is_proved = bool(start.get("link") or (start.get("command") and passed(data, service_id)))
-        is_cur = service_current(data, service_id, heads)
-        if not is_proved or (current_only and not is_cur):
-            return {"ok": False, "service": service_id, "from": None, "to": None, "current": False,
-                    "paths": [], "needs": [], "start_commands": [], "connect_commands": [], "asks": [], "stale": [], "steps": []}
-        raw_paths = [[service_id]]
-    else:
-        candidates = proved_paths_between(data, src, dst, max_hops=4)
-        scored = []
-        for p in candidates:
-            p_str = " -> ".join(p)
-            is_cur = path_current(data, p_str, heads)
-            if current_only and not is_cur:
-                continue
-            scored.append((len(p) - 1, not is_cur, p_str, p))
-        scored.sort()
-        if not scored:
-            return {"ok": False, "service": None, "from": src, "to": dst, "current": False,
-                    "paths": [], "needs": [], "start_commands": [], "connect_commands": [], "asks": [], "stale": [], "steps": []}
-        raw_paths = [entry[3] for entry in (scored if all_paths_flag else scored[:1])]
-
-    paths_out, all_stale, seen_stale = [], [], set()
-    for p in raw_paths:
-        p_str = " -> ".join(p)
-        is_cur = service_current(data, p[0], heads) if len(p) == 1 else path_current(data, p_str, heads)
-        diffs = path_stale_diffs(data, p, heads)
-        for d in diffs:
-            key = (d["item"], d["repo"], d["tried"], d["head"])
-            if key not in seen_stale:
-                seen_stale.add(key)
-                all_stale.append(d)
-        paths_out.append({
-            "path": p_str,
-            "services": p,
-            "hops": len(p) - 1,
-            "current": is_cur,
-            "stale": diffs,
-        })
-
     ordered_nodes = dedup(n for p in raw_paths for n in p)
     node_set = set(ordered_nodes)
     edge_recipes = []
@@ -713,9 +736,7 @@ def build_plan(data, src=None, dst=None, service_id=None, current_only=False, al
             rec_id = (edge_between(data, left, right) or {}).get("recipe")
             if rec_id and passed(data, rec_id) and (not current_only or recipe_current(data, rec_id, heads)):
                 edge_recipes.append(rec_id)
-    edge_recipes = dedup(edge_recipes)
-
-    wanted_recipes = list(edge_recipes)
+    wanted_recipes = list(dedup(edge_recipes))
     for r in data.get("recipes", []):
         rid = r["id"]
         if not r.get("shown", True) or not passed(data, rid):
@@ -730,8 +751,7 @@ def build_plan(data, src=None, dst=None, service_id=None, current_only=False, al
                 wanted_recipes.append(rid)
     wanted_recipes = dedup(wanted_recipes)
 
-    ordered_items = []
-    visited = set()
+    ordered_items, visited = [], set()
 
     def visit(item_id):
         if item_id in visited:
@@ -752,6 +772,83 @@ def build_plan(data, src=None, dst=None, service_id=None, current_only=False, al
         visit(n)
     for rid in wanted_recipes:
         visit(rid)
+    return ordered_items
+
+
+def plan_current(data, path, heads):
+    """True when the path is current and so is every recipe its plan connects or asks, including the ones
+    a recipe runs after (a `goa` connect pulled in by `knowledge-to-goa`)."""
+    if not (service_current(data, path[0], heads) if len(path) == 1 else path_current(data, " -> ".join(path), heads)):
+        return False
+    recipes = {r["id"] for r in data.get("recipes", [])}
+    return all(recipe_current(data, i, heads) for i in plan_items(data, [path], heads) if i in recipes)
+
+
+def plan_stale_diffs(data, path, heads):
+    """path_stale_diffs plus the stale passes of the other recipes the plan runs."""
+    diffs = path_stale_diffs(data, path, heads)
+    seen = {(d["item"], d["repo"]) for d in diffs}
+    by_item = {i["id"]: i for i in items(data)}
+    recipes = {r["id"] for r in data.get("recipes", [])}
+    for item_id in plan_items(data, [path], heads):
+        if item_id in recipes and item_id in by_item:
+            for d in item_stale_diffs(item_id, by_item[item_id]["text"], heads):
+                if (d["item"], d["repo"]) not in seen:
+                    seen.add((d["item"], d["repo"]))
+                    diffs.append(d)
+    return diffs
+
+
+def build_plan(data, src=None, dst=None, service_id=None, current_only=False, all_paths_flag=False):
+    heads = repo_heads()
+    services_by_id = {s["id"]: s for s in data["services"]}
+    recipes_by_id = {r["id"]: r for r in data.get("recipes", [])}
+
+    if service_id is not None:
+        svc = services_by_id[service_id]
+        start = svc.get("start") or {}
+        is_proved = bool(start.get("link") or (start.get("command") and passed(data, service_id)))
+        is_cur = plan_current(data, [service_id], heads)
+        if not is_proved or (current_only and not is_cur):
+            return {"ok": False, "service": service_id, "from": None, "to": None, "current": False,
+                    "paths": [], "needs": [], "start_commands": [], "connect_commands": [], "asks": [], "stale": [], "steps": []}
+        raw_paths = [[service_id]]
+    else:
+        # --all lists every path of up to 4 hops; otherwise the shortest proved path, however long it is.
+        fewest = 4 if all_paths_flag else proved_hops(data, src, dst)
+        scored, limit = [], fewest
+        while limit is not None and not scored and limit <= (4 if all_paths_flag else len(services_by_id) - 1):
+            for p in proved_paths_between(data, src, dst, max_hops=limit):
+                is_cur = plan_current(data, p, heads)
+                if current_only and not is_cur:
+                    continue
+                scored.append((len(p) - 1, not is_cur, " -> ".join(p), p))
+            limit += 1  # --current: a longer path may be the shortest current one
+        scored.sort()
+        if not scored:
+            return {"ok": False, "service": None, "from": src, "to": dst, "current": False,
+                    "paths": [], "needs": [], "start_commands": [], "connect_commands": [], "asks": [], "stale": [], "steps": []}
+        raw_paths = [entry[3] for entry in (scored if all_paths_flag else scored[:1])]
+
+    paths_out, all_stale, seen_stale = [], [], set()
+    for p in raw_paths:
+        p_str = " -> ".join(p)
+        is_cur = plan_current(data, p, heads)
+        diffs = plan_stale_diffs(data, p, heads)
+        for d in diffs:
+            key = (d["item"], d["repo"], d["tried"], d["head"])
+            if key not in seen_stale:
+                seen_stale.add(key)
+                all_stale.append(d)
+        paths_out.append({
+            "path": p_str,
+            "services": p,
+            "hops": len(p) - 1,
+            "current": is_cur,
+            "stale": diffs,
+        })
+
+    ordered_items = plan_items(data, raw_paths, heads, current_only)
 
     needs_acc = []
     start_commands, connect_commands, asks = [], [], []
@@ -2016,42 +2113,70 @@ def audit_repo(data, name, item):
     block = re.search(r"<!-- yuniverse:start -->(.*?)<!-- yuniverse:end -->", readme, re.S)
     if not block or data["hub"] not in block.group(1) or banner not in block.group(1):
         faults.append(f"{where}: README has no Yuniverse banner block; run scripts/add-yuniverse-icon.sh on it")
-    missing = missing_quotes(data, name, readme)
+    missing = quotes_missing(data, name, readme)
     if missing:
-        pending, late = unrecorded(data, name, info.get("default_branch") or "HEAD")
-        for quote in missing:
-            if pending:
-                warnings.append(f"{where}: README no longer contains the {quote}, in commits after {pending} that the repo "
-                                f"watch has not recorded yet; {REPORT} lists them")
+        recent, why = removed_recently(data, name, info.get("default_branch") or "HEAD", [text for _, text, _ in missing])
+        for quote, text, linked in missing:
+            suggestion = suggest_quote(data, text, readme, linked)
+            hint = f"; suggest: {suggestion}" if suggestion else ""
+            if text in recent:
+                warnings.append(f"{where}: README no longer contains the {quote}, in commits after {recent[text]} that the "
+                                f"repo watch has not recorded yet; {REPORT} lists them{hint}")
             else:
-                faults.append(f"{where}: README no longer contains the {quote}; {late}update {DATA}")
+                faults.append(f"{where}: README no longer contains the {quote}; {why.get(text, '')}update {DATA}{hint}")
     start = item.get("start") or {}
     if start.get("readme") and start["command"] in readme:
         warnings.append(f"{where}: README has our start command now; remove `readme` from its start in {DATA}")
     return faults, warnings
 
 
-def unrecorded(data, name, branch):
-    """(short recorded sha, "") when the commits after the head the repo watch recorded began at most PENDING_DAYS
-    ago, so a quote they removed waits for the daily report; else ("", what to add to the fault, may be empty)."""
+def readme_at(data, name, ref):
+    """The README of a repo at a commit, or None when it cannot be read."""
+    code, out, err = gh("api", f"repos/{owner(data)}/{name}/readme?ref={ref}", "-H", "Accept: application/vnd.github.raw")
+    if code != 0:
+        log(f"{owner(data)}/{name}: README at {ref[:7]} could not be read: {(err or out).strip()[:200]}")
+        return None
+    return out
+
+
+def removed_recently(data, name, branch, texts):
+    """({quote: short recorded sha}, {quote: why it fails}) for quotes the current README lacks.
+
+    A quote waits for the daily repo watch (a warning) only when the README at the head the watch recorded
+    still had it, and so did the README at the last commit older than PENDING_DAYS: then a commit of the
+    last PENDING_DAYS removed it. A quote already gone at the recorded head, or removed earlier, fails,
+    whatever else changed lately."""
     sha = repo_heads().get(name)
     if not sha:
-        return "", ""
+        return {}, {t: "the repo watch has recorded no head for it; " for t in texts}
+    at_head = readme_at(data, name, sha)
+    if at_head is None:
+        return {}, {t: f"the README at the recorded head {sha[:7]} could not be read; " for t in texts}
+    why = {t: f"it was already gone at {sha[:7]}, the head the repo watch recorded; " for t in texts if t not in at_head}
+    kept = [t for t in texts if t in at_head]
+    if not kept:
+        return {}, why
     code, out, err = gh("api", f"repos/{owner(data)}/{name}/compare/{sha}...{branch}")
     try:
         if code != 0:
             raise ValueError((err or out).strip()[:200])
-        answer = json.loads(out)
-        if not answer.get("total_commits"):
-            return "", ""
-        first = min(datetime.date.fromisoformat(c["commit"]["committer"]["date"][:10]) for c in answer["commits"])
+        commits = json.loads(out).get("commits") or []
+        dated = [(datetime.date.fromisoformat(c["commit"]["committer"]["date"][:10]), c["sha"]) for c in commits]
+        if not dated:  # nothing after the recorded head: the README there is the current one
+            return {}, {**why, **{t: f"it was already gone at {sha[:7]}, the head the repo watch recorded; " for t in kept}}
     except (ValueError, KeyError, TypeError) as error:
         log(f"{owner(data)}/{name}: commits after {sha[:7]} could not be dated: {error}")
-        return "", ""
-    if (today() - first).days <= PENDING_DAYS:
-        return sha[:7], ""
-    return "", (f"the commits after {sha[:7]} began on {first.isoformat()}, and the repo watch has not recorded them "
-                f"in {PENDING_DAYS} days; ")
+        return {}, {**why, **{t: "" for t in kept}}
+    old = [(day, c) for day, c in dated if (today() - day).days > PENDING_DAYS]
+    before = readme_at(data, name, old[-1][1]) if old else at_head  # the README the grace period started from
+    if before is None:
+        return {}, {**why, **{t: f"the README at {old[-1][1][:7]} could not be read; " for t in kept}}
+    recent = {t: sha[:7] for t in kept if t in before}
+    for t in kept:
+        if t not in before:
+            why[t] = (f"a commit after {sha[:7]} removed it by {old[-1][0].isoformat()} ({old[-1][1][:7]}), more than "
+                      f"{PENDING_DAYS} days ago, and the repo watch has not recorded it; ")
+    return recent, why
 
 
 def audit_private(data, name):

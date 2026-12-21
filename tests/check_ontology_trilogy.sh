@@ -82,9 +82,10 @@ check_remote() {
   gh api repos/gogoymh/meta-ontology-lean --jq '.topics[]' | grep -qx yuniverse || fail "no yuniverse topic on gogoymh/meta-ontology-lean"
   [ "$(gh api repos/gogoymh/meta-ontology-lean --jq .homepage)" = "https://goyodrive.com/" ] || fail "homepage of gogoymh/meta-ontology-lean is not https://goyodrive.com/"
   readme="$(gh api repos/gogoymh/meta-ontology-lean/readme -H 'Accept: application/vnd.github.raw')"
-  printf '%s\n' "$readme" | grep -qF '<!-- yuniverse:start -->' && printf '%s\n' "$readme" | grep -qF "src=\"$BANNER_URL\"" \
+  # Here-strings, not `printf | grep -q`: under pipefail, grep -q quitting early kills printf with SIGPIPE.
+  grep -qF '<!-- yuniverse:start -->' <<< "$readme" && grep -qF "src=\"$BANNER_URL\"" <<< "$readme" \
     || fail "meta-ontology-lean README has no Yuniverse banner block"
-  printf '%s\n' "$readme" | grep -qF '<!-- ontology-trilogy:start -->' || fail "meta-ontology-lean README lost its trilogy block"
+  grep -qF '<!-- ontology-trilogy:start -->' <<< "$readme" || fail "meta-ontology-lean README lost its trilogy block"
   echo "ok remote"
 }
 

@@ -1,0 +1,309 @@
+#!/usr/bin/env python3
+"""Regression tests for counterexamples found after merges (YUN-81, YUN-89, YUN-92) and for audit's
+suggestions and probe's folded internal commits.
+
+Offline and fast: a fake `gh` (YUNIVERSE_GH) answers GitHub, a local http.server stands in for the homepage,
+and every run works in a throwaway YUNIVERSE_ROOT. Nothing opens a window or takes focus.
+
+    python3 -I tests/check_regressions.py
+"""
+import http.server
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UNIVERSE = os.path.join(REPO, "scripts", "universe.py")
+REPOS = os.path.join(REPO, "scripts", "yuniverse-repos.py")
+HUB = "https://github.com/gogoymh/yuniverse"
+BANNER = ("<!-- yuniverse:start -->\nhttps://github.com/gogoymh/yuniverse "
+          "https://raw.githubusercontent.com/gogoymh/yuniverse/main/assets/yuniverse-banner.svg\n<!-- yuniverse:end -->\n")
+OLD_WORD = "hel" + "met"  # the wording the homepage check blocks, spelled so this file passes it
+TODAY = "2026-12-20"
+HEAD = "a" * 40
+
+# Answers the calls `gh api ...` in the order of the rules in $FAKE_GH: [substring of the arguments, stdout, exit].
+FAKE_GH = """#!{python} -I -S
+import json, os, sys
+args = " ".join(sys.argv[1:])
+for needle, out, code in json.load(open(os.environ["FAKE_GH"], encoding="utf-8")):
+    if needle in args:
+        sys.stdout.write(out)
+        if code:
+            sys.stderr.write("gh: Not Found (HTTP 404)\\n")
+        sys.exit(code)
+sys.stderr.write("gh: no fake answer for " + args + " (HTTP 404)\\n")
+sys.exit(1)
+"""
+
+
+def service(name, **start):
+    return {"id": name, "url": f"https://github.com/gogoymh/{name}", "visibility": "public", "constellation": "C",
+            "start": start or {"link": f"https://example.com/{name}"}}
+
+
+def edge(left, right, **extra):
+    return {"from": left, "to": right, "arrow": "->", "label": {"en": "x", "ko": "x"}, **extra}
+
+
+def commit(sha, day, message="feat: something"):
+    return {"sha": sha, "commit": {"message": message, "committer": {"date": f"{day}T06:00:00Z"}}}
+
+
+class Root:
+    """A throwaway YUNIVERSE_ROOT with its own data, pages and fake gh."""
+
+    def __init__(self, data, tried=None, heads=None):
+        self.dir = tempfile.mkdtemp(prefix="yuniverse-regression-")
+        os.makedirs(os.path.join(self.dir, "data"))
+        os.makedirs(os.path.join(self.dir, "profile", "preconquer"))
+        for page in ("README.md", "README.ko.md", "llms.txt", "profile/README.md", "profile/preconquer/README.md"):
+            open(os.path.join(self.dir, page), "w").close()
+        self.write("data/universe.json", {"hub": HUB, "owner": "gogoymh", "constellations": [{"id": "C", "name": "C"}],
+                                          "recipes": [], **data})
+        self.write("data/tried.json", tried or {})
+        self.write("data/repo-state.json", {"checked_at": f"{TODAY}T00:00:00Z",
+                                            "repos": {n: {"sha": s, "description": "", "visibility": "public", "archived": False,
+                                                          "homepage": "", "topics": ["yuniverse"]} for n, s in (heads or {}).items()}})
+        self.gh = os.path.join(self.dir, "gh")
+        with open(self.gh, "w") as f:
+            f.write(FAKE_GH.replace("{python}", sys.executable))
+        os.chmod(self.gh, 0o755)
+        self.rules = []
+
+    def write(self, rel, value):
+        with open(os.path.join(self.dir, rel), "w", encoding="utf-8") as f:
+            json.dump(value, f) if not isinstance(value, str) else f.write(value)
+
+    def answer(self, needle, out="", code=0):
+        self.rules.append([needle, out if isinstance(out, str) else json.dumps(out), code])
+
+    def run(self, script, *args, path=None):
+        self.write("rules.json", self.rules)
+        env = {k: v for k, v in os.environ.items() if not k.lower().endswith("_proxy")}
+        env.update(YUNIVERSE_ROOT=self.dir, YUNIVERSE_GH=self.gh, FAKE_GH=os.path.join(self.dir, "rules.json"),
+                   YUNIVERSE_TODAY=TODAY, YUNIVERSE_STATE="data/repo-state.json", NO_PROXY="*")
+        if path is not None:
+            env["PATH"] = path
+        done = subprocess.run([sys.executable, "-I", script, *args], capture_output=True, text=True, env=env, timeout=15)
+        self.stdout = done.stdout
+        return done.returncode, done.stdout + done.stderr
+
+    def close(self):
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+
+class Case(unittest.TestCase):
+    def root(self, *args, **kwargs):
+        root = Root(*args, **kwargs)
+        self.addCleanup(root.close)
+        return root
+
+
+# --- YUN-81: plan and doctor ---------------------------------------------------------------------
+
+class PlanTests(Case):
+    def test_plan_finds_five_hop_path(self):
+        names = ["a", "b", "c", "d", "e", "f"]
+        root = self.root({"services": [service(n) for n in names],
+                          "edges": [edge(x, y, evidence={"page": "README.md", "text": "x"}) for x, y in zip(names, names[1:])]})
+        code, out = root.run(UNIVERSE, "plan", "a", "f")
+        self.assertEqual(code, 0, out)
+        self.assertIn("Path: a -> b -> c -> d -> e -> f", out)
+        code, out = root.run(UNIVERSE, "plan", "a", "f", "--all")
+        self.assertEqual(code, 1, f"--all keeps the 4-hop limit: {out}")
+
+    def test_current_rejects_stale_connect_recipe(self):
+        hub = service("meta-agentic-mcp", command="npx meta-agentic-mcp init")
+        x, y = service("x", command="npx x init"), service("y", command="npx y init")
+        recipes = [{"id": "connect-x", "services": ["meta-agentic-mcp", "x"], "command": "npx meta-agentic-mcp add x"},
+                   {"id": "ask-xy", "services": ["x", "y"], "ask": {"en": "Ask x then y.", "ko": "x 다음 y."},
+                    "try": {"after": ["connect-x"]}}]
+        heads = {"meta-agentic-mcp": "1" * 40, "x": "2" * 40, "y": "3" * 40}
+        tried = {s["id"]: {"command": s["start"]["command"], "commits": {s["id"]: heads[s["id"]]}, "date": TODAY} for s in (hub, x, y)}
+        tried["connect-x"] = {"command": "npx meta-agentic-mcp add x", "date": TODAY,
+                              "commits": {"meta-agentic-mcp": heads["meta-agentic-mcp"], "x": "9" * 40}}  # older than x's head
+        tried["ask-xy"] = {"command": "Ask x then y.", "commits": {"x": heads["x"], "y": heads["y"]}, "date": TODAY}
+        root = self.root({"services": [hub, x, y], "recipes": recipes, "edges": [edge("x", "y", evidence=None, recipe="ask-xy")]},
+                         tried, heads)
+        code, out = root.run(UNIVERSE, "plan", "x", "y", "--current", "--json")
+        self.assertNotEqual(code, 0, f"a path whose connect recipe ran at an older commit is not current: {out}")
+        code, out = root.run(UNIVERSE, "plan", "x", "y", "--json")
+        plan = json.loads(out[out.index("{"):])
+        self.assertFalse(plan["current"], out)
+        self.assertIn("connect-x", [d["item"] for d in plan["stale"]], out)
+
+    def test_doctor_needs_start_executable(self):
+        tools = tempfile.mkdtemp(prefix="yuniverse-tools-")
+        self.addCleanup(shutil.rmtree, tools, True)
+        for tool in ("node", "npx"):
+            with open(os.path.join(tools, tool), "w") as f:
+                f.write("#!/bin/sh\n")
+            os.chmod(os.path.join(tools, tool), 0o755)
+        command = "zz-absent-client mcp add z -- npx z-server"
+        root = self.root({"services": [service("z", command=command, **{"try": {"needs": ["npx"]}})], "edges": []},
+                         {"z": {"command": command, "commits": {"z": HEAD}, "date": TODAY}}, {"z": HEAD})
+        code, out = root.run(UNIVERSE, "doctor", "--json", path=tools)
+        self.assertEqual(code, 0, out)
+        report = json.loads(out[out.index("{"):])
+        self.assertNotIn("z", report["runnable_services"], "its start command's own program is not on PATH")
+        self.assertIn("z", report["blocked_services"])
+        self.assertIn("zz-absent-client", [m["runtime"] for m in report["missing_runtimes"]])
+
+
+# --- YUN-89: audit judges a lost quote by the README at the recorded head -----------------------
+
+def audit_root(case, quotes, readme_now, readme_at_head, commits, readme_at=None):
+    """A member repo `alpha` whose README the data quotes; `beta` is linked from the quotes."""
+    edges = [edge("beta", "alpha", evidence={"repo": "alpha", "text": text}) for text in quotes]
+    members = [{**service(name), "start": {}} for name in ("alpha", "beta")]  # only the quotes under test
+    root = case.root({"services": members, "edges": edges}, {}, {"alpha": HEAD, "beta": "b" * 40})
+    root.answer(f"readme?ref={HEAD}", readme_at_head)
+    for sha, text in (readme_at or {}).items():
+        root.answer(f"readme?ref={sha}", text)
+    root.answer("repos/gogoymh/alpha/readme", readme_now)
+    root.answer("repos/gogoymh/beta/readme", "beta\n" + BANNER)
+    root.answer("repos/gogoymh/alpha/compare/", {"total_commits": len(commits), "commits": commits})
+    root.answer("repos/gogoymh/beta/compare/", {"total_commits": 0, "commits": []})
+    for name in ("alpha", "beta"):
+        root.answer(f"repos/gogoymh/{name}", {"visibility": "public", "topics": ["yuniverse"], "homepage": "", "default_branch": "main"})
+    return root
+
+
+class AuditTests(Case):
+    def test_quote_missing_at_recorded_head_fails(self):
+        # The quote was already gone at the recorded head; a recent commit that does not touch it must not hide that.
+        root = audit_root(self, ["QUOTE-A stays quoted"], "nothing\n" + BANNER, "nothing\n" + BANNER,
+                          [commit("c" * 40, "2026-12-19", "docs: unrelated")])
+        code, out = root.run(UNIVERSE, "audit")
+        self.assertEqual(code, 1, out)
+        self.assertRegex(out, r"(?m)^\[yuniverse-hub\] gogoymh/alpha: README no longer contains the evidence .*QUOTE-A")
+
+    def test_recent_removal_does_not_hide_older_missing_quote(self):
+        root = audit_root(self, ["QUOTE-A long gone", "QUOTE-B removed yesterday"], "nothing\n" + BANNER,
+                          "QUOTE-B removed yesterday\n" + BANNER, [commit("c" * 40, "2026-12-19", "docs: drop B")])
+        code, out = root.run(UNIVERSE, "audit")
+        self.assertEqual(code, 1, out)
+        self.assertRegex(out, r"(?m)^\[yuniverse-hub\] gogoymh/alpha: README no longer contains the .*QUOTE-A long gone")
+        self.assertRegex(out, r"(?m)^\[yuniverse-hub\] warning: gogoymh/alpha: .*QUOTE-B removed yesterday")
+        self.assertNotRegex(out, r"(?m)^\[yuniverse-hub\] gogoymh/alpha: .*QUOTE-B")
+        # Removed by a commit older than 3 days, after the recorded head: fails too.
+        old = "d" * 40
+        root = audit_root(self, ["QUOTE-B removed long ago"], "nothing\n" + BANNER, "QUOTE-B removed long ago\n" + BANNER,
+                          [commit(old, "2026-12-10", "docs: drop B"), commit("e" * 40, "2026-12-19")],
+                          {old: "nothing\n" + BANNER})
+        code, out = root.run(UNIVERSE, "audit")
+        self.assertEqual(code, 1, out)
+        self.assertIn("2026-12-10", out)
+
+    def test_audit_suggests_replacement_quote(self):
+        old = ("**Connect groups with [Beta](https://github.com/gogoymh/beta).** It checks the mappings between "
+               "several groups and exports the checked ones")
+        new = ("**Connect groups with [Beta](https://github.com/gogoymh/beta).** Apply checked `term_relations` "
+               "via `apply_mappings` or `alpha apply`.")
+        now = f"# Alpha\n\nSome intro about tables.\n\n> {new}\n\nOther text that says nothing.\n" + BANNER
+        root = audit_root(self, [old], now, now, [])
+        code, out = root.run(UNIVERSE, "audit")
+        self.assertEqual(code, 1, out)
+        self.assertIn(f"suggest: {new}", out)
+
+
+# --- YUN-92: the homepage check follows what a page loads ----------------------------------------
+
+class Site(http.server.ThreadingHTTPServer):
+    daemon_threads = True
+
+
+def serve(pages):
+    """A local site: {path with query: body}; the sitemap lists /p0.html .. /p9.html plus the root."""
+    sitemap = "<urlset>" + "".join(f"<loc>{{base}}/p{i}.html</loc>" for i in range(10)) + "<loc>{base}/</loc></urlset>"
+    files = {"/sitemap.xml": sitemap, "/invite/": "<p>invite</p>", "/llms.txt": "fine",
+             **{f"/p{i}.html": "<p>fine</p>" for i in range(10)}, **pages}
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            body = files.get(self.path)
+            if body is None:
+                self.send_error(404)
+                return
+            data = body.replace("{base}", base).encode()
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def log_message(self, *args):
+            pass
+
+    server = Site(("127.0.0.1", 0), Handler)
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server, base
+
+
+class HomepageTests(Case):
+    def check(self, pages):
+        server, base = serve(pages)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        env = {k: v for k, v in os.environ.items() if not k.lower().endswith("_proxy")}
+        env.update(HOMEPAGE_URL=base, NO_PROXY="*")
+        done = subprocess.run(["bash", os.path.join(REPO, "tests", "check_profile.sh"), "homepage"],
+                              capture_output=True, text=True, env=env, cwd=REPO, timeout=15)
+        return done.returncode, done.stdout + done.stderr
+
+    def test_homepage_follows_links_outside_sitemap(self):
+        code, out = self.check({"/": '<a href="/guide.html">Guide</a>', "/guide.html": f"<p>The {OLD_WORD}</p>"})
+        self.assertEqual(code, 1, out)
+        self.assertIn("/guide.html", out)
+
+    def test_homepage_follows_css_import(self):
+        code, out = self.check({"/": '<link rel="stylesheet" href="/main.css">', "/main.css": '@import "theme.css";\nbody{}',
+                                "/theme.css": f"/* {OLD_WORD} */ body{{}}"})
+        self.assertEqual(code, 1, out)
+        self.assertIn("/theme.css", out)
+
+    def test_homepage_keeps_asset_query(self):
+        code, out = self.check({"/": '<script src="/app.js?variant=legacy"></script>', "/app.js": "ok();",
+                                "/app.js?variant=legacy": f"say('{OLD_WORD}');"})
+        self.assertEqual(code, 1, out)
+        self.assertIn("/app.js", out)
+        code, out = self.check({"/": '<a href="/guide.html">Guide</a><script src="/app.js?v=2"></script>',
+                                "/guide.html": "<p>helm</p>", "/app.js?v=2": "ok();"})
+        self.assertEqual(code, 0, f"a clean site passes: {out}")
+
+
+# --- #85: probe counts internal commits ----------------------------------------------------------
+
+class ProbeTests(Case):
+    def test_probe_folds_internal_commits(self):
+        root = self.root({"services": [service("alpha", command="npx alpha init")], "edges": []}, {}, {"alpha": "1" * 40})
+        node = {"name": "alpha", "description": "Alpha", "visibility": "PUBLIC", "isArchived": False, "isFork": False,
+                "pushedAt": "2026-12-01T00:00:00Z", "homepageUrl": "", "defaultBranchRef": {"target": {"oid": "2" * 40}},
+                "repositoryTopics": {"nodes": [{"topic": {"name": "yuniverse"}}]}}
+        root.answer("graphql", {"data": {"r0": node, "owner": {"repositories": {"nodes": [node]}}}})
+        messages = ["[A-1] feat: add the fast mode", "[A-1] Merge mission 3: add the fast mode",
+                    "[A-2] chore: Merge branch 'main' into A-2", "Merge pull request #4 from x/y", "chore: bump deps",
+                    "[A-3] chore: refresh benchmark evidence", "fix: keep the cache warm"]
+        commits = [commit(f"{i:040d}", TODAY, m) for i, m in enumerate(messages)]
+        root.answer("compare/", {"total_commits": len(commits), "commits": commits, "files": [{"filename": "README.md"}]})
+        code, out = root.run(REPOS, "probe")
+        self.assertEqual(code, 1, out)
+        self.assertIn("feat: add the fast mode", out)
+        self.assertIn("fix: keep the cache warm", out)
+        for hidden in ("Merge mission", "Merge branch", "Merge pull request", "bump deps", "refresh benchmark"):
+            self.assertNotIn(hidden, out)
+        self.assertIn("+ 5 internal commits", out)
+        self.assertIn("7 new commit(s)", out)
+        lines = root.stdout.strip().splitlines()
+        self.assertEqual(lines[-2], "python3 -I scripts/universe.py try alpha")
+        self.assertEqual(lines[-1], f"python3 scripts/yuniverse-repos.py record --at alpha={'2' * 40}")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
