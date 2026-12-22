@@ -61,6 +61,7 @@ flowchart LR
   SNM -.->|"Language patterns"| OAN
   OAN -->|"property_graph"| MOL
   MOL -->|"Checked mappings & diagnostics"| AOM
+  AOM -->|"Edited ontology to recheck"| MOL
   OAN -->|"Records & passages"| AOM
   AOM -->|"Schemas & known keys"| OAN
   PRE <-->|"Single MCP entrypoint"| AMC
@@ -102,6 +103,7 @@ Three open projects take a group's raw data all the way to knowledge an AI assis
 flowchart LR
   I["I · ontology-anything<br/>Extract relations"] -->|"property_graph"| II["II · meta-ontology-lean<br/>Check mappings with Lean 4"]
   II -->|"Checked mappings & diagnostics"| III["III · auto-ontology-mcp<br/>Apply term mappings"]
+  III -->|"Edited ontology to recheck"| II
   I -->|"Records, concepts & passages"| III
   III -->|"Schemas & known keys"| I
 ```
@@ -110,7 +112,7 @@ flowchart LR
 |:-:|---|---|---|
 | I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Keeps a separate source for each file when you extract a folder without merging it. | `property_graph` to II, records and partition keys to III |
 | II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | The Meta Ontology Lean GitHub Action compares ontology versions and reports breaking changes on pull requests. | checked mappings and diagnostics to III, revised schemas to I |
-| III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Returns the cited value that applied on a given date, using only what the source knew at the time you choose. | schemas and known keys back to I |
+| III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Returns the cited value that applied on a given date, using only what the source knew at the time you choose. | schemas and known keys back to I, the edited ontology back to II |
 
 <!-- universe:trilogy:end -->
 
@@ -159,6 +161,8 @@ npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path
 Then ask your agent: "Save the concept Orbit in knowledge, search for it, then draw its name with drawing and save it as an SVG."
 Then ask your agent: "Save the decision rule Merge Gate in knowledge, search for it, then check the branch state with goa."
 Then ask your agent: "Save the musical motif Nocturne in knowledge, search for it, then list the instrument presets with composing."
+Then ask your agent: "Make a CSV of moons and the planets they orbit, turn it into an ontology with ontology-anything, save it in knowledge, search for Titan, then draw its planet with drawing and save it as an SVG."
+Then ask your agent: "Make a CSV of tunes with an opening and a closing chord, turn it into an ontology with ontology-anything, save it in knowledge, search for Tidewater, then play its chords with composing and save them as WAV and MIDI."
 
 </details>
 
@@ -180,7 +184,7 @@ Then ask your agent: "Save the musical motif Nocturne in knowledge, search for i
 | --- | --- | --- | --- |
 | **Command & Hub** | [**preconquer**](https://goyodrive.com/product/preconquer/) | The end-to-end workplace for AI agents ([GitHub profile](https://github.com/preconquer)) | [Website ↗](https://goyodrive.com/product/preconquer/) |
 | **Command & Hub** | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | Routes requests across MCP servers, runs independent reads together and gives you a job ID to check on long calls. | [Public Repo ↗](https://github.com/gogoymh/meta-agentic-mcp) |
-| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Extracts facts from files into your schema or one named from the ohi.dev catalog, reads tables without a model, and keeps each fact's source. | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
+| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Extracts facts from files into your schema or one named from the ohi.dev catalog, reads tables without a model, runs on local models such as Ollama, and keeps each fact's source. | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
 | **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Checks ontology mappings against a baseline and proves in the Lean kernel that each rule it blames is needed. | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
 | **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Lets you query a knowledge base over MCP and warns when a SQL filter misses or reverses a condition such as “unfinished repairs.” | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
 | **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Tracks each request on a Git branch, previews a merge before it happens, and adds a new kind of task from one JSON file with no code. | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
@@ -198,24 +202,17 @@ Then ask your agent: "Save the musical motif Nocturne in knowledge, search for i
 
 <!-- universe:jobs:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
-- `auto-ontology-mcp -> git-ontology-agent -> preconquer -> meta-agentic-mcp`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`
-- `auto-ontology-mcp -> meta-agentic-mcp -> git-ontology-agent -> preconquer`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/
-- `auto-ontology-mcp -> meta-agentic-mcp -> preconquer -> git-ontology-agent`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; https://goyodrive.com/product/preconquer/; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`
-- `git-ontology-agent -> preconquer -> meta-agentic-mcp -> auto-ontology-mcp`: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`
-- `git-ontology-agent -> preconquer -> meta-agentic-mcp -> composing-mcp`: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/composing-mcp.git`
-- `git-ontology-agent -> preconquer -> meta-agentic-mcp -> drawing-mcp`: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/drawing-mcp.git`
-- `meta-agentic-mcp -> auto-ontology-mcp -> git-ontology-agent -> preconquer`: `npx meta-agentic-mcp init`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/
-- `meta-agentic-mcp -> auto-ontology-mcp -> ontology-anything -> meta-ontology-lean`: `npx meta-agentic-mcp init`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything`; `lake exe meta-ontology check demo`
-- `meta-ontology-lean -> auto-ontology-mcp -> git-ontology-agent -> preconquer`: `lake exe meta-ontology check demo`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/
-- `meta-ontology-lean -> auto-ontology-mcp -> meta-agentic-mcp -> composing-mcp`: `lake exe meta-ontology check demo`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/composing-mcp.git`
-- `meta-ontology-lean -> auto-ontology-mcp -> meta-agentic-mcp -> drawing-mcp`: `lake exe meta-ontology check demo`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/drawing-mcp.git`
-- `meta-ontology-lean -> auto-ontology-mcp -> meta-agentic-mcp -> git-ontology-agent`: `lake exe meta-ontology check demo`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`
+Each request below ran from start to end in one go. The tools other than `ontology-anything` answer through `meta-agentic-mcp`.
 
-12 of 69
+| Ask your agent | Tools it uses | Last run |
+| --- | --- | --- |
+| Save the concept Orbit in knowledge, search for it, then draw its name with drawing and save it as an SVG. | auto-ontology-mcp, drawing-mcp | 2026-12-22 |
+| Save the decision rule Merge Gate in knowledge, search for it, then check the branch state with goa. | auto-ontology-mcp, git-ontology-agent | 2026-12-22 |
+| Save the musical motif Nocturne in knowledge, search for it, then list the instrument presets with composing. | auto-ontology-mcp, composing-mcp | 2026-12-22 |
+| Make a CSV of moons and the planets they orbit, turn it into an ontology with ontology-anything, save it in knowledge, search for Titan, then draw its planet with drawing and save it as an SVG. | ontology-anything, auto-ontology-mcp, drawing-mcp | 2026-12-22 |
+| Make a CSV of tunes with an opening and a closing chord, turn it into an ontology with ontology-anything, save it in knowledge, search for Tidewater, then play its chords with composing and save them as WAV and MIDI. | ontology-anything, auto-ontology-mcp, composing-mcp | 2026-12-22 |
 
-### Tried at an older commit
-
-0 proved paths were tried at an older commit.
+Each link of 73 more paths is proved on its own, not the path as a whole: `python3 scripts/universe.py jobs` or [llms.txt](llms.txt) lists them.
 
 <!-- universe:jobs:end -->
 
@@ -342,4 +339,4 @@ scripts/add-yuniverse-icon.sh ../drawing-mcp ../composing-mcp ../auto-ontology-m
 | **LinkedIn** | [linkedin.com/in/gogoymh](https://www.linkedin.com/in/gogoymh/) |
 | **GoyoDrive** | [goyodrive.com](https://goyodrive.com) |
 
-The facts about every project, and the Connected Workflows between them, live in [`data/universe.json`](data/universe.json), and `python3 scripts/universe.py build` writes them into both hub pages, the GitHub profiles of [gogoymh](https://github.com/gogoymh) ([`profile/README.md`](profile/README.md)) and [preconquer](https://github.com/preconquer) ([`profile/preconquer/README.md`](profile/preconquer/README.md)), and `llms.txt`. After a start command or recipe changes, `python3 scripts/universe.py try` runs it for real, and `check` keeps the profiles from being published until it has passed. Preconquer workflows bring in changes from the project repos every day and run every command again each week.
+The facts about every project, and the Connected Workflows between them, live in [`data/universe.json`](data/universe.json), and `python3 scripts/universe.py build` writes them into both hub pages, the GitHub profiles of [gogoymh](https://github.com/gogoymh) ([`profile/README.md`](profile/README.md)) and [preconquer](https://github.com/preconquer) ([`profile/preconquer/README.md`](profile/preconquer/README.md)), and `llms.txt`. After a start command or recipe changes, `python3 scripts/universe.py try` runs it for real (on macOS inside a sandbox that cannot read or write your home folder, apart from reading its toolchains; Linux and Windows have no such isolation yet), and `check` keeps the profiles from being published until it has passed. Preconquer workflows bring in changes from the project repos every day and run every command again each week.

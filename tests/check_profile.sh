@@ -80,6 +80,7 @@ import re
 import sys
 import urllib.parse
 import urllib.request
+from html.parser import HTMLParser
 from pathlib import Path
 
 base, out = sys.argv[1].rstrip("/"), Path(sys.argv[2])
@@ -87,7 +88,40 @@ origin = urllib.parse.urlsplit(base).netloc
 ASSET_EXT = (".js", ".mjs", ".css", ".svg", ".txt", ".json", ".webmanifest", ".preconquer")
 PAGE_EXT = ("", ".html", ".htm")
 MOST_PAGES = 400  # links outside the sitemap are followed too, up to this many pages
-REF = re.compile(r"""(?:src|href)\s*=\s*["']([^"'#]+)|url\(\s*["']?([^"')#\s]+)|@import\s+["']([^"'#]+)""", re.I)
+CSS_REF = re.compile(r"""url\(\s*["']?([^"')#\s]+)|@import\s+["']([^"'#]+)""", re.I)
+
+
+def css_refs(text):
+    return [one or two for one, two in CSS_REF.findall(text)]
+
+
+class Refs(HTMLParser):
+    """Every address an HTML or SVG page links or loads: quoted or not, with entities such as &amp; decoded."""
+
+    def __init__(self, text):
+        super().__init__()
+        self.found, self.style = [], False
+        self.feed(text)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        self.style = tag == "style"
+        for name, value in attrs:
+            if name in ("href", "src", "xlink:href") and value:
+                self.found.append(value.strip())
+            elif name == "style" and value:
+                self.found += css_refs(value)
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        self.style = False
+
+    def handle_endtag(self, tag):
+        self.style = False
+
+    def handle_data(self, data):
+        if self.style:
+            self.found += css_refs(data)
 
 
 def fetch(url):
@@ -135,8 +169,12 @@ while queue:
     (assets if kind(url) == "asset" and url not in locs and not url.endswith("/llms.txt") else pages).append(url)
     if not re.search(r"\.(?:html?|css|svg)$|/$|/[^./]*$", urllib.parse.urlsplit(url).path, re.I):
         continue  # scripts and texts are checked, not parsed for links
-    for groups in REF.findall(body.decode("utf-8", "replace")):
-        full = urllib.parse.urldefrag(urllib.parse.urljoin(url, next(g for g in groups if g)))[0]
+    text = body.decode("utf-8", "replace")
+    for ref in css_refs(text) if urllib.parse.urlsplit(url).path.lower().endswith(".css") else Refs(text).found:
+        try:
+            full = urllib.parse.urldefrag(urllib.parse.urljoin(url, ref))[0]
+        except ValueError:  # not an address
+            continue
         found = kind(full)
         if not found or full in seen or (found == "page" and len(pages) + len(queue) >= MOST_PAGES):
             continue

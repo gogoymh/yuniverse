@@ -38,6 +38,8 @@ copy() { # fresh copy of the repo in $1
 p = sys.argv[1]; t = json.load(open(p, encoding="utf-8")); day = os.environ["YUNIVERSE_TODAY"]
 for r in t.values(): r["date"] = min(r.get("date") or day, day)
 json.dump(t, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=2)' "$1/data/tried.json"
+  # The jobs table shows those days. Whether the pages of the repo itself are current is what `check` says there.
+  python3 -I "$1/scripts/universe.py" build 2>/dev/null
 }
 
 universe() { local root="$1"; shift; python3 -I "$root/scripts/universe.py" "$@"; }
@@ -542,6 +544,7 @@ mkdir -p "$HOME/.local/bin"; touch "$HOME/.local/bin/goodtool"
 python3 -c 'import os, sys, time
 if os.fork(): sys.exit()
 os.setsid(); open(sys.argv[1], "w").write(str(os.getpid())); time.sleep(600)' "$w/daemon" "$HOME/daemon" > /dev/null 2>&1
+while [ ! -s "$w/daemon" ]; do sleep 0.1; done  # it has left the group, however slow the computer is
 SH
   tool badtool <<'SH'
 echo "boom: no such feature"; exit 3
@@ -676,7 +679,8 @@ check_audit() {
   dated() { python3 -I -c 'import json, sys; p, d = sys.argv[1:]; t = json.load(open(p)); t["meta-agentic-mcp"]["date"] = d; json.dump(t, open(p, "w"))' "$t/data/tried.json" "$1"; }
   dated 2026-12-06; audit || fail "a pass 14 days old must still pass: $(cat "$TMP/out")"
   dated 2026-12-05; broken 'the pass of meta-agentic-mcp is 15 days old (2026-12-05), more than 14; run python3 -I scripts/universe.py try meta-agentic-mcp'
-  universe "$t" check > /dev/null 2>&1 || fail "check depends on the date of a pass"
+  universe "$t" build 2>/dev/null  # the jobs table shows the days member_repos wrote
+  universe "$t" check > "$TMP/out" 2>&1 || fail "check depends on the date of a pass: $(cat "$TMP/out")"
   YUNIVERSE_TODAY=2026-12-19 audit || fail "YUNIVERSE_TODAY does not set the day audit counts from: $(cat "$TMP/out")"
   dated 2026-12-16
   echo 'gh: API rate limit exceeded (HTTP 403)' > "$f/fail"
@@ -793,7 +797,25 @@ PY
   grep -qF 'not run yet' "$t/README.md" || fail "an unproved flow step does not say it was not run"
   grep -q '아직 실행으로 확인하지 않음' "$t/README.ko.md" || fail "an unproved Korean flow step does not say it was not run"
   grep -qF 'Jobs you can run now' "$t/llms.txt" || fail "llms.txt has no current jobs"
-  grep -qF 'proved paths were tried at an older commit' "$t/llms.txt" || fail "llms.txt has no older-commit count"
+  python3 -I - "$t" "$TMP/jobs-out" "$TMP/jobs-current" <<'PY' || fail "llms.txt or the jobs tables do not show what was run"
+import json, re, sys
+root, every, current = sys.argv[1:]
+read = lambda p: open(p, encoding="utf-8").read()
+llms, data, tried = read(root + "/llms.txt"), json.loads(read(root + "/data/universe.json")), json.loads(read(root + "/data/tried.json"))
+heads = {n: r["sha"] for n, r in json.loads(read(root + "/data/repo-state.json"))["repos"].items()}
+now = re.search(r"^## Jobs you can run now$(.*?)^## ", llms, re.M | re.S).group(1)
+assert re.findall(r"^- (\S+(?: -> \S+)+)$", now, re.M) == read(current).split("\n")[:-1], "current paths"
+assert all(f"- {path}\n" in llms for path in read(every).split("\n")[:-1]), "a proved path is missing"
+assert len(llms) <= 15000, len(llms)
+for page, lang in (("README.md", "en"), ("README.ko.md", "ko")):
+    block = re.search(r"<!-- universe:jobs:start\b.*?-->(.*)<!-- universe:jobs:end -->", read(f"{root}/{page}"), re.S).group(1)
+    assert len(block) <= 1500, (page, len(block))
+    for r in (r for r in data["recipes"] if r.get("ask")):
+        record = tried.get(r["id"]) or {}
+        fresh = record.get("command") == r["ask"]["en"] and all(heads.get(n) == sha for n, sha in record["commits"].items())
+        row = next((x for x in block.splitlines() if x.startswith(f"| {r['ask'][lang]} |")), "")
+        assert bool(row) == fresh and (not fresh or row.endswith(f"| {record['date']} |")), (page, r["id"])
+PY
   for secret in github.com/gogoymh/scholar-monster github.com/gogoymh/sentence-monster github.com/gogoymh/preconquer; do
     grep -R -qF "$secret" "$t/README.md" "$t/README.ko.md" "$t/llms.txt" "$t/profile" && fail "private GitHub URL $secret"
   done
@@ -822,14 +844,27 @@ for page in ("README.md", "README.ko.md"):
     text = open(f"{root}/{page}", encoding="utf-8").read()
     assert tried_short in text and head_short in text, page
     block = re.search(r"<!-- universe:jobs:start\b.*?-->(.*)<!-- universe:jobs:end -->", text, re.S).group(1)
-    current = block.split("### ", 1)[0]
-    assert "npx meta-agentic-mcp" not in current, page
+    assert "| --- |" not in block, f"{page}: every request runs the hub, so none is current"
+llms = open(f"{root}/llms.txt", encoding="utf-8").read()
+now = re.search(r"^## Jobs you can run now$(.*?)^## ", llms, re.M | re.S).group(1)
+assert not re.search(r"^- .*meta-agentic-mcp", now, re.M), "a path through the moved hub is still current"
+older = llms.split("## Tried at an older commit", 1)[1]
+assert tried_short in older and head_short in older and "- auto-ontology-mcp -> meta-agentic-mcp\n" in older
 PY
-  replace "$b/README.md" '<!-- universe:jobs:end -->' '- `made-up -> drawing-mcp`: `true`
-<!-- universe:jobs:end -->'
+  # Neither a made-up line nor one tried at an older commit gets in by hand.
+  local ask; ask="$(python3 -I -c 'import json, sys; print(next(r["ask"]["en"] for r in json.load(open(sys.argv[1], encoding="utf-8"))["recipes"] if r.get("ask")))' "$b/data/universe.json")"
+  replace "$b/README.md" '<!-- universe:jobs:end -->' "| Ask your agent | Tools it uses | Last run |
+| --- | --- | --- |
+| Make up a job. | drawing-mcp | 2026-12-20 |
+| $ask | drawing-mcp | 2026-12-20 |
+<!-- universe:jobs:end -->"
+  replace "$b/llms.txt" '### Paths whose links' '- made-up -> drawing-mcp
+### Paths whose links'
   ! universe "$b" check > "$TMP/out" 2>&1 || fail "check passes with a job that was not generated"
-  grep -q jobs "$TMP/out" || fail "check does not name the jobs block: $(cat "$TMP/out")"
-  echo "ok jobs (paths match a recount, a moved head leaves the current list, a made-up line fails check)"
+  grep -qF "README.md: current jobs include 'Make up a job.'" "$TMP/out" || fail "check does not name the made-up request: $(cat "$TMP/out")"
+  grep -qF "README.md: current jobs include '$ask'" "$TMP/out" || fail "check does not name the request tried at an older commit: $(cat "$TMP/out")"
+  grep -qF 'llms.txt: current jobs include made-up -> drawing-mcp' "$TMP/out" || fail "check does not name the made-up path: $(cat "$TMP/out")"
+  echo "ok jobs (paths match a recount, a moved head leaves the current list, made-up and older lines fail check)"
 }
 
 check_catalog() {

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Regression tests for counterexamples found after merges (YUN-81, YUN-89, YUN-92) and for audit's
-suggestions and probe's folded internal commits.
+"""Regression tests for counterexamples found after merges (YUN-81, YUN-89, YUN-92, YUN-94, YUN-99), for audit's
+suggestions, probe's folded internal commits, and the isolation and parallel runs of `try` (YUN-104).
 
 Offline and fast: a fake `gh` (YUNIVERSE_GH) answers GitHub, a local http.server stands in for the homepage,
-and every run works in a throwaway YUNIVERSE_ROOT. Nothing opens a window or takes focus.
+and every run works in a throwaway YUNIVERSE_ROOT. Nothing opens a window or takes focus. The isolation tests
+use a made-up home with bait files (YUNIVERSE_REAL_HOME); no real secret or keychain is ever opened.
 
     python3 -I tests/check_regressions.py
 """
@@ -201,6 +202,27 @@ class AuditTests(Case):
         self.assertEqual(code, 1, out)
         self.assertIn("2026-12-10", out)
 
+    def test_audit_truncated_compare_cannot_establish_recent_removal(self):
+        # GitHub cuts a long comparison short. The commit that removed the quote long ago is on a later page.
+        old, quote = "d" * 40, "QUOTE-A removed long ago"
+        first = [commit(f"{i:040x}", "2026-12-10") for i in range(1, 251)]
+        rest = [commit(old, "2026-12-11", "docs: drop A"), commit("e" * 40, "2026-12-19")]
+
+        def root_with(later):
+            root = audit_root(self, [quote], "nothing\n" + BANNER, quote + "\n" + BANNER, first,
+                              {old: "nothing\n" + BANNER, first[-1]["sha"]: quote + "\n" + BANNER})
+            root.rules = [r for r in root.rules if "alpha/compare/" not in r[0]]
+            root.rules.insert(0, ["&page=2", json.dumps({"total_commits": 252, "commits": later}), 0])
+            root.rules.insert(1, ["repos/gogoymh/alpha/compare/", json.dumps({"total_commits": 252, "commits": first}), 0])
+            return root
+        code, out = root_with(rest).run(UNIVERSE, "audit")
+        self.assertEqual(code, 1, out)
+        self.assertIn("2026-12-11", out)
+        # The later page never comes: nothing may be called recent.
+        code, out = root_with([]).run(UNIVERSE, "audit")
+        self.assertEqual(code, 1, out)
+        self.assertIn("only 250 of 252 commits", out)
+
     def test_audit_suggests_replacement_quote(self):
         old = ("**Connect groups with [Beta](https://github.com/gogoymh/beta).** It checks the mappings between "
                "several groups and exports the checked ones")
@@ -277,6 +299,17 @@ class HomepageTests(Case):
                                 "/guide.html": "<p>helm</p>", "/app.js?v=2": "ok();"})
         self.assertEqual(code, 0, f"a clean site passes: {out}")
 
+    def test_homepage_follows_unquoted_internal_link(self):
+        code, out = self.check({"/": "<a href=/guide.html>Guide</a>", "/guide.html": f"<p>The {OLD_WORD}</p>"})
+        self.assertEqual(code, 1, out)
+        self.assertIn("/guide.html", out)
+
+    def test_homepage_decodes_html_entities_in_asset_query(self):
+        code, out = self.check({"/": '<script src="/app.js?mode=public&amp;lang=ko"></script>',
+                                "/app.js?mode=public&lang=ko": "ok();"})
+        self.assertEqual(code, 0, out)
+        self.assertIn("1 assets", out)
+
 
 # --- YUN-99: audit compares the App Store developer account with the services that link an app ---------
 
@@ -319,6 +352,100 @@ class AppStoreTests(Case):
         code, out = self.audit(500)
         self.assertEqual(code, 0, out)
         self.assertRegex(out, r"(?m)^\[yuniverse-hub\] warning: App Store developer 1896704546: the lookup answered HTTP 500")
+
+
+class LlmsTests(Case):
+    def test_app_only_service_is_live_in_llms(self):
+        root = self.root({"services": [], "edges": []})
+        for name in ("README.md", "README.ko.md", "profile", "data"):
+            source, target = os.path.join(REPO, name), os.path.join(root.dir, name)
+            shutil.copytree(source, target, dirs_exist_ok=True) if os.path.isdir(source) else shutil.copy(source, target)
+        with open(os.path.join(REPO, "data", "universe.json"), encoding="utf-8") as f:
+            data = json.load(f)
+        next(s for s in data["services"] if s["id"] == "sentence-monster").pop("url")
+        root.write("data/universe.json", data)
+        code, out = root.run(UNIVERSE, "build")
+        self.assertEqual(code, 0, out)
+        pages = {}
+        for page in ("llms.txt", "README.md", "README.ko.md", "profile/README.md"):
+            with open(os.path.join(root.dir, page), encoding="utf-8") as f:
+                pages[page] = f.read()
+        line = next(x for x in pages["llms.txt"].splitlines() if x.startswith("- sentence-monster:") and "App Store" in x)
+        self.assertNotIn("Private", line)
+        self.assertIn(SENTENCE, line)
+        for page in ("README.md", "README.ko.md", "profile/README.md"):
+            self.assertNotIn("Private", pages[page], page)
+
+
+# --- YUN-104: try is kept out of the real home, and runs independent items together --------------
+
+class TryTests(Case):
+    def attempt(self, items, *args):
+        """Run `try` on {name: how} with a stand-in git, and a made-up home that holds bait files."""
+        base = os.path.realpath(tempfile.mkdtemp(prefix="yuniverse-bait-"))
+        self.addCleanup(shutil.rmtree, base, True)
+        self.home, tools = os.path.join(base, "home"), os.path.join(base, "tools")
+        for folder in (".ssh", ".cargo/bin", ".local/bin", ".elan/toolchains/lean-x"):
+            os.makedirs(os.path.join(self.home, folder))
+        os.mkdir(tools)
+        for path, text in ((".ssh/id_bait", "BAIT-SECRET"), (".cargo/bin/tool", "ALLOWED-TOOL")):
+            with open(os.path.join(self.home, path), "w") as f:
+                f.write(text)
+        with open(os.path.join(tools, "git"), "w") as f:
+            f.write(f"#!/bin/sh\nprintf '{HEAD}\\tHEAD\\n'\n")
+        os.chmod(os.path.join(tools, "git"), 0o755)
+        members = []
+        for n, (name, how) in enumerate(items.items()):
+            how = {**how, "run": [f"true {name}", *(line.replace("$REAL", self.home) for line in how["run"])]}
+            text = {"en": "x", "ko": "x"}
+            members.append({**service(name, command=f"true {name}", **{"try": how}), "node": f"N{n}", "label": text, "role": text, "task": text})
+        os.environ["YUNIVERSE_REAL_HOME"] = self.home
+        self.addCleanup(os.environ.pop, "YUNIVERSE_REAL_HOME", None)
+        self.tried_root = self.root({"services": members, "edges": []})
+        return self.tried_root.run(UNIVERSE, "try", *args, path=f"{tools}:/usr/bin:/bin")
+
+    @unittest.skipUnless(sys.platform == "darwin", "only macOS has sandbox-exec")
+    def test_try_cannot_read_real_home(self):
+        code, out = self.attempt({"thief": {"run": [
+            "if cat $REAL/.ssh/id_bait; then exit 9; fi",
+            "if ls $REAL/.ssh; then exit 8; fi",
+            "ln -s $REAL/.ssh/id_bait link; if cat link; then exit 7; fi",
+            "grep -q ALLOWED-TOOL $REAL/.cargo/bin/tool"]}})  # toolchains stay readable
+        self.assertEqual(code, 0, out)
+        self.assertIn("try thief: ok", out)
+        self.assertNotIn("BAIT-SECRET", out)
+
+    @unittest.skipUnless(sys.platform == "darwin", "only macOS has sandbox-exec")
+    def test_try_cannot_write_real_home(self):
+        code, out = self.attempt({"vandal": {"run": [
+            "if echo x >> $REAL/.ssh/id_bait; then exit 9; fi",
+            "if echo x > $REAL/.zshrc; then exit 8; fi",
+            "if echo x > $REAL/.cargo/bin/tool; then exit 7; fi",
+            "if touch $REAL/.local/bin/evil $REAL/.elan/toolchains/lean-x/evil; then exit 6; fi",
+            "if rm -f $REAL/.ssh/id_bait; then exit 5; fi",
+            "echo mine > made.txt && echo mine > \"$HOME/made.txt\""]}})  # its own folders stay writable
+        self.assertEqual(code, 0, out)
+        with open(os.path.join(self.home, ".ssh", "id_bait")) as f:
+            self.assertEqual(f.read(), "BAIT-SECRET")
+        self.assertEqual(sorted(os.listdir(self.home)), [".cargo", ".elan", ".local", ".ssh"])
+
+    def test_try_runs_independent_items_together(self):
+        def meet(mine, other):  # passes only while the other one runs too
+            return (f"touch {mine}; n=0; until [ -e {other} ]; do n=$((n+1)); "
+                    f"[ $n -gt 40 ] && echo {mine}-was-alone && exit 1; sleep 0.1; done")
+        code, out = self.attempt({"one": {"run": [meet("one", "two")]}, "two": {"run": [meet("two", "one")]},
+                                  "last": {"after": ["one", "two"], "run": ["[ -e one ] && [ -e two ]"]}})
+        self.assertEqual(code, 0, out)
+        self.assertIn("try: 3 ok, 0 failed, 0 skipped", out)
+        with open(os.path.join(self.tried_root.dir, "data", "tried.json"), encoding="utf-8") as f:
+            self.assertEqual(list(json.load(f)), ["one", "two", "last"], "the record keeps the order of the data")
+        # The output of items that run together does not mix.
+        code, out = self.attempt({"loud": {"run": [f"echo LOUD; {meet('one', 'two')}; echo LOUD; exit 3"]},
+                                  "calm": {"run": [f"echo CALM; {meet('two', 'one')}; sleep 0.3; exit 4"]}}, "--no-record")
+        self.assertEqual(code, 1, out)
+        told = out.split("[yuniverse-hub] try ")
+        self.assertNotIn("    CALM", next(t for t in told if t.startswith("loud")))
+        self.assertNotIn("    LOUD", next(t for t in told if t.startswith("calm")))
 
 
 # --- #85: probe counts internal commits ----------------------------------------------------------

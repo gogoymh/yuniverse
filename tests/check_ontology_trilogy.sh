@@ -45,11 +45,11 @@ check_hub() {
     [ -n "$sec" ] || fail "no Ontology Trilogy section in $f"
     in_order "$f trilogy section" "$sec"
     for roman in I II III; do
-      printf '%s\n' "$sec" | grep -q "^| $roman | " || fail "$f trilogy table has no chapter $roman"
+      grep -q "^| $roman | " <<< "$sec" || fail "$f trilogy table has no chapter $roman"
     done
-    printf '%s\n' "$sec" | grep -q '^```mermaid$' || fail "$f trilogy section has no loop diagram"
-    printf '%s\n' "$sec" | grep -q 'Lean 4' || fail "$f trilogy section does not say Lean 4 is the judge"
-    section "$f" 3 '1\. .*' | grep -q '^  MOL\["meta-ontology-lean"\]$' || fail "research workflow of $f skips meta-ontology-lean"
+    grep -q '^```mermaid$' <<< "$sec" || fail "$f trilogy section has no loop diagram"
+    grep -q 'Lean 4' <<< "$sec" || fail "$f trilogy section does not say Lean 4 is the judge"
+    grep -q '^  MOL\["meta-ontology-lean"\]$' <<< "$(section "$f" 3 '1\. .*')" || fail "research workflow of $f skips meta-ontology-lean"
   done
   [ "$(grep -c '^## ' README.md)" -eq "$(grep -c '^## ' README.ko.md)" ] || fail "hub READMEs have different sections"
   echo "ok hub"
@@ -60,14 +60,14 @@ check_profile() {
   sec="$(section "$src" 3 'The Ontology Trilogy')"
   [ -n "$sec" ] || fail "no Ontology Trilogy section in $src"
   in_order "$src trilogy section" "$sec"
-  printf '%s\n' "$sec" | grep -qF 'https://github.com/gogoymh/yuniverse#the-ontology-trilogy' || fail "$src trilogy section does not link the hub section"
-  section "$src" 3 'Open projects' | grep -qF "| [**meta-ontology-lean**]($MOL_URL) |" || fail "meta-ontology-lean missing from Open projects in $src"
+  grep -qF 'https://github.com/gogoymh/yuniverse#the-ontology-trilogy' <<< "$sec" || fail "$src trilogy section does not link the hub section"
+  grep -qF "| [**meta-ontology-lean**]($MOL_URL) |" <<< "$(section "$src" 3 'Open projects')" || fail "meta-ontology-lean missing from Open projects in $src"
   grep -q 'meta-ontology-lean' <(sed -n '/^```mermaid$/,/^```$/p' "$src") || fail "meta-ontology-lean missing from the profile diagram"
   echo "ok profile"
 }
 
 check_watch() {
-  python3 -I scripts/yuniverse-repos.py list 2>/dev/null | grep -qx meta-ontology-lean || fail "repo watch does not list meta-ontology-lean"
+  grep -qx meta-ontology-lean <<< "$(python3 -I scripts/yuniverse-repos.py list 2>/dev/null)" || fail "repo watch does not list meta-ontology-lean"
   python3 -I - <<'PY' || fail "data/repo-state.json has no current baseline for meta-ontology-lean"
 import json
 r = json.load(open("data/repo-state.json"))["repos"]["meta-ontology-lean"]
@@ -79,7 +79,7 @@ PY
 check_remote() {
   local readme
   [ "$(gh api repos/gogoymh/meta-ontology-lean --jq .visibility)" = public ] || fail "meta-ontology-lean is not public"
-  gh api repos/gogoymh/meta-ontology-lean --jq '.topics[]' | grep -qx yuniverse || fail "no yuniverse topic on gogoymh/meta-ontology-lean"
+  grep -qx yuniverse <<< "$(gh api repos/gogoymh/meta-ontology-lean --jq '.topics[]')" || fail "no yuniverse topic on gogoymh/meta-ontology-lean"
   [ "$(gh api repos/gogoymh/meta-ontology-lean --jq .homepage)" = "https://goyodrive.com/" ] || fail "homepage of gogoymh/meta-ontology-lean is not https://goyodrive.com/"
   readme="$(gh api repos/gogoymh/meta-ontology-lean/readme -H 'Accept: application/vnd.github.raw')"
   # Here-strings, not `printf | grep -q`: under pipefail, grep -q quitting early kills printf with SIGPIPE.

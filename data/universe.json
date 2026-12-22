@@ -113,8 +113,8 @@
         "ko": "I. 관계 추출"
       },
       "role": {
-        "en": "Extracts facts from files into your schema or one named from the ohi.dev catalog, reads tables without a model, and keeps each fact's source.",
-        "ko": "직접 만든 스키마나 ohi.dev 카탈로그에서 이름으로 고른 스키마에 맞춰 파일에서 사실을 추출하고, 표는 모델 없이 읽으며, 사실마다 출처를 보존합니다."
+        "en": "Extracts facts from files into your schema or one named from the ohi.dev catalog, reads tables without a model, runs on local models such as Ollama, and keeps each fact's source.",
+        "ko": "직접 만든 스키마나 ohi.dev 카탈로그에서 이름으로 고른 스키마에 맞춰 파일에서 사실을 추출합니다. 표는 모델 없이 읽고, Ollama 같은 로컬 모델로도 돌아가며, 사실마다 출처를 보존합니다."
       },
       "trilogy": {
         "chapter": "I",
@@ -237,8 +237,8 @@
           "ko": "값이 적용되는 날짜와 출처의 기록 시점을 지정하면 당시 알려진 값과 그 근거를 돌려줍니다."
         },
         "passes": {
-          "en": "schemas and known keys back to I",
-          "ko": "I에 스키마와 기존 키"
+          "en": "schemas and known keys back to I, the edited ontology back to II",
+          "ko": "I에 스키마와 기존 키, II에 다시 검증할 온톨로지"
         },
         "profile": "Returns the cited value that applied on a given date, using only what the source knew at the time you choose."
       },
@@ -794,6 +794,208 @@
       }
     },
     {
+      "id": "file-to-drawing",
+      "services": [
+        "ontology-anything",
+        "meta-agentic-mcp",
+        "auto-ontology-mcp",
+        "drawing-mcp"
+      ],
+      "ask": {
+        "en": "Make a CSV of moons and the planets they orbit, turn it into an ontology with ontology-anything, save it in knowledge, search for Titan, then draw its planet with drawing and save it as an SVG.",
+        "ko": "위성과 그 위성이 도는 행성을 CSV로 만들고 ontology-anything으로 온톨로지로 바꿔 knowledge에 저장해 줘. 그다음 Titan을 검색해서 나온 행성 이름을 drawing으로 그려 SVG로 저장해 줘."
+      },
+      "try": {
+        "needs": [
+          "npx",
+          "cargo"
+        ],
+        "after": [
+          "ontology-anything",
+          "drawing",
+          "knowledge"
+        ],
+        "slow": true,
+        "run": [
+          "printf 'name,kind,orbits\\nTitan,moon,Saturn\\nEuropa,moon,Jupiter\\n' > moons.csv",
+          "~/.cargo/bin/ontology-anything extract moons.csv --offline -f auto_ontology_mcp -o moons.json"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "ingest_ontology_anything",
+              "arguments": {
+                "payload": "${file:moons.json}"
+              }
+            },
+            "expect": "Titan"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "search_text",
+              "arguments": {
+                "query": "Titan"
+              }
+            },
+            "expect": "Saturn",
+            "take": "orbits\\W+(?P<planet>\\w+)"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "new_canvas",
+              "arguments": {
+                "width": 128,
+                "height": 64
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "draw_text",
+              "arguments": {
+                "text": "${planet}",
+                "x": 4,
+                "y": 20,
+                "size": 24
+              }
+            },
+            "expect": "Saturn"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "save_svg",
+              "arguments": {
+                "path": "/path/to/planet.svg"
+              }
+            }
+          }
+        ],
+        "creates": [
+          "planet.svg"
+        ]
+      }
+    },
+    {
+      "id": "file-to-music",
+      "services": [
+        "ontology-anything",
+        "meta-agentic-mcp",
+        "auto-ontology-mcp",
+        "composing-mcp"
+      ],
+      "ask": {
+        "en": "Make a CSV of tunes with an opening and a closing chord, turn it into an ontology with ontology-anything, save it in knowledge, search for Tidewater, then play its chords with composing and save them as WAV and MIDI.",
+        "ko": "곡마다 첫 화음과 끝 화음을 적은 CSV를 만들고 ontology-anything으로 온톨로지로 바꿔 knowledge에 저장해 줘. 그다음 Tidewater를 검색해서 나온 화음을 composing으로 연주해 WAV와 MIDI로 저장해 줘."
+      },
+      "try": {
+        "needs": [
+          "npx",
+          "cargo"
+        ],
+        "after": [
+          "ontology-anything",
+          "composing",
+          "knowledge"
+        ],
+        "slow": true,
+        "run": [
+          "printf 'tune,opens_on,closes_on\\nTidewater,Dm7,Bbmaj7\\nHarborlight,Am7,Cmaj9\\n' > tunes.csv",
+          "~/.cargo/bin/ontology-anything extract tunes.csv --offline -f auto_ontology_mcp -o tunes.json"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "ingest_ontology_anything",
+              "arguments": {
+                "payload": "${file:tunes.json}"
+              }
+            },
+            "expect": "Tidewater"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "search_text",
+              "arguments": {
+                "query": "Tidewater"
+              }
+            },
+            "expect": "Bbmaj7",
+            "take": "closes_on\\W+(?P<closing>\\w+).*?opens_on\\W+(?P<opening>\\w+)"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "project_create",
+              "arguments": {
+                "name": "Tidewater",
+                "length_bars": 2,
+                "workspace_dir": "/path/to/"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "track_manage",
+              "arguments": {
+                "action": "add",
+                "track_id": "chords",
+                "role": "chords"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "compose_chord_progression",
+              "arguments": {
+                "track_id": "chords",
+                "chords": [
+                  "${opening}",
+                  "${closing}"
+                ]
+              }
+            },
+            "expect": "Dm7"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "export_deliverables",
+              "arguments": {
+                "output_dir": "/path/to/tidewater",
+                "midi_filename": "tidewater.mid"
+              }
+            }
+          }
+        ],
+        "creates": [
+          "tidewater/master.wav",
+          "tidewater/tidewater.mid"
+        ]
+      }
+    },
+    {
       "id": "trilogy",
       "shown": false,
       "services": [
@@ -865,6 +1067,19 @@
       "evidence": {
         "repo": "auto-ontology-mcp",
         "text": "**Connect groups with [Meta Ontology Lean](https://github.com/gogoymh/meta-ontology-lean).** Apply Lean-checked `term_relations` and `relationships`"
+      }
+    },
+    {
+      "from": "auto-ontology-mcp",
+      "to": "meta-ontology-lean",
+      "arrow": "->",
+      "label": {
+        "en": "Edited ontology to recheck",
+        "ko": "다시 검증할 온톨로지"
+      },
+      "evidence": {
+        "repo": "meta-ontology-lean",
+        "text": "`check` reads an Auto Ontology MCP `export_ontology` document (`format: auto-ontology-mcp/v1`) as an ontology"
       }
     },
     {

@@ -2,118 +2,138 @@
   "meta-agentic-mcp": {
     "command": "npx meta-agentic-mcp init",
     "commits": {
-      "meta-agentic-mcp": "caeef5955565b649fa86119ca9d77cdcf479afd0"
+      "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd"
     },
-    "date": "2026-12-21"
+    "date": "2026-12-22"
   },
   "ontology-anything": {
     "command": "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
     "commits": {
-      "ontology-anything": "47ffd5b89303c5c4cd312fe10ae5a5d58c6d0da1"
+      "ontology-anything": "70ed464b4562df8495e65836a2cafdcfa81c1747"
     },
-    "date": "2026-12-21"
+    "date": "2026-12-22"
   },
   "meta-ontology-lean": {
     "command": "lake exe meta-ontology check demo",
     "commits": {
-      "meta-ontology-lean": "2047e9785cf0752a50be205f4ee4ea103d5ad9c9"
+      "meta-ontology-lean": "acca817f30250b53634d5d7cd16279f6ffb01bbd"
     },
-    "date": "2026-12-21"
+    "date": "2026-12-22"
   },
   "auto-ontology-mcp": {
     "command": "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
     "commits": {
-      "auto-ontology-mcp": "f9fe256492077ab0112f3a6715b6c856ac26c7e7"
+      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924"
     },
-    "date": "2026-12-21"
+    "date": "2026-12-22"
   },
   "git-ontology-agent": {
     "command": "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
     "commits": {
-      "git-ontology-agent": "116295640478c0625e3d88febb28aa3a5ddde9fa"
+      "git-ontology-agent": "a82859694c354d82f1da609fa7a4bbd2b5df7070"
     },
-    "date": "2026-12-21"
+    "date": "2026-12-22"
   },
   "drawing-mcp": {
     "command": "git clone https://github.com/gogoymh/drawing-mcp.git",
     "commits": {
       "drawing-mcp": "4f0eb47cf65ef4c56fe6e2983010847407f788a8"
     },
-    "date": "2026-12-21"
+    "date": "2026-12-22"
   },
   "composing-mcp": {
     "command": "git clone https://github.com/gogoymh/composing-mcp.git",
     "commits": {
       "composing-mcp": "be1f658eafe2fa4a548d95bc4678ec70919a700d"
     },
-    "date": "2026-12-21"
+    "date": "2026-12-22"
   },
   "drawing": {
     "command": "npx meta-agentic-mcp add drawing --command node --args \"/path/to/drawing-mcp/src/server.js\"",
     "commits": {
-      "meta-agentic-mcp": "caeef5955565b649fa86119ca9d77cdcf479afd0",
+      "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
       "drawing-mcp": "4f0eb47cf65ef4c56fe6e2983010847407f788a8"
     },
-    "date": "2026-12-21"
+    "date": "2026-12-22"
   },
   "composing": {
     "command": "npx meta-agentic-mcp add composing --command uv --args \"--directory,/path/to/composing-mcp,run,composing-mcp\"",
     "commits": {
-      "meta-agentic-mcp": "caeef5955565b649fa86119ca9d77cdcf479afd0",
+      "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
       "composing-mcp": "be1f658eafe2fa4a548d95bc4678ec70919a700d"
     },
-    "date": "2026-12-21"
+    "date": "2026-12-22"
   },
   "knowledge": {
     "command": "npx meta-agentic-mcp add knowledge --command uvx --args \"--from,git+https://github.com/gogoymh/auto-ontology-mcp,auto-ontology-mcp\"",
     "commits": {
-      "meta-agentic-mcp": "caeef5955565b649fa86119ca9d77cdcf479afd0",
-      "auto-ontology-mcp": "f9fe256492077ab0112f3a6715b6c856ac26c7e7"
+      "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
+      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924"
     },
-    "date": "2026-12-21"
+    "date": "2026-12-22"
   },
   "goa": {
     "command": "npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args \"mcp,--repo,/path/to/goa-conversation,--llm,offline,--decision,local\"",
     "commits": {
-      "meta-agentic-mcp": "caeef5955565b649fa86119ca9d77cdcf479afd0",
-      "git-ontology-agent": "116295640478c0625e3d88febb28aa3a5ddde9fa"
+      "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
+      "git-ontology-agent": "a82859694c354d82f1da609fa7a4bbd2b5df7070"
     },
-    "date": "2026-12-21"
+    "date": "2026-12-22"
   },
   "concept-to-drawing": {
     "command": "Save the concept Orbit in knowledge, search for it, then draw its name with drawing and save it as an SVG.",
     "commits": {
-      "meta-agentic-mcp": "caeef5955565b649fa86119ca9d77cdcf479afd0",
-      "auto-ontology-mcp": "f9fe256492077ab0112f3a6715b6c856ac26c7e7",
+      "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
+      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924",
       "drawing-mcp": "4f0eb47cf65ef4c56fe6e2983010847407f788a8"
     },
-    "date": "2026-12-21"
+    "date": "2026-12-22"
   },
   "knowledge-to-goa": {
     "command": "Save the decision rule Merge Gate in knowledge, search for it, then check the branch state with goa.",
     "commits": {
-      "meta-agentic-mcp": "caeef5955565b649fa86119ca9d77cdcf479afd0",
-      "auto-ontology-mcp": "f9fe256492077ab0112f3a6715b6c856ac26c7e7",
-      "git-ontology-agent": "116295640478c0625e3d88febb28aa3a5ddde9fa"
+      "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
+      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924",
+      "git-ontology-agent": "a82859694c354d82f1da609fa7a4bbd2b5df7070"
     },
-    "date": "2026-12-21"
+    "date": "2026-12-22"
   },
   "concept-to-music": {
     "command": "Save the musical motif Nocturne in knowledge, search for it, then list the instrument presets with composing.",
     "commits": {
-      "meta-agentic-mcp": "caeef5955565b649fa86119ca9d77cdcf479afd0",
-      "auto-ontology-mcp": "f9fe256492077ab0112f3a6715b6c856ac26c7e7",
+      "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
+      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924",
       "composing-mcp": "be1f658eafe2fa4a548d95bc4678ec70919a700d"
     },
-    "date": "2026-12-21"
+    "date": "2026-12-22"
+  },
+  "file-to-drawing": {
+    "command": "Make a CSV of moons and the planets they orbit, turn it into an ontology with ontology-anything, save it in knowledge, search for Titan, then draw its planet with drawing and save it as an SVG.",
+    "commits": {
+      "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
+      "ontology-anything": "70ed464b4562df8495e65836a2cafdcfa81c1747",
+      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924",
+      "drawing-mcp": "4f0eb47cf65ef4c56fe6e2983010847407f788a8"
+    },
+    "date": "2026-12-22"
+  },
+  "file-to-music": {
+    "command": "Make a CSV of tunes with an opening and a closing chord, turn it into an ontology with ontology-anything, save it in knowledge, search for Tidewater, then play its chords with composing and save them as WAV and MIDI.",
+    "commits": {
+      "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
+      "ontology-anything": "70ed464b4562df8495e65836a2cafdcfa81c1747",
+      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924",
+      "composing-mcp": "be1f658eafe2fa4a548d95bc4678ec70919a700d"
+    },
+    "date": "2026-12-22"
   },
   "trilogy": {
     "command": "sh meta-ontology-lean/scripts/trilogy.sh ~/.cargo/bin/ontology-anything \"$PWD/aom/bin/python\" \"$PWD/trilogy\"",
     "commits": {
-      "ontology-anything": "47ffd5b89303c5c4cd312fe10ae5a5d58c6d0da1",
-      "meta-ontology-lean": "2047e9785cf0752a50be205f4ee4ea103d5ad9c9",
-      "auto-ontology-mcp": "f9fe256492077ab0112f3a6715b6c856ac26c7e7"
+      "ontology-anything": "70ed464b4562df8495e65836a2cafdcfa81c1747",
+      "meta-ontology-lean": "acca817f30250b53634d5d7cd16279f6ffb01bbd",
+      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924"
     },
-    "date": "2026-12-21"
+    "date": "2026-12-22"
   }
 }

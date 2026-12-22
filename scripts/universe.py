@@ -18,7 +18,10 @@ Usage:
                               # check local runtimes and count runnable services, recipes, and proved jobs;
                               # a service runs only when its start command's first program is on PATH
   scripts/universe.py try [--quick] [--no-record] [name ...]
-                              # run the start commands and recipes for real, in a throwaway HOME
+                              # run the start commands and recipes for real, up to 4 at once, in a throwaway HOME.
+                              # On macOS sandbox-exec keeps them from reading or writing your real home folder
+                              # (only its toolchains can be read); without it nothing runs and try fails. Linux and
+                              # Windows have no such isolation yet: try warns, and the commands can reach your files
 
 To add or change a service, edit data/universe.json and run build. Text outside the
 `<!-- universe:<block>:start ... -->` / `<!-- universe:<block>:end -->` markers is written by hand and kept.
@@ -28,21 +31,24 @@ Preconquer `page` here) or a `recipe` that passed `try`; any other edge is dotte
 `flows` are the Connected Workflows of the hub READMEs: each step names the edges it uses ("from -> to"), and
 only those are drawn. A step that uses an edge with no evidence and no passing recipe ends with "not run yet"
 (한글 "아직 실행으로 확인하지 않음"); the step sentence in the data stays as it is. `jobs` lists every simple
-path of those proved edges. The hub READMEs show at most 12 paths that were tried at the recorded head, and
-the count of paths left out because a command was tried at an older commit, with both short hashes. In every
+path of those proved edges, and llms.txt has them all. The hub READMEs show a table of the requests (`ask` of a
+recipe) that ran from start to end at the recorded heads, and name the repos tried at an older commit. In every
 mermaid diagram of the four pages, an arrow between two services must be an edge of the data with its direction
 and kind, solid when proved and dotted otherwise; `check` names the line if not.
 
 A start command or recipe goes public only after `try` ran it: a pass is kept in data/tried.json, and `check`
 fails while the text on the pages has none. `try` beside a command says how to run it (default: the command):
   needs    programs that must be on this computer, else the item is skipped
-  after    items to run first; they share one work folder and one HOME
+  after    items to run first; they share one work folder and one HOME, and items that do not need each other run
+           at the same time (those that use the hub, meta-agentic-mcp, one after another)
   run      shell lines; each must end with status 0
   mcp      a server to start over stdio; it must list at least one tool
-  calls    MCP tool calls to make there: tool, arguments, and `expect`, text the answer must contain
+  calls    MCP tool calls to make there: tool, arguments, `expect`, text the answer must contain, and `take`, a
+           regular expression that must match the answer; what its named groups (?P<name>...) find is put where
+           later arguments say ${name}, so a value goes from tool to tool. ${file:name} is the text of a work file
   creates  files that must be there afterwards (~ is the throwaway HOME)
   slow     left out by --quick
-`/path/to/` stands for the work folder. --no-record leaves data/tried.json alone; a failure drops the old pass.
+`/path/to/` stands for the work folder. Rust is built without optimizing, which only makes the build faster. --no-record leaves data/tried.json alone; a failure drops the old pass.
 `audit` fails when a published item last passed more than 14 days ago (the weekly run stopped), and
 scripts/yuniverse-repos.py report ends with the `try` line for the items of the repos that changed.
 A quote (start command, link or evidence) gone from a member README only warns when the README at the head
@@ -57,7 +63,7 @@ app_store_developer at the top (audit fails on an app of that account that no se
 Environment: YUNIVERSE_GH (gh binary), YUNIVERSE_ROOT (repo folder), YUNIVERSE_TRY_LIMIT (seconds a command may
 run), YUNIVERSE_NPM and YUNIVERSE_PYPI (registry addresses), YUNIVERSE_TODAY (the day `audit` counts from, YYYY-MM-DD),
 YUNIVERSE_STATE (the repo watch state file, default data/repo-state.json), YUNIVERSE_APP_STORE (the App Store lookup
-address, default https://itunes.apple.com).
+address, default https://itunes.apple.com), YUNIVERSE_REAL_HOME (the home folder `try` keeps commands out of).
 """
 import collections
 import concurrent.futures
@@ -81,6 +87,11 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+
+try:
+    import pwd
+except ImportError:  # Windows
+    pwd = None
 
 ROOT = os.environ.get("YUNIVERSE_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # A routine may run with a bare PATH, so look where gh is usually installed too.
@@ -128,12 +139,13 @@ TEXT = {
                   "Replace `/path/to` with the folder you cloned into.",
         "ask": "Then ask your agent: \"{ask}\"",
         "not_run": "not run yet",
-        "jobs_older": "### Tried at an older commit",
-        "jobs_older_count": "{n} proved paths were tried at an older commit.",
-        "jobs_more": "12 of {n}",
-        "jobs_tried": "tried",
-        "jobs_head": "head",
-        "jobs_no_head": "head is not in data/repo-state.json",
+        "jobs": "| Ask your agent | Tools it uses | Last run |",
+        "jobs_intro": "Each request below ran from start to end in one go. The tools other than `ontology-anything` answer through `meta-agentic-mcp`.",
+        "jobs_none": "No request has run at the latest commit of every tool it uses.",
+        "jobs_paths": "Each link of {n} more paths is proved on its own, not the path as a whole: `python3 scripts/universe.py jobs` or [llms.txt](llms.txt) lists them.",
+        "jobs_older": "Tried at an older commit, so not listed: ",
+        "jobs_moved": "{repo} (tried `{tried}`, now `{head}`)",
+        "jobs_no_head": "not recorded",
     },
     "ko": {
         "legend": "실선은 프로젝트 README에 적혀 있거나 실제로 실행해 확인한 연결이고, 점선은 직접 설정해서 쓰는 조합입니다.",
@@ -146,15 +158,15 @@ TEXT = {
                   "`/path/to`는 레포를 클론한 폴더로 바꿔 주세요.",
         "ask": "이제 에이전트에게 이렇게 부탁해 보세요. \"{ask}\"",
         "not_run": "아직 실행으로 확인하지 않음",
-        "jobs_older": "### 예전 커밋에서 실행함",
-        "jobs_older_count": "예전 커밋에서 실행한 경로가 {n}개입니다.",
-        "jobs_more": "나머지 {n}개 중 12개",
-        "jobs_tried": "실행",
-        "jobs_head": "헤드",
-        "jobs_no_head": "헤드는 data/repo-state.json에 없습니다",
+        "jobs": "| 에이전트에게 부탁할 말 | 쓰는 도구 | 마지막 실행일 |",
+        "jobs_intro": "아래 요청은 모두 처음부터 끝까지 한 번에 실행해 봤습니다. `ontology-anything`을 뺀 도구는 `meta-agentic-mcp`를 거쳐 호출합니다.",
+        "jobs_none": "쓰는 도구가 모두 최신 커밋일 때 실행해 본 요청이 아직 없습니다.",
+        "jobs_paths": "이음마다 따로 확인한 경로는 {n}개입니다. 경로 전체를 한 번에 실행한 것은 아니며, `python3 scripts/universe.py jobs`나 [llms.txt](llms.txt)에서 볼 수 있습니다.",
+        "jobs_older": "예전 커밋에서 실행해 목록에서 뺀 도구: ",
+        "jobs_moved": "{repo} (실행 `{tried}`, 현재 `{head}`)",
+        "jobs_no_head": "기록 없음",
     },
 }
-JOBS_ON_PAGE = 12
 SECRETS = re.compile(
     r"gh[pousr]_\w{20,}|github_pat_\w{20,}|\bsk-[\w-]{20,}|\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bAIza[\w-]{30,}"
     r"|\bxox[abprs]-[\w-]{10,}|\bnpm_\w{30,}|\bglpat-[\w-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----")
@@ -395,19 +407,6 @@ def current_paths(data, heads=None):
     return [path for path in job_paths(data) if path_current(data, path, heads)]
 
 
-def job_bullet(data, path):
-    """The path plus each service's start command or link, in the words the data already uses."""
-    services = {s["id"]: s for s in data["services"]}
-    parts = []
-    for name in path.split(" -> "):
-        start = (services[name].get("start") or {})
-        if start.get("command"):
-            parts.append(f"`{start['command']}`")
-        elif start.get("link"):
-            parts.append(start["link"])
-    return f"- `{path}`: " + "; ".join(parts)
-
-
 def stale_commands(data, heads):
     """Start commands and recipes that keep a proved path off the current list, with the commits that differ."""
     current = set(current_paths(data, heads))
@@ -442,23 +441,42 @@ def stale_commands(data, heads):
     return out
 
 
+def run_jobs(data, heads):
+    """The recipes with a request to an agent that ran from start to end at the recorded heads."""
+    return [r for r in data.get("recipes", []) if r.get("ask") and r.get("shown", True) and recipe_current(data, r["id"], heads)]
+
+
+def job_tools(recipe):
+    return ", ".join(s for s in recipe["services"] if s != "meta-agentic-mcp")
+
+
+def moved_repos(data, heads):
+    """[(repo, tried sha, recorded head)] of every commit that keeps a request or path off the current list."""
+    out = {(repo, sha, head) for _, repos in stale_commands(data, heads) for repo, sha, head in repos}
+    for r in data.get("recipes", []):
+        if r.get("ask") and passed(data, r["id"]):
+            commits = (tried().get(r["id"]) or {}).get("commits") or {}
+            out |= {(repo, sha, heads.get(repo) or "") for repo, sha in commits.items() if sha != heads.get(repo)}
+    return sorted(out)
+
+
+def moved_line(data, lang, heads):
+    text = TEXT[lang]
+    return text["jobs_older"] + ", ".join(
+        text["jobs_moved"].format(repo=repo, tried=sha[:7], head=head[:7] or text["jobs_no_head"])
+        for repo, sha, head in moved_repos(data, heads))
+
+
 def jobs_block(data, lang):
-    """Current paths (at most 12, longer first) and the commands tried at an older commit."""
+    """The requests that ran end to end as a table, and one line on the proved paths (all of them are in llms.txt)."""
     text, heads = TEXT[lang], repo_heads()
-    current = sorted(current_paths(data, heads), key=lambda path: (-len(path.split(" -> ")), path))
-    lines = [job_bullet(data, path) for path in current[:JOBS_ON_PAGE]]
-    if len(current) > JOBS_ON_PAGE:
-        lines += ["", text["jobs_more"].format(n=len(current))]
-    lines += ["", text["jobs_older"], "", text["jobs_older_count"].format(n=len(job_paths(data)) - len(current)), ""]
-    for command, repos in stale_commands(data, heads):
-        bits = []
-        for repo, sha, head in repos:
-            if head:
-                bits.append(f"{repo} {text['jobs_tried']} `{sha[:7]}`, {text['jobs_head']} `{head[:7]}`")
-            else:
-                bits.append(f"{repo} {text['jobs_tried']} `{sha[:7]}`, {text['jobs_no_head']}")
-        lines.append(f"- `{command}`: " + "; ".join(bits))
-    return "\n".join(lines).strip()
+    ran = run_jobs(data, heads)
+    lines = [text["jobs_intro"], "", table(text["jobs"], [(r["ask"][lang], job_tools(r), tried()[r["id"]].get("date") or "")
+                                                          for r in ran])] if ran else [text["jobs_none"]]
+    lines += ["", text["jobs_paths"].format(n=len(job_paths(data)))]
+    if moved_repos(data, heads):
+        lines += ["", moved_line(data, lang, heads)]
+    return "\n".join(lines)
 
 
 def jobs_command(data, current_only):
@@ -1192,7 +1210,7 @@ def get_it(s, arrow=True):
 
 
 def status(s):
-    """The word of a map node: Public for a public repo, Live for a closed-source service a visitor can use."""
+    """Public for a public repo, Live for a closed-source service a visitor can use, else private. Every page asks here."""
     return "Public" if s["visibility"] == "public" else "Live" if get_links(s) else "🔒 Private"
 
 
@@ -1362,8 +1380,7 @@ def llms(data):
         if c is not last:
             out += ["", f"### {c['name']}", ""]
             last = c
-        mark = ("Public repo." if s["visibility"] == "public" else
-                "Closed source, live service." if s.get("url") else "Private, no public repo.")
+        mark = {"Public": "Public repo.", "Live": "Closed source, live service."}.get(status(s), "Private, no public repo.")
         role = s["role"]["en"].strip()
         sep = "" if role.endswith((".", "!", "?", '."', ".'", ".”", ".’")) else "."
         store = s.get("app_store")
@@ -1371,19 +1388,21 @@ def llms(data):
         out.append(f"- {link(s)}: {role}{sep} {mark}{start(s)}{store}")
     out += ["", "## Pick a tool by task", ""]
     out += [f"- {s['task']['en']}: {link(s)}" for s in data["services"] if s.get("task")]
-    commands, asks = recipe_parts(data, "en")
+    commands = recipe_parts(data, "en")[0]
     out += ["", "## Connect the tools through one hub", "", TEXT["en"]["before"].format(hub=hub_setup(data)), ""]
-    out += [*(f"- `{c}`" for c in commands), "", *(TEXT["en"]["ask"].format(ask=a) for a in asks)]
+    out += [f"- `{c}`" for c in commands]
     out += ["", "## Connected workflows", ""]
     for flow in data.get("flows", []):
         out.append(f"- {flow['title']['en']}: {flow['summary']['en']} Services: {', '.join(flow_services(data, flow))}.")
     heads = repo_heads()
-    current = sorted(current_paths(data, heads), key=lambda path: (-len(path.split(" -> ")), path))
-    dropped = len(job_paths(data)) - len(current)
-    out += ["", "## Jobs you can run now"]
-    if current:
-        out += ["", *(job_bullet(data, path) for path in current)]
-    out += ["", "## Tried at an older commit", "", f"{dropped} proved paths were tried at an older commit."]
+    current = current_paths(data, heads)
+    older = [path for path in job_paths(data) if path not in set(current)]
+    out += ["", "## Jobs you can run now", "", "### Requests that ran from start to end in one go", ""]
+    out += [f"- {r['ask']['en']} ({', '.join(r['services'])}; {tried()[r['id']].get('date')})" for r in run_jobs(data, heads)] or ["None."]
+    out += ["", "### Paths whose links are each proved, not run as a whole", "",
+            "The start command of each service is under Services.", "", *(f"- {path}" for path in current)]
+    if older or moved_repos(data, heads):
+        out += ["", "## Tried at an older commit", "", moved_line(data, "en", heads), "", *(f"- {path}" for path in older)]
     for heading, solid in (("Connections documented in a project's README or proved by a real run", True),
                            ("Combinations you set up yourself", False)):
         edges = [e for e in data["edges"] if proved(data, e) is solid]
@@ -1887,28 +1906,19 @@ def file_problems():
     return out
 
 
-PATH_LINE = re.compile(r"^- `([^`]+)`", re.M)
-PATH_TEXT = re.compile(r"[\w.-]+(?: -> [\w.-]+)+")
-
-
-def current_section(text):
-    """The current-jobs half of a jobs block, or None when the page has no jobs markers."""
+def jobs_on_page(text):
+    """The requests in the jobs table of a page, or None when the page has no jobs markers."""
     span = block_span(text, "jobs")
     if not span:
         return None
-    body = text[span[0]:span[1]]
-    for lang in LANGS:
-        at = body.find(TEXT[lang]["jobs_older"])
-        if at != -1:
-            return body[:at]
-    return body
+    rows = [line[1:].split(" | ")[0].strip() for line in text[span[0]:span[1]].splitlines() if line.startswith("| ")]
+    return rows[2:]  # after the header and its rule
 
 
 def paths_in_current(text):
-    section = current_section(text)
-    if section is None:
-        return None
-    return {raw for raw in PATH_LINE.findall(section) if PATH_TEXT.fullmatch(raw)}
+    """The paths llms.txt lists as current."""
+    section = re.search(r"^## Jobs you can run now$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    return set(re.findall(r"^- ([\w.-]+(?: -> [\w.-]+)+)$", section.group(1), re.M)) if section else set()
 
 
 def flow_note_problems(data, page, text):
@@ -1933,7 +1943,8 @@ def flow_note_problems(data, page, text):
 
 
 def jobs_problems(data, texts):
-    """Current jobs stay on proved edges tried at the recorded head, and both hub pages list the same paths."""
+    """Current jobs were run at the recorded heads: every path of llms.txt link by link, every request of the hub
+    pages as a whole. Both hub pages list the same requests."""
     out, heads = [], repo_heads()
     paths, current = job_paths(data), current_paths(data, heads)
     for path in paths:
@@ -1951,25 +1962,18 @@ def jobs_problems(data, texts):
             recipe = (edge_between(data, left, right) or {}).get("recipe")
             if recipe and not recipe_current(data, recipe, heads):
                 out.append(f"jobs: {path} is current, but recipe {recipe} was not tried at the head in {STATE}")
-    shown = {page: paths_in_current(texts[page]) for page in HUBS if page in texts}
-    if all(page in shown and shown[page] is not None for page in HUBS) and shown["README.md"] != shown["README.ko.md"]:
+    for path in sorted(paths_in_current(texts.get(LLMS, "")) - set(current)):
+        out.append(f"{LLMS}: current jobs include {path}, which is not proved or not tried at the heads in {STATE}")
+    shown = {}
+    for page in (p for p in HUBS if p in texts):
+        recipe_of = {r["ask"][HUBS[page]]: r["id"] for r in data.get("recipes", []) if r.get("ask")}
+        rows = jobs_on_page(texts[page]) or []
+        shown[page] = [recipe_of.get(row) for row in rows]
+        for row, recipe in zip(rows, shown[page]):
+            if recipe is None or not recipe_current(data, recipe, heads):
+                out.append(f"{page}: current jobs include {row!r}, which did not run from start to end at the heads in {STATE}")
+    if len(shown) == len(HUBS) and shown["README.md"] != shown["README.ko.md"]:
         out.append("README.ko.md: current jobs differ from README.md")
-    for page, found in shown.items():
-        if not found:
-            continue
-        for path in sorted(found):
-            names = path.split(" -> ")
-            for left, right in zip(names, names[1:]):
-                edge = edge_between(data, left, right)
-                if edge is None or not proved(data, edge):
-                    out.append(f"{page}: current jobs include {left} -> {right}, which is not proved")
-            for name in names:
-                if not service_current(data, name, heads):
-                    out.append(f"{page}: current jobs include {path}, but {name} was not tried at the head in {STATE}")
-            for left, right in zip(names, names[1:]):
-                recipe = (edge_between(data, left, right) or {}).get("recipe")
-                if recipe and not recipe_current(data, recipe, heads):
-                    out.append(f"{page}: current jobs include {path}, but recipe {recipe} was not tried at the head in {STATE}")
     for page in HUBS:
         if page in texts:
             out += flow_note_problems(data, page, texts[page])
@@ -2176,6 +2180,25 @@ def readme_at(data, name, ref):
     return out
 
 
+def commits_after(data, name, sha, branch):
+    """[(day, sha)] of every commit of the branch after sha, oldest first. GitHub answers one page at a time.
+    Raises ValueError when not all of them can be read."""
+    dated, page = {}, 1
+    while True:
+        code, out, err = gh("api", f"repos/{owner(data)}/{name}/compare/{sha}...{branch}?per_page=100&page={page}")
+        if code != 0:
+            raise ValueError((err or out).strip()[:200])
+        answer, known = json.loads(out), len(dated)
+        for c in answer.get("commits") or []:
+            dated.setdefault(c["sha"], datetime.date.fromisoformat(c["commit"]["committer"]["date"][:10]))
+        total = answer.get("total_commits") or 0
+        if len(dated) >= total:
+            return [(day, c) for c, day in dated.items()]
+        if len(dated) == known:
+            raise ValueError(f"only {known} of {total} commits could be read")
+        page += 1
+
+
 def removed_recently(data, name, branch, texts):
     """({quote: short recorded sha}, {quote: why it fails}) for quotes the current README lacks.
 
@@ -2193,17 +2216,13 @@ def removed_recently(data, name, branch, texts):
     kept = [t for t in texts if t in at_head]
     if not kept:
         return {}, why
-    code, out, err = gh("api", f"repos/{owner(data)}/{name}/compare/{sha}...{branch}")
     try:
-        if code != 0:
-            raise ValueError((err or out).strip()[:200])
-        commits = json.loads(out).get("commits") or []
-        dated = [(datetime.date.fromisoformat(c["commit"]["committer"]["date"][:10]), c["sha"]) for c in commits]
+        dated = commits_after(data, name, sha, branch)
         if not dated:  # nothing after the recorded head: the README there is the current one
             return {}, {**why, **{t: f"it was already gone at {sha[:7]}, the head the repo watch recorded; " for t in kept}}
-    except (ValueError, KeyError, TypeError) as error:
+    except (ValueError, KeyError, TypeError, AttributeError) as error:
         log(f"{owner(data)}/{name}: commits after {sha[:7]} could not be dated: {error}")
-        return {}, {**why, **{t: "" for t in kept}}
+        return {}, {**why, **{t: f"the commits after {sha[:7]} could not all be read; " for t in kept}}
     old = [(day, c) for day, c in dated if (today() - day).days > PENDING_DAYS]
     before = readme_at(data, name, old[-1][1]) if old else at_head  # the README the grace period started from
     if before is None:
@@ -2347,7 +2366,15 @@ def audit(data):
 # --- try ----------------------------------------------------------------------------------------
 
 LIMIT = int(os.environ.get("YUNIVERSE_TRY_LIMIT") or 3600)  # generous: a busy Mac builds Rust and Lean slowly
+TOGETHER = 4  # how many items run at once
+SANDBOX = "/usr/bin/sandbox-exec"
+HOME_TOOLS = (".rustup", ".elan", ".cargo/bin", ".local/bin", ".local/share/uv")  # what stays readable of the real home
 OFFLINE = re.compile(r"resolve host|connect to|timed out|unreachable|connection (?:was )?(?:reset|refused)|returned error: (?:429|5\d\d)", re.I)
+
+
+def within(path, folder):
+    path = os.path.realpath(path)
+    return path == folder or path.startswith(folder.rstrip(os.sep) + os.sep)
 
 
 class Failed(Exception):
@@ -2369,36 +2396,92 @@ def end_group(pid):
             time.sleep(0.1)
 
 
+def real_homes():
+    """The home folders `try` keeps commands out of: YUNIVERSE_REAL_HOME, else $HOME and the account's own home."""
+    homes = [os.environ["YUNIVERSE_REAL_HOME"]] if os.environ.get("YUNIVERSE_REAL_HOME") else [os.path.expanduser("~")]
+    if pwd and not os.environ.get("YUNIVERSE_REAL_HOME"):
+        homes.append(pwd.getpwuid(os.getuid()).pw_dir)
+    return dedup(os.path.realpath(h) for h in homes)
+
+
+def sandbox_profile(homes, toolchains):
+    """A sandbox-exec profile: no reading or writing in the real homes, except reading the toolchains there. No
+    asking an app outside the sandbox to do it either. The last rule that matches wins. Of the folders above a
+    toolchain only the metadata can be read, as lake resolves its own path through them."""
+    def paths(folders, kind="subpath"):
+        return " ".join(f"({kind} {json.dumps(f, ensure_ascii=False)})" for f in folders)
+    readable, above = dedup([f"{home}/{d}" for home in homes for d in HOME_TOOLS] + toolchains), []
+    for folder in readable:
+        while any(within(folder, home) and folder != home for home in homes):
+            folder = os.path.dirname(folder)
+            above.append(folder)
+    return "\n".join(["(version 1)", "(allow default)", f"(deny file-read* file-write* {paths(homes)})",
+                      f"(allow file-read* {paths(readable)})",
+                      f"(allow file-read-metadata {paths(dedup(above) or homes, 'literal')})", "(deny appleevent-send)", "(deny lsopen)", ""])
+
+
 class Bench:
-    """One throwaway folder with its own HOME, where commands run without the user's variables and files."""
+    """One throwaway folder with its own HOME, where commands run without the user's variables and files.
+    On macOS sandbox-exec keeps every command out of the real home; elsewhere nothing does, and `try` says so."""
 
     def __init__(self):
         # Short on purpose: the hub's socket lives under HOME, and a socket path may only be about 100 characters.
         self.root = os.path.realpath(tempfile.mkdtemp(prefix="yuniverse-try-", dir="/tmp" if os.access("/tmp", os.W_OK) else None))
-        self.home, self.work, self.out = (os.path.join(self.root, n) for n in ("home", "work", "out.log"))
-        tmp, user = os.path.join(self.root, "tmp"), os.path.expanduser("~")
-        for folder in (self.home, self.work, tmp):
+        self.home, self.work, self.logs = (os.path.join(self.root, n) for n in ("home", "work", "logs"))
+        self.lock, self.live, self.stopped = threading.Lock(), set(), False
+        tmp, tools, homes = os.path.join(self.root, "tmp"), os.path.join(self.root, "tools"), real_homes()
+        user = homes[0]
+        for folder in (self.home, self.work, self.logs, tmp, tools):
             os.mkdir(folder)
-        path = [f"{self.home}/.local/bin", f"{self.home}/.cargo/bin", *os.environ.get("PATH", "").split(os.pathsep),
-                "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", *(f"{user}/{d}/bin" for d in (".cargo", ".elan", ".local"))]
+        # Of the real home only its toolchain folders stay on PATH. ~/.local/bin can hold a python that points where the
+        # sandbox does not let uv look, so uv and uvx are linked from there one by one.
+        for name in ("uv", "uvx"):
+            if os.path.exists(f"{user}/.local/bin/{name}"):
+                os.symlink(f"{user}/.local/bin/{name}", f"{tools}/{name}")
+        outside = [p for p in os.environ.get("PATH", "").split(os.pathsep)
+                   if p and not any(within(p, home) for home in homes)]
+        path = [f"{self.home}/.local/bin", f"{self.home}/.cargo/bin", *outside, tools,
+                "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", *(f"{user}/{d}/bin" for d in (".cargo", ".elan"))]
         keep = [k for k in os.environ if k in ("LANG", "LC_ALL", "LC_CTYPE") or k.lower() in ("http_proxy", "https_proxy", "all_proxy", "no_proxy")]
-        self.env = {**{k: os.environ[k] for k in keep}, "PATH": os.pathsep.join(dict.fromkeys(p for p in path if p)),
+        self.env = {**{k: os.environ[k] for k in keep}, "PATH": os.pathsep.join(dict.fromkeys(path)),
                     "HOME": self.home, "TMPDIR": tmp, "npm_config_prefix": f"{self.home}/.npm-global",
-                    "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_NOSYSTEM": "1"}  # no keychain helper
+                    "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_NOSYSTEM": "1",  # no keychain helper
+                    # The same code, built with a quarter of the CPU time: this only shows that it builds and works.
+                    "CARGO_PROFILE_RELEASE_OPT_LEVEL": "0", "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "256"}
         # Toolchains are big: link the ones that are here, so a new one still lands in the throwaway HOME.
+        toolchains = []
         for name, variable in ((".rustup", "RUSTUP_HOME"), (".elan", "ELAN_HOME")):
             source = os.environ.get(variable) or os.path.join(user, name)
             if os.path.isdir(f"{source}/toolchains"):
+                toolchains.append(os.path.realpath(f"{source}/toolchains"))
                 os.makedirs(f"{self.home}/{name}/toolchains")
                 for toolchain in os.listdir(f"{source}/toolchains"):
                     os.symlink(f"{source}/toolchains/{toolchain}", f"{self.home}/{name}/toolchains/{toolchain}")
                 if os.path.exists(f"{source}/settings.toml"):
                     shutil.copy(f"{source}/settings.toml", f"{self.home}/{name}/settings.toml")
+        self.guard = []
+        if sys.platform == "darwin":
+            profile = os.path.join(self.root, "home.sb")
+            with open(profile, "w", encoding="utf-8") as f:
+                f.write(sandbox_profile(homes, toolchains))
+            self.guard = [SANDBOX, "-f", profile]
 
     def __enter__(self):
         return self
 
+    def stop(self):
+        """End every command that still runs, and start no more."""
+        with self.lock:
+            self.stopped, live = True, list(self.live)
+        enders = [threading.Thread(target=end_group, args=(pid,)) for pid in live]
+        for t in enders:
+            t.start()
+        for t in enders:
+            t.join()
+
     def __exit__(self, *_):
+        self.stop()
+
         # The hub's daemon leaves its process group. Its command line names this folder, which no other daemon's does.
         def alive(pid):
             try:
@@ -2435,26 +2518,43 @@ class Bench:
     def fill(self, text):
         return text.replace("/path/to/", self.work + "/")
 
-    def tail(self):
-        with open(self.out, encoding="utf-8", errors="replace") as f:
+    def out(self, name):
+        """The log of an item: items run together, so each has its own."""
+        return os.path.join(self.logs, f"{name}.log")
+
+    def tail(self, name):
+        with open(self.out(name), encoding="utf-8", errors="replace") as f:
             return "\n".join("    " + line[:300] for line in f.read().splitlines()[-15:])
 
-    def child(self, line, talk=None, limit=LIMIT):
-        """Run a shell line; `talk` gets the process when it is a server to speak with."""
+    def start(self, command, **how):
+        """Start a command in a process group of its own, kept out of the real home."""
+        with self.lock:
+            if self.stopped:
+                raise Failed("try was stopped")
+            process = subprocess.Popen([*self.guard, *command], cwd=self.work, env=self.env, start_new_session=True, **how)
+            self.live.add(process.pid)
+        return process
+
+    def end(self, process):
+        end_group(process.pid)
+        with self.lock:
+            self.live.discard(process.pid)
+
+    def child(self, name, line, talk=None, limit=LIMIT):
+        """Run a shell line of an item; `talk` gets the process when it is a server to speak with."""
         late = threading.Event()
-        with open(self.out, "wb") as out:
-            process = subprocess.Popen(["/bin/sh", "-c", self.fill(line)], cwd=self.work, env=self.env, start_new_session=True,
-                                       stdin=subprocess.PIPE if talk else subprocess.DEVNULL,
-                                       stdout=subprocess.PIPE if talk else out, stderr=out)
+        with open(self.out(name), "wb") as out:
+            process = self.start(["/bin/sh", "-c", self.fill(line)], stdin=subprocess.PIPE if talk else subprocess.DEVNULL,
+                                 stdout=subprocess.PIPE if talk else out, stderr=out)
             timer = threading.Timer(limit, lambda: (late.set(), end_group(process.pid)))
             timer.start()
             try:
                 result = talk(process) if talk else process.wait()
             except (Failed, OSError) as error:
-                raise Failed(f"`{line}`: {f'no answer within {limit} s' if late.is_set() else error}\n{self.tail()}")
+                raise Failed(f"`{line}`: {f'no answer within {limit} s' if late.is_set() else error}\n{self.tail(name)}")
             finally:
                 timer.cancel()
-                end_group(process.pid)
+                self.end(process)
                 for pipe in (process.stdin, process.stdout):
                     try:
                         pipe and pipe.close()
@@ -2462,7 +2562,7 @@ class Bench:
                         pass
                 process.wait()
         if not talk and result != 0:
-            raise Failed(f"`{line}`: {f'not finished within {limit} s' if late.is_set() else f'status {result}'}\n{self.tail()}")
+            raise Failed(f"`{line}`: {f'not finished within {limit} s' if late.is_set() else f'status {result}'}\n{self.tail(name)}")
         return result
 
     def serve(self, process, calls):
@@ -2497,21 +2597,46 @@ class Bench:
         tools = ask("tools/list", {}).get("tools") or []
         if not tools:
             raise Failed("the server lists no tool")
+        taken = {}
+
+        def put(value):
+            """The arguments with /path/to/, ${file:...} and ${name} filled in."""
+            if isinstance(value, dict):
+                return {k: put(v) for k, v in value.items()}
+            if isinstance(value, list):
+                return [put(v) for v in value]
+            return re.sub(r"\$\{([^{}]+)\}", known, self.fill(value)) if isinstance(value, str) else value
+
+        def known(found):
+            name = found.group(1)
+            if name.startswith("file:"):
+                with open(os.path.join(self.work, name[5:]), encoding="utf-8") as f:
+                    return f.read()
+            if name not in taken:
+                raise Failed(f"no earlier call took {name!r}")
+            return taken[name]
+
         for call in calls:
-            arguments = json.loads(self.fill(json.dumps(call.get("arguments", {}))))
-            answer = ask("tools/call", {"name": call["tool"], "arguments": arguments})
+            answer = ask("tools/call", {"name": call["tool"], "arguments": put(call.get("arguments", {}))})
             said = json.dumps(answer, ensure_ascii=False)
-            if answer.get("isError") or call.get("expect", "") not in said:
+            found = re.search(call.get("take", ""), said)
+            if answer.get("isError") or call.get("expect", "") not in said or not found:
                 raise Failed(f"{call['tool']} {json.dumps(call.get('arguments', {}), ensure_ascii=False)}: {said[:500]}")
+            taken.update(found.groupdict())
         return len(tools)
 
     def head(self, url):
         """The newest commit of a repo. Skips the item when GitHub cannot be reached."""
-        run = subprocess.run(["git", "ls-remote", url, "HEAD"], cwd=self.work, env=self.env, stdin=subprocess.DEVNULL,
-                             capture_output=True, text=True, errors="replace", start_new_session=True, timeout=min(LIMIT, 300))
-        if run.returncode == 0 and run.stdout.strip():
-            return run.stdout.split()[0]
-        error = run.stderr.strip()[-300:]
+        process = self.start(["git", "ls-remote", url, "HEAD"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                             stderr=subprocess.PIPE, text=True, errors="replace")
+        try:
+            out, err = process.communicate(timeout=min(LIMIT, 300))
+        finally:
+            self.end(process)
+            process.wait()
+        if process.returncode == 0 and out.strip():
+            return out.split()[0]
+        error = err.strip()[-300:]
         raise (Skipped if OFFLINE.search(error) else Failed)(f"cannot read {url}: {error}")
 
     def run(self, data, item):
@@ -2529,8 +2654,8 @@ class Bench:
         commits = heads()
         try:
             for line in lines_of(item):
-                self.child(line)
-            tools = self.child(item["mcp"], lambda process: self.serve(process, item.get("calls", []))) if item.get("mcp") else 0
+                self.child(item["id"], line)
+            tools = self.child(item["id"], item["mcp"], lambda process: self.serve(process, item.get("calls", []))) if item.get("mcp") else 0
             for path in item.get("creates", []):
                 if not os.path.exists(os.path.join(self.work, re.sub("^~", self.home, path))):
                     raise Failed(f"it ended well, but {path} is not there")
@@ -2539,6 +2664,11 @@ class Bench:
             raise
         calls = len(item.get("calls", []))
         return (f"{tools} tools" + (f", {calls} calls" if calls else "") if tools else "done"), commits
+
+
+def uses_hub(item):
+    """Items that share the hub's settings and daemon run one at a time."""
+    return any("meta-agentic-mcp" in line for line in [*lines_of(item), item.get("mcp", "")])
 
 
 def try_all(data, names, quick, record):
@@ -2556,32 +2686,58 @@ def try_all(data, names, quick, record):
                 want(other)
     for name in names or everything:
         want(name)
+    if sys.platform == "darwin" and not os.access(SANDBOX, os.X_OK):
+        log(f"try: FAIL {SANDBOX} is missing, so nothing would keep the commands out of your home folder; nothing was run")
+        return 1
+    if sys.platform != "darwin":
+        log("warning: try is not isolated on this system: the commands it runs can read and write your home folder")
     results, passes = {}, {}
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # so that the folder goes away then too
-    with Bench() as bench:
-        for name, item in everything.items():
-            if name not in wanted:
-                continue
-            began = time.monotonic()
-            try:
-                if quick and item.get("slow"):
-                    raise Skipped("slow, left out by --quick")
-                for kind, error in (("FAIL", Failed), ("skipped", Skipped)):
-                    for other in item.get("after", []):
-                        if results[other] == kind:
-                            raise error(f"it needs {other}, which did not run through")
-                did, commits = bench.run(data, item)
-            except Skipped as why:
-                results[name] = "skipped"
-                log(f"try {name}: skipped ({why})")
-            except Failed as why:
-                results[name] = "FAIL"
+
+    def behind(name):
+        """Every wanted item that runs after this one, directly or not."""
+        nexts = {n for n in wanted if name in everything[n].get("after", [])}
+        return nexts.union(*map(behind, nexts))
+
+    def attempt(bench, name):
+        item, began = everything[name], time.monotonic()
+        try:
+            if quick and item.get("slow"):
+                raise Skipped("slow, left out by --quick")
+            for kind, error in (("FAIL", Failed), ("skipped", Skipped)):
+                for other in item.get("after", []):
+                    if results[other] == kind:
+                        raise error(f"it needs {other}, which did not run through")
+            did, commits = bench.run(data, item)
+        except Skipped as why:
+            log(f"try {name}: skipped ({why})")
+            return "skipped"
+        except Failed as why:
+            if not bench.stopped:
                 log(f"try {name}: FAIL {why}".rstrip())
-            else:
-                results[name] = "ok"
-                passes[name] = {"command": item["text"], "commits": commits,
-                                "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")}
-                log(f"try {name}: ok ({did}, {time.monotonic() - began:.0f} s)")
+            return "FAIL"
+        passes[name] = {"command": item["text"], "commits": commits,
+                        "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")}
+        log(f"try {name}: ok ({did}, {time.monotonic() - began:.0f} s)")
+        return "ok"
+
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # so that the folder goes away then too
+    began = time.monotonic()
+    with Bench() as bench, concurrent.futures.ThreadPoolExecutor(TOGETHER) as pool:
+        # What most other items wait for goes first, so that the longest chain does not start last.
+        waiting, running = sorted((n for n in everything if n in wanted), key=lambda n: -len(behind(n))), {}
+        try:
+            while waiting or running:
+                for name in list(waiting):
+                    if len(running) >= TOGETHER:
+                        break
+                    hub_busy = any(uses_hub(everything[n]) for n in running.values())
+                    if all(o in results for o in everything[name].get("after", [])) and not (hub_busy and uses_hub(everything[name])):
+                        waiting.remove(name)
+                        running[pool.submit(attempt, bench, name)] = name
+                for job in concurrent.futures.wait(running, return_when=concurrent.futures.FIRST_COMPLETED).done:
+                    results[running.pop(job)] = job.result()
+        finally:
+            bench.stop()  # before the pool waits for its threads
     if record:
         old = {n: p for n, p in tried().items() if n in everything and results.get(n) != "FAIL"}
         new = {n: {**old, **passes}[n] for n in everything if n in old or n in passes}
@@ -2592,7 +2748,7 @@ def try_all(data, names, quick, record):
             tried.cache_clear()
             log(f"try: recorded in {TRIED}; now run {BUILD}, as a recipe that passed draws its link solid")
     count = collections.Counter(results.values())
-    log(f"try: {count['ok']} ok, {count['FAIL']} failed, {count['skipped']} skipped")
+    log(f"try: {count['ok']} ok, {count['FAIL']} failed, {count['skipped']} skipped ({time.monotonic() - began:.0f} s)")
     return 1 if count["FAIL"] else 0
 
 
