@@ -61,6 +61,7 @@ flowchart LR
   SNM -.->|"언어 표현·패턴"| OAN
   OAN -->|"property_graph"| MOL
   MOL -->|"검증한 매핑과 진단 결과"| AOM
+  AOM -->|"다시 검증할 온톨로지"| MOL
   OAN -->|"레코드·원문 구절"| AOM
   AOM -->|"스키마·기존 키"| OAN
   PRE <-->|"단일 MCP 진입점"| AMC
@@ -102,6 +103,7 @@ flowchart LR
 flowchart LR
   I["I · ontology-anything<br/>관계 추출"] -->|"property_graph"| II["II · meta-ontology-lean<br/>Lean 4로 매핑 검증"]
   II -->|"검증한 매핑과 진단 결과"| III["III · auto-ontology-mcp<br/>용어 매핑 적용"]
+  III -->|"다시 검증할 온톨로지"| II
   I -->|"레코드·개념·원문 구절"| III
   III -->|"스키마·기존 키"| I
 ```
@@ -110,7 +112,7 @@ flowchart LR
 |:-:|---|---|---|
 | I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 폴더를 병합하지 않고 추출하면 파일별 출처를 보존합니다. | II에 `property_graph`, III에 레코드와 파티션 키 |
 | II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Meta Ontology Lean GitHub Action은 온톨로지 버전을 비교하고 호환성을 깨는 변경을 풀 리퀘스트에 표시합니다. | III에 검증한 매핑과 진단 결과, I에 수정한 스키마 |
-| III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | 값이 적용되는 날짜와 출처의 기록 시점을 지정하면 당시 알려진 값과 그 근거를 돌려줍니다. | I에 스키마와 기존 키 |
+| III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | 값이 적용되는 날짜와 출처의 기록 시점을 지정하면 당시 알려진 값과 그 근거를 돌려줍니다. | I에 스키마와 기존 키, II에 다시 검증할 온톨로지 |
 
 <!-- universe:trilogy:end -->
 
@@ -159,6 +161,8 @@ npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path
 이제 에이전트에게 이렇게 부탁해 보세요. "knowledge에 Orbit이라는 개념을 저장하고 다시 검색한 다음, 그 이름을 drawing으로 그려서 SVG로 저장해 줘."
 이제 에이전트에게 이렇게 부탁해 보세요. "knowledge에 Merge Gate 의사결정 규칙을 저장하고 다시 검색한 다음, goa로 브랜치 상태를 확인해 줘."
 이제 에이전트에게 이렇게 부탁해 보세요. "knowledge에 Nocturne 음악 모티프를 저장하고 다시 검색한 다음, composing으로 악기 프리셋 목록을 불러와 줘."
+이제 에이전트에게 이렇게 부탁해 보세요. "위성과 그 위성이 도는 행성을 CSV로 만들고 ontology-anything으로 온톨로지로 바꿔 knowledge에 저장해 줘. 그다음 Titan을 검색해서 나온 행성 이름을 drawing으로 그려 SVG로 저장해 줘."
+이제 에이전트에게 이렇게 부탁해 보세요. "곡마다 첫 화음과 끝 화음을 적은 CSV를 만들고 ontology-anything으로 온톨로지로 바꿔 knowledge에 저장해 줘. 그다음 Tidewater를 검색해서 나온 화음을 composing으로 연주해 WAV와 MIDI로 저장해 줘."
 
 </details>
 
@@ -180,7 +184,7 @@ npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path
 | --- | --- | --- | --- |
 | **Command & Hub** | [**preconquer**](https://goyodrive.com/product/preconquer/) | AI 에이전트를 위한 엔드투엔드 워크플레이스 ([GitHub 프로필](https://github.com/preconquer)) | [Website ↗](https://goyodrive.com/product/preconquer/) |
 | **Command & Hub** | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | 여러 MCP 서버에 요청을 보내고, 서로 독립적인 조회를 동시에 실행하며, 오래 걸리는 호출은 작업 ID로 진행 상황을 확인할 수 있습니다. | [Public Repo ↗](https://github.com/gogoymh/meta-agentic-mcp) |
-| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 직접 만든 스키마나 ohi.dev 카탈로그에서 이름으로 고른 스키마에 맞춰 파일에서 사실을 추출하고, 표는 모델 없이 읽으며, 사실마다 출처를 보존합니다. | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
+| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 직접 만든 스키마나 ohi.dev 카탈로그에서 이름으로 고른 스키마에 맞춰 파일에서 사실을 추출합니다. 표는 모델 없이 읽고, Ollama 같은 로컬 모델로도 돌아가며, 사실마다 출처를 보존합니다. | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
 | **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | 온톨로지 매핑을 이전 검사와 비교하고, 문제의 원인으로 지목한 규칙이 모두 필요한지 Lean 커널에서 증명합니다. | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
 | **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | MCP로 지식 베이스를 조회할 때 SQL 필터가 ‘미완료 수리’ 같은 조건을 빠뜨리거나 반대로 적용하면 알려 줍니다. | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
 | **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | 요청마다 Git 브랜치를 만들고, 병합하기 전에 결과를 미리 보여 주며, 코드 없이 JSON 파일 하나로 새 작업 유형을 더합니다. | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
@@ -198,24 +202,17 @@ npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path
 
 <!-- universe:jobs:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
-- `auto-ontology-mcp -> git-ontology-agent -> preconquer -> meta-agentic-mcp`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`
-- `auto-ontology-mcp -> meta-agentic-mcp -> git-ontology-agent -> preconquer`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/
-- `auto-ontology-mcp -> meta-agentic-mcp -> preconquer -> git-ontology-agent`: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; https://goyodrive.com/product/preconquer/; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`
-- `git-ontology-agent -> preconquer -> meta-agentic-mcp -> auto-ontology-mcp`: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`
-- `git-ontology-agent -> preconquer -> meta-agentic-mcp -> composing-mcp`: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/composing-mcp.git`
-- `git-ontology-agent -> preconquer -> meta-agentic-mcp -> drawing-mcp`: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/drawing-mcp.git`
-- `meta-agentic-mcp -> auto-ontology-mcp -> git-ontology-agent -> preconquer`: `npx meta-agentic-mcp init`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/
-- `meta-agentic-mcp -> auto-ontology-mcp -> ontology-anything -> meta-ontology-lean`: `npx meta-agentic-mcp init`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything`; `lake exe meta-ontology check demo`
-- `meta-ontology-lean -> auto-ontology-mcp -> git-ontology-agent -> preconquer`: `lake exe meta-ontology check demo`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`; https://goyodrive.com/product/preconquer/
-- `meta-ontology-lean -> auto-ontology-mcp -> meta-agentic-mcp -> composing-mcp`: `lake exe meta-ontology check demo`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/composing-mcp.git`
-- `meta-ontology-lean -> auto-ontology-mcp -> meta-agentic-mcp -> drawing-mcp`: `lake exe meta-ontology check demo`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/drawing-mcp.git`
-- `meta-ontology-lean -> auto-ontology-mcp -> meta-agentic-mcp -> git-ontology-agent`: `lake exe meta-ontology check demo`; `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp`; `npx meta-agentic-mcp init`; `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`
+아래 요청은 모두 처음부터 끝까지 한 번에 실행해 봤습니다. `ontology-anything`을 뺀 도구는 `meta-agentic-mcp`를 거쳐 호출합니다.
 
-나머지 69개 중 12개
+| 에이전트에게 부탁할 말 | 쓰는 도구 | 마지막 실행일 |
+| --- | --- | --- |
+| knowledge에 Orbit이라는 개념을 저장하고 다시 검색한 다음, 그 이름을 drawing으로 그려서 SVG로 저장해 줘. | auto-ontology-mcp, drawing-mcp | 2026-12-22 |
+| knowledge에 Merge Gate 의사결정 규칙을 저장하고 다시 검색한 다음, goa로 브랜치 상태를 확인해 줘. | auto-ontology-mcp, git-ontology-agent | 2026-12-22 |
+| knowledge에 Nocturne 음악 모티프를 저장하고 다시 검색한 다음, composing으로 악기 프리셋 목록을 불러와 줘. | auto-ontology-mcp, composing-mcp | 2026-12-22 |
+| 위성과 그 위성이 도는 행성을 CSV로 만들고 ontology-anything으로 온톨로지로 바꿔 knowledge에 저장해 줘. 그다음 Titan을 검색해서 나온 행성 이름을 drawing으로 그려 SVG로 저장해 줘. | ontology-anything, auto-ontology-mcp, drawing-mcp | 2026-12-22 |
+| 곡마다 첫 화음과 끝 화음을 적은 CSV를 만들고 ontology-anything으로 온톨로지로 바꿔 knowledge에 저장해 줘. 그다음 Tidewater를 검색해서 나온 화음을 composing으로 연주해 WAV와 MIDI로 저장해 줘. | ontology-anything, auto-ontology-mcp, composing-mcp | 2026-12-22 |
 
-### 예전 커밋에서 실행함
-
-예전 커밋에서 실행한 경로가 0개입니다.
+이음마다 따로 확인한 경로는 73개입니다. 경로 전체를 한 번에 실행한 것은 아니며, `python3 scripts/universe.py jobs`나 [llms.txt](llms.txt)에서 볼 수 있습니다.
 
 <!-- universe:jobs:end -->
 
@@ -342,4 +339,4 @@ scripts/add-yuniverse-icon.sh ../drawing-mcp ../composing-mcp ../auto-ontology-m
 | **LinkedIn** | [linkedin.com/in/gogoymh](https://www.linkedin.com/in/gogoymh/) |
 | **GoyoDrive** | [goyodrive.com](https://goyodrive.com) |
 
-프로젝트 정보와 프로젝트를 잇는 연계 시나리오는 모두 [`data/universe.json`](data/universe.json) 한 곳에 있고, `python3 scripts/universe.py build`가 두 허브 페이지, [gogoymh](https://github.com/gogoymh)([`profile/README.md`](profile/README.md))와 [preconquer](https://github.com/preconquer)([`profile/preconquer/README.md`](profile/preconquer/README.md))의 GitHub 프로필, `llms.txt`를 함께 고칩니다. 시작 명령이나 연결 명령을 바꾸면 `python3 scripts/universe.py try`가 실제로 실행해 보고, 통과하기 전에는 `check`가 프로필 게시를 막습니다. Preconquer 워크플로우가 매일 레포 변경을 반영하고, 매주 모든 명령을 다시 실행합니다.
+프로젝트 정보와 프로젝트를 잇는 연계 시나리오는 모두 [`data/universe.json`](data/universe.json) 한 곳에 있고, `python3 scripts/universe.py build`가 두 허브 페이지, [gogoymh](https://github.com/gogoymh)([`profile/README.md`](profile/README.md))와 [preconquer](https://github.com/preconquer)([`profile/preconquer/README.md`](profile/preconquer/README.md))의 GitHub 프로필, `llms.txt`를 함께 고칩니다. 시작 명령이나 연결 명령을 바꾸면 `python3 scripts/universe.py try`가 실제로 실행해 보고(macOS에서는 샌드박스 안에서 실행해 툴체인 읽기 말고는 홈 폴더를 읽거나 쓰지 못하며, Linux와 Windows에는 아직 이 격리가 없습니다), 통과하기 전에는 `check`가 프로필 게시를 막습니다. Preconquer 워크플로우가 매일 레포 변경을 반영하고, 매주 모든 명령을 다시 실행합니다.
