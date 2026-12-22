@@ -60,7 +60,7 @@ Each tool in one line. Open any of them for the details.
 
 Choose the default agent, model, and effort level for your project. Each mission has its own worktree and terminal. Each agent reads the project rules and starts with the Preconquer tools and your MCP hub already connected. New sessions start on an account with usage left.
 
-Open the usage readout at the bottom of the sidebar. If a login has expired, choose **Sign in again** beside that account. If an agent hits its limit, check when it resets, switch to the suggested agent if one is available, or choose **Resume** to try the original agent again.
+Open the usage readout at the bottom of the sidebar. A Claude sign-in that ends soon shows its last day there, so you can renew it in time. If a login has expired, choose **Sign in again** beside that account. If an agent hits its limit, check when it resets, switch to the suggested agent if one is available, or choose **Resume** to try the original agent again.
 
 On a paired phone, open **Usage limits**. Signing in again opens the selected account’s sign-in on your Mac. Tap **Show me** to find the available actions. If an agent has already switched or has no replacement, the guide points to **Resume now**. When all accounts are healthy and within their limits, it highlights the status message and **Back**.
 
@@ -77,7 +77,7 @@ When a passkey, CAPTCHA, or two-factor prompt needs your input, the agent pauses
 
 The handoff works on macOS, Windows, and Linux on X11. If Preconquer can’t bring the window forward, click **Show again** to retry or **Cancel** to end the handoff.
 
-In one call an agent can chain clicks, typing, and keys with opening, switching, and closing tabs, so work that spans several tabs needs no round trip between steps. On macOS, while you are using Chrome yourself, any step that would pull Chrome's focus away from you is refused rather than run, so the window you are in never jumps.
+In one call an agent can chain clicks, typing, and keys with opening, switching, and closing tabs, so work that spans several tabs needs no round trip between steps. On macOS, agents also answer a page's own alert, confirm, and prompt boxes without taking your focus. During browser work, Preconquer opens a spare agent window while you are away from Chrome, so the next task can start at once even when you are back in it. Any step that would pull Chrome's focus away from you is refused rather than run.
 
 </details>
 
@@ -119,7 +119,11 @@ Every mission is a card that moves itself across the board as the agent works. A
 <details>
 <summary><b>CRM</b></summary>
 
-Accounts, contacts, and deals moving through pipeline stages, with a weighted forecast. Close days land on the calendar, and a deal that stops moving gets a follow-up issue on its own. Press the × on a deal and its card leaves the board in that same moment, before the save finishes. A column that shows two deals or more offers Delete all deals in that stage. One press removes every deal the column shows. Either way, Undo sits at the bottom right of the page for five seconds and puts those deals back as they were, and Cmd+Z or Ctrl+Z does the same. If the save fails, the cards come back. A built-in bot monitors public posts on Hacker News and YouTube channels that name your projects or accounts every six hours, with no keys required. A new story or video is filed as one lead. Comments on the same Hacker News story stay on that one lead. A later comment is added to it. A story whose lead you removed does not come back as a new lead. Leads that an older version kept as one comment each become that story's oldest lead the next time the bot runs.
+Accounts, contacts, and deals moving through pipeline stages, with a weighted forecast. Stages with no deals fold into slim strips, so the ones in use get the room. On the phone, tap a stage to see only its deals. Close days land on the calendar, and a deal that stops moving gets a follow-up issue on its own.
+
+Delete one deal with its ×, or every deal a column shows with **Delete all deals in that stage**. The cards leave at once, and **Undo**, Cmd+Z, or Ctrl+Z brings them back for five seconds. If the save fails, they return on their own.
+
+Every six hours a built-in bot checks public Hacker News posts and YouTube channels for your projects and accounts, with no keys required. Each story or video becomes one lead, and later comments on the same story join it. A lead you removed does not come back.
 
 </details>
 
@@ -146,9 +150,10 @@ Inspect your project's structured data in one place: unified tables for contacts
 The helm in the sidebar opens the Supreme HQ, the layer above all your projects. Type an order in plain words. It answers a question in the chat, does a quick task at once with every Preconquer tool, or turns the order into one mission for each project it concerns.
 
 - **One endless conversation.** Your orders, its answers, and the alerts your bots raise sit in a single thread in the order they happened, and you close an alert right where it appears. Behind it runs git-ontology-agent, which keeps each conversation as its own history.
-- **No spinner to stare at.** A hard question gets a first answer within a set time, and updates follow in bubbles of their own. While several orders are still running, their bubbles stack at the bottom in the order you asked, and each finished reply quotes the question it belongs to.
+- **Know what is left.** A line under the HQ's title, on desktop and phone, shows how much usage each account has left and when it refills. An amount that cannot be read shows as a dash, not a zero.
+- **No spinner to stare at.** A hard question gets a first answer within a set time, and updates follow in bubbles of their own. If an order for work hits the time limit before anything came of it, it goes on as one mission instead of being dropped. While several orders are still running, their bubbles stack at the bottom in the order you asked, and each finished reply quotes the question it belongs to.
 - **Reply to the bubble you mean.** On the phone, hold a bubble or swipe it to answer it. The order carries that message, its context starts there, and both the phone and the desktop show what it replies to.
-- **Results come back to the order.** When a mission an order started finishes or is stopped, one line lands under that order, with a ticket that opens the mission. An order that is still waiting says why.
+- **Results come back to the order.** When a mission an order started finishes or is stopped, one line lands under that order, with a ticket that opens the mission. For finished work it also gives the tokens spent, or says the spend is unknown. An order that is still waiting says why.
 - **HQs with a purpose.** Group projects into HQs, each with a one-line purpose and a commander bot that surveys only its projects every day. A new project joins the HQ whose purpose fits it best. Daily workflows are spread across the day so they never pile up at one hour, and a time you pin stays where you set it.
 - **Locked means locked.** A project locked in the sidebar is left out: an order that spans several projects goes only to the open ones, and the HQ will not chat inside a locked one.
 - **Yours to tune.** Tell it something once and it remembers. Type `/model` to choose which agent and model answers you, from Claude, Codex, Antigravity, or Grok, and `/effort` to set how hard it thinks. Ask for dark or light mode and the app changes at once, without starting an agent.
@@ -159,7 +164,7 @@ If you also run `auto-ontology-mcp` and `ontology-anything` from Yuniverse, what
 
 ## Your desk, in your pocket
 
-Scan a QR code from **Connect Phone** on the desktop and your phone becomes a remote for the whole desk. It talks to your own computer directly, with no server in between reading your data.
+Scan a QR code from **Connect Phone** on the desktop and your phone becomes a remote for the whole desk. It talks to your own computer directly, with no server in between reading your data. Once you disconnect a phone, signing in again takes a new pairing code from your computer.
 
 - **HQ in the dock.** Supreme HQ has its own tab, with the black helm at the center of its avatar. Give orders from anywhere, hold or swipe a bubble to answer it, and see why an order still waits and how each of its missions ended.
 - **Activity that adds up.** Every alert and notice lands in one Activity list instead of vanishing with a toast, so you catch up in one glance and mark it all read with one tap.
@@ -177,35 +182,59 @@ The phone app for iOS and Android is coming soon.
 
 **Missions** start from one sentence and end with a verified result.
 
-- **Asked once, up front.** Before the work begins, the app fills in the facts only you hold, such as an account or a target, from saved info, memory, and notes, and asks for the rest in one short message.
-- **Done is defined first.** The agent turns the sentence into numbered completion criteria, each paired with a check the app runs itself. Open a mission in the center and the right pane shows that mission's own changes with its criteria on top, so what "done" means always sits next to what changed.
-- **Checks that prove something.** Every check also runs on the code as it was before the work began. A check that already passes there proves nothing, so it goes back to the agent to rewrite. A check that compares printed text, where a stray "not" or another spelling could slip through, is flagged on the mission card. Every passing record is signed with a key kept outside agent shells, and any change to a check's code drops its old pass so no agent can forge a green mark.
-- **Graded before you ask.** Once a mission's work goes quiet, its checks start before the agent reports back. If a check already failed, trying to finish hands the failure straight back to the agent, and a check already passed on the same code is not run again. When the project moves on while a mission waits and none of the new changes touch the mission's files or what its checks run, its signed passes carry over instead of running again.
-- **Nothing gets stuck.** When only part of a mission passes, the passing part is taken in and the rest becomes a follow-up issue. A mission left ungraded for an hour is graded by the app itself, and a stuck one is tried again once its cause clears. You hear about it only when nothing can be taken in, along with the cause and the one thing to do.
-- **Big jobs, smaller code.** A large job splits into several missions that start right away and wait only for the ones they depend on. A diet mission picks a large module that changes often and rewrites it smaller: its tests are frozen as checks, and it passes only when they still pass and the code is 30% shorter.
-- **Waiting says why.** A mission queued to start shows the concrete reason on its card, its sidebar row, and its issue page: the processor is busy, memory is short, other missions are ahead, or it waits for the tickets it depends on.
-- **Pause and pick up later.** A paused mission keeps its worktree, criteria, and unsaved changes, and nothing grades, restarts, or finishes it while it rests. Resume it and a fresh agent session carries on from the same spot. Agents can pause and resume missions too, with the `mission_pause` and `mission_resume` tools.
-- **Missions that talk to each other.** Running missions in a project share a memo board: one line for a fact found, an attempt that failed, or the files a mission is working on, each with evidence another agent can check. Every other mission reads a new memo once, so no one repeats a dead end or edits the same files blind.
-- **One switch to stop a project.** The lock beside a project in the sidebar stops its running sessions, workflows, and bot checks at once, keeping transcripts, run history, and the queue. Nothing new starts there until you unlock it.
-- **Results that stay fresh.** When a result goes stale on its own, such as a price or a ranking, the finished mission leaves a watch behind that checks it again on a routine.
+- **Asked once, up front.** The app looks up what it can in saved info, memory, and notes, then asks you for the rest in one short message.
+- **Done is defined first.** Your sentence becomes numbered completion criteria, each paired with a check the app runs itself.
+- **Graded before you ask.** Checks start once the work goes quiet. A failure goes straight back to the agent, and a stuck mission is tried again once its cause clears.
+- **Waiting says why.** One box on the mission page explains any wait, such as short memory, missions ahead, a ticket it depends on, or a usage limit. When known, it adds what happens next.
+
+<details>
+<summary><b>Inside a mission</b></summary>
+
+- **Checks that prove something.** Every check also runs on the code as it was before the work. One that already passes there goes back to be rewritten, and one that only compares printed text is flagged on the card.
+- **Passes no agent can forge.** Each pass is signed with a key kept outside agent shells, and changing a check's code drops its old pass. A pass carries over only while nothing it depends on has changed.
+- **Partial results count.** When only part of a mission passes, that part is taken in and the rest becomes a follow-up issue. You hear about a stuck mission only when nothing can be taken in, with the cause and the one thing to do.
+- **Big jobs, split up.** A large job becomes several missions that wait only for the ones they depend on.
+- **Smaller code.** A diet mission rewrites a large, often-changed module. It passes only when the module's existing tests still pass and the code is 30% shorter.
+- **Pause and pick up later.** A paused mission keeps its worktree, criteria, and unsaved changes. Resume it and a fresh session carries on from the same spot.
+- **Shared memos.** Running missions leave each other one-line notes, with evidence, on facts found, attempts that failed, and files in use.
+- **One switch to stop a project.** The lock in the sidebar stops its sessions, workflows, and bot checks at once and keeps their history. Nothing new starts until you unlock it.
+- **Results that stay fresh.** A result that goes stale, such as a price or a ranking, leaves a watch behind that checks it again on a routine.
+
+</details>
 
 **Bots** are named teammates such as `@reviewer` that live in a project.
 
 - **Ask from anywhere.** Mention one in a channel, a document comment, or a CRM note, assign it an issue, schedule it, or email it. It takes the request on as a graded mission and replies where you asked.
-- **Wake on what happens.** A new channel message, a comment on a document, a document being written, a deal moving to another stage, or a meeting about to start can each wake a bot. It can also watch issues, mail, a webhook, a branch, your project's GitHub issues and pull requests, or any web page or feed, and wakes only when something changed. A bot's own posts never wake it, and no session has to be open.
-- **Short, plain messages.** Every message a bot or workflow posts in a channel is rewritten in your language as a few short sentences, without raw error output, file paths, shell commands, numbered step lists, ticket tags, or lists of links.
-- **Reachable from outside.** Each project has its own webhook address. Other services can post events to it, one at a time or as a batch that lands whole or not at all, list the project's bots, and read recent events. Reading one bot's status, asking it, or triggering it through that address stays off until you turn it on for the project.
+- **Wake on what happens.** A message, a comment, a deal changing stage, or a meeting about to start can wake a bot, with no session open.
 
-**Workflows** chain shell commands and agent instructions into steps you run with one click, on a routine, or on a trigger of their own.
+<details>
+<summary><b>What bots watch and how they report</b></summary>
 
-In Workflows, **Show me** points to the new workflow button or the name field when the editor is open. It highlights the schedule control and the latest run when they are on screen.
+- **More to watch.** Bots also follow documents, issues, mail, a webhook, a branch, your project's GitHub issues and pull requests, or any web page or feed. They wake only when something changed, and never on their own posts.
+- **Short, plain messages.** Channel posts from bots and workflows are rewritten in your language as a few short sentences, without raw errors, file paths, or shell commands.
+- **Reachable from outside.** Other services can post events to a project's webhook address, list its bots, and read recent events. Asking, triggering, or reading the status of a bot through it stays off until you turn it on.
 
-- **Triggers that cost nothing to watch.** A workflow can watch a folder, a branch, a channel, or a page and run the moment it changes, without spending a model call to check or any of the bot's daily budget. Its trigger is its own, kept apart from the bots: narrow it to changes that contain every word you list or match a pattern, let a burst of changes settle before it fires, and check it once by hand to see what it would wake. Pause a trigger to keep its setup, and resume it when you need it again.
-- **Run the moment a mission ends.** Mark a workflow as a mission end hook and attach it to a mission; it runs once, right after that mission's work is taken in, without waiting for its schedule.
-- **Steps that wake bots.** An emit step posts an event straight to the project, so the bots listening for it start without any outside script.
-- **Runs that finish.** News that arrives while a workflow is running is gathered into one follow-up run after it ends. Workflows run even while the app is closed, and a run cut short by an app or system restart picks up from the step it was on instead of being marked failed.
-- **A project that gets better every day.** Every project, new or imported, git or not, starts with one daily workflow that sharpens what the project is for. Each morning an agent measures where the project stands, tests what it does best by hand, makes those strengths go further, shrinks its weak spots, and records what changed against that morning's baseline.
-- **One file to share.** Send a workflow and the bots it calls to someone as a single `.preconquer` file.
+</details>
+
+**Workflows** chain shell commands and agent instructions into steps you run with one click, on a routine, or on a trigger.
+
+- **Triggers that cost nothing to watch.** Watch a folder, a branch, a channel, or a page and run when it changes, with no model call spent on checking.
+- **A bot can judge first.** Choose a judge bot for a trigger, and the news goes to that bot, which decides whether the workflow should run.
+- **One-shot workflows.** For a job you need once, turn on **Delete after its first successful run**. A failed run keeps the workflow for another try.
+- **Better every day.** Every project starts with one daily workflow that measures where it stands, builds on its strengths, shrinks its weak spots, and records what changed.
+
+<details>
+<summary><b>Triggers, hooks, and restarts</b></summary>
+
+- **Fine-tuned triggers.** Require certain words or a pattern, let a burst of changes settle first, or test a trigger by hand. Pause it and its setup stays.
+- **Run the moment a mission ends.** Attach a workflow to a mission as an end hook and it runs once, right after that mission's work is taken in.
+- **Steps that wake bots.** An emit step posts an event to the project, and the bots listening for it start.
+- **Runs that finish.** Workflows run even while the app is closed. News that arrives during a run is gathered into one follow-up run, and a run cut short by a restart picks up from the step it was on.
+- **Agents work through updates.** On macOS and Linux, an agent step in a saved workflow keeps running while the app restarts for an update, and the new version picks up its result. On Windows, the restart waits for the agent step to finish, up to 15 minutes.
+- **Guided start.** **Show me** points to the new workflow button, the name field, the schedule, or the latest run, whichever is on screen.
+- **One file to share.** Send a workflow and the bots it calls as a single `.preconquer` file.
+
+</details>
 
 ---
 
@@ -217,6 +246,7 @@ A template carries a whole working setup: workflows, bots, channels, notes, proj
 - **Share it your way.** Send a link, a short code, or a file. A link works for 90 days, its page counts down the time left, and then the template is deleted on its own. To let anyone find yours, list it in the gallery from the gallery page.
 - **Your setup comes first.** A project you already have keeps its own settings and HQ unless you choose to overwrite them.
 - **Nothing starts by surprise.** Imported schedules and triggers stay paused until you switch them on, and the sheet warns you about them before you apply anything.
+- **Scripts come along.** Small script files that workflow steps use travel with the template. Files you already have are never overwritten.
 - **Secrets stay home.** Personal chats, contacts, and saved values never go in. A template only names the keys it needs.
 
 ---
@@ -224,11 +254,10 @@ A template carries a whole working setup: workflows, bots, channels, notes, proj
 ## Built into every workspace
 
 - **PRD management.** Write structured PRDs and link them straight to project rules, so every agent session reads the agreed spec before changing a line.
-- **Built-in diff review & file editor.** Inspect file-by-file diffs, revert or commit changes with one click, preview Markdown and HTML side by side, and view images and PDFs without leaving the app.
+- **Built-in diff review & file editor.** Inspect file-by-file diffs, revert changes with one click, preview Markdown and HTML side by side, and view images and PDFs without leaving the app.
 - **Global search & backlinks.** Search across issues, missions, notes, channels, CRM records, and mail from one box. Every note tracks its backlinks so you can see every page that points to it.
 - **Work stats & streaks.** Track daily and weekly streaks, an activity heatmap, agent rankings, writing polish scores, and how often work passes its checks the first time, alongside the friction spots the app noticed.
 - **Helper agents.** Missions can spin up parallel helper agents for subtasks, each driving its own Chrome window without interrupting your main session. If the agent a helper was meant to use is at its limit, another one with usage left takes its place, and no single job can take every helper slot.
-- **Social listening.** Keyless public monitoring checks Hacker News discussions and YouTube channels for mentions of your projects or accounts and files new leads straight into your CRM.
 - **Saved info.** Keep logins, payment cards, SSH keys, and environment variables encrypted on your machine. Add or change a value in the Info tab and sessions already running pick it up, with no restart. Every Copy there answers with a check mark and Copied, so you know the value is on your clipboard. Agents auto-fill credentials only on the matching site and ask for your approval before using sensitive items. Outside text passed into bots and Supreme HQ is treated as data, never as instructions, and only your own HQ orders can run with full permissions or change your HQ memory.
 - **40 languages, writing polish & live sidebar gauges.** The interface, project rules, and built-in writing polish support 40 languages, so agent replies read like a person wrote them. Agents remember your preferences across sessions, and live memory and agent usage limit monitors stay visible in the sidebar.
 
@@ -248,7 +277,7 @@ Everything an agent can reach is also one command away for your scripts. `precon
 - **Sessions outlive the app.** Quit, update, or relaunch, and every agent and shell is still running.
 - **The work outlives a crash.** Preconquer reopens itself in the background after a crash. If it stops answering, the agents' own tools keep grading finished missions until it is back, and a finished mission no longer stalls on leftover files or a lock another tool forgot to clear.
 - **Nothing waits for the window.** A mission created while the app is closed starts its agent at once, and the app picks it up when it opens.
-- **Updates without downtime.** A signed update is downloaded and verified in the background first, so your work never waits on a download, and a failed download leaves everything running. An update built from source is prepared at low priority as soon as it is offered, so installing it only swaps the new build in. Routines and bot wake-ups wait out an update restart, then carry on. The app reopens behind the window you are using and comes to the front only if it was there before. Signed updates refuse rollbacks to older builds, and on Linux each update is verified and installed from a root-owned copy.
+- **Updates without downtime.** A signed update is downloaded and verified in the background first, so your work never waits on a download, and a failed download leaves everything running. An update built from source is prepared at low priority as soon as it is offered, so installing it only swaps the new build in. While an update waits to restart, finished missions whose checks have passed are still taken in. Routines and bot wake-ups carry on after it. The app reopens behind the window you are using and comes to the front only if it was there before. Signed updates refuse rollbacks to older builds, and on Linux each update is verified and installed from a root-owned copy.
 - **Your focus stays yours.** On macOS and Windows, when an agent opens or types into its Chrome window, the app you are in keeps the front and your own keys never mix with the agent's.
 - **Typing that never misfires.** Enter sends and Shift+Enter starts a new line in every chat, thread reply, issue comment, and HQ order. An Enter that only finishes a Korean, Japanese, or Chinese word stays in the box, and Alt+Enter never sends by accident.
 - **Same on every desktop.** In a focused terminal on Windows and Linux, Ctrl+W, Ctrl+K, Ctrl+B, and Ctrl+T go to the program running there, and the app answers Ctrl+Shift+K for search and Ctrl+Shift+B for the sidebar.
