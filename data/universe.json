@@ -293,6 +293,10 @@
           "needs": [
             "python3"
           ],
+          "run": [
+            "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install"
+          ],
+          "mcp": "~/.local/bin/goa mcp --repo /path/to/goa-tools --llm offline --decision local",
           "creates": [
             "~/.local/bin/goa"
           ]
@@ -789,6 +793,571 @@
               "tool": "preset_list",
               "arguments": {}
             }
+          }
+        ]
+      }
+    },
+    {
+      "id": "settle-conflict",
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp"
+      ],
+      "ask": {
+        "en": "Write two notes with different opening times for Harbor Clinic, save both in knowledge, settle the conflict in favor of the newer note, then read the time back with its source.",
+        "ko": "Harbor Clinic이 여는 시간을 서로 다르게 적은 메모 두 개를 knowledge에 저장하고, 충돌을 찾아 새 메모의 값으로 정해 줘. 그다음 여는 시간을 출처와 함께 읽어 줘."
+      },
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "knowledge"
+        ],
+        "run": [
+          "printf 'Harbor Clinic opens at 09:00 on weekdays.\\n' > website.txt",
+          "printf 'Harbor Clinic opens at 10:00 on weekdays.\\n' > notice.txt"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "save_passages",
+              "arguments": {
+                "passages": [
+                  {
+                    "text": "${file:website.txt}"
+                  }
+                ],
+                "source": {
+                  "title": "website.txt",
+                  "tags": [
+                    "website"
+                  ],
+                  "published_on": "2026-01-05"
+                }
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "save_passages",
+              "arguments": {
+                "passages": [
+                  {
+                    "text": "${file:notice.txt}"
+                  }
+                ],
+                "source": {
+                  "title": "notice.txt",
+                  "tags": [
+                    "notice"
+                  ],
+                  "published_on": "2026-12-01"
+                }
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "get_source",
+              "arguments": {
+                "source": "website.txt"
+              }
+            },
+            "take": "opens at (?P<website>[\\d:]+)"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "get_source",
+              "arguments": {
+                "source": "notice.txt"
+              }
+            },
+            "take": "opens at (?P<notice>[\\d:]+)"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "define_entity",
+              "arguments": {
+                "name": "Clinic",
+                "description": "A clinic and the time it opens.",
+                "columns": [
+                  {
+                    "name": "name",
+                    "type": "text"
+                  },
+                  {
+                    "name": "opens_at",
+                    "type": "text"
+                  }
+                ],
+                "keys": [
+                  "name"
+                ]
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "add_records",
+              "arguments": {
+                "entity": "Clinic",
+                "records": [
+                  {
+                    "name": "Harbor Clinic",
+                    "opens_at": "${website}",
+                    "_evidence": "${file:website.txt}"
+                  }
+                ],
+                "source": {
+                  "title": "website.txt"
+                }
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "add_records",
+              "arguments": {
+                "entity": "Clinic",
+                "on_conflict": "flag",
+                "records": [
+                  {
+                    "name": "Harbor Clinic",
+                    "opens_at": "${notice}",
+                    "_evidence": "${file:notice.txt}"
+                  }
+                ],
+                "source": {
+                  "title": "notice.txt"
+                }
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "list_conflicts",
+              "arguments": {
+                "entity": "Clinic"
+              }
+            },
+            "expect": "${notice}",
+            "take": "conflicts\\W+id\\W+(?P<conflict>\\d+).*?record_id\\W+(?P<record>\\d+)"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "resolve_conflict",
+              "arguments": {
+                "conflict_id": "${conflict}",
+                "decision": "policy",
+                "tag_priority": [
+                  "notice",
+                  "website"
+                ],
+                "authorize": true
+              }
+            },
+            "expect": "accept_incoming"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "edit_records",
+              "arguments": {
+                "entity": "Clinic",
+                "action": "update",
+                "ids": [
+                  "${record}"
+                ],
+                "values": {
+                  "_recorded_at": "2026-12-01T00:00:00Z"
+                }
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "read_fact",
+              "arguments": {
+                "entity": "Clinic",
+                "keys": {
+                  "name": "Harbor Clinic"
+                },
+                "field": "opens_at",
+                "valid_at": "2026-12-02",
+                "known_at": "2026-12-02T00:00:00Z"
+              }
+            },
+            "expect": "${notice}",
+            "take": "confirmed.*?source\\W+(?P<winner>\\w+\\.txt)"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "get_source",
+              "arguments": {
+                "source": "${winner}"
+              }
+            },
+            "expect": "opens at ${notice}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "note-to-animation-and-music",
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp",
+        "drawing-mcp",
+        "composing-mcp"
+      ],
+      "ask": {
+        "en": "Write a song note with two chords, save it in knowledge, search for it, draw it as a two-frame GIF with drawing, then play its chords as an arpeggio over drums with composing and save WAV and MIDI.",
+        "ko": "화음 두 개를 적은 노래 메모를 knowledge에 저장하고 다시 검색해 줘. 그다음 drawing으로 두 장짜리 GIF 애니메이션을 그리고, composing으로 그 화음을 드럼과 아르페지오로 연주해 WAV와 MIDI로 저장해 줘."
+      },
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "drawing",
+          "composing",
+          "knowledge"
+        ],
+        "run": [
+          "printf 'Low Tide: Am7 Fmaj7\\n' > song.txt"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "save_passages",
+              "arguments": {
+                "passages": [
+                  {
+                    "text": "${file:song.txt}"
+                  }
+                ],
+                "source": {
+                  "title": "song.txt"
+                }
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "search_text",
+              "arguments": {
+                "query": "Low Tide"
+              }
+            },
+            "take": "(?P<title>Low Tide): (?P<first>\\w+) (?P<second>\\w+)"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "new_animation",
+              "arguments": {
+                "width": 240,
+                "height": 96,
+                "frames": 2,
+                "fps": 1,
+                "background": "#0b1b2b",
+                "subject": "${title}"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "draw_text",
+              "arguments": {
+                "text": "${title}",
+                "x": 12,
+                "y": 10,
+                "size": 24,
+                "color": "#ffffff"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "add_layer",
+              "arguments": {
+                "name": "chord"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "draw_text",
+              "arguments": {
+                "text": "${first}",
+                "x": 12,
+                "y": 50,
+                "size": 24,
+                "color": "#ffd166"
+              }
+            },
+            "expect": "${first}"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "next_frame",
+              "arguments": {
+                "clearLayers": [
+                  "chord"
+                ]
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "draw_text",
+              "arguments": {
+                "text": "${second}",
+                "x": 12,
+                "y": 50,
+                "size": 24,
+                "color": "#ffd166"
+              }
+            },
+            "expect": "${second}"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "save_animation",
+              "arguments": {
+                "path": "/path/to/low-tide.gif"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "project_create",
+              "arguments": {
+                "name": "${title}",
+                "length_bars": 2,
+                "workspace_dir": "/path/to/"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "track_manage",
+              "arguments": {
+                "action": "add",
+                "track_id": "drums",
+                "role": "drums"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "compose_drum_groove",
+              "arguments": {
+                "track_id": "drums",
+                "num_bars": 2
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "track_manage",
+              "arguments": {
+                "action": "add",
+                "track_id": "arpeggio",
+                "role": "melody"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "compose_arpeggio",
+              "arguments": {
+                "track_id": "arpeggio",
+                "chords": [
+                  "${first}",
+                  "${second}"
+                ]
+              }
+            },
+            "expect": "notes_added"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "render_and_listen",
+              "arguments": {
+                "output_dir": "/path/to/low-tide",
+                "generate_charts": false
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "export_deliverables",
+              "arguments": {
+                "output_dir": "/path/to/low-tide",
+                "midi_filename": "low-tide.mid"
+              }
+            }
+          }
+        ],
+        "creates": [
+          "low-tide.gif",
+          "low-tide/master.wav",
+          "low-tide/low-tide.mid"
+        ]
+      }
+    },
+    {
+      "id": "review-before-merge",
+      "services": [
+        "meta-agentic-mcp",
+        "git-ontology-agent"
+      ],
+      "ask": {
+        "en": "Ask goa to plan a Busan business trip and remember an umbrella, preview the merge and the diff while it waits for your answer, then apply it and audit the merged result.",
+        "ko": "goa에 부산 출장 일정을 짜고 우산도 챙기라고 요청해 줘. goa가 되묻는 동안 병합 결과와 바뀌는 내용을 미리 보여 주고, 반영하라고 답한 다음 병합된 결과를 감사해 줘."
+      },
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "goa"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "goa",
+              "tool": "goa_ask",
+              "arguments": {
+                "messages": [
+                  "Plan my Busan business trip next week",
+                  "Remember to bring umbrella"
+                ]
+              }
+            },
+            "expect": "Should I apply this",
+            "take": "source\\W+(?P<branch>req/\\d+)@"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "goa",
+              "tool": "goa_preview_merge",
+              "arguments": {
+                "branch": "${branch}"
+              }
+            },
+            "expect": "ready_to_merge",
+            "take": "head\\W+(?P<head>[0-9a-f]{7,})"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "goa",
+              "tool": "goa_diff",
+              "arguments": {
+                "ref": "${branch}"
+              }
+            },
+            "expect": "${head}"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "goa",
+              "tool": "goa_ask",
+              "arguments": {
+                "messages": [
+                  "yes, apply it"
+                ]
+              }
+            },
+            "expect": "umbrella",
+            "take": "source\\W+main@(?P<merged>[0-9a-f]{7,})"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "goa",
+              "tool": "goa_history",
+              "arguments": {
+                "limit": 20
+              }
+            },
+            "expect": "main@${merged}"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "goa",
+              "tool": "goa_audit",
+              "arguments": {
+                "refs": [
+                  "${merged}"
+                ]
+              }
+            },
+            "expect": "${merged}"
           }
         ]
       }

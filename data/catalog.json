@@ -104,7 +104,7 @@
         "passed": true,
         "command": "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
         "commits": {
-          "ontology-anything": "70ed464b4562df8495e65836a2cafdcfa81c1747"
+          "ontology-anything": "83b10846861e24be0509236d3d77581564ea3875"
         }
       }
     },
@@ -712,6 +712,74 @@
         "npx",
         "uvx",
         "claude"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "settle-conflict",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Write two notes with different opening times for Harbor Clinic, save both in knowledge, settle the conflict in favor of the newer note, then read the time back with its source.",
+        "ko": "Harbor Clinic이 여는 시간을 서로 다르게 적은 메모 두 개를 knowledge에 저장하고, 충돌을 찾아 새 메모의 값으로 정해 줘. 그다음 여는 시간을 출처와 함께 읽어 줘."
+      },
+      "needs": [
+        "git",
+        "uvx",
+        "claude",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "note-to-animation-and-music",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp",
+        "drawing-mcp",
+        "composing-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Write a song note with two chords, save it in knowledge, search for it, draw it as a two-frame GIF with drawing, then play its chords as an arpeggio over drums with composing and save WAV and MIDI.",
+        "ko": "화음 두 개를 적은 노래 메모를 knowledge에 저장하고 다시 검색해 줘. 그다음 drawing으로 두 장짜리 GIF 애니메이션을 그리고, composing으로 그 화음을 드럼과 아르페지오로 연주해 WAV와 MIDI로 저장해 줘."
+      },
+      "needs": [
+        "git",
+        "node",
+        "npx",
+        "uv",
+        "uvx",
+        "claude"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "review-before-merge",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "git-ontology-agent"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Ask goa to plan a Busan business trip and remember an umbrella, preview the merge and the diff while it waits for your answer, then apply it and audit the merged result.",
+        "ko": "goa에 부산 출장 일정을 짜고 우산도 챙기라고 요청해 줘. goa가 되묻는 동안 병합 결과와 바뀌는 내용을 미리 보여 주고, 반영하라고 답한 다음 병합된 결과를 감사해 줘."
+      },
+      "needs": [
+        "git",
+        "python3",
+        "node",
+        "npx"
       ],
       "passed": true,
       "current": true
