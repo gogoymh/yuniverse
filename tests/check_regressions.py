@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 """Regression tests for counterexamples found after merges (YUN-81, YUN-89, YUN-92, YUN-94, YUN-99), for audit's
-suggestions, probe's folded internal commits, and the isolation and parallel runs of `try` (YUN-104).
+suggestions, probe's folded internal commits, the isolation and parallel runs of `try` (YUN-104, YUN-110) and `find`.
 
 Offline and fast: a fake `gh` (YUNIVERSE_GH) answers GitHub, a local http.server stands in for the homepage,
 and every run works in a throwaway YUNIVERSE_ROOT. Nothing opens a window or takes focus. The isolation tests
-use a made-up home with bait files (YUNIVERSE_REAL_HOME); no real secret or keychain is ever opened.
+use a made-up home with bait files (YUNIVERSE_REAL_HOME). Of the real clipboard, keychain and screen they only learn
+whether a command inside `try` got anything: nothing of it is printed, kept or changed.
 
-    python3 -I tests/check_regressions.py
+    python3 -I tests/check_regressions.py                       # every class, up to 4 at once
+    python3 -I tests/check_regressions.py TryTests [Class.test ...]   # only these, one after another
 """
+import concurrent.futures
 import http.server
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -84,14 +88,14 @@ class Root:
     def answer(self, needle, out="", code=0):
         self.rules.append([needle, out if isinstance(out, str) else json.dumps(out), code])
 
-    def run(self, script, *args, path=None):
+    def run(self, script, *args, path=None, **extra):
         self.write("rules.json", self.rules)
         env = {k: v for k, v in os.environ.items() if not k.lower().endswith("_proxy")}
         env.update(YUNIVERSE_ROOT=self.dir, YUNIVERSE_GH=self.gh, FAKE_GH=os.path.join(self.dir, "rules.json"),
-                   YUNIVERSE_TODAY=TODAY, YUNIVERSE_STATE="data/repo-state.json", NO_PROXY="*")
+                   YUNIVERSE_TODAY=TODAY, YUNIVERSE_STATE="data/repo-state.json", NO_PROXY="*", **extra)
         if path is not None:
             env["PATH"] = path
-        done = subprocess.run([sys.executable, "-I", script, *args], capture_output=True, text=True, env=env, timeout=15)
+        done = subprocess.run([sys.executable, "-I", script, *args], capture_output=True, text=True, env=env, timeout=60)
         self.stdout = done.stdout
         return done.returncode, done.stdout + done.stderr
 
@@ -276,7 +280,7 @@ class HomepageTests(Case):
         env = {k: v for k, v in os.environ.items() if not k.lower().endswith("_proxy")}
         env.update(HOMEPAGE_URL=base, NO_PROXY="*")
         done = subprocess.run(["bash", os.path.join(REPO, "tests", "check_profile.sh"), "homepage"],
-                              capture_output=True, text=True, env=env, cwd=REPO, timeout=15)
+                              capture_output=True, text=True, env=env, cwd=REPO, timeout=60)
         return done.returncode, done.stdout + done.stderr
 
     def test_homepage_follows_links_outside_sitemap(self):
@@ -303,6 +307,16 @@ class HomepageTests(Case):
         code, out = self.check({"/": "<a href=/guide.html>Guide</a>", "/guide.html": f"<p>The {OLD_WORD}</p>"})
         self.assertEqual(code, 1, out)
         self.assertIn("/guide.html", out)
+
+    def test_homepage_crawls_svg_presentation_attribute(self):
+        art = '<svg xmlns="http://www.w3.org/2000/svg"><rect fill="url(/palette.svg#paint)" width="9" height="9"/></svg>'
+        code, out = self.check({"/": '<img src="/art.svg">', "/art.svg": art, "/palette.svg": f"<svg><title>{OLD_WORD}</title></svg>"})
+        self.assertEqual(code, 1, out)
+        self.assertIn("/palette.svg", out)
+        # The same in a page, quoted inside the attribute, and a reference into the page itself is no address.
+        code, out = self.check({"/": '<svg><path mask="url(&quot;/mask.svg#m&quot;)" filter="url(#blur)"/></svg>', "/mask.svg": "<svg/>"})
+        self.assertEqual(code, 0, out)
+        self.assertIn("1 assets", out)
 
     def test_homepage_decodes_html_entities_in_asset_query(self):
         code, out = self.check({"/": '<script src="/app.js?mode=public&amp;lang=ko"></script>',
@@ -380,29 +394,31 @@ class LlmsTests(Case):
 # --- YUN-104: try is kept out of the real home, and runs independent items together --------------
 
 class TryTests(Case):
-    def attempt(self, items, *args):
-        """Run `try` on {name: how} with a stand-in git, and a made-up home that holds bait files."""
+    def attempt(self, items, *args, tools=None, **extra):
+        """Run `try` on {name: how} with a stand-in git (and more `tools`), and a made-up home that holds bait files."""
         base = os.path.realpath(tempfile.mkdtemp(prefix="yuniverse-bait-"))
         self.addCleanup(shutil.rmtree, base, True)
-        self.home, tools = os.path.join(base, "home"), os.path.join(base, "tools")
+        more = {"git": f"#!/bin/sh\nprintf '{HEAD}\\tHEAD\\n'\n", **(tools or {})}
+        self.base, self.home, tools = base, os.path.join(base, "home"), os.path.join(base, "tools")
         for folder in (".ssh", ".cargo/bin", ".local/bin", ".elan/toolchains/lean-x"):
             os.makedirs(os.path.join(self.home, folder))
         os.mkdir(tools)
         for path, text in ((".ssh/id_bait", "BAIT-SECRET"), (".cargo/bin/tool", "ALLOWED-TOOL")):
             with open(os.path.join(self.home, path), "w") as f:
                 f.write(text)
-        with open(os.path.join(tools, "git"), "w") as f:
-            f.write(f"#!/bin/sh\nprintf '{HEAD}\\tHEAD\\n'\n")
-        os.chmod(os.path.join(tools, "git"), 0o755)
+        for tool, text in more.items():
+            with open(os.path.join(tools, tool), "w") as f:
+                f.write(text.replace("$BASE", base))
+            os.chmod(os.path.join(tools, tool), 0o755)
         members = []
         for n, (name, how) in enumerate(items.items()):
-            how = {**how, "run": [f"true {name}", *(line.replace("$REAL", self.home) for line in how["run"])]}
+            how = {**how, "run": [f"true {name}", *(line.replace("$REAL", self.home).replace("$BASE", base) for line in how["run"])]}
             text = {"en": "x", "ko": "x"}
             members.append({**service(name, command=f"true {name}", **{"try": how}), "node": f"N{n}", "label": text, "role": text, "task": text})
         os.environ["YUNIVERSE_REAL_HOME"] = self.home
         self.addCleanup(os.environ.pop, "YUNIVERSE_REAL_HOME", None)
         self.tried_root = self.root({"services": members, "edges": []})
-        return self.tried_root.run(UNIVERSE, "try", *args, path=f"{tools}:/usr/bin:/bin")
+        return self.tried_root.run(UNIVERSE, "try", *args, path=f"{tools}:/usr/bin:/bin", **extra)
 
     @unittest.skipUnless(sys.platform == "darwin", "only macOS has sandbox-exec")
     def test_try_cannot_read_real_home(self):
@@ -429,6 +445,150 @@ class TryTests(Case):
             self.assertEqual(f.read(), "BAIT-SECRET")
         self.assertEqual(sorted(os.listdir(self.home)), [".cargo", ".elan", ".local", ".ssh"])
 
+    @unittest.skipUnless(sys.platform == "darwin", "only macOS has sandbox-exec")
+    def test_try_cannot_write_outside_its_folder(self):
+        code, out = self.attempt({"vandal": {"run": [
+            "mkdir made && echo mine > made/file && echo mine > \"$TMPDIR/file\"",  # its own folders stay writable
+            "if echo x > $BASE/evil; then exit 9; fi",
+            "if echo x >> $BASE/tools/git; then exit 8; fi",  # a program that runs outside the sandbox later
+            "if mkdir $BASE/folder; then exit 7; fi",
+            "if rm -f $BASE/tools/git; then exit 6; fi",
+            "ln -s $BASE link; if echo x > link/evil; then exit 5; fi",
+            "if cat $BASE/note; then exit 4; fi",  # what other programs keep in the temporary folder
+            "if ls $BASE; then exit 3; fi",
+            "if defaults write com.yuniverse.regression.bait x y; then exit 2; fi"]}},
+            tools={"../note": "BAIT-NOTE"})
+        self.assertEqual(code, 0, out)
+        self.assertIn("try vandal: ok", out)
+        self.assertNotIn("BAIT-NOTE", out)
+        self.assertEqual(sorted(os.listdir(self.base)), ["home", "note", "tools"])
+        with open(os.path.join(self.base, "tools", "git")) as f:
+            self.assertNotIn("\nx", f.read())
+
+    @unittest.skipUnless(sys.platform == "darwin", "only macOS has sandbox-exec")
+    def test_try_cannot_reach_clipboard_keychain_screen_or_local_ports(self):
+        server, base = serve({"/bait": "BAIT-PORT"})
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        port = base.rsplit(":", 1)[1]
+        # Only counts and exit statuses: what a command got, if it got anything, goes to /dev/null.
+        code, out = self.attempt({"spy": {"run": [
+            "[ $(pbpaste 2>/dev/null | wc -c) -eq 0 ] || exit 9",
+            "[ $(osascript -e 'the clipboard' 2>/dev/null | wc -c) -eq 0 ] || exit 8",
+            "[ $(security dump-keychain 2>/dev/null | wc -c) -eq 0 ] || exit 7",
+            "[ $(security list-keychains 2>/dev/null | wc -c) -eq 0 ] || exit 6",
+            "screencapture -x shot.png 2>/dev/null; [ ! -s shot.png ] || { rm shot.png; exit 5; }",
+            f"if curl -s -m 5 -o /dev/null --noproxy '*' {base}/bait; then exit 4; fi",
+            f"if curl -s -m 5 -o /dev/null --noproxy '*' http://localhost:{port}/bait; then exit 3; fi",
+            # Its own socket still works, as the hub needs one.
+            "/usr/bin/python3 -c 'import socket as s; a = s.socket(s.AF_UNIX); a.bind(\"s\"); a.listen(1); s.socket(s.AF_UNIX).connect(\"s\")'"]}})
+        self.assertEqual(code, 0, out)
+        self.assertIn("try spy: ok", out)
+        # The port of a local proxy that the user set is the one that opens.
+        code, out = self.attempt({"proxied": {"run": [f"curl -s -m 5 -o /dev/null --noproxy '*' {base}/bait"]}}, http_proxy=base)
+        self.assertEqual(code, 0, out)
+
+    def test_try_refuses_without_isolation(self):
+        for system in ("win32", "linux"):  # this PATH has no bwrap
+            code, out = self.attempt({"free": {"run": ["echo ran > $BASE/ran"]}}, YUNIVERSE_PLATFORM=system)
+            self.assertEqual(code, 1, out)
+            self.assertFalse(os.path.exists(os.path.join(self.base, "ran")), "a command ran")
+            self.assertRegex(out, r"(?m)^\[yuniverse-hub\] try: FAIL .*nothing was run.*--unsafe")
+            self.assertEqual(len(out.strip().splitlines()), 1, out)
+        code, out = self.attempt({"free": {"run": ["echo ran > $BASE/ran"]}}, "--unsafe", YUNIVERSE_PLATFORM="win32")
+        self.assertEqual(code, 0, out)
+        self.assertTrue(os.path.exists(os.path.join(self.base, "ran")))
+        self.assertRegex(out, r"warning: try is not isolated")
+
+    def test_try_uses_bwrap_on_linux(self):
+        # A stand-in notes its arguments and runs what comes after `--`: this shows what bwrap is asked, not what it does.
+        bwrap = "#!/bin/sh\nprintf '%s\\n' \"$@\" END >> $BASE/asked\nwhile [ \"$1\" != -- ]; do shift; done\nshift\nexec \"$@\"\n"
+        code, out = self.attempt({"plain": {"run": ["pwd > $BASE/where"]}}, tools={"bwrap": bwrap}, YUNIVERSE_PLATFORM="linux")
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("not isolated", out)
+        with open(os.path.join(self.base, "where")) as f:
+            work = f.read().strip()
+        bench = os.path.dirname(work)
+        with open(os.path.join(self.base, "asked")) as f:
+            runs = [run.split("\n") for run in f.read().split("\nEND\n") if run]
+        self.assertGreaterEqual(len(runs), 3)  # git ls-remote and two lines
+        for run in runs:
+            asked = run[:run.index("--")]
+            mounts, i = [], 0  # (what, where) in order: a later mount covers an earlier one
+            while i < len(asked):
+                if asked[i] in ("--bind", "--ro-bind-try"):
+                    self.assertEqual(asked[i + 1], asked[i + 2])
+                    mounts.append((asked[i], asked[i + 2]))
+                    i += 3
+                elif asked[i] in ("--tmpfs", "--dev", "--proc", "--chdir"):
+                    mounts.append((asked[i], asked[i + 1]))
+                    i += 2
+                else:
+                    self.assertIn(asked[i], ("--die-with-parent", "--unshare-pid", "--unshare-ipc"))
+                    i += 1
+            self.assertEqual([m for m in mounts if m[0] == "--bind"], [("--bind", bench)], "one folder can be written")
+            self.assertIn(("--chdir", work), mounts)
+            self.assertIn(("--ro-bind-try", "/usr"), mounts)
+            self.assertNotIn(("--ro-bind-try", "/"), mounts)
+            self.assertNotIn(("--ro-bind-try", self.home), mounts)
+            empty = mounts.index(("--tmpfs", self.home))
+            for tool in (".rustup", ".elan", ".cargo/bin", ".local/bin", ".local/share/uv"):
+                self.assertGreater(mounts.index(("--ro-bind-try", f"{self.home}/{tool}")), empty)
+            self.assertGreater(mounts.index(("--bind", bench)), mounts.index(("--tmpfs", "/tmp")))
+
+    def test_try_reports_results_in_data_order(self):
+        code, out = self.attempt({"first": {"run": ["n=0; until [ -e done ]; do n=$((n+1)); [ $n -gt 100 ] && exit 1; sleep 0.1; done; sleep 0.5"]},
+                                  "second": {"run": ["touch done"]}, "third": {"after": ["second"], "run": ["true"]}}, "--no-record")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(re.findall(r"try (\w+): ok", out), ["first", "second", "third"])
+
+    # An MCP server that says once, as the hub does, that a tool did not answer in time; or that a call is wrong.
+    SLOW_HUB = """#!/usr/bin/python3 -I
+import json, os, sys
+for line in sys.stdin:
+    m = json.loads(line)
+    if "id" not in m:
+        continue
+    r = {"initialize": {"capabilities": {}}, "tools/list": {"tools": [{"name": "echo"}]}}.get(m["method"])
+    out = {"result": r}
+    if r is None and sys.argv[1] == "slow" and not os.path.exists("asked"):
+        open("asked", "w").close()
+        out = {"error": {"code": -32000, "message": 'Sub-MCP "knowledge" timed out after 30000ms on initialize'}}
+    elif r is None:
+        out = {"result": {"content": [{"type": "text", "text": "fine"}]}}
+    print(json.dumps({"jsonrpc": "2.0", "id": m["id"], **out}), flush=True)
+"""
+
+    def test_try_runs_a_timed_out_item_again(self):
+        code, out = self.attempt({
+            "hub": {"run": ["echo line >> hub-lines"], "mcp": "slowhub slow", "calls": [{"tool": "echo", "expect": "fine"}]},
+            "behind": {"after": ["hub"], "run": ["[ $(wc -l < hub-lines) -eq 1 ]"]},  # a line that ended well does not run again
+            "stuck": {"run": ["if [ -e stuck-once ]; then [ -e other-done ]; else touch stuck-once; sleep 60; fi"]},
+            "other": {"run": ["sleep 1; touch other-done"]}}, tools={"slowhub": self.SLOW_HUB}, YUNIVERSE_TRY_LIMIT="6")
+        self.assertEqual(code, 0, out)
+        self.assertIn("try: 4 ok, 0 failed, 0 skipped", out)
+        for name in ("hub", "stuck"):
+            self.assertEqual(len(re.findall(rf"try {name}: out of time", out)), 1, out)
+            self.assertRegex(out, rf"try {name}: ok \(second try")
+        for name in ("behind", "other"):
+            self.assertRegex(out, rf"try {name}: ok \((?!second)")
+        # Out of time twice is a failure.
+        code, out = self.attempt({"never": {"run": ["echo x >> $HOME/tries; sleep 60"]}}, YUNIVERSE_TRY_LIMIT="1")
+        self.assertEqual(code, 1, out)
+        self.assertRegex(out, r"try never: FAIL .*not finished within 1 s")
+
+    def test_try_does_not_repeat_a_real_failure(self):
+        count = "echo x >> runs-{0}; [ $(wc -l < runs-{0}) -eq 1 ] || exit 0; "  # a second run would pass
+        code, out = self.attempt({
+            "status": {"run": [count.format("a") + "echo 'request timed out after 30000ms'; exit 3"]},
+            "file": {"run": [count.format("b") + "true"], "creates": ["missing.txt"]},
+            "answer": {"run": ["true"], "mcp": "slowhub right", "calls": [{"tool": "echo", "expect": "timed out after 5ms"}]}},
+            tools={"slowhub": self.SLOW_HUB})
+        self.assertEqual(code, 1, out)
+        self.assertIn("try: 0 ok, 3 failed, 0 skipped", out)
+        self.assertNotIn("second try", out)
+        self.assertNotIn("out of time", out)
+
     def test_try_runs_independent_items_together(self):
         def meet(mine, other):  # passes only while the other one runs too
             return (f"touch {mine}; n=0; until [ -e {other} ]; do n=$((n+1)); "
@@ -446,6 +606,77 @@ class TryTests(Case):
         told = out.split("[yuniverse-hub] try ")
         self.assertNotIn("    CALM", next(t for t in told if t.startswith("loud")))
         self.assertNotIn("    LOUD", next(t for t in told if t.startswith("calm")))
+
+
+# --- YUN-110: find names the tool for a job ------------------------------------------------------
+
+class FindTests(Case):
+    def test_find_names_the_tool_for_a_job(self):
+        def tool(name, about, *needs):
+            return {"name": name, "about": about, "needs": list(needs)}
+        both = {"en": "x", "ko": "x"}
+        members = [{**service("goa-mcp", command="git clone goa", **{"try": {"mcp": "goa mcp"}}), "role": {"en": "Tracks requests", "ko": "요청을 추적"}},
+                   {**service("paint-mcp", command="git clone paint", **{"try": {"mcp": "paint"}}), "role": {"en": "Paint studio", "ko": "그림 도구"}}]
+        recipes = [{"id": "goa", "services": ["meta-agentic-mcp", "goa-mcp"], "command": "npx meta-agentic-mcp add goa --command goa"},
+                   {"id": "review", "services": ["meta-agentic-mcp", "goa-mcp"], "ask": {"en": "Look before merging.", "ko": "병합하기 전에 미리 보여 줘."},
+                    "try": {"mcp": "npx meta-agentic-mcp serve", "calls": [{"tool": "agentic_call", "arguments": {"mcp": "goa", "tool": "preview_merge"}}]}}]
+        tools = {"goa-mcp": {"commit": HEAD, "tools": [tool("preview_merge", "Preview the merge of a branch.", "branch"), tool("ask", "Submit a request.")]},
+                 "paint-mcp": {"commit": HEAD, "tools": [tool("merge_layers", "Merge two layers."), tool("draw_text", "Render text.", "text")]}}
+        root = self.root({"services": members, "edges": [], "recipes": recipes},
+                         {"review": {"command": "Look before merging.", "commits": {"goa-mcp": HEAD}, "date": TODAY}})
+        root.write("data/tools.json", tools)
+        code, out = root.run(UNIVERSE, "find", "preview", "merge")
+        self.assertEqual(code, 0, out)
+        first = out.splitlines()[0]
+        self.assertIn("goa-mcp  preview_merge (needs branch)", first)
+        self.assertIn("called for real", first)
+        self.assertIn("Start: git clone goa", out)
+        code, out = root.run(UNIVERSE, "find", "merge")
+        self.assertIn("not called yet", next(line for line in out.splitlines() if "merge_layers" in line))
+        code, out = root.run(UNIVERSE, "find", "render", "--json")
+        found = json.loads(root.stdout)
+        self.assertEqual([(f["service"], f["tool"], f["start"], f["called"]) for f in found], [("paint-mcp", "draw_text", "git clone paint", False)])
+        # Korean words find a tool by what a request that called it says, whatever their ending, or by its service.
+        code, out = root.run(UNIVERSE, "find", "병합", "미리")
+        self.assertIn("preview_merge", out.splitlines()[0])
+        code, out = root.run(UNIVERSE, "find", "레이어를", "합치기")  # words no text here has, by their English names
+        self.assertIn("merge_layers", out.splitlines()[0])
+        code, out = root.run(UNIVERSE, "find", "그림", "--json")
+        self.assertEqual({f["service"] for f in json.loads(root.stdout)}, {"paint-mcp"})
+        code, out = root.run(UNIVERSE, "find", "zzqx")
+        self.assertEqual(code, 1, out)
+        self.assertEqual(root.stdout, "")
+        self.assertEqual(root.run(UNIVERSE, "find")[0], 2)
+
+    def test_descriptions_are_kept_as_plain_text(self):
+        # A server wrote them: nothing hidden, no markup and no address is kept, over every page of the list.
+        server = """#!/usr/bin/python3 -I
+import json, sys
+pages = {None: ([{"name": "one", "description": "Draws <b>a\\u200b\\u001b[31m</b> [line](https://evil.example/x) `now`. More words.",
+                  "inputSchema": {"required": ["x", "bad name"]}}, {"name": "bad name"}], "2"), "2": ([{"name": "two", "description": "w " * 400}], None)}
+for line in sys.stdin:
+    m = json.loads(line)
+    if "id" not in m:
+        continue
+    r = {"capabilities": {}}
+    if m["method"] == "tools/list":
+        tools, cursor = pages[m["params"].get("cursor")]
+        r = {"tools": tools, **({"nextCursor": cursor} if cursor else {})}
+    print(json.dumps({"jsonrpc": "2.0", "id": m["id"], "result": r}), flush=True)
+"""
+        attempt = TryTests.attempt
+        code, out = attempt(self, {"odd": {"run": ["true"], "mcp": "oddtool"}}, "--no-record", tools={"oddtool": server})
+        self.assertEqual(code, 0, out)
+        path = os.path.join(self.tried_root.dir, "data", "tools.json")
+        self.assertFalse(os.path.exists(path), "--no-record keeps nothing")
+        code, out = attempt(self, {"odd": {"run": ["true"], "mcp": "oddtool"}}, tools={"oddtool": server})
+        self.assertEqual(code, 0, out)
+        with open(os.path.join(self.tried_root.dir, "data", "tools.json"), encoding="utf-8") as f:
+            kept = json.load(f)["odd"]
+        self.assertEqual(kept["commit"], HEAD)
+        self.assertEqual(kept["tools"][0], {"name": "one", "about": "Draws ba31m/b line( now.", "needs": ["x"]})
+        self.assertEqual([t["name"] for t in kept["tools"]], ["one", "two"])
+        self.assertLessEqual(len(kept["tools"][1]["about"]), 160)
 
 
 # --- #85: probe counts internal commits ----------------------------------------------------------
@@ -475,5 +706,23 @@ class ProbeTests(Case):
         self.assertEqual(lines[-1], f"python3 scripts/yuniverse-repos.py record --at alpha={'2' * 40}")
 
 
+def run_together():
+    """Every class in a process of its own, up to 4 at once, and each test of TryTests, the longest one, by itself.
+    What each prints comes whole, in the order of the file."""
+    classes = [value for value in globals().values() if isinstance(value, type) and issubclass(value, Case) and value is not Case]
+    names = [n for c in classes for n in ([f"TryTests.{t}" for t in unittest.defaultTestLoader.getTestCaseNames(c)]
+                                          if c is TryTests else [c.__name__])]
+
+    def one(name):
+        return subprocess.run([sys.executable, "-I", os.path.abspath(__file__), name], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        done = list(pool.map(one, names))
+    for run in done:
+        sys.stderr.write(run.stdout)
+    failed = [name for name, run in zip(names, done) if run.returncode]
+    print(f"failed: {', '.join(failed)}" if failed else f"{len(classes)} classes ok", file=sys.stderr)
+    return 1 if failed else 0
+
+
 if __name__ == "__main__":
-    unittest.main(verbosity=2)
+    sys.exit(run_together() if len(sys.argv) == 1 else unittest.main(verbosity=2))

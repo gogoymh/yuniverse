@@ -43,6 +43,8 @@ Each command was tried in an empty home folder before it was published, without 
 - Have an agent compose and mix music: [composing-mcp](https://github.com/gogoymh/composing-mcp)
 - Sort iPhone photos from a few examples: [fewshot-ai-photo-sorter](https://github.com/gogoymh/fewshot-ai-photo-sorter)
 
+Search the 140 tools of the MCP servers, inside a clone of the hub: `python3 scripts/universe.py find <words>`
+
 ## Connect the tools through one hub
 
 Run `npx meta-agentic-mcp init` once, set up each tool you want with its Quick start, then add it to the hub. Replace `/path/to` with the folder you cloned into.
@@ -62,11 +64,14 @@ Run `npx meta-agentic-mcp init` once, set up each tool you want with its Quick s
 
 ### Requests that ran from start to end in one go
 
-- Save the concept Orbit in knowledge, search for it, then draw its name with drawing and save it as an SVG. (meta-agentic-mcp, auto-ontology-mcp, drawing-mcp; 2026-12-22)
-- Save the decision rule Merge Gate in knowledge, search for it, then check the branch state with goa. (meta-agentic-mcp, auto-ontology-mcp, git-ontology-agent; 2026-12-22)
-- Save the musical motif Nocturne in knowledge, search for it, then list the instrument presets with composing. (meta-agentic-mcp, auto-ontology-mcp, composing-mcp; 2026-12-22)
-- Make a CSV of moons and the planets they orbit, turn it into an ontology with ontology-anything, save it in knowledge, search for Titan, then draw its planet with drawing and save it as an SVG. (ontology-anything, meta-agentic-mcp, auto-ontology-mcp, drawing-mcp; 2026-12-22)
-- Make a CSV of tunes with an opening and a closing chord, turn it into an ontology with ontology-anything, save it in knowledge, search for Tidewater, then play its chords with composing and save them as WAV and MIDI. (ontology-anything, meta-agentic-mcp, auto-ontology-mcp, composing-mcp; 2026-12-22)
+- Save the concept Orbit in knowledge, search for it, then draw its name with drawing and save it as an SVG. (meta-agentic-mcp, auto-ontology-mcp, drawing-mcp; 2026-12-23)
+- Save the decision rule Merge Gate in knowledge, search for it, then check the branch state with goa. (meta-agentic-mcp, auto-ontology-mcp, git-ontology-agent; 2026-12-23)
+- Save the musical motif Nocturne in knowledge, search for it, then list the instrument presets with composing. (meta-agentic-mcp, auto-ontology-mcp, composing-mcp; 2026-12-23)
+- Write two notes with different opening times for Harbor Clinic, save both in knowledge, settle the conflict in favor of the newer note, then read the time back with its source. (meta-agentic-mcp, auto-ontology-mcp; 2026-12-23)
+- Write a song note with two chords, save it in knowledge, search for it, draw it as a two-frame GIF with drawing, then play its chords as an arpeggio over drums with composing and save WAV and MIDI. (meta-agentic-mcp, auto-ontology-mcp, drawing-mcp, composing-mcp; 2026-12-23)
+- Ask goa to plan a Busan business trip and remember an umbrella, preview the merge and the diff while it waits for your answer, then apply it and audit the merged result. (meta-agentic-mcp, git-ontology-agent; 2026-12-23)
+- Make a CSV of moons and the planets they orbit, turn it into an ontology with ontology-anything, save it in knowledge, search for Titan, then draw its planet with drawing and save it as an SVG. (ontology-anything, meta-agentic-mcp, auto-ontology-mcp, drawing-mcp; 2026-12-23)
+- Make a CSV of tunes with an opening and a closing chord, turn it into an ontology with ontology-anything, save it in knowledge, search for Tidewater, then play its chords with composing and save them as WAV and MIDI. (ontology-anything, meta-agentic-mcp, auto-ontology-mcp, composing-mcp; 2026-12-23)
 
 ### Paths whose links are each proved, not run as a whole
 

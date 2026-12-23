@@ -3,7 +3,7 @@
 # registry and stand-ins for the tools only.
 # Usage: tests/check_universe.sh add|faults|diagrams|try|tried-gate|registry|publish-gate|banner-safe|baseline|audit|pending|jobs|catalog|plan|doctor|all
 #   add           a service added to the data alone reaches all four pages, llms.txt, and data/catalog.json
-#   faults        universe.py check catches 41 faults injected one at a time
+#   faults        universe.py check catches 43 faults injected one at a time
 #   diagrams      check names the line of an arrow between services that the data does not back
 #   try           universe.py try runs commands in a throwaway HOME and leaves nothing behind
 #   tried-gate    a command without a recorded pass is neither accepted nor published
@@ -284,6 +284,8 @@ PY
   python3 -I -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["meta-agentic-mcp"]["commits"]["meta-agentic-mcp"]="deadbeef"; json.dump(d,open(p,"w"))' "$t/data/tried.json"
   judge "non-40-char commit SHA in tried.json" "must be a 40-char hex SHA"
   copy "$t"; echo '{}' > "$t/data/catalog.json"; judge "stale data/catalog.json" "data/catalog.json: differs from data/universe.json"
+  copy "$t"; rm "$t/data/tools.json"; universe "$t" build 2>/dev/null; judge "no list of the servers' tools" "data/tools.json: missing or not readable"
+  inject "a recipe calls a tool its server does not list" "calls draw_text of drawing, which its server does not list" data/tools.json '"name": "draw_text"' '"name": "drew_text"'
   inject_data "an App Store link with a country code" "app_store must be https://apps.apple.com/app/" \
     'apps.apple.com/app/sentence-monster/' 'apps.apple.com/us/app/sentence-monster/'
   inject_data "an App Store start link that app_store does not match" "app_store must be that same address" \
@@ -305,7 +307,7 @@ PY
   grep -qF 'secret-monster<br/>(Secret · 🔒 Private)' "$t/README.md" || fail "secret-monster is not private on the map"
   grep -qF -- '- secret-monster: Keeps a secret. Private, no public repo.' "$t/llms.txt" || fail "secret-monster is not private in llms.txt"
   echo "caught $caught/$total"
-  [ "$caught" -eq 41 ] && [ "$total" -eq 41 ]
+  [ "$caught" -eq 43 ] && [ "$total" -eq 43 ]
 }
 
 check_diagrams() {
@@ -511,7 +513,8 @@ check_tried_gate() {
     ! publish || fail "$2: publish exits 0"
     [ ! -e "$f/puts.log" ] || fail "$2: something was published"
   }
-  replace "$t/data/universe.json" '"command": "git clone https://github.com/gogoymh/git-ontology-agent && cd' '"command": "git clone --depth 1 https://github.com/gogoymh/git-ontology-agent && cd'
+  python3 -I -c 'import sys; p=sys.argv[1]; s=open(p, encoding="utf-8").read(); old="git clone https://github.com/gogoymh/git-ontology-agent"
+assert old in s; open(p, "w", encoding="utf-8").write(s.replace(old, old.replace("clone", "clone --depth 1")))' "$t/data/universe.json"
   refused git-ontology-agent "a changed start command"
   pass "$t" git-ontology-agent
   universe "$t" build 2>/dev/null
@@ -594,9 +597,11 @@ PY
   echo '{"bad-cli": {"command": "badtool", "commits": {}, "date": "2026-01-01"}, "slow-cli": {"command": "idletool slow", "commits": {}, "date": "2026-01-01"}}' > "$t/data/tried.json"
   cp "$t/data/tried.json" "$t/before.json"
   find "$TMP/user" > "$TMP/user.before"
+  # The stand-ins note what they saw outside the throwaway folder, which isolation forbids, so they run without it.
+  # tests/check_regressions.py checks the isolation itself.
   attempt() { # arguments of try
-    HOME="$TMP/user" PATH="$TMP/tools:$PATH" GH_TOKEN=leaked ANTHROPIC_API_KEY=leaked SSH_AUTH_SOCK=/x https_proxy=http://127.0.0.1:9 \
-      python3 -I "$t/scripts/universe.py" try "$@" > "$TMP/out" 2>&1
+    YUNIVERSE_PLATFORM=win32 HOME="$TMP/user" PATH="$TMP/tools:$PATH" GH_TOKEN=leaked ANTHROPIC_API_KEY=leaked SSH_AUTH_SOCK=/x https_proxy=http://127.0.0.1:9 \
+      python3 -I "$t/scripts/universe.py" try --unsafe "$@" > "$TMP/out" 2>&1
   }
   says() { grep -qE "$1" "$TMP/out" || fail "try does not say '$1': $(cat "$TMP/out")"; }
   gone() { # file with a pid, what it is
@@ -640,7 +645,7 @@ PY
 
   # Stopped from outside, it cleans up as well.
   rm "$w/hang"
-  HOME="$TMP/user" PATH="$TMP/tools:$PATH" python3 -I "$t/scripts/universe.py" try hanging > /dev/null 2>&1 &
+  YUNIVERSE_PLATFORM=win32 HOME="$TMP/user" PATH="$TMP/tools:$PATH" python3 -I "$t/scripts/universe.py" try --unsafe hanging > /dev/null 2>&1 &
   daemon=$!
   for _ in $(seq 300); do [ -s "$w/hang" ] && [ -s "$w/hang-pwd" ] && break; sleep 0.1; done
   kill "$daemon"; wait "$daemon" || true
@@ -809,7 +814,7 @@ assert all(f"- {path}\n" in llms for path in read(every).split("\n")[:-1]), "a p
 assert len(llms) <= 15000, len(llms)
 for page, lang in (("README.md", "en"), ("README.ko.md", "ko")):
     block = re.search(r"<!-- universe:jobs:start\b.*?-->(.*)<!-- universe:jobs:end -->", read(f"{root}/{page}"), re.S).group(1)
-    assert len(block) <= 1500, (page, len(block))
+    assert len(block) <= 600 + 200 * sum(1 for r in data["recipes"] if r.get("ask")), (page, len(block))  # it stays a short list
     for r in (r for r in data["recipes"] if r.get("ask")):
         record = tried.get(r["id"]) or {}
         fresh = record.get("command") == r["ask"]["en"] and all(heads.get(n) == sha for n, sha in record["commits"].items())

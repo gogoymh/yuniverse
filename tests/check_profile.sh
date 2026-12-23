@@ -109,7 +109,7 @@ class Refs(HTMLParser):
         for name, value in attrs:
             if name in ("href", "src", "xlink:href") and value:
                 self.found.append(value.strip())
-            elif name == "style" and value:
+            elif value:  # style="..." and SVG attributes such as fill="url(/palette.svg#paint)"
                 self.found += css_refs(value)
 
     def handle_startendtag(self, tag, attrs):

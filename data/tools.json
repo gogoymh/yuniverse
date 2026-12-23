@@ -1,0 +1,908 @@
+{
+ "meta-agentic-mcp": {
+  "commit": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
+  "tools": [
+   {
+    "name": "agentic_ask",
+    "about": "Delegate a natural-language task to the internal routing agent, which discovers and orchestrates the appropriate sub-MCP tools (local stdio and remote HTTP)…",
+    "needs": [
+     "query"
+    ]
+   },
+   {
+    "name": "agentic_call",
+    "about": "Directly invoke a known sub-MCP tool or a saved feature memory shortcut (pass-through) without invoking the internal routing LLM.",
+    "needs": []
+   },
+   {
+    "name": "agentic_manage",
+    "about": "Manage sub-MCP servers inside meta-agentic-mcp: install/attach new local or remote MCPs, remove MCPs, toggle autoUpdate, pin/unpin versions, toggle read-only…",
+    "needs": [
+     "action"
+    ]
+   },
+   {
+    "name": "agentic_status",
+    "about": "Inspect connected sub-MCP servers, their versions, runtime states (idle/running/error), tool risk labels, frequently used MCPs/tools & saved feature memory…",
+    "needs": []
+   }
+  ]
+ },
+ "auto-ontology-mcp": {
+  "commit": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924",
+  "tools": [
+   {
+    "name": "check_readiness",
+    "about": "Inspect every registered datasource and the personal knowledge store to report SQL connectivity, modeling coverage (Terms, relationships, SQL attributes)…",
+    "needs": []
+   },
+   {
+    "name": "add_datasource",
+    "about": "Register a relational database by SQLAlchemy URL, or data files by path (each file or sheet becomes a table of a private copy), verify read-only connectivity…",
+    "needs": [
+     "name",
+     "url"
+    ]
+   },
+   {
+    "name": "scan_datasource",
+    "about": "Re-read a registered database or changed data files to refresh schema, profiles, and inferred joins.",
+    "needs": []
+   },
+   {
+    "name": "get_modeling_worklist",
+    "about": "Fetch the next batch of unmodeled database tables (or modeled tables with newly scanned columns), including candidate column profiles, foreign keys, linked…",
+    "needs": []
+   },
+   {
+    "name": "save_table_terms",
+    "about": "Save business Terms and column mappings for one scanned database table.",
+    "needs": [
+     "table",
+     "terms"
+    ]
+   },
+   {
+    "name": "list_relationships",
+    "about": "List table join relationships with their evidence (declared FK, inferred name/containment scores, or manual), plus multi-role joins, unlinked identifier…",
+    "needs": []
+   },
+   {
+    "name": "set_relationship",
+    "about": "Modify one join relationship between two table columns: accept or reject a proposed join, add a missing one, update its role/description/default flag, or…",
+    "needs": [
+     "action"
+    ]
+   },
+   {
+    "name": "suggest_sql_attributes",
+    "about": "Mine candidate reusable SQL attributes (measures, filters, dimensions, and join patterns) from executed queries, verified examples, bridge tables, and column…",
+    "needs": []
+   },
+   {
+    "name": "save_sql_attribute",
+    "about": "Create, update, certify, or permanently delete a named SQL expression attached to a Term.",
+    "needs": [
+     "term",
+     "name"
+    ]
+   },
+   {
+    "name": "update_term",
+    "about": "Edit metadata, synonyms, column labels, or approval status of one existing Term, or delete it permanently.",
+    "needs": [
+     "term"
+    ]
+   },
+   {
+    "name": "save_glossary",
+    "about": "Create, update, or permanently delete glossary entries mapping abbreviations and internal jargon (e.g.",
+    "needs": []
+   },
+   {
+    "name": "define_entity",
+    "about": "Create, extend, or delete a table-backed entity in the personal knowledge store (a Term with typed columns).",
+    "needs": [
+     "name"
+    ]
+   },
+   {
+    "name": "add_records",
+    "about": "Insert or upsert structured records into an existing knowledge entity with source provenance, locators, and supporting quotes.",
+    "needs": [
+     "entity",
+     "records"
+    ]
+   },
+   {
+    "name": "edit_records",
+    "about": "Update specific fields, transition fact approval/lineage state, or permanently delete existing knowledge entity records by integer id.",
+    "needs": [
+     "entity",
+     "action",
+     "ids"
+    ]
+   },
+   {
+    "name": "read_fact",
+    "about": "Fetch the value of a field for a natural key on a valid date, using only records known at the requested timestamp.",
+    "needs": [
+     "entity",
+     "keys",
+     "field",
+     "valid_at",
+     "known_at"
+    ]
+   },
+   {
+    "name": "list_conflicts",
+    "about": "List stored fact conflicts recorded by add_records with on_conflict='flag' when multiple sources disagree on the same entity record.",
+    "needs": []
+   },
+   {
+    "name": "resolve_conflict",
+    "about": "Update and resolve open fact conflicts recorded by add_records(on_conflict='flag') using either a source tag/authority priority policy or manual human review.",
+    "needs": []
+   },
+   {
+    "name": "save_concept",
+    "about": "Create or update a concept Term with a one-sentence definition, markdown wiki body, typed relations, and source provenance.",
+    "needs": [
+     "name"
+    ]
+   },
+   {
+    "name": "save_passages",
+    "about": "Store, update, replace, or delete searchable excerpts and section summaries for one source document, linked to Terms and an Obsidian vault original.",
+    "needs": []
+   },
+   {
+    "name": "index_vault",
+    "about": "Store the user's Obsidian vault in the knowledge store without a model: each markdown note becomes a source, a concept Term and one passage per heading, and…",
+    "needs": []
+   },
+   {
+    "name": "search_text",
+    "about": "Run BM25 full-text, compound-substring, and optional local hybrid vector search across knowledge store passages, Term bodies, and sources.",
+    "needs": [
+     "query"
+    ]
+   },
+   {
+    "name": "get_source",
+    "about": "Retrieve one knowledge source by id or title substring together with its Obsidian original path and every item derived from it (entity records, concepts…",
+    "needs": [
+     "source"
+    ]
+   },
+   {
+    "name": "list_terms",
+    "about": "List a paginated index of every Term (entities and concepts) in one datasource with one-line definitions, status, synonyms, record/relation counts, and…",
+    "needs": []
+   },
+   {
+    "name": "recent_changes",
+    "about": "Return the newest changelog entries across all datasources and the personal knowledge store, recording Terms, records, concepts, relationships, passages, and…",
+    "needs": []
+   },
+   {
+    "name": "export_wiki",
+    "about": "Generate an Obsidian-compatible markdown vault for one datasource (defaulting to the knowledge store): one page per Term with synonym aliases, links, and…",
+    "needs": []
+   },
+   {
+    "name": "search_ontology",
+    "about": "Search one or several datasources' ontology catalogs (pass '' or 'retail,targets,knowledge') across Terms, mapped columns, SQL attributes, glossary entries…",
+    "needs": [
+     "query"
+    ]
+   },
+   {
+    "name": "get_term",
+    "about": "Retrieve complete business and schema details for one Term: definition, status, synonyms, markdown body, mapped columns with sample values/formats, SQL…",
+    "needs": [
+     "term"
+    ]
+   },
+   {
+    "name": "describe_table",
+    "about": "Inspect one physical table's complete catalog metadata: all columns (including unmapped ones), keys, partition key, junction flag, attached Terms and…",
+    "needs": [
+     "table"
+    ]
+   },
+   {
+    "name": "find_join_path",
+    "about": "Compute the shortest chain of accepted relationships between two Terms or tables, returning ON conditions, a ready FROM/JOIN clause, fan-out warnings…",
+    "needs": [
+     "source",
+     "target"
+    ]
+   },
+   {
+    "name": "check_answerable",
+    "about": "Evaluate before writing SQL whether one or several datasources (pass '' or a comma-separated list) cover every entity in a user question, returning per-entity…",
+    "needs": [
+     "question"
+    ]
+   },
+   {
+    "name": "get_query_context",
+    "about": "Assemble everything needed to write SQL for Terms in one or several datasources (pass '' or 'a,b'): qualified tables ('datasource.table' across sources)…",
+    "needs": [
+     "terms"
+    ]
+   },
+   {
+    "name": "lookup_values",
+    "about": "Query live distinct values stored in one column ('table.column') to ground exact literal filters (places, products, statuses) before writing SQL.",
+    "needs": [
+     "column"
+    ]
+   },
+   {
+    "name": "validate_sql",
+    "about": "Validate a single SELECT query without returning rows: enforces the read-only guard, checks names, verifies joins and default roles, flags near-miss literals…",
+    "needs": [
+     "sql"
+    ]
+   },
+   {
+    "name": "run_sql",
+    "about": "Execute one read-only SELECT query against a registered datasource and return columns, rows, row_count, truncated flag, relied-on Terms (with draft/certified…",
+    "needs": [
+     "sql"
+    ]
+   },
+   {
+    "name": "check_answer",
+    "about": "Validate the figures a written answer cites against the rows of the query it reports, before replying.",
+    "needs": [
+     "answer"
+    ]
+   },
+   {
+    "name": "save_example_query",
+    "about": "Store a user-confirmed question and SQL pair so get_query_context surfaces it for similar future questions and suggest_sql_attributes can mine reusable logic…",
+    "needs": [
+     "question",
+     "sql"
+    ]
+   },
+   {
+    "name": "export_ontology",
+    "about": "Serialize one datasource's entire semantic layer as a single YAML or JSON document containing tables, relationships, Terms with column mappings, SQL…",
+    "needs": []
+   },
+   {
+    "name": "import_ontology",
+    "about": "Import a YAML or JSON semantic layer document produced by export_ontology into an already scanned datasource, matching tables and columns by name.",
+    "needs": [
+     "document"
+    ]
+   },
+   {
+    "name": "save_golden_query",
+    "about": "Save, update or delete a golden query: a representative read-only SQL question with row-count, expected value/tolerance, duplicate-rate, and ledger…",
+    "needs": [
+     "name"
+    ]
+   },
+   {
+    "name": "stage_changes",
+    "about": "Run autonomous writes as a transaction: begin snapshots the ontology and knowledge stores, then write with define_entity, add_records or save_table_terms…",
+    "needs": [
+     "action"
+    ]
+   },
+   {
+    "name": "analyze_impact",
+    "about": "List the facts, example queries, golden queries and registered reports a change touches.",
+    "needs": []
+   },
+   {
+    "name": "revalidate_impacted",
+    "about": "Run analyze_impact for the same change, then re-run only the impacted golden queries and reports and re-validate the impacted example queries; unrelated ones…",
+    "needs": []
+   },
+   {
+    "name": "register_report",
+    "about": "Register or update a named report so analyze_impact can find it and revalidate_impacted can re-run it after a change.",
+    "needs": [
+     "name",
+     "sql"
+    ]
+   },
+   {
+    "name": "list_change_events",
+    "about": "List detected document revisions, schema changes and metric edits, newest first, each with its diff and the impact found at the time.",
+    "needs": []
+   },
+   {
+    "name": "audit_rules",
+    "about": "Validate knowledge records against their entities' rules (required, enum, pattern): lists enforced rules, rules only stored, and each violating row.",
+    "needs": []
+   },
+   {
+    "name": "verify_source_authority",
+    "about": "Store a reviewer's verified authority for a source, kept apart from the grade the ingestor claimed; resolve_conflict then trusts the verified grade.",
+    "needs": [
+     "source_id",
+     "authority",
+     "verified_by"
+    ]
+   },
+   {
+    "name": "ingest_ontology_anything",
+    "about": "Import Ontology Anything's extraction into the knowledge store: defines entities, upserts records, saves concepts and replaces the source's passages.",
+    "needs": [
+     "payload"
+    ]
+   },
+   {
+    "name": "apply_lean_mappings",
+    "about": "Save Term relations and joins checked in Meta Ontology Lean.",
+    "needs": [
+     "mappings"
+    ]
+   },
+   {
+    "name": "search",
+    "about": "Search Terms, tables, and sources across all datasources and return compact {id, title, url} connector records for follow-up with fetch.",
+    "needs": [
+     "query"
+    ]
+   },
+   {
+    "name": "fetch",
+    "about": "Retrieve the full text and metadata of one ontology document (a Term, physical table, or knowledge source) using an opaque id returned by search.",
+    "needs": [
+     "id"
+    ]
+   }
+  ]
+ },
+ "git-ontology-agent": {
+  "commit": "a82859694c354d82f1da609fa7a4bbd2b5df7070",
+  "tools": [
+   {
+    "name": "goa_ask",
+    "about": "Submit messages to GOA and return its answers and their Git provenance.",
+    "needs": [
+     "messages"
+    ]
+   },
+   {
+    "name": "goa_history",
+    "about": "Read recent GOA conversation turns from Git in chronological order.",
+    "needs": []
+   },
+   {
+    "name": "goa_state",
+    "about": "Inspect ontology claims, branches, policy, and any pending clarifying question at a ref or commit.",
+    "needs": []
+   },
+   {
+    "name": "goa_preview_merge",
+    "about": "Preview the 3-way ontology merge of a request branch into main without changing Git refs.",
+    "needs": []
+   },
+   {
+    "name": "goa_impact",
+    "about": "Trace upstream causes, provenance, history, and downstream dependents of a claim at a ref or commit.",
+    "needs": [
+     "claim_id"
+    ]
+   },
+   {
+    "name": "goa_audit",
+    "about": "Audit committed ontology snapshots for missing dependencies, cycles, stale confirmed results, and optional redundant edges.",
+    "needs": []
+   },
+   {
+    "name": "goa_diff",
+    "about": "Compute a read-only structured ontology claim diff for a branch against its base commit (or main against its parent).",
+    "needs": []
+   },
+   {
+    "name": "goa_stop",
+    "about": "Cancel the latest open request branch, a named request branch (req/n or n), or \"all\" open requests into cancelled/req/n without merging into main.",
+    "needs": []
+   },
+   {
+    "name": "goa_restore",
+    "about": "Reopen a cancelled request branch (cancelled/req/n, req/n, or n) back to req/n while preserving its Git history.",
+    "needs": [
+     "branch"
+    ]
+   },
+   {
+    "name": "goa_safety_audit",
+    "about": "Audit a committed ontology state for semantic conflicts, low-confidence or missing required assumptions with counterfactual blast radius, unresolved issues…",
+    "needs": []
+   },
+   {
+    "name": "goa_simulate",
+    "about": "Run a read-only counterfactual ontology change simulation at a ref or commit without modifying Git refs, returning applied changes, invalidated and kept…",
+    "needs": [
+     "changes"
+    ]
+   },
+   {
+    "name": "goa_trace",
+    "about": "Build the end-to-end requirement-to-verification traceability graph at a ref, or trace a specific claim's upstream/downstream causes and first-parent Git…",
+    "needs": []
+   },
+   {
+    "name": "goa_policy",
+    "about": "Read decision policy thresholds (when called with no arguments) or update a git-versioned threshold in policy.yaml on main.",
+    "needs": []
+   },
+   {
+    "name": "goa_recheck",
+    "about": "Re-run claim verification checks on open tasks held after a failed check and merge those that now pass.",
+    "needs": []
+   }
+  ]
+ },
+ "drawing-mcp": {
+  "commit": "4f0eb47cf65ef4c56fe6e2983010847407f788a8",
+  "tools": [
+   {
+    "name": "new_canvas",
+    "about": "Start a drawing: create an empty RGBA canvas (512x512 when width or height is left out).",
+    "needs": []
+   },
+   {
+    "name": "new_animation",
+    "about": "Start a frame-by-frame drawing with independent layered canvases.",
+    "needs": [
+     "width",
+     "height"
+    ]
+   },
+   {
+    "name": "select_frame",
+    "about": "Switch the drawing tools and live preview to a numbered animation frame.",
+    "needs": [
+     "frame"
+    ]
+   },
+   {
+    "name": "next_frame",
+    "about": "Advance to the next animation frame (or target frame), carrying every layer and its held brush strokes from the current frame (or copyFrom) so unchanged…",
+    "needs": []
+   },
+   {
+    "name": "save_frames",
+    "about": "Save the animation as numbered RGBA PNGs in playback order, including blank frames.",
+    "needs": [
+     "directory"
+    ]
+   },
+   {
+    "name": "save_animation",
+    "about": "Save all drawn animation frames at the configured FPS: .webp writes a transparent animated WebP (needs img2webp), .png writes a looping transparent APNG, and…",
+    "needs": [
+     "path"
+    ]
+   },
+   {
+    "name": "save_video",
+    "about": "Save the animation as an H.264 MP4 at the set fps, ready for Reels, Shorts and TikTok (a 1080x1920 or 1440x2560 animation is a vertical phone video).",
+    "needs": [
+     "path"
+    ]
+   },
+   {
+    "name": "batch",
+    "about": "Run several drawing, layer or animation steps in order in a single tool call to avoid round-trips.",
+    "needs": [
+     "steps"
+    ]
+   },
+   {
+    "name": "get_palette",
+    "about": "List the brushes and palette colors of the paint app, plus the current canvas, brush and color.",
+    "needs": []
+   },
+   {
+    "name": "select_brush",
+    "about": "Pick a brush from the paint app.",
+    "needs": [
+     "brush"
+    ]
+   },
+   {
+    "name": "select_color",
+    "about": "Pick the paint color: a palette or custom swatch name (black, white, gray, silver, red, orange, yellow, lime, green, cyan, blue, navy, purple, pink, brown…",
+    "needs": [
+     "color"
+    ]
+   },
+   {
+    "name": "pick_color",
+    "about": "Eyedropper color picker: sample the RGBA color at (x, y) — optionally averaged over a radius — from the composited picture or a single layer.",
+    "needs": [
+     "x",
+     "y"
+    ]
+   },
+   {
+    "name": "manage_palette",
+    "about": "Color palette & harmony studio: save named custom swatches, mix two colors, generate painter color harmonies (\"shading\", \"hue_shifted\", \"complementary\"…",
+    "needs": []
+   },
+   {
+    "name": "set_symmetry",
+    "about": "Symmetry guide: automatically mirrors or rotates subsequent stroke and erase calls across vertical, horizontal, quadrant, or N-fold radial (kaleidoscope) axes.",
+    "needs": []
+   },
+   {
+    "name": "set_pose_guide",
+    "about": "Set an articulated 3D-to-2D artist mannequin proportion guide on the canvas so you can draw accurate human/character anatomy, 3/4 views, foreshortening, and…",
+    "needs": []
+   },
+   {
+    "name": "stroke",
+    "about": "Paint by dragging a brush through points.",
+    "needs": []
+   },
+   {
+    "name": "draw_gradient",
+    "about": "Paint a smooth linear or radial gradient, or one flat color, across the canvas or clipped inside a shape (rectangle, rounded_rectangle, ellipse, arc, polygon).",
+    "needs": []
+   },
+   {
+    "name": "draw_light",
+    "about": "Paint smooth, luminous painterly lighting onto a layer (additive light lift on painted surfaces or soft glow on transparent lighting layers): \"pool\" (radial…",
+    "needs": []
+   },
+   {
+    "name": "draw_texture",
+    "about": "Paint deterministic procedural organic textures using smooth multi-octave FBM noise across the canvas or clipped inside a shape: \"clouds\" (soft…",
+    "needs": []
+   },
+   {
+    "name": "draw_scatter",
+    "about": "Scatter deterministic seeded organic elements, atmospheric particles, or branching natural paths in one call: \"petals\" (cherry blossoms/petals), \"leaves\"…",
+    "needs": []
+   },
+   {
+    "name": "draw_text",
+    "about": "Render crisp Unicode text in any language or script (Latin, European diacritics, CJK, Arabic/RTL, Indic, Thai, Cyrillic, Greek, Emoji, etc.) onto a layer…",
+    "needs": [
+     "text"
+    ]
+   },
+   {
+    "name": "load_image",
+    "about": "Load an external PNG file onto a layer (with optional x, y, width, height scaling) or pass asCanvas=true to start a new canvas from the image.",
+    "needs": [
+     "path"
+    ]
+   },
+   {
+    "name": "fill",
+    "about": "Paint bucket: fill the connected area around (x, y) within tolerance (0-255).",
+    "needs": [
+     "x",
+     "y"
+    ]
+   },
+   {
+    "name": "erase",
+    "about": "Erase in one call, keeping your selected brush and color: along a path (points or strokes, with optional smooth/curve/pressure), inside a shape, or a whole…",
+    "needs": []
+   },
+   {
+    "name": "set_selection",
+    "about": "Selection mask: confine subsequent strokes, shapes, gradients, fills, erasures and adjustments to a shape, a layer alpha silhouette (fromLayer), or a Magic…",
+    "needs": []
+   },
+   {
+    "name": "adjust_layer",
+    "about": "Layer adjustments: adjust hue (-180..180), saturation (-100..100), lightness (-100..100), brightness (-100..100), contrast (-100..100), temperature…",
+    "needs": []
+   },
+   {
+    "name": "layer_effect",
+    "about": "Add a clean Euclidean sticker outline (\"outline\"), drop shadow (\"shadow\") or outer halo (\"glow\") behind a layer (or behind all visible layers with…",
+    "needs": []
+   },
+   {
+    "name": "get_pixel",
+    "about": "Read the RGBA value of one pixel of the picture as shown (all visible layers), or of one layer.",
+    "needs": [
+     "x",
+     "y"
+    ]
+   },
+   {
+    "name": "add_layer",
+    "about": "Add an empty transparent layer above the active one and make it active.",
+    "needs": []
+   },
+   {
+    "name": "select_layer",
+    "about": "Make a layer active. stroke, fill and the eraser change the active layer unless an inline layer is passed.",
+    "needs": [
+     "layer"
+    ]
+   },
+   {
+    "name": "set_layer",
+    "about": "Hide or show a layer, change its opacity, rename it, or set blendMode, alphaLock or clipToBelow.",
+    "needs": []
+   },
+   {
+    "name": "move_layer",
+    "about": "Reorder a layer in the stack: pass to (target index 0=bottom, or \"up\", \"down\", \"top\", \"bottom\"), or above/below another layer.",
+    "needs": []
+   },
+   {
+    "name": "duplicate_layer",
+    "about": "Duplicate a layer (pixels, held vector strokes, opacity, blend mode and masks) right above the source and make the copy active.",
+    "needs": []
+   },
+   {
+    "name": "merge_layers",
+    "about": "Merge a layer down into the layer below it (default: the active layer). all=true flattens every visible layer into one and drops hidden ones.",
+    "needs": []
+   },
+   {
+    "name": "delete_layer",
+    "about": "Delete a layer (default: the active layer).",
+    "needs": []
+   },
+   {
+    "name": "list_layers",
+    "about": "List the layers bottom to top with visibility, opacity and which one is active.",
+    "needs": []
+   },
+   {
+    "name": "get_layer",
+    "about": "Inspect the brush strokes and shapes held on a layer (brushes, colors, bounding box and coordinates) on the current canvas or on any animation frame (e.g.…",
+    "needs": []
+   },
+   {
+    "name": "copy_layer",
+    "about": "Copy one or more brush-painted layers (pixels and held brush strokes) from another animation frame onto the current frame, replacing same-named layers in…",
+    "needs": [
+     "fromFrame"
+    ]
+   },
+   {
+    "name": "transform_layer",
+    "about": "Modify one or more layers on the current frame without touching other layers: re-renders held brush strokes shifted (dx, dy), scaled (scaleX, scaleY), flipped…",
+    "needs": []
+   },
+   {
+    "name": "transform_canvas",
+    "about": "Canvas actions: flip the whole canvas horizontally/vertically (great for checking proportions!), rotate 90/180/270 degrees, crop to a sub-rectangle, or resize…",
+    "needs": []
+   },
+   {
+    "name": "tween_frames",
+    "about": "Interpolate a layer across an animation frame range (startFrame..endFrame) in a single call, carrying untouched frames from baseFrame (default: startFrame)…",
+    "needs": [
+     "layer",
+     "to"
+    ]
+   },
+   {
+    "name": "undo",
+    "about": "Undo the last drawing, layer, or canvas action (up to 30 steps).",
+    "needs": []
+   },
+   {
+    "name": "redo",
+    "about": "Redo the last undone action.",
+    "needs": []
+   },
+   {
+    "name": "set_zoom",
+    "about": "Zoom into a canvas region so you can see fine details as a magnified PNG image and keep painting there.",
+    "needs": []
+   },
+   {
+    "name": "view_canvas",
+    "about": "Look at the canvas (all visible layers) as a PNG image, or at one layer alone.",
+    "needs": []
+   },
+   {
+    "name": "save_canvas",
+    "about": "Save the picture as a PNG file (or native SVG if path ends with .svg) and return its absolute path.",
+    "needs": [
+     "path"
+    ]
+   },
+   {
+    "name": "save_svg",
+    "about": "Save the layered drawing (or animation when animated=true) as a clean, scalable SVG file preserving layers, blend modes, clipping masks, alphaLock, Bezier…",
+    "needs": [
+     "path"
+    ]
+   },
+   {
+    "name": "save_timelapse",
+    "about": "Save the whole drawing process, from the blank canvas to the last stroke, as an animated GIF and return its absolute path.",
+    "needs": [
+     "path"
+    ]
+   },
+   {
+    "name": "get_feedback",
+    "about": "Read the comments the user left on the live preview page.",
+    "needs": []
+   },
+   {
+    "name": "resolve_feedback",
+    "about": "Mark preview comments as handled.",
+    "needs": [
+     "ids"
+    ]
+   }
+  ]
+ },
+ "composing-mcp": {
+  "commit": "be1f658eafe2fa4a548d95bc4678ec70919a700d",
+  "tools": [
+   {
+    "name": "preset_list",
+    "about": "List built-in instrument presets with mood tags, recommended ranges, and descriptions.",
+    "needs": []
+   },
+   {
+    "name": "project_create",
+    "about": "Create and activate a new multitrack composition project.",
+    "needs": [
+     "name"
+    ]
+   },
+   {
+    "name": "project_get_summary",
+    "about": "Return a concise summary of the active or specified project, tracks, sections, and constraints.",
+    "needs": []
+   },
+   {
+    "name": "project_update_timeline",
+    "about": "Update project tempo, key/scale, length, section markers, or master bus settings.",
+    "needs": []
+   },
+   {
+    "name": "project_history_and_storage",
+    "about": "Persist project JSON, undo/redo edits, inspect history status, or manage named checkpoint snapshots.",
+    "needs": [
+     "action"
+    ]
+   },
+   {
+    "name": "track_manage",
+    "about": "Add, update, duplicate, or delete a track, including preset, synth patch, mixer faders, effects, and automations.",
+    "needs": [
+     "action",
+     "track_id"
+    ]
+   },
+   {
+    "name": "synth_tune_patch",
+    "about": "Inspect or directly tune custom synthesizer parameters (oscillator, filter, ADSR, LFO, FM, Karplus-Strong pluck, resonant percussion) and optional insert DSP…",
+    "needs": [
+     "track_id"
+    ]
+   },
+   {
+    "name": "track_set_automation",
+    "about": "Add, update, or clear a timeline automation curve on a track.",
+    "needs": [
+     "track_id",
+     "parameter"
+    ]
+   },
+   {
+    "name": "track_set_constraints",
+    "about": "Configure custom allowed_notes and physical playability constraints (e.g., handpan D Kurd 9, max 2 simultaneous strikes).",
+    "needs": [
+     "track_id"
+    ]
+   },
+   {
+    "name": "notes_edit",
+    "about": "Add, delete, clear, transpose, or copy notes on a track while enforcing scale & playability constraints.",
+    "needs": [
+     "track_id",
+     "action"
+    ]
+   },
+   {
+    "name": "compose_chord_progression",
+    "about": "Batch-enter a chord progression with voicing and rhythmic pattern on a track.",
+    "needs": [
+     "track_id",
+     "chords"
+    ]
+   },
+   {
+    "name": "compose_drum_groove",
+    "about": "Generate a musical drum groove pattern across a bar range.",
+    "needs": [
+     "track_id"
+    ]
+   },
+   {
+    "name": "compose_arpeggio",
+    "about": "Generate a musical arpeggio across a chord progression with pattern, subdivision, octave span, and gate control.",
+    "needs": [
+     "track_id",
+     "chords"
+    ]
+   },
+   {
+    "name": "compose_motif_variation",
+    "about": "Create a musical motif variation from source_start_bar, source_end_bar and place it at target_bar.",
+    "needs": [
+     "track_id",
+     "source_start_bar",
+     "source_end_bar",
+     "target_bar"
+    ]
+   },
+   {
+    "name": "compose_section_duplicate_and_vary",
+    "about": "Duplicate a multi-track section to target_start_bar and apply arrangement variations (layer filtering, octave lift, velocity shift, drum fill, melody ending…",
+    "needs": [
+     "source_start_bar",
+     "source_end_bar",
+     "target_start_bar"
+    ]
+   },
+   {
+    "name": "track_humanize",
+    "about": "Apply deterministic swing, micro-timing jitter, and velocity variation to a track.",
+    "needs": [
+     "track_id"
+    ]
+   },
+   {
+    "name": "render_and_listen",
+    "about": "Hybrid 'Ear' tool: render audio (preview or 44.1kHz 24-bit master), compute quantitative acoustic & musicality report, and generate PNG visualizations.",
+    "needs": []
+   },
+   {
+    "name": "compare_ear_reports",
+    "about": "Compare two saved ear report JSON files (e.g., v1 vs v2) to verify acoustic and musical improvements.",
+    "needs": [
+     "report_before_path",
+     "report_after_path"
+    ]
+   },
+   {
+    "name": "reference_register_and_analyze",
+    "about": "Register and analyze a local reference audio (WAV/MP3/etc.) or Standard MIDI (.mid) file, extracting estimated tempo, key, loudness, 7-band spectral profile…",
+    "needs": [
+     "path"
+    ]
+   },
+   {
+    "name": "reference_list",
+    "about": "List all registered reference tracks.",
+    "needs": []
+   },
+   {
+    "name": "reference_compare",
+    "about": "Compare the current project against a registered reference, returning a quantitative JSON diff report and a spectrum-overlay + stacked-spectrogram comparison…",
+    "needs": [
+     "reference_id"
+    ]
+   },
+   {
+    "name": "export_deliverables",
+    "about": "Export final deliverables: Master WAV, optional Stems WAV, Standard MIDI (.mid), and Restricted-Scale Playing Guide (Markdown).",
+    "needs": [
+     "output_dir"
+    ]
+   }
+  ]
+ }
+}

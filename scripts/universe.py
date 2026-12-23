@@ -17,11 +17,16 @@ Usage:
   scripts/universe.py doctor [--json]
                               # check local runtimes and count runnable services, recipes, and proved jobs;
                               # a service runs only when its start command's first program is on PATH
-  scripts/universe.py try [--quick] [--no-record] [name ...]
-                              # run the start commands and recipes for real, up to 4 at once, in a throwaway HOME.
-                              # On macOS sandbox-exec keeps them from reading or writing your real home folder
-                              # (only its toolchains can be read); without it nothing runs and try fails. Linux and
-                              # Windows have no such isolation yet: try warns, and the commands can reach your files
+  scripts/universe.py find <word ...> [--json]
+                              # offline: the tools of the MCP servers here that fit the words (English or Korean), with
+                              # the start command and whether a recipe called the tool for real; exit 1 when none fits
+  scripts/universe.py try [--quick] [--no-record] [--unsafe] [name ...]
+                              # run the start commands and recipes for real, up to 4 at once, in a throwaway folder.
+                              # On macOS sandbox-exec lets them write in that folder only, and keeps your home (but for
+                              # reading its toolchains), clipboard, keychain, screen and local ports out of reach. On
+                              # Linux bwrap does this for files, not for local ports; its arguments are tested with a
+                              # stand-in, it has not run on a real Linux yet. Without either, as on Windows, nothing
+                              # runs and try fails, unless you say --unsafe: then the commands can reach your files
 
 To add or change a service, edit data/universe.json and run build. Text outside the
 `<!-- universe:<block>:start ... -->` / `<!-- universe:<block>:end -->` markers is written by hand and kept.
@@ -45,10 +50,14 @@ fails while the text on the pages has none. `try` beside a command says how to r
   mcp      a server to start over stdio; it must list at least one tool
   calls    MCP tool calls to make there: tool, arguments, `expect`, text the answer must contain, and `take`, a
            regular expression that must match the answer; what its named groups (?P<name>...) find is put where
-           later arguments say ${name}, so a value goes from tool to tool. ${file:name} is the text of a work file
+           later arguments and `expect` say ${name}, so a value goes from tool to tool. ${file:name} is the text of a work file
   creates  files that must be there afterwards (~ is the throwaway HOME)
   slow     left out by --quick
-`/path/to/` stands for the work folder. Rust is built without optimizing, which only makes the build faster. --no-record leaves data/tried.json alone; a failure drops the old pass.
+An item that fails only because it ran out of time (the limit here, or the hub's "timed out after Nms") runs once more,
+alone, after the others, from the line it stopped at, and its log line then says `second try`. No other failure repeats.
+Results are logged in the order of the data. The tools each server lists go to data/tools.json, which `find` reads;
+`check` fails when it is missing or when a recipe calls a tool that is not in it. `doctor` counts the tools called for real.
+`/path/to/` stands for the work folder. Rust is built without optimizing, which only makes the build faster. --no-record leaves both files alone; a failure drops the old pass.
 `audit` fails when a published item last passed more than 14 days ago (the weekly run stopped), and
 scripts/yuniverse-repos.py report ends with the `try` line for the items of the repos that changed.
 A quote (start command, link or evidence) gone from a member README only warns when the README at the head
@@ -63,7 +72,8 @@ app_store_developer at the top (audit fails on an app of that account that no se
 Environment: YUNIVERSE_GH (gh binary), YUNIVERSE_ROOT (repo folder), YUNIVERSE_TRY_LIMIT (seconds a command may
 run), YUNIVERSE_NPM and YUNIVERSE_PYPI (registry addresses), YUNIVERSE_TODAY (the day `audit` counts from, YYYY-MM-DD),
 YUNIVERSE_STATE (the repo watch state file, default data/repo-state.json), YUNIVERSE_APP_STORE (the App Store lookup
-address, default https://itunes.apple.com), YUNIVERSE_REAL_HOME (the home folder `try` keeps commands out of).
+address, default https://itunes.apple.com), YUNIVERSE_REAL_HOME (the home folder `try` keeps commands out of),
+YUNIVERSE_PLATFORM (the system `try` picks its isolation for, default this one; for tests).
 """
 import collections
 import concurrent.futures
@@ -73,6 +83,7 @@ import functools
 import html
 import ipaddress
 import json
+import math
 import os
 import re
 import shlex
@@ -97,7 +108,7 @@ ROOT = os.environ.get("YUNIVERSE_ROOT") or os.path.dirname(os.path.dirname(os.pa
 # A routine may run with a bare PATH, so look where gh is usually installed too.
 GH = os.environ.get("YUNIVERSE_GH") or shutil.which("gh") or next(
     (p for p in ("/opt/homebrew/bin/gh", "/usr/local/bin/gh", "/usr/bin/gh") if os.path.exists(p)), "gh")
-DATA, TRIED, CATALOG = "data/universe.json", "data/tried.json", "data/catalog.json"
+DATA, TRIED, CATALOG, TOOLS = "data/universe.json", "data/tried.json", "data/catalog.json", "data/tools.json"
 # The heads the repo watch (scripts/yuniverse-repos.py) recorded last; relative to ROOT unless absolute.
 STATE = os.environ.get("YUNIVERSE_STATE") or "data/repo-state.json"
 REPORT = "python3 scripts/yuniverse-repos.py report"
@@ -143,6 +154,7 @@ TEXT = {
         "jobs_intro": "Each request below ran from start to end in one go. The tools other than `ontology-anything` answer through `meta-agentic-mcp`.",
         "jobs_none": "No request has run at the latest commit of every tool it uses.",
         "jobs_paths": "Each link of {n} more paths is proved on its own, not the path as a whole: `python3 scripts/universe.py jobs` or [llms.txt](llms.txt) lists them.",
+        "jobs_find": "Search the {n} tools of these MCP servers: `python3 scripts/universe.py find preview merge`.",
         "jobs_older": "Tried at an older commit, so not listed: ",
         "jobs_moved": "{repo} (tried `{tried}`, now `{head}`)",
         "jobs_no_head": "not recorded",
@@ -162,6 +174,7 @@ TEXT = {
         "jobs_intro": "아래 요청은 모두 처음부터 끝까지 한 번에 실행해 봤습니다. `ontology-anything`을 뺀 도구는 `meta-agentic-mcp`를 거쳐 호출합니다.",
         "jobs_none": "쓰는 도구가 모두 최신 커밋일 때 실행해 본 요청이 아직 없습니다.",
         "jobs_paths": "이음마다 따로 확인한 경로는 {n}개입니다. 경로 전체를 한 번에 실행한 것은 아니며, `python3 scripts/universe.py jobs`나 [llms.txt](llms.txt)에서 볼 수 있습니다.",
+        "jobs_find": "이 MCP 서버들의 도구 {n}개는 `python3 scripts/universe.py find 병합 미리`처럼 낱말로 찾습니다.",
         "jobs_older": "예전 커밋에서 실행해 목록에서 뺀 도구: ",
         "jobs_moved": "{repo} (실행 `{tried}`, 현재 `{head}`)",
         "jobs_no_head": "기록 없음",
@@ -474,6 +487,8 @@ def jobs_block(data, lang):
     lines = [text["jobs_intro"], "", table(text["jobs"], [(r["ask"][lang], job_tools(r), tried()[r["id"]].get("date") or "")
                                                           for r in ran])] if ran else [text["jobs_none"]]
     lines += ["", text["jobs_paths"].format(n=len(job_paths(data)))]
+    if known_tools():
+        lines += ["", text["jobs_find"].format(n=listed_count())]
     if moved_repos(data, heads):
         lines += ["", moved_line(data, lang, heads)]
     return "\n".join(lines)
@@ -1039,6 +1054,8 @@ def doctor_data(data):
         "runnable_current_jobs": len(runnable_current_list),
         "total_current_jobs": len(cur_set),
         "missing_runtimes": missing_runtimes,
+        "tools_called": len(called_tools(data)),
+        "tools_listed": listed_count(),
     }
 
 
@@ -1059,6 +1076,7 @@ def doctor_command(data, as_json=False):
                  + (f" ({', '.join(report['runnable_recipes'])})" if report["runnable_recipes"] else ""))
     lines.append(f"Runnable jobs: {report['runnable_jobs']}/{report['total_jobs']}")
     lines.append(f"Runnable current jobs: {report['runnable_current_jobs']}/{report['total_current_jobs']}")
+    lines.append(f"Tools called for real: {report['tools_called']}/{report['tools_listed']}")
     if report["missing_runtimes"]:
         lines.append("Install priority:")
         for item in report["missing_runtimes"]:
@@ -1388,6 +1406,8 @@ def llms(data):
         out.append(f"- {link(s)}: {role}{sep} {mark}{start(s)}{store}")
     out += ["", "## Pick a tool by task", ""]
     out += [f"- {s['task']['en']}: {link(s)}" for s in data["services"] if s.get("task")]
+    if known_tools():
+        out += ["", f"Search the {listed_count()} tools of the MCP servers, inside a clone of the hub: `python3 scripts/universe.py find <words>`"]
     commands = recipe_parts(data, "en")[0]
     out += ["", "## Connect the tools through one hub", "", TEXT["en"]["before"].format(hub=hub_setup(data)), ""]
     out += [f"- `{c}`" for c in commands]
@@ -2103,7 +2123,7 @@ def check(data):
                          if m.group() not in text]
 
     # Nothing is published that was not run, and no quote is made up.
-    problems += tried_problems(data)
+    problems += tried_problems(data) + tools_problems(data)
     for i in items(data):
         if i["shown"] and not passed(data, i["id"]):
             problems.append(f"{TRIED}: no pass for exactly `{i['text']}`; run {TRY} {i['id']}")
@@ -2363,12 +2383,190 @@ def audit(data):
     return [f for faults, _ in results for f in faults] + stale_passes(data, day)
 
 
+# --- tools --------------------------------------------------------------------------------------
+
+HUB_SERVE = "npx meta-agentic-mcp serve"
+TOOL_NAME = re.compile(r"[A-Za-z0-9_.-]{1,128}")
+ABOUT = 160  # characters of a tool's description that are kept
+SHOWN = 8  # tools `find` prints at most
+WORTH = 0.3  # of the best score, below which a tool is left out
+KOREAN = {  # how a Korean word begins: the English word the servers use for it, as they describe their tools in English
+    "병합": "merge", "합치": "merge", "미리": "preview", "비교": "compare", "차이": "diff", "이력": "history", "기록": "history",
+    "요청": "request", "취소": "cancel", "감사": "audit", "검사": "check", "정책": "policy", "충돌": "conflict", "어긋": "conflict",
+    "출처": "source", "검색": "search", "찾": "search", "저장": "save", "내보내": "export", "가져오": "import", "개념": "concept",
+    "용어": "term", "관계": "relationship", "그리": "draw", "그림": "draw", "글자": "text", "레이어": "layer", "캔버스": "canvas",
+    "애니메이션": "animation", "프레임": "frame", "색": "color", "붓": "brush", "브러시": "brush", "영상": "video", "드럼": "drum",
+    "화음": "chord", "아르페지오": "arpeggio", "작곡": "compose", "악기": "preset", "트랙": "track", "듣": "listen", "들어": "listen"}
+SMALL_WORDS = {"a", "an", "and", "as", "at", "by", "for", "from", "i", "in", "into", "is", "it", "my", "of", "on", "or", "the", "to", "with"}
+
+
+@functools.lru_cache(maxsize=None)
+def known_tools():
+    """{service: {"commit": ..., "tools": [{"name", "about", "needs"}]}} as `try` recorded it; empty when unreadable."""
+    try:
+        parsed = json.loads(read(TOOLS))
+    except (OSError, ValueError):
+        return {}
+    good = isinstance(parsed, dict) and all(isinstance(v, dict) and isinstance(v.get("tools"), list) for v in parsed.values())
+    return parsed if good else {}
+
+
+def listed_count():
+    return sum(len(entry["tools"]) for entry in known_tools().values())
+
+
+def listed_service(data, item):
+    """The service whose own server this item starts, or ''."""
+    if item.get("mcp") == HUB_SERVE:
+        return "meta-agentic-mcp" if "meta-agentic-mcp" in item["services"] else ""
+    return item["id"] if item.get("mcp") and item["id"] in {s["id"] for s in data["services"]} else ""
+
+
+def plain(text):
+    """The first sentence of a description a server wrote, as plain text: no hidden character, address or markup."""
+    text = unicodedata.normalize("NFC", str(text or ""))
+    text = INVISIBLE.sub("", re.sub(r"\s+", " ", text))
+    for pattern in (r"\bhttps?://\S+|\bwww\.\S+", SECRETS, EMAIL, LOCAL_PATH):
+        text = re.sub(pattern, "", text)
+    text = re.sub(r"\s+", " ", re.sub(r"[`*<>|\[\]#~\\]", "", text)).strip()
+    text = re.split(r"(?<=[.!?])\s+(?=[A-Z\"(])", text, maxsplit=1)[0]
+    return text if len(text) <= ABOUT else text[:ABOUT - 1].rsplit(" ", 1)[0].rstrip(" ,;:") + "\u2026"
+
+
+def tool_records(tools):
+    out = []
+    for tool in tools:
+        name = tool.get("name") if isinstance(tool, dict) else None
+        if not isinstance(name, str) or not TOOL_NAME.fullmatch(name):
+            log("warning: a tool whose name is not plain is left out of the list")
+            continue
+        schema = tool.get("inputSchema") if isinstance(tool.get("inputSchema"), dict) else {}
+        needs = schema.get("required") if isinstance(schema.get("required"), list) else []
+        out.append({"name": name, "about": plain(tool.get("description")),
+                    "needs": [n for n in needs if isinstance(n, str) and TOOL_NAME.fullmatch(n)]})
+    return out
+
+
+def hub_names(data):
+    """{the name a tool has in the hub: its service}, from the recipes that add one."""
+    return {r["id"]: next(s for s in r["services"] if s != "meta-agentic-mcp") for r in data.get("recipes", [])
+            if (r.get("command") or "").startswith(f"npx meta-agentic-mcp add {r['id']} ") and len(r["services"]) == 2}
+
+
+def calls_of(recipe):
+    """(name in the hub, tool) of each call a recipe makes through the hub."""
+    return dedup((c["arguments"].get("mcp"), c["arguments"].get("tool")) for c in recipe.get("try", {}).get("calls", [])
+                 if c.get("tool") == "agentic_call")
+
+
+def called_tools(data):
+    """{(service, tool): [recipes that called it and passed]}."""
+    names, out = hub_names(data), {}
+    for r in data.get("recipes", []):
+        if passed(data, r["id"]):
+            for name, tool in calls_of(r):
+                out.setdefault((names.get(name, name), tool), []).append(r)
+    return out
+
+
+def tools_problems(data):
+    """data/tools.json is there and lists every tool the recipes call."""
+    if not any(i.get("mcp") for i in items(data)):
+        return []
+    lists, again = known_tools(), f"run {TRY}"
+    if not lists:
+        return [f"{TOOLS}: missing or not readable; {again}"]
+    ids, names = {s["id"] for s in data["services"]}, hub_names(data)
+    out = [f"{TOOLS}: unknown service {name!r}; remove it" for name in lists if name not in ids]
+    has = {name: {t.get("name") for t in entry["tools"]} for name, entry in lists.items()}
+    for name in dedup(filter(None, (listed_service(data, i) for i in items(data)))):
+        if not has.get(name):
+            out.append(f"{TOOLS}: no tools of {name}; {again} {name}")
+    for r in data.get("recipes", []):
+        for name, tool in calls_of(r):
+            if tool not in has.get(names.get(name), ()):
+                out.append(f"{TOOLS}: {r['id']} calls {tool} of {name}, which its server does not list; fix the recipe or {again} {r['id']}")
+    return out
+
+
+def words(text):
+    """The words of a text or of a tool's name, in lower case, without the smallest ones."""
+    return [w for w in re.findall(r"[^\W_]+", re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", text).lower()) if w not in SMALL_WORDS]
+
+
+def alike(asked, word):
+    """How well a word of a text answers an asked one: 1 for the same, less for one that begins like it."""
+    if asked == word:
+        return 1.0
+    short, long = sorted((asked, word), key=len)
+    if re.match(r"[\uac00-\ud7a3]", asked):  # Korean words end in particles: 병합을, 병합하기
+        shared = len(os.path.commonprefix([asked, word]))
+        return 0.7 if shared >= 2 or (shared == len(short) == 1 and len(long) <= 3) else 0.0
+    return 0.7 if len(short) >= 4 and long.startswith(short) else 0.0
+
+
+def find_tools(data, query):
+    """The listed tools that answer the words of a query, best first. A rare word counts for more than a common one."""
+    asked = [(q, *(english for korean, english in KOREAN.items() if q.startswith(korean))) for q in dedup(words(" ".join(query)))]
+    services, called = {s["id"]: s for s in data["services"]}, called_tools(data)
+    entries = []
+    for name, entry in known_tools().items():
+        s = services.get(name)
+        if not s:
+            continue
+        about_service = words(" ".join(v for part in ("role", "task") for v in (s.get(part) or {}).values()))
+        for tool in entry["tools"]:
+            used = called.get((name, tool["name"]), [])
+            asks = words(" ".join(v for r in used for v in (r.get("ask") or {}).values()))
+            fields = ((4, words(tool["name"])), (2, words(tool["about"])), (1, asks), (0.5, about_service))
+            entries.append((s, tool, bool(used), [max(weight * alike(way, w) for weight, ws in fields for way in ways for w in ["", *ws])
+                                                  for ways in asked]))
+    common = [sum(1 for e in entries if e[3][i]) for i in range(len(asked))]
+    found = []
+    for s, tool, used, hits in entries:
+        score = sum(hit * math.log(1 + len(entries) / common[i]) for i, hit in enumerate(hits) if hit)
+        if score:
+            score *= sum(1 for hit in hits if hit) / len(asked)
+            found.append((-score, not used, s["id"], tool["name"], s, tool))
+    found.sort(key=lambda f: f[:4])
+    return [(s, tool, not unused, -score) for score, unused, _, _, s, tool in found if score <= found[0][0] * WORTH]
+
+
+def find_command(data, query, as_json=False):
+    found = find_tools(data, query)[:SHOWN]
+    in_hub = {service: name for name, service in hub_names(data).items()}
+    out = []
+    for s, tool, used, score in found:
+        start = s.get("start") or {}
+        out.append({"service": s["id"], "tool": tool["name"], "about": tool["about"], "needs": tool["needs"], "start": start.get("command"),
+                    "note": (start.get("note") or {}).get("en"), "hub_name": in_hub.get(s["id"]), "called": used, "score": round(score, 2)})
+    if as_json:
+        sys.stdout.write(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
+    for o in [] if as_json else out:
+        needs = f" (needs {', '.join(o['needs'])})" if o["needs"] else ""
+        note = f" ({o['note']})" if o["note"] else ""
+        sys.stdout.write(f"{o['service']}  {o['tool']}{needs}  {'called for real' if o['called'] else 'listed, not called yet'}\n"
+                         f"  {o['about']}\n  Start: {o['start']}{note}\n")
+    if not found:
+        log(f"find: no tool matches {' '.join(query)!r}" if known_tools() else f"find: {TOOLS} is missing; run {TRY}")
+    return 0 if found else 1
+
+
 # --- try ----------------------------------------------------------------------------------------
 
 LIMIT = int(os.environ.get("YUNIVERSE_TRY_LIMIT") or 3600)  # generous: a busy Mac builds Rust and Lean slowly
 TOGETHER = 4  # how many items run at once
 SANDBOX = "/usr/bin/sandbox-exec"
 HOME_TOOLS = (".rustup", ".elan", ".cargo/bin", ".local/bin", ".local/share/uv")  # what stays readable of the real home
+SHARED_TEMP = ("/private/tmp", "/private/var/tmp", "/private/var/folders")  # where other programs keep their files
+HUB_LATE = re.compile(r"\btimed out after \d+ ?ms\b")  # what the hub says of a tool that did not answer in time
+HUB_CONFIGS = (".meta-agentic-mcp/config.json", ".agentic-mcp/config.json")  # below HOME; npm still has the older name
+PATIENT_MS = 180_000  # how long the hub waits for a tool on a second try; its default is 30 s
+STARTED = 20  # seconds after which an item that still runs is mentioned
+DEVICES = ("/dev/null", "/dev/zero", "/dev/tty", "/dev/dtracehelper")
+MACH_CLOSED = ("com.apple.pasteboard.1", "com.apple.SecurityServer", "com.apple.securityd.xpc",  # clipboard, keychain
+               "com.apple.windowserver", "com.apple.windowserver.active", "com.apple.screencapture.interactive", "com.apple.replayd")
+LINUX_SYSTEM = ("/usr", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/etc", "/opt", "/nix", "/snap")
 OFFLINE = re.compile(r"resolve host|connect to|timed out|unreachable|connection (?:was )?(?:reset|refused)|returned error: (?:429|5\d\d)", re.I)
 
 
@@ -2379,6 +2577,10 @@ def within(path, folder):
 
 class Failed(Exception):
     pass
+
+
+class Late(Failed):
+    """Failed by a time limit alone, so a second try when the computer is less busy may pass."""
 
 
 class Skipped(Exception):
@@ -2404,31 +2606,92 @@ def real_homes():
     return dedup(os.path.realpath(h) for h in homes)
 
 
-def sandbox_profile(homes, toolchains):
-    """A sandbox-exec profile: no reading or writing in the real homes, except reading the toolchains there. No
-    asking an app outside the sandbox to do it either. The last rule that matches wins. Of the folders above a
-    toolchain only the metadata can be read, as lake resolves its own path through them."""
+def isolation():
+    """(what keeps `try` commands in their folder: "sandbox-exec", "bwrap" or "", why there is none).
+    YUNIVERSE_PLATFORM stands in for this computer's sys.platform, so that a test can ask about another one."""
+    system = os.environ.get("YUNIVERSE_PLATFORM") or sys.platform
+    if system == "darwin":
+        return ("sandbox-exec", "") if os.access(SANDBOX, os.X_OK) else ("", f"{SANDBOX} is missing")
+    if system.startswith("linux"):
+        return ("bwrap", "") if shutil.which("bwrap") else ("", "bwrap (the bubblewrap package) is not on PATH")
+    return "", f"there is no isolation for {system} yet"
+
+
+def readable_tools(homes, toolchains):
+    """The folders of the real homes a command may read."""
+    return dedup([f"{home}/{d}" for home in homes for d in HOME_TOOLS] + toolchains)
+
+
+def proxy_ports(env):
+    """The local ports that http_proxy and its kin name: without them a command behind a local proxy has no network."""
+    ports = set()
+    for name, value in env.items():
+        if name.lower() in ("http_proxy", "https_proxy", "all_proxy"):
+            try:
+                parts = urllib.parse.urlsplit(value if "://" in value else f"http://{value}")
+                if (parts.hostname or "").lower() in ("localhost", "127.0.0.1", "::1"):
+                    ports.add(parts.port or 80)
+            except ValueError:
+                continue
+    return sorted(ports)
+
+
+def sandbox_profile(root, homes, toolchains, programs=(), ports=()):
+    """A sandbox-exec profile; the last rule that matches wins. Writing is allowed in root alone. Of the real homes only
+    the toolchains can be read, and of the shared temporary folders only root and the folders of PATH (programs).
+    The clipboard, the keychain, the screen, the preferences, other apps, and the ports and sockets of this
+    computer are out of reach, except the ports of a local proxy. Of the folders above a readable one only the
+    metadata can be read, as lake resolves its own path through them."""
     def paths(folders, kind="subpath"):
         return " ".join(f"({kind} {json.dumps(f, ensure_ascii=False)})" for f in folders)
-    readable, above = dedup([f"{home}/{d}" for home in homes for d in HOME_TOOLS] + toolchains), []
+    closed = [*homes, *SHARED_TEMP]
+    readable, above = [*readable_tools(homes, toolchains), *programs, root], []
     for folder in readable:
-        while any(within(folder, home) and folder != home for home in homes):
+        while any(within(folder, top) and folder != top for top in closed):
             folder = os.path.dirname(folder)
             above.append(folder)
-    return "\n".join(["(version 1)", "(allow default)", f"(deny file-read* file-write* {paths(homes)})",
-                      f"(allow file-read* {paths(readable)})",
-                      f"(allow file-read-metadata {paths(dedup(above) or homes, 'literal')})", "(deny appleevent-send)", "(deny lsopen)", ""])
+    return "\n".join([
+        "(version 1)", "(allow default)",
+        f"(deny file-read* {paths(closed)})",
+        f"(allow file-read* {paths(readable)})",
+        f"(allow file-read-metadata {paths(dedup(above) or homes, 'literal')})",
+        "(deny file-write*)",
+        f"(allow file-write* {paths([root])} {paths(DEVICES, 'literal')} (regex #\"^/dev/fd/\"))",
+        "(deny user-preference-read user-preference-write)", "(deny job-creation)", "(deny appleevent-send)", "(deny lsopen)",
+        f"(deny mach-lookup {paths(MACH_CLOSED, 'global-name')})",
+        '(deny network-outbound (remote ip "localhost:*") (remote unix-socket))',
+        f'(allow network-outbound (literal "/private/var/run/mDNSResponder") {paths([root])})',  # names, and the hub's socket
+        *(f'(allow network-outbound (remote ip "localhost:{port}"))' for port in ports), ""])
+
+
+def bwrap_command(root, homes, toolchains, programs=()):
+    """The bubblewrap prefix of a command on Linux: the system folders are read-only, the real homes and temporary
+    folders are empty, of the homes only the toolchains are there (read-only), and root is all that can be written.
+    /run is left out but for the name server settings, so no desktop, keyring or Docker socket is there. The network is
+    shared, as the commands download: ports of this computer stay in reach on Linux."""
+    out = [shutil.which("bwrap"), "--die-with-parent", "--unshare-pid", "--unshare-ipc"]
+    for folder in LINUX_SYSTEM:
+        out += ["--ro-bind-try", folder, folder]
+    out += ["--dev", "/dev", "--proc", "/proc"]
+    for folder in dedup(["/tmp", "/var/tmp", "/run", *homes]):
+        out += ["--tmpfs", folder]
+    for folder in ["/run/systemd/resolve", *readable_tools(homes, toolchains),
+                   *(p for p in programs if not any(within(p, folder) for folder in LINUX_SYSTEM))]:
+        out += ["--ro-bind-try", folder, folder]
+    return [*out, "--bind", root, root, "--chdir", os.path.join(root, "work"), "--"]
 
 
 class Bench:
     """One throwaway folder with its own HOME, where commands run without the user's variables and files.
-    On macOS sandbox-exec keeps every command out of the real home; elsewhere nothing does, and `try` says so."""
+    `guard` is what isolation() found: sandbox-exec or bwrap, or "" when the user said --unsafe."""
 
-    def __init__(self):
+    def __init__(self, guard):
         # Short on purpose: the hub's socket lives under HOME, and a socket path may only be about 100 characters.
         self.root = os.path.realpath(tempfile.mkdtemp(prefix="yuniverse-try-", dir="/tmp" if os.access("/tmp", os.W_OK) else None))
         self.home, self.work, self.logs = (os.path.join(self.root, n) for n in ("home", "work", "logs"))
         self.lock, self.live, self.stopped = threading.Lock(), set(), False
+        self.finished = collections.Counter()  # how many lines of an item ended well, so that a second try goes on from there
+        self.listed = {}  # service: what its server listed
         tmp, tools, homes = os.path.join(self.root, "tmp"), os.path.join(self.root, "tools"), real_homes()
         user = homes[0]
         for folder in (self.home, self.work, self.logs, tmp, tools):
@@ -2446,6 +2709,8 @@ class Bench:
         self.env = {**{k: os.environ[k] for k in keep}, "PATH": os.pathsep.join(dict.fromkeys(path)),
                     "HOME": self.home, "TMPDIR": tmp, "npm_config_prefix": f"{self.home}/.npm-global",
                     "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_NOSYSTEM": "1",  # no keychain helper
+                    # Cargo's own git asks the keychain which certificates to trust, and that is closed here; git does not.
+                    "CARGO_NET_GIT_FETCH_WITH_CLI": "true",
                     # The same code, built with a quarter of the CPU time: this only shows that it builds and works.
                     "CARGO_PROFILE_RELEASE_OPT_LEVEL": "0", "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "256"}
         # Toolchains are big: link the ones that are here, so a new one still lands in the throwaway HOME.
@@ -2459,12 +2724,17 @@ class Bench:
                     os.symlink(f"{source}/toolchains/{toolchain}", f"{self.home}/{name}/toolchains/{toolchain}")
                 if os.path.exists(f"{source}/settings.toml"):
                     shutil.copy(f"{source}/settings.toml", f"{self.home}/{name}/settings.toml")
+        # The folders of PATH stay readable wherever they are, unless one holds a home or a whole temporary folder.
+        whole = [*homes, *(os.path.realpath(t) for t in ("/tmp", "/var/tmp", tempfile.gettempdir()))]
+        programs = [p for p in dedup(map(os.path.realpath, outside)) if os.path.isdir(p) and not any(within(w, p) for w in whole)]
         self.guard = []
-        if sys.platform == "darwin":
-            profile = os.path.join(self.root, "home.sb")
+        if guard == "sandbox-exec":
+            profile = os.path.join(self.root, "guard.sb")
             with open(profile, "w", encoding="utf-8") as f:
-                f.write(sandbox_profile(homes, toolchains))
+                f.write(sandbox_profile(self.root, homes, toolchains, programs, proxy_ports(self.env)))
             self.guard = [SANDBOX, "-f", profile]
+        elif guard == "bwrap":
+            self.guard = bwrap_command(self.root, homes, toolchains, programs)
 
     def __enter__(self):
         return self
@@ -2479,9 +2749,7 @@ class Bench:
         for t in enders:
             t.join()
 
-    def __exit__(self, *_):
-        self.stop()
-
+    def end_strays(self):
         # The hub's daemon leaves its process group. Its command line names this folder, which no other daemon's does.
         def alive(pid):
             try:
@@ -2505,6 +2773,23 @@ class Bench:
             if not left:
                 break
 
+    def hub_patience(self):
+        """Let the hub wait longer for a tool. Its daemon is ended first, so that the next one reads the new limit."""
+        for path in (os.path.join(self.home, name) for name in HUB_CONFIGS):
+            try:
+                with open(path, encoding="utf-8") as f:
+                    config = json.load(f)
+                config["daemon"]["defaultCallTimeoutMs"] = PATIENT_MS
+            except (OSError, ValueError, KeyError, TypeError):
+                continue  # no hub was set up there
+            self.end_strays()
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(config, f, indent=2)
+
+    def __exit__(self, *_):
+        self.stop()
+        self.end_strays()
+
         def writable(remove, path, _):
             try:
                 os.chmod(os.path.dirname(path), 0o700)
@@ -2527,7 +2812,7 @@ class Bench:
             return "\n".join("    " + line[:300] for line in f.read().splitlines()[-15:])
 
     def start(self, command, **how):
-        """Start a command in a process group of its own, kept out of the real home."""
+        """Start a command in a process group of its own, kept in this folder."""
         with self.lock:
             if self.stopped:
                 raise Failed("try was stopped")
@@ -2551,7 +2836,8 @@ class Bench:
             try:
                 result = talk(process) if talk else process.wait()
             except (Failed, OSError) as error:
-                raise Failed(f"`{line}`: {f'no answer within {limit} s' if late.is_set() else error}\n{self.tail(name)}")
+                kind = Late if late.is_set() or isinstance(error, Late) else Failed
+                raise kind(f"`{line}`: {f'no answer within {limit} s' if late.is_set() else error}\n{self.tail(name)}")
             finally:
                 timer.cancel()
                 self.end(process)
@@ -2562,11 +2848,11 @@ class Bench:
                         pass
                 process.wait()
         if not talk and result != 0:
-            raise Failed(f"`{line}`: {f'not finished within {limit} s' if late.is_set() else f'status {result}'}\n{self.tail(name)}")
+            raise (Late if late.is_set() else Failed)(f"`{line}`: {f'not finished within {limit} s' if late.is_set() else f'status {result}'}\n{self.tail(name)}")
         return result
 
     def serve(self, process, calls):
-        """Speak MCP over stdio: initialize, tools/list, then the calls. Returns how many tools there are."""
+        """Speak MCP over stdio: initialize, tools/list, then the calls. Returns the tools."""
         count = 0
 
         def send(message):
@@ -2588,13 +2874,19 @@ class Bench:
                     send({"id": message["id"], "error": {"code": -32601, "message": "not supported"}})
                 elif message.get("id") == count:
                     if "error" in message:
-                        raise Failed(f"{method}: {json.dumps(message['error'], ensure_ascii=False)[:500]}")
+                        error = json.dumps(message["error"], ensure_ascii=False)
+                        raise (Late if HUB_LATE.search(error) else Failed)(f"{method}: {error[:500]}")
                     return message.get("result") or {}
             raise Failed(f"the server ended before it answered {method}")
 
         ask("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "yuniverse-try", "version": "1"}})
         send({"method": "notifications/initialized"})
-        tools = ask("tools/list", {}).get("tools") or []
+        tools, cursor, seen = [], None, set()
+        while cursor not in seen:  # a server may hand out its list in pages
+            seen.add(cursor)
+            page = ask("tools/list", {"cursor": cursor} if cursor else {})
+            tools += page.get("tools") or []
+            cursor = page.get("nextCursor") or None
         if not tools:
             raise Failed("the server lists no tool")
         taken = {}
@@ -2620,10 +2912,11 @@ class Bench:
             answer = ask("tools/call", {"name": call["tool"], "arguments": put(call.get("arguments", {}))})
             said = json.dumps(answer, ensure_ascii=False)
             found = re.search(call.get("take", ""), said)
-            if answer.get("isError") or call.get("expect", "") not in said or not found:
-                raise Failed(f"{call['tool']} {json.dumps(call.get('arguments', {}), ensure_ascii=False)}: {said[:500]}")
+            if answer.get("isError") or put(call.get("expect", "")) not in said or not found:
+                kind = Late if answer.get("isError") and HUB_LATE.search(said) else Failed
+                raise kind(f"{call['tool']} {json.dumps(call.get('arguments', {}), ensure_ascii=False)}: {said[:500]}")
             taken.update(found.groupdict())
-        return len(tools)
+        return tools
 
     def head(self, url):
         """The newest commit of a repo. Skips the item when GitHub cannot be reached."""
@@ -2653,9 +2946,13 @@ class Bench:
                 raise Skipped("GitHub does not answer")
         commits = heads()
         try:
-            for line in lines_of(item):
+            for line in lines_of(item)[self.finished[item["id"]]:]:
                 self.child(item["id"], line)
-            tools = self.child(item["id"], item["mcp"], lambda process: self.serve(process, item.get("calls", []))) if item.get("mcp") else 0
+                self.finished[item["id"]] += 1
+            tools = self.child(item["id"], item["mcp"], lambda process: self.serve(process, item.get("calls", []))) if item.get("mcp") else []
+            service = listed_service(data, item)
+            if tools and service:
+                self.listed[service] = {"commit": commits[service], "tools": tool_records(tools)}
             for path in item.get("creates", []):
                 if not os.path.exists(os.path.join(self.work, re.sub("^~", self.home, path))):
                     raise Failed(f"it ended well, but {path} is not there")
@@ -2663,7 +2960,7 @@ class Bench:
             heads()  # raises Skipped when the network went away meanwhile
             raise
         calls = len(item.get("calls", []))
-        return (f"{tools} tools" + (f", {calls} calls" if calls else "") if tools else "done"), commits
+        return (f"{len(tools)} tools" + (f", {calls} calls" if calls else "") if tools else "done"), commits
 
 
 def uses_hub(item):
@@ -2671,7 +2968,7 @@ def uses_hub(item):
     return any("meta-agentic-mcp" in line for line in [*lines_of(item), item.get("mcp", "")])
 
 
-def try_all(data, names, quick, record):
+def try_all(data, names, quick, record, unsafe=False):
     everything = {i["id"]: i for i in items(data)}
     unknown = [n for n in names if n not in everything]
     if unknown:
@@ -2686,19 +2983,23 @@ def try_all(data, names, quick, record):
                 want(other)
     for name in names or everything:
         want(name)
-    if sys.platform == "darwin" and not os.access(SANDBOX, os.X_OK):
-        log(f"try: FAIL {SANDBOX} is missing, so nothing would keep the commands out of your home folder; nothing was run")
+    guard, why = isolation()
+    if not guard and not unsafe:
+        log(f"try: FAIL {why}, so nothing would keep the commands out of your files; nothing was run. --unsafe runs them anyway")
         return 1
-    if sys.platform != "darwin":
-        log("warning: try is not isolated on this system: the commands it runs can read and write your home folder")
-    results, passes = {}, {}
+    if not guard:
+        log(f"warning: try is not isolated ({why}): the commands it runs can read and change your files")
+    results, passes, told = {}, {}, {}
+    order = [n for n in everything if n in wanted]
+    untold = list(order)
 
     def behind(name):
         """Every wanted item that runs after this one, directly or not."""
         nexts = {n for n in wanted if name in everything[n].get("after", [])}
         return nexts.union(*map(behind, nexts))
 
-    def attempt(bench, name):
+    def attempt(bench, name, again=False):
+        """What became of an item: "ok", "FAIL", "skipped" or, when a first try ran out of time, "late"."""
         item, began = everything[name], time.monotonic()
         try:
             if quick and item.get("slow"):
@@ -2707,37 +3008,66 @@ def try_all(data, names, quick, record):
                 for other in item.get("after", []):
                     if results[other] == kind:
                         raise error(f"it needs {other}, which did not run through")
+            if again and uses_hub(item):
+                bench.hub_patience()
             did, commits = bench.run(data, item)
         except Skipped as why:
-            log(f"try {name}: skipped ({why})")
+            told[name] = f"skipped ({why})"
             return "skipped"
         except Failed as why:
-            if not bench.stopped:
-                log(f"try {name}: FAIL {why}".rstrip())
+            if isinstance(why, Late) and not again and not bench.stopped:
+                log(f"try {name}: out of time, so it runs again once the others are done: {str(why).splitlines()[0]}")
+                return "late"
+            told[name] = "" if bench.stopped else f"FAIL {why}".rstrip()
             return "FAIL"
         passes[name] = {"command": item["text"], "commits": commits,
                         "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")}
-        log(f"try {name}: ok ({did}, {time.monotonic() - began:.0f} s)")
+        told[name] = f"ok ({'second try, ' if again else ''}{did}, {time.monotonic() - began:.0f} s)"
         return "ok"
+
+    def tell(everyone=False):
+        """Log the results in the order of the data: one that ends early waits for those before it."""
+        while untold and (everyone or untold[0] in results):
+            name = untold.pop(0)
+            if told.get(name):
+                log(f"try {name}: {told[name]}")
 
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # so that the folder goes away then too
     began = time.monotonic()
-    with Bench() as bench, concurrent.futures.ThreadPoolExecutor(TOGETHER) as pool:
+    with Bench(guard) as bench, concurrent.futures.ThreadPoolExecutor(TOGETHER) as pool:
         # What most other items wait for goes first, so that the longest chain does not start last.
-        waiting, running = sorted((n for n in everything if n in wanted), key=lambda n: -len(behind(n))), {}
+        waiting, running, late = sorted(order, key=lambda n: -len(behind(n))), {}, []
+        since, mentioned = {}, set()
+
+        def begin(name, again=False):
+            since[name] = time.monotonic()
+            running[pool.submit(attempt, bench, name, again)] = name
         try:
-            while waiting or running:
+            while waiting or running or late:
                 for name in list(waiting):
                     if len(running) >= TOGETHER:
                         break
                     hub_busy = any(uses_hub(everything[n]) for n in running.values())
                     if all(o in results for o in everything[name].get("after", [])) and not (hub_busy and uses_hub(everything[name])):
                         waiting.remove(name)
-                        running[pool.submit(attempt, bench, name)] = name
-                for job in concurrent.futures.wait(running, return_when=concurrent.futures.FIRST_COMPLETED).done:
-                    results[running.pop(job)] = job.result()
+                        begin(name)
+                if not running:  # all that is left ran out of time, or waits for one that did: one more try, alone
+                    begin(late.pop(0), again=True)
+                    concurrent.futures.wait(running)
+                for job in concurrent.futures.wait(running, 1, concurrent.futures.FIRST_COMPLETED).done:
+                    name, state = running.pop(job), job.result()
+                    if state == "late":
+                        late.append(name)
+                    else:
+                        results[name] = state
+                for name in running.values():
+                    if name not in mentioned and time.monotonic() - since[name] > STARTED:
+                        mentioned.add(name)
+                        log(f"try {name}: started {STARTED} s ago, still running")
+                tell()
         finally:
             bench.stop()  # before the pool waits for its threads
+            tell(everyone=True)
     if record:
         old = {n: p for n, p in tried().items() if n in everything and results.get(n) != "FAIL"}
         new = {n: {**old, **passes}[n] for n in everything if n in old or n in passes}
@@ -2747,6 +3077,14 @@ def try_all(data, names, quick, record):
                 f.write("\n")
             tried.cache_clear()
             log(f"try: recorded in {TRIED}; now run {BUILD}, as a recipe that passed draws its link solid")
+        had = known_tools()
+        lists = {s["id"]: {**had, **bench.listed}[s["id"]] for s in data["services"] if s["id"] in {**had, **bench.listed}}
+        if lists != had:
+            with open(os.path.join(ROOT, TOOLS), "w", encoding="utf-8") as f:
+                json.dump(lists, f, ensure_ascii=False, indent=1)
+                f.write("\n")
+            known_tools.cache_clear()
+            log(f"try: {sum(len(v['tools']) for v in lists.values())} tools listed in {TOOLS}")
     count = collections.Counter(results.values())
     log(f"try: {count['ok']} ok, {count['FAIL']} failed, {count['skipped']} skipped ({time.monotonic() - began:.0f} s)")
     return 1 if count["FAIL"] else 0
@@ -2801,11 +3139,12 @@ def main(argv):
             "build": set(),
             "check": set(),
             "audit": set(),
-            "try": {"--quick", "--no-record"},
+            "try": {"--quick", "--no-record", "--unsafe"},
             "jobs": {"--current"},
             "doctor": {"--json"},
+            "find": {"--json"},
         }
-        if command not in allowed or flags - allowed[command] or (names and command != "try"):
+        if command not in allowed or flags - allowed[command] or (names and command not in ("try", "find")) or (command == "find" and not names):
             print(__doc__.strip(), file=sys.stderr)
             return 2
     try:
@@ -2820,6 +3159,8 @@ def main(argv):
             return jobs_command(data, "--current" in flags)
         if command == "doctor":
             return doctor_command(data, as_json="--json" in flags)
+        if command == "find":
+            return find_command(data, names, as_json="--json" in flags)
         if command == "plan":
             src, dst, service_id, plan_flags = parsed_plan
             known_ids = {s["id"] for s in data["services"]}
@@ -2841,7 +3182,7 @@ def main(argv):
             problems = data_problems(data)
             for p in problems:
                 log(p)
-            return 1 if problems else try_all(data, names, "--quick" in flags, "--no-record" not in flags)
+            return 1 if problems else try_all(data, names, "--quick" in flags, "--no-record" not in flags, "--unsafe" in flags)
         problems = check(data) if command == "check" else audit(data)
     except KeyError as error:
         log(f"{DATA}: an entry has no {error} field; add it")
