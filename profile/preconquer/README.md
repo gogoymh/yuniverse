@@ -50,7 +50,7 @@ Preconquer takes its name from a promise to finish the work before it reaches yo
 | **Notes** | Reports, plans, and research, linked by name, with comments agents answer. |
 | **Issue tracker** | A board where every mission's card moves itself as the agent works. |
 | **CRM** | Accounts, contacts, and deals in pipeline stages, with follow-ups filed on their own. |
-| **Calendar** | One monthly view uniting issue due dates, deal close dates, and schedules dropped in as `.ics` files. |
+| **Calendar** | Your week by the hour, your month at a glance, with issue due dates, deal close dates, and `.ics` imports in one place. |
 | **Data explorer** | Unified tables for contacts and outreach, a visual table relationship map, and fast search and sort, backed by `auto-ontology-mcp`. |
 
 Each tool in one line. Open any of them for the details.
@@ -58,7 +58,9 @@ Each tool in one line. Open any of them for the details.
 <details>
 <summary><b>Agent orchestrator</b></summary>
 
-Choose the default agent, model, and effort level for your project. Each mission has its own worktree and terminal. Each agent reads the project rules and starts with the Preconquer tools and your MCP hub already connected. New sessions start on an account with usage left.
+Choose the default agent, model, and effort level for your project. Each agent reads the project rules and starts with the Preconquer tools and your MCP hub already connected. New sessions start on an account with usage left. If a sign-in expires during a workflow step, a helper's job, or a Supreme HQ order, the work goes on with your next signed-in account, then with another agent.
+
+**Share the load between your computers.** When this computer is busy, a new mission can start on another of yours that is clearly less busy. Both need the project from the same private git remote, and you accept each computer once before it can send work. Nothing is handed over through a public remote. If the other computer does not take the mission within minutes, it starts here. A mission that needs files kept only on this computer stays here.
 
 Open the usage readout at the bottom of the sidebar. A Claude sign-in that ends soon shows its last day there, so you can renew it in time. If a login has expired, choose **Sign in again** beside that account. If an agent hits its limit, check when it resets, switch to the suggested agent if one is available, or choose **Resume** to try the original agent again.
 
@@ -77,14 +79,27 @@ When a passkey, CAPTCHA, or two-factor prompt needs your input, the agent pauses
 
 The handoff works on macOS, Windows, and Linux on X11. If Preconquer can’t bring the window forward, click **Show again** to retry or **Cancel** to end the handoff.
 
-In one call an agent can chain clicks, typing, and keys with opening, switching, and closing tabs, so work that spans several tabs needs no round trip between steps. On macOS, agents also answer a page's own alert, confirm, and prompt boxes without taking your focus. During browser work, Preconquer opens a spare agent window while you are away from Chrome, so the next task can start at once even when you are back in it. Any step that would pull Chrome's focus away from you is refused rather than run.
+In one call an agent can chain clicks, typing, and keys with opening, switching, and closing tabs. Any step that would pull Chrome's focus away from you is refused rather than run.
+
+On macOS, agents also:
+
+- Attach files to a page's file field. Files that hold keys or sign-in data are refused.
+- Answer a page's own alert, confirm, and prompt boxes without taking your focus.
+- Start the next task in a spare window, even when you are back in Chrome. Preconquer opens it between tasks, while you are away from Chrome and no agent window is in use.
 
 </details>
 
 <details>
 <summary><b>Computer use</b></summary>
 
-Agents read a desktop app's window the way you scan it: its text in reading order, each table row on one line, and every control with a number it keeps for as long as it stays on screen. After the first read they get back only what changed, and a long window comes in parts they can search by its words. They point at a control by its number or simply by its label, then press buttons, fill or append to fields, scroll, send keys such as Return or Cmd+C, choose menu items by path such as File > Save As…, open a context menu with a right click, double-click to open an item a single click only selects, and wait for text to appear, several steps in one call that stops at the first one that fails. When an app has several windows open, an agent can name the one it means, and a label such as Save is then looked for only in that window. On Windows they also open and select items in tree views, nested rows included, and expand, collapse, or open a row apart from selecting it. A right click there opens the app's real context menu, and agents scroll and send shortcuts such as Ctrl+S: the Ctrl, Shift, or Alt is held inside the target app alone, so it never mixes with the keys you are pressing. On Linux a window reads in the same words as on a Mac, so one agent works the same way on every desktop. The app never comes to the front, your pointer never moves, and your keyboard focus stays where you left it.
+The app never comes to the front, your pointer never moves, and your keyboard focus stays where you left it.
+
+- **Reads like you do.** Text comes in reading order, each table row on one line, and every control keeps its number while it stays on screen. After the first read, agents get only what changed, and they can search a long window by its words.
+- **Acts by number or label.** Agents press buttons, fill or append to fields, scroll, send keys such as Return or Cmd+C, choose menu items by path such as File > Save As…, right-click, double-click, and wait for text to appear. Several steps fit in one call, which stops at the first that fails.
+- **Finds the right window.** When an app has several windows open, an agent names the one it means, and a label such as Save is looked for only there.
+- **Edits only the words it means.** On macOS, agents select or replace chosen words in a long text and leave the rest as it was.
+- **Knows Windows.** Agents open, select, and expand rows in tree views, use the app's real context menu, and send shortcuts such as Ctrl+S inside the target app alone, so they never mix with the keys you are pressing.
+- **Speaks the same on Linux.** A window reads in the same words as on a Mac, so one agent works the same way on every desktop.
 
 </details>
 
@@ -130,7 +145,13 @@ Every six hours a built-in bot checks public Hacker News posts and YouTube chann
 <details>
 <summary><b>Calendar</b></summary>
 
-One monthly calendar shared across your project. Issue due dates and CRM deal close dates land on it on their own, and you can drop in `.ics` files exported from Google Calendar or any other calendar to keep external meetings alongside your work.
+One calendar for the whole app, as a week by the hour, a month, or a list of the next two weeks.
+
+- **See the free time.** In the week, each event is as tall as it is long, overlapping events stand side by side, and a line marks the current time. All-day events and due dates sit in a row on top.
+- **Click it to fill it.** Click an empty hour and the new event form opens with that day and time already set.
+- **Drag to reschedule.** An event keeps its length when you move it, and **Undo** puts it back. Dragging a repeating event moves only that one time.
+- **Everything lands here.** Issue due dates and CRM deal close dates appear on their own, and you can drop in `.ics` files exported from Google Calendar or any other calendar.
+- **The same days on your phone.** Browse by day, week, or month with every event included, and tap one to read its note before you edit it.
 
 </details>
 
@@ -152,7 +173,9 @@ The helm in the sidebar opens the Supreme HQ, the layer above all your projects.
 - **One endless conversation.** Your orders, its answers, and the alerts your bots raise sit in a single thread in the order they happened, and you close an alert right where it appears. Behind it runs git-ontology-agent, which keeps each conversation as its own history.
 - **Know what is left.** A line under the HQ's title, on desktop and phone, shows how much usage each account has left and when it refills. An amount that cannot be read shows as a dash, not a zero.
 - **No spinner to stare at.** A hard question gets a first answer within a set time, and updates follow in bubbles of their own. If an order for work hits the time limit before anything came of it, it goes on as one mission instead of being dropped. While several orders are still running, their bubbles stack at the bottom in the order you asked, and each finished reply quotes the question it belongs to.
-- **Reply to the bubble you mean.** On the phone, hold a bubble or swipe it to answer it. The order carries that message, its context starts there, and both the phone and the desktop show what it replies to.
+- **Stop with one press.** Stop an order in progress from the desktop or the phone. It does not restart, and no late answer comes in.
+- **Reply to the bubble you mean.** Press **Reply** beside a message on the desktop, or hold or swipe it on the phone. The new order carries that message and shows what it replies to on both.
+- **Less retyping.** On the desktop, the up arrow brings back your earlier orders. Every code block in an answer copies with one press.
 - **Results come back to the order.** When a mission an order started finishes or is stopped, one line lands under that order, with a ticket that opens the mission. For finished work it also gives the tokens spent, or says the spend is unknown. An order that is still waiting says why.
 - **HQs with a purpose.** Group projects into HQs, each with a one-line purpose and a commander bot that surveys only its projects every day. A new project joins the HQ whose purpose fits it best. Daily workflows are spread across the day so they never pile up at one hour, and a time you pin stays where you set it.
 - **Locked means locked.** A project locked in the sidebar is left out: an order that spans several projects goes only to the open ones, and the HQ will not chat inside a locked one.
@@ -166,10 +189,10 @@ If you also run `auto-ontology-mcp` and `ontology-anything` from Yuniverse, what
 
 Scan a QR code from **Connect Phone** on the desktop and your phone becomes a remote for the whole desk. It talks to your own computer directly, with no server in between reading your data. Once you disconnect a phone, signing in again takes a new pairing code from your computer.
 
-- **HQ in the dock.** Supreme HQ has its own tab, with the black helm at the center of its avatar. Give orders from anywhere, hold or swipe a bubble to answer it, and see why an order still waits and how each of its missions ended.
+- **HQ in the dock.** Supreme HQ has its own tab, with the black helm at the center of its avatar. Give orders from anywhere, stop one in progress, and see why an order still waits and how each of its missions ended.
 - **Activity that adds up.** Every alert and notice lands in one Activity list instead of vanishing with a toast, so you catch up in one glance and mark it all read with one tap.
 - **A full Tools tab.** One search across issues, missions, notes, channels, workflows, bots, calendar, CRM, and mail. Notes from every project in one place, scheduled tasks you can cancel, each agent's usage and limits, and the names of your saved keys, never their secrets.
-- **Every project at hand.** Each project shows its missions, issues, channels, files, and a Workflows tab with every routine, its last run, and each step of recent runs. In Tools, workflows from all projects sit together, grouped by project or sorted by what runs next. A mission you paused on the desktop reads as paused on the phone too.
+- **Every project at hand.** Each project shows its missions, issues, channels, files, and a Workflows tab with every routine, its last run, and each step of recent runs. In Tools, workflows from all projects sit together, grouped by project or sorted by what runs next. A mission you paused on the desktop reads as paused on the phone too, and one handed to another computer shows which computer has it and where it stands.
 - **Whole on a small screen.** Every screen fits a small phone in long languages such as German or Russian, in dark and light: tabs, labels, and buttons wrap instead of being cut off.
 - **One tap to unblock.** When an agent stops to ask, its question waits on the Activity tab as a folded card the size of an issue: who asks, the project, and the question in one line. Open it in place, and one tap on the recommended answer lets the agent go on.
 - **Guided from the first tap.** Sheets show a short guide the first time they open, ringing the real control, so nothing needs a manual.
@@ -210,7 +233,8 @@ The phone app for iOS and Android is coming soon.
 <details>
 <summary><b>What bots watch and how they report</b></summary>
 
-- **More to watch.** Bots also follow documents, issues, mail, a webhook, a branch, your project's GitHub issues and pull requests, or any web page or feed. They wake only when something changed, and never on their own posts.
+- **Read first, then decide.** When a piece of news is not enough to judge by, a bot opens the issue, document, or mail behind it before it acts. It can also comment on an issue, document, or CRM record in the news, and its card shows what it read.
+- **More to watch.** Bots also follow documents, issues, mail, a webhook, a branch, your project's GitHub issues and pull requests, or any web page or feed. Point one at a folder to hear about files that arrive or change, or at a data table to hear about new rows. They wake only when something changed, and never on their own posts.
 - **Short, plain messages.** Channel posts from bots and workflows are rewritten in your language as a few short sentences, without raw errors, file paths, or shell commands.
 - **Reachable from outside.** Other services can post events to a project's webhook address, list its bots, and read recent events. Asking, triggering, or reading the status of a bot through it stays off until you turn it on.
 
@@ -230,7 +254,7 @@ The phone app for iOS and Android is coming soon.
 - **Run the moment a mission ends.** Attach a workflow to a mission as an end hook and it runs once, right after that mission's work is taken in.
 - **Steps that wake bots.** An emit step posts an event to the project, and the bots listening for it start.
 - **Runs that finish.** Workflows run even while the app is closed. News that arrives during a run is gathered into one follow-up run, and a run cut short by a restart picks up from the step it was on.
-- **Agents work through updates.** On macOS and Linux, an agent step in a saved workflow keeps running while the app restarts for an update, and the new version picks up its result. On Windows, the restart waits for the agent step to finish, up to 15 minutes.
+- **Agents work through updates.** On macOS and Linux, helper agents and agent steps in saved workflows keep running while the app restarts for an update, and the new version picks up their results. On Windows, the restart waits for them, up to 15 minutes.
 - **Guided start.** **Show me** points to the new workflow button, the name field, the schedule, or the latest run, whichever is on screen.
 - **One file to share.** Send a workflow and the bots it calls as a single `.preconquer` file.
 
@@ -247,7 +271,7 @@ A template carries a whole working setup: workflows, bots, channels, notes, proj
 - **Your setup comes first.** A project you already have keeps its own settings and HQ unless you choose to overwrite them.
 - **Nothing starts by surprise.** Imported schedules and triggers stay paused until you switch them on, and the sheet warns you about them before you apply anything.
 - **Scripts come along.** Small script files that workflow steps use travel with the template. Files you already have are never overwritten.
-- **Secrets stay home.** Personal chats, contacts, and saved values never go in. A template only names the keys it needs.
+- **Secrets stay home.** Personal chats, contacts, and saved values never go in. Database passwords, payment keys, and credentials written straight into a note, step, or script are blanked out on export. A template only names the keys it needs.
 
 ---
 
@@ -276,8 +300,10 @@ Everything an agent can reach is also one command away for your scripts. `precon
 - **Tabs that open drawn.** Go back to a note, channel, or issue tab and it shows what it last drew on the very first frame while fresh data loads behind it, and one switch reads the board once instead of once for every pane.
 - **Sessions outlive the app.** Quit, update, or relaunch, and every agent and shell is still running.
 - **The work outlives a crash.** Preconquer reopens itself in the background after a crash. If it stops answering, the agents' own tools keep grading finished missions until it is back, and a finished mission no longer stalls on leftover files or a lock another tool forgot to clear.
+- **The work waits out a lost connection.** When the internet drops, routines and watches wait without counting it as a failure and go on once it is back. An agent step in a workflow picks up in the same conversation. On macOS and Windows, a computer on power does not fall asleep by itself while work runs.
+- **Damaged files come back.** Preconquer copies its records every day on your computer. If one is damaged, it is set aside, the newest whole copy takes its place, and an alert tells you.
 - **Nothing waits for the window.** A mission created while the app is closed starts its agent at once, and the app picks it up when it opens.
-- **Updates without downtime.** A signed update is downloaded and verified in the background first, so your work never waits on a download, and a failed download leaves everything running. An update built from source is prepared at low priority as soon as it is offered, so installing it only swaps the new build in. While an update waits to restart, finished missions whose checks have passed are still taken in. Routines and bot wake-ups carry on after it. The app reopens behind the window you are using and comes to the front only if it was there before. Signed updates refuse rollbacks to older builds, and on Linux each update is verified and installed from a root-owned copy.
+- **Updates without downtime.** A signed update is downloaded and verified in the background first, so a failed download leaves everything running. While an update waits to restart, finished missions whose checks have passed are still taken in. Routines and bot wake-ups carry on after it. The app reopens behind the window you are using and comes to the front only if it was there before. Signed updates refuse rollbacks to older builds, and on Linux each update is verified and installed from a root-owned copy.
 - **Your focus stays yours.** On macOS and Windows, when an agent opens or types into its Chrome window, the app you are in keeps the front and your own keys never mix with the agent's.
 - **Typing that never misfires.** Enter sends and Shift+Enter starts a new line in every chat, thread reply, issue comment, and HQ order. An Enter that only finishes a Korean, Japanese, or Chinese word stays in the box, and Alt+Enter never sends by accident.
 - **Same on every desktop.** In a focused terminal on Windows and Linux, Ctrl+W, Ctrl+K, Ctrl+B, and Ctrl+T go to the program running there, and the app answers Ctrl+Shift+K for search and Ctrl+Shift+B for the sidebar.
@@ -310,9 +336,13 @@ flowchart LR
 
 ## Get Preconquer
 
-Available now for **macOS** (Apple silicon, macOS 13+), **Windows** (64-bit Windows 10/11), and **Linux** (64-bit) — free during early access. iOS and Android are coming soon.
+Available now for **macOS** (Apple silicon, macOS 13+), **Windows** (64-bit Windows 10/11), and **Linux** (64-bit) — free during early access. iOS and Android are coming soon. New features can reach one platform before another, and the release notes on the download page list what each build has.
 
-Each page opens with a one-line guide the first time you visit it, and a step-by-step spotlight rings the real control on screen, from the architecture map and a new mission to the phone's settings, so you can start without reading a manual. The app follows your system language, down to the macOS permission prompts, and the project rules, plans, and architecture map it writes for you come out in that language too. In Arabic or Hebrew the whole layout reads right to left. When your system asks for more contrast, dialogs, menus, and pop-ups keep a clear outline.
+**No agent on your computer yet?** The first-run screen lists the agents, installs one or opens its download page, and lets you sign in right there, before you have a project. Until an agent is ready, the new mission page offers the same list.
+
+Each page opens with a one-line guide the first time you visit it, and a step-by-step spotlight rings the real control on screen, so you can start without reading a manual.
+
+The app follows your system language, or the one you pick in the settings menu, and switches at once. The project rules, plans, and architecture map it writes for you come out in that language too. In Arabic or Hebrew the whole layout reads right to left. When your system asks for more contrast, dialogs, menus, and pop-ups keep a clear outline.
 
 👉 **[Download Preconquer at goyodrive.com/product/preconquer](https://goyodrive.com/product/preconquer/)**
 
