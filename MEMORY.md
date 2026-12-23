@@ -6,3 +6,4 @@
 6. 저장소가 비공개여도 판매 중인 서비스는 `🔒 Private`가 아니라 서비스 URL과 App Store 링크로 표시한다(data/universe.json의 `url`, `app_store`). audit이 App Store 개발자 계정의 앱과 대조한다.
 7. `universe.py try`가 실행하는 명령은 macOS에서 `sandbox-exec`로 자기 임시 폴더에만 쓰고, 실제 홈, 공용 임시 폴더, 클립보드, 키체인, 화면, 로컬 포트에는 닿지 못한다. 도구가 막혀 실패하면 필요한 경로 하나만 읽기로 열고(홈은 `HOME_TOOLS`), 쓰기나 키체인은 열지 않는다. cargo는 키체인 대신 git 명령으로 내려받는다. 격리 수단이 없으면 실행하지 않는다(`--unsafe`만 예외). 격리 테스트는 가짜 홈과 미끼 파일을 쓰고, 진짜 클립보드나 키체인의 내용은 출력하지 않는다.
 8. README의 '지금 실행할 수 있는 일' 표에는 마지막 실행일이 나온다. `try`로 `data/tried.json`이 바뀌면 `universe.py build`까지 돌려야 `check`가 통과한다.
+9. goyodrive.com 홈페이지 소스는 이 저장소에 없고 Preconquer 저장소의 goyodrive/에 있으므로, 홈페이지를 고치거나 새 기능을 소개해 달라는 요청은 그쪽 작업으로 처리한다.
