@@ -159,13 +159,6 @@ npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path
 ```
 
 Then ask your agent: "Save the concept Orbit in knowledge, search for it, then draw its name with drawing and save it as an SVG."
-Then ask your agent: "Save the decision rule Merge Gate in knowledge, search for it, then check the branch state with goa."
-Then ask your agent: "Save the musical motif Nocturne in knowledge, search for it, then list the instrument presets with composing."
-Then ask your agent: "Write two notes with different opening times for Harbor Clinic, save both in knowledge, settle the conflict in favor of the newer note, then read the time back with its source."
-Then ask your agent: "Write a song note with two chords, save it in knowledge, search for it, draw it as a two-frame GIF with drawing, then play its chords as an arpeggio over drums with composing and save WAV and MIDI."
-Then ask your agent: "Ask goa to plan a Busan business trip and remember an umbrella, preview the merge and the diff while it waits for your answer, then apply it and audit the merged result."
-Then ask your agent: "Make a CSV of moons and the planets they orbit, turn it into an ontology with ontology-anything, save it in knowledge, search for Titan, then draw its planet with drawing and save it as an SVG."
-Then ask your agent: "Make a CSV of tunes with an opening and a closing chord, turn it into an ontology with ontology-anything, save it in knowledge, search for Tidewater, then play its chords with composing and save them as WAV and MIDI."
 
 </details>
 
@@ -209,18 +202,20 @@ Each request below ran from start to end in one go. The tools other than `ontolo
 
 | Ask your agent | Tools it uses | Last run |
 | --- | --- | --- |
-| Save the concept Orbit in knowledge, search for it, then draw its name with drawing and save it as an SVG. | auto-ontology-mcp, drawing-mcp | 2026-12-23 |
-| Save the decision rule Merge Gate in knowledge, search for it, then check the branch state with goa. | auto-ontology-mcp, git-ontology-agent | 2026-12-23 |
-| Save the musical motif Nocturne in knowledge, search for it, then list the instrument presets with composing. | auto-ontology-mcp, composing-mcp | 2026-12-23 |
-| Write two notes with different opening times for Harbor Clinic, save both in knowledge, settle the conflict in favor of the newer note, then read the time back with its source. | auto-ontology-mcp | 2026-12-23 |
-| Write a song note with two chords, save it in knowledge, search for it, draw it as a two-frame GIF with drawing, then play its chords as an arpeggio over drums with composing and save WAV and MIDI. | auto-ontology-mcp, drawing-mcp, composing-mcp | 2026-12-23 |
-| Ask goa to plan a Busan business trip and remember an umbrella, preview the merge and the diff while it waits for your answer, then apply it and audit the merged result. | git-ontology-agent | 2026-12-23 |
-| Make a CSV of moons and the planets they orbit, turn it into an ontology with ontology-anything, save it in knowledge, search for Titan, then draw its planet with drawing and save it as an SVG. | ontology-anything, auto-ontology-mcp, drawing-mcp | 2026-12-23 |
-| Make a CSV of tunes with an opening and a closing chord, turn it into an ontology with ontology-anything, save it in knowledge, search for Tidewater, then play its chords with composing and save them as WAV and MIDI. | ontology-anything, auto-ontology-mcp, composing-mcp | 2026-12-23 |
+| Save the concept Orbit in knowledge, search for it, then draw its name with drawing and save it as an SVG. | auto-ontology-mcp, drawing-mcp | 2026-12-24 |
+| Save the decision rule Merge Gate in knowledge, search for it, then check the branch state with goa. | auto-ontology-mcp, git-ontology-agent | 2026-12-24 |
+| Save the musical motif Nocturne in knowledge, search for it, then list the instrument presets with composing. | auto-ontology-mcp, composing-mcp | 2026-12-24 |
+| Write two notes with different opening times for Harbor Clinic, save both in knowledge, settle the conflict in favor of the newer note, then read the time back with its source. | auto-ontology-mcp | 2026-12-24 |
+| Write a song note with two chords, save it in knowledge, search for it, draw it as a two-frame GIF with drawing, then play its chords as an arpeggio over drums with composing and save WAV and MIDI. | auto-ontology-mcp, drawing-mcp, composing-mcp | 2026-12-24 |
+| Ask goa to plan a Busan business trip and remember an umbrella, preview the merge and the diff while it waits for your answer, then apply it and audit the merged result. | git-ontology-agent | 2026-12-24 |
+| Make a CSV of moons and the planets they orbit, turn it into an ontology with ontology-anything, save it in knowledge, search for Titan, then draw its planet with drawing and save it as an SVG. | ontology-anything, auto-ontology-mcp, drawing-mcp | 2026-12-24 |
+| Make a CSV of tunes with an opening and a closing chord, turn it into an ontology with ontology-anything, save it in knowledge, search for Tidewater, then play its chords with composing and save them as WAV and MIDI. | ontology-anything, auto-ontology-mcp, composing-mcp | 2026-12-24 |
+| Load customers.csv and orders.csv into knowledge, join them, and tell me which city spent the most. Check the answer against the rows. | auto-ontology-mcp | 2026-12-24 |
+| Animate a bouncing ball with drawing and save it as a video, a GIF, single frames and a timelapse of the drawing. | drawing-mcp | 2026-12-24 |
 
 Each link of 73 more paths is proved on its own, not the path as a whole: `python3 scripts/universe.py jobs` or [llms.txt](llms.txt) lists them.
 
-Search the 140 tools of these MCP servers: `python3 scripts/universe.py find preview merge`.
+9 more requests ran the same way. Search the 140 tools of these MCP servers with `python3 scripts/universe.py find preview merge`, and each tool that ran comes with a request you can paste.
 
 <!-- universe:jobs:end -->
 
@@ -347,4 +342,4 @@ scripts/add-yuniverse-icon.sh ../drawing-mcp ../composing-mcp ../auto-ontology-m
 | **LinkedIn** | [linkedin.com/in/gogoymh](https://www.linkedin.com/in/gogoymh/) |
 | **GoyoDrive** | [goyodrive.com](https://goyodrive.com) |
 
-The facts about every project, and the Connected Workflows between them, live in [`data/universe.json`](data/universe.json), and `python3 scripts/universe.py build` writes them into both hub pages, the GitHub profiles of [gogoymh](https://github.com/gogoymh) ([`profile/README.md`](profile/README.md)) and [preconquer](https://github.com/preconquer) ([`profile/preconquer/README.md`](profile/preconquer/README.md)), and `llms.txt`. After a start command or recipe changes, `python3 scripts/universe.py try` runs it for real (on macOS inside a sandbox that writes only in its own throwaway folder and cannot reach your home folder apart from its toolchains, nor your clipboard, keychain, screen or local ports; on Linux through `bwrap`, not yet tried on a real machine; anywhere else it refuses to run unless you add `--unsafe`), and `check` keeps the profiles from being published until it has passed. Preconquer workflows bring in changes from the project repos every day and run every command again each week.
+The facts about every project, and the Connected Workflows between them, live in [`data/universe.json`](data/universe.json), and `python3 scripts/universe.py build` writes them into both hub pages, the GitHub profiles of [gogoymh](https://github.com/gogoymh) ([`profile/README.md`](profile/README.md)) and [preconquer](https://github.com/preconquer) ([`profile/preconquer/README.md`](profile/preconquer/README.md)), and `llms.txt`. After a start command or recipe changes, `python3 scripts/universe.py try` runs it for real (on macOS inside a sandbox that writes only in its own throwaway folder and cannot reach your home folder apart from its toolchains, nor your clipboard, keychain, screen or local ports; on Linux through `bwrap`, checked on Ubuntu 24.04, which does the same for files but leaves local ports in reach; anywhere else it refuses to run unless you add `--unsafe`), and `check` keeps the profiles from being published until it has passed. Preconquer workflows bring in changes from the project repos every day and run every command again each week.

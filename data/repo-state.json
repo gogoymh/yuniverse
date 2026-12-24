@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-22T14:36:16Z",
+  "checked_at": "2026-12-24T02:37:25Z",
   "repos": {
     "auto-ontology-mcp": {
       "sha": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924",
@@ -189,7 +189,7 @@
       ]
     },
     "ontology-anything": {
-      "sha": "83b10846861e24be0509236d3d77581564ea3875",
+      "sha": "23f64a2c986e772e331168e204ef5b048a91cb8d",
       "description": "Turn any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with provenance — stateless Rust CLI, HTTP & gRPC engine.",
       "visibility": "public",
       "archived": false,

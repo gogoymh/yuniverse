@@ -19,14 +19,17 @@ Usage:
                               # a service runs only when its start command's first program is on PATH
   scripts/universe.py find <word ...> [--json]
                               # offline: the tools of the MCP servers here that fit the words (English or Korean), with
-                              # the start command and whether a recipe called the tool for real; exit 1 when none fits
+                              # the start command, whether a recipe called the tool for real, and the shortest request
+                              # to an agent that did; exit 1 when none fits
   scripts/universe.py try [--quick] [--no-record] [--unsafe] [name ...]
                               # run the start commands and recipes for real, up to 4 at once, in a throwaway folder.
                               # On macOS sandbox-exec lets them write in that folder only, and keeps your home (but for
                               # reading its toolchains), clipboard, keychain, screen and local ports out of reach. On
-                              # Linux bwrap does this for files, not for local ports; its arguments are tested with a
-                              # stand-in, it has not run on a real Linux yet. Without either, as on Windows, nothing
-                              # runs and try fails, unless you say --unsafe: then the commands can reach your files
+                              # Linux bwrap does this for files, processes and the desktop's sockets, checked on Ubuntu
+                              # 24.04 by tests/check_linux.sh. Local ports stay in reach there: bwrap could only close
+                              # them with the whole network, which the downloads need. Without either, as on Windows or
+                              # where AppArmor denies bwrap its namespace, nothing runs and try fails, unless you say
+                              # --unsafe: then the commands can reach your files
 
 To add or change a service, edit data/universe.json and run build. Text outside the
 `<!-- universe:<block>:start ... -->` / `<!-- universe:<block>:end -->` markers is written by hand and kept.
@@ -37,7 +40,7 @@ Preconquer `page` here) or a `recipe` that passed `try`; any other edge is dotte
 only those are drawn. A step that uses an edge with no evidence and no passing recipe ends with "not run yet"
 (한글 "아직 실행으로 확인하지 않음"); the step sentence in the data stays as it is. `jobs` lists every simple
 path of those proved edges, and llms.txt has them all. The hub READMEs show a table of the requests (`ask` of a
-recipe) that ran from start to end at the recorded heads, and name the repos tried at an older commit. In every
+recipe) that ran from start to end at the recorded heads, 10 at most, and name the repos tried at an older commit. In every
 mermaid diagram of the four pages, an arrow between two services must be an edge of the data with its direction
 and kind, solid when proved and dotted otherwise; `check` names the line if not.
 
@@ -58,7 +61,11 @@ alone, after the others, from the line it stopped at, and its log line then says
 Results are logged in the order of the data. The tools each server lists go to data/tools.json, which `find` reads;
 `check` fails when it is missing or when a recipe calls a tool that is not in it. `doctor` counts the tools called for real.
 `/path/to/` stands for the work folder. Rust is built without optimizing, which only makes the build faster. --no-record leaves both files alone; a failure drops the old pass.
-`audit` fails when a published item last passed more than 14 days ago (the weekly run stopped), and
+`try` warns `contract: ...` when a server no longer lists a tool of data/tools.json or asks for a new argument, and fails
+an item whose server hides invisible characters in what it says of a tool.
+What passes with --no-record is noted in yuniverse-verified.json in the .git folder, which all worktrees share, and what
+fails is taken out. Only `audit` reads it: it fails when a published item last passed, by either record, more than 14
+days ago (the weekly run stopped). The pages and `check` go by data/tried.json alone.
 scripts/yuniverse-repos.py report ends with the `try` line for the items of the repos that changed.
 A quote (start command, link or evidence) gone from a member README only warns when the README at the head
 recorded in data/repo-state.json still had it and a commit of the last 3 days removed it: the daily repo watch
@@ -109,6 +116,7 @@ ROOT = os.environ.get("YUNIVERSE_ROOT") or os.path.dirname(os.path.dirname(os.pa
 GH = os.environ.get("YUNIVERSE_GH") or shutil.which("gh") or next(
     (p for p in ("/opt/homebrew/bin/gh", "/usr/local/bin/gh", "/usr/bin/gh") if os.path.exists(p)), "gh")
 DATA, TRIED, CATALOG, TOOLS = "data/universe.json", "data/tried.json", "data/catalog.json", "data/tools.json"
+VERIFIED = "yuniverse-verified.json"  # in the .git folder: what passed without being recorded
 # The heads the repo watch (scripts/yuniverse-repos.py) recorded last; relative to ROOT unless absolute.
 STATE = os.environ.get("YUNIVERSE_STATE") or "data/repo-state.json"
 REPORT = "python3 scripts/yuniverse-repos.py report"
@@ -137,6 +145,7 @@ APP_STORE = re.compile(r"https://apps\.apple\.com/app/[a-z0-9]+(?:-[a-z0-9]+)*/i
 SEP = " \u00b7 "  # between the links of one cell, as the map nodes already join their parts
 LAST = 10**6
 STALE_DAYS = 14  # two weekly runs missed
+JOBS_SHOWN = 10  # requests a page lists; `find` has the others
 PENDING_DAYS = 3  # how long a README change may wait for the daily repo watch before audit fails on it
 TEXT = {
     "en": {
@@ -155,6 +164,8 @@ TEXT = {
         "jobs_none": "No request has run at the latest commit of every tool it uses.",
         "jobs_paths": "Each link of {n} more paths is proved on its own, not the path as a whole: `python3 scripts/universe.py jobs` or [llms.txt](llms.txt) lists them.",
         "jobs_find": "Search the {n} tools of these MCP servers: `python3 scripts/universe.py find preview merge`.",
+        "jobs_more": "{more} more requests ran the same way. Search the {n} tools of these MCP servers with `python3 scripts/universe.py find preview merge`, "
+                     "and each tool that ran comes with a request you can paste.",
         "jobs_older": "Tried at an older commit, so not listed: ",
         "jobs_moved": "{repo} (tried `{tried}`, now `{head}`)",
         "jobs_no_head": "not recorded",
@@ -175,6 +186,8 @@ TEXT = {
         "jobs_none": "쓰는 도구가 모두 최신 커밋일 때 실행해 본 요청이 아직 없습니다.",
         "jobs_paths": "이음마다 따로 확인한 경로는 {n}개입니다. 경로 전체를 한 번에 실행한 것은 아니며, `python3 scripts/universe.py jobs`나 [llms.txt](llms.txt)에서 볼 수 있습니다.",
         "jobs_find": "이 MCP 서버들의 도구 {n}개는 `python3 scripts/universe.py find 병합 미리`처럼 낱말로 찾습니다.",
+        "jobs_more": "같은 방식으로 실행해 본 요청이 {more}개 더 있습니다. 이 MCP 서버들의 도구 {n}개를 `python3 scripts/universe.py find 병합 미리`처럼 낱말로 찾으면, "
+                     "실행해 본 도구에는 그대로 붙여 넣을 부탁 문장도 함께 나옵니다.",
         "jobs_older": "예전 커밋에서 실행해 목록에서 뺀 도구: ",
         "jobs_moved": "{repo} (실행 `{tried}`, 현재 `{head}`)",
         "jobs_no_head": "기록 없음",
@@ -485,10 +498,11 @@ def jobs_block(data, lang):
     text, heads = TEXT[lang], repo_heads()
     ran = run_jobs(data, heads)
     lines = [text["jobs_intro"], "", table(text["jobs"], [(r["ask"][lang], job_tools(r), tried()[r["id"]].get("date") or "")
-                                                          for r in ran])] if ran else [text["jobs_none"]]
+                                                          for r in ran[:JOBS_SHOWN]])] if ran else [text["jobs_none"]]
     lines += ["", text["jobs_paths"].format(n=len(job_paths(data)))]
     if known_tools():
-        lines += ["", text["jobs_find"].format(n=listed_count())]
+        more = len(ran) - JOBS_SHOWN
+        lines += ["", text["jobs_more"].format(more=more, n=listed_count()) if more > 0 else text["jobs_find"].format(n=listed_count())]
     if moved_repos(data, heads):
         lines += ["", moved_line(data, lang, heads)]
     return "\n".join(lines)
@@ -1334,7 +1348,7 @@ def recipes(data, lang):
     names = ", ".join(f"<code>{r['id']}</code>" for r in data["recipes"] if r.get("shown", True) and r.get("command"))
     return "\n".join(["<details>", f"<summary>{text['recipes'].format(names=names)}</summary>", "",
                       text["before"].format(hub=hub_setup(data)), "", "```bash", *commands, "```", "",
-                      *(text["ask"].format(ask=a) for a in asks), "", "</details>"])
+                      *(text["ask"].format(ask=a) for a in asks[:1]), "", "</details>"])
 
 
 def in_catalog_order(data):
@@ -1418,7 +1432,10 @@ def llms(data):
     current = current_paths(data, heads)
     older = [path for path in job_paths(data) if path not in set(current)]
     out += ["", "## Jobs you can run now", "", "### Requests that ran from start to end in one go", ""]
-    out += [f"- {r['ask']['en']} ({', '.join(r['services'])}; {tried()[r['id']].get('date')})" for r in run_jobs(data, heads)] or ["None."]
+    ran = run_jobs(data, heads)
+    out += [f"- {r['ask']['en']} ({job_tools(r)}; {tried()[r['id']].get('date')})" for r in ran[:JOBS_SHOWN]] or ["None."]
+    if len(ran) > JOBS_SHOWN:
+        out += ["", f"{len(ran) - JOBS_SHOWN} more ran the same way; `find` prints one with each tool it finds."]
     out += ["", "### Paths whose links are each proved, not run as a whole", "",
             "The start command of each service is under Services.", "", *(f"- {path}" for path in current)]
     if older or moved_repos(data, heads):
@@ -2336,13 +2353,59 @@ def today():
     return datetime.date.fromisoformat(text) if text else datetime.datetime.now(datetime.timezone.utc).date()
 
 
+def verified_path():
+    """Where `try --no-record` notes its passes: the .git folder that every worktree of this repo shares, or None."""
+    try:
+        run = subprocess.run(["git", "rev-parse", "--git-common-dir"], cwd=ROOT, capture_output=True, text=True, errors="replace")
+    except OSError:
+        return None
+    folder = os.path.join(ROOT, run.stdout.strip())
+    return os.path.join(folder, VERIFIED) if run.returncode == 0 and run.stdout.strip() and os.path.isdir(folder) else None
+
+
+def verified():
+    """The passes of the runs that recorded nothing in data/tried.json; empty when there is no readable note."""
+    path = verified_path()
+    try:
+        with open(path or os.devnull, encoding="utf-8") as f:
+            parsed = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return {n: p for n, p in parsed.items() if isinstance(p, dict)} if isinstance(parsed, dict) else {}
+
+
+def note_verified(passes, failed):
+    """Add these passes to the note and take the failed items out. The file is replaced whole, never half written."""
+    path = verified_path()
+    if not path:
+        log(f"warning: no .git folder to keep {VERIFIED} in, so audit will not know of these passes")
+        return
+    new = {**{n: p for n, p in verified().items() if n not in failed}, **passes}
+    fresh = f"{path}.{os.getpid()}"
+    try:
+        with open(fresh, "w", encoding="utf-8") as f:
+            json.dump(new, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        os.replace(fresh, path)
+    except OSError as error:
+        log(f"warning: {VERIFIED} could not be written ({error}), so audit will not know of these passes")
+        try:
+            os.remove(fresh)
+        except OSError:
+            pass
+
+
 def stale_passes(data, day):
-    """Published items whose pass is older than STALE_DAYS: the weekly run stopped or keeps failing."""
-    out = []
+    """Published items whose last pass, recorded or of a weekly `try --no-record`, is older than STALE_DAYS:
+    the weekly run stopped or keeps failing."""
+    out, noted = [], verified()
     for i in items(data):
         if not i["shown"] or not passed(data, i["id"]):
             continue  # check already fails on a missing pass
         date = tried()[i["id"]].get("date") or ""
+        again = noted.get(i["id"], {})
+        if again.get("command") == i["text"] and date < str(again.get("date")) <= day.isoformat():
+            date = again["date"]
         try:
             age = (day - datetime.date.fromisoformat(date)).days
         except ValueError:
@@ -2390,19 +2453,53 @@ TOOL_NAME = re.compile(r"[A-Za-z0-9_.-]{1,128}")
 ABOUT = 160  # characters of a tool's description that are kept
 SHOWN = 8  # tools `find` prints at most
 WORTH = 0.3  # of the best score, below which a tool is left out
-KOREAN = {  # how a Korean word begins: the English word the servers use for it, as they describe their tools in English
-    "병합": "merge", "합치": "merge", "미리": "preview", "비교": "compare", "차이": "diff", "이력": "history", "기록": "history",
-    "요청": "request", "취소": "cancel", "감사": "audit", "검사": "check", "정책": "policy", "충돌": "conflict", "어긋": "conflict",
-    "출처": "source", "검색": "search", "찾": "search", "저장": "save", "내보내": "export", "가져오": "import", "개념": "concept",
-    "용어": "term", "관계": "relationship", "그리": "draw", "그림": "draw", "글자": "text", "레이어": "layer", "캔버스": "canvas",
-    "애니메이션": "animation", "프레임": "frame", "색": "color", "붓": "brush", "브러시": "brush", "영상": "video", "드럼": "drum",
-    "화음": "chord", "아르페지오": "arpeggio", "작곡": "compose", "악기": "preset", "트랙": "track", "듣": "listen", "들어": "listen"}
-SMALL_WORDS = {"a", "an", "and", "as", "at", "by", "for", "from", "i", "in", "into", "is", "it", "my", "of", "on", "or", "the", "to", "with"}
+# How a Korean word begins: what the servers, which describe their tools in English, call it. The longest beginning that
+# fits counts. "a b" asks for both words, "a|b" for either.
+KOREAN = {
+    # any tool
+    "가져오": "import", "불러오": "load|import", "내보내": "export", "저장": "save", "만들": "create|generate|compose", "추가": "add|attach",
+    "넣": "add", "등록": "register|save", "설치": "install", "연결": "connect|attach", "삭제": "delete", "지우": "erase|delete", "제거": "remove|delete",
+    "고치": "edit|update", "수정": "edit|update", "편집": "edit", "바꾸": "update|change", "변경": "change", "변환": "transform", "옮기": "transpose|move",
+    "이동": "move", "복사": "copy|duplicate", "복제": "duplicate", "합치": "merge", "나누": "split", "찾": "list|search|find", "검색": "search",
+    "보기": "view", "보여": "view", "목록": "list", "확인": "get|verify|check", "검사": "check", "검증": "validate|verify", "비교": "compare",
+    "분석": "analyze", "실행": "run|execute", "되돌리": "undo", "취소": "cancel", "중단": "cancel|stop", "멈추": "stop|cancel", "작업": "request|task",
+    "복원": "restore|reopen", "되살리": "restore|reopen", "이전": "previous|earlier", "버전": "version|snapshot", "최근": "recent|newest", "상태": "state|status",
+    "이력": "history", "기록": "history|record", "요청": "request", "설정": "set", "선택": "select", "미리": "preview", "차이": "diff", "영향": "impact",
+    "크기": "resize|size", "확대": "zoom", "이름": "name", "규칙": "rule", "서버": "server", "도구": "tool", "파일": "file", "문서": "document",
+    # git and knowledge
+    "병합": "merge", "브랜치": "branch", "정책": "policy", "기준": "threshold", "감사": "audit", "안전": "safety", "추적": "trace", "가정": "assumption",
+    "충돌": "conflict", "어긋": "conflict", "출처": "source", "근거": "evidence|source", "개념": "concept", "용어": "term|glossary", "사전": "glossary",
+    "약어": "abbreviation", "관계": "relationship", "온톨로지": "ontology", "지식": "knowledge", "사실": "fact", "발췌": "excerpt|passage",
+    "노트": "note", "메모": "note", "옵시디언": "obsidian", "색인": "index", "데이터베이스": "database", "데이터": "data", "디비": "database", "테이블": "table",
+    "표": "table", "조인": "join", "경로": "path|route", "질의": "query", "쿼리": "query|sql", "질문": "question", "답": "answer", "보고서": "report", "지표": "metric",
+    # pictures
+    "그리": "draw|paint", "그림자": "shadow", "그림": "picture|draw", "사진": "image|picture", "이미지": "image", "원": "ellipse", "동그라미": "ellipse",
+    "네모": "rectangle", "선": "line|stroke", "글자": "text", "글씨": "text", "텍스트": "text", "레이어": "layer", "캔버스": "canvas", "배경": "background",
+    "지우개": "eraser|erase", "좌우": "vertical|horizontal", "대칭": "symmetry|mirror", "뒤집": "flip", "회전": "rotate", "자르": "crop", "색": "color",
+    "색칠": "fill|paint", "채우": "fill", "붓": "brush", "브러시": "brush", "빛": "light", "질감": "texture", "그라데이션": "gradient", "그러데이션": "gradient",
+    "애니메이션": "animation", "프레임": "frame", "영상": "video", "동영상": "video", "비디오": "video", "움직": "animation",
+    # music
+    "음악": "audio|musical|track", "노래": "song|project", "곡": "song|project", "작곡": "compose", "소리": "audio|acoustic", "믹싱": "mixer", "믹스": "mixer",
+    "악기": "instrument|preset", "트랙": "track", "드럼": "drum", "리듬": "groove|rhythm", "화음": "chord", "코드": "chord", "진행": "progression",
+    "아르페지오": "arpeggio", "멜로디": "melody|motif", "변주": "variation", "음": "note", "높이": "pitch|height", "박자": "tempo|swing", "템포": "tempo",
+    "빠르기": "tempo", "미디": "midi", "듣": "listen", "들어": "listen", "잔향": "reverb", "메아리": "echo", "음량": "volume"}
+# Everyday English words the servers have another word for, written as in KOREAN.
+ENGLISH = {
+    "circle": "ellipse", "oval": "ellipse", "square": "rectangle", "draw": "paint|render", "picture": "image", "photo": "image", "movie": "video",
+    "clip": "video", "write": "render|enter|save", "reorder": "reorder|move", "flatten": "flatten|merge", "undo": "undo|revert", "revert": "undo|restore",
+    "reverb": "mixer effects", "echo": "mixer effects", "delay": "mixer effects", "mix": "mixer", "song": "project|composition", "music": "musical|audio",
+    "beat": "drum|groove", "speed": "tempo|fps", "timing": "timing|swing", "connect": "connect|attach", "database": "database|datasource",
+    "contradictory": "conflict|disagree", "contradiction": "conflict", "disagree": "conflict", "earlier": "cancelled|previous|history",
+    "restore": "restore|reopen", "lookup": "retrieve|search", "affect": "impact|touches", "affects": "impact|touches", "break": "impact|invalidated",
+    "bring": "restore|reopen", "abort": "cancel", "stop": "cancel|stop", "remove": "delete|remove", "make": "create|generate", "change": "update|change",
+    "lately": "recent|newest", "recently": "recent|newest"}
+SMALL_WORDS = {"a", "an", "and", "as", "at", "by", "for", "from", "i", "in", "into", "is", "it", "my", "of", "on", "or", "the", "to", "with",
+               "does", "do", "how", "this", "that", "me", "what", "which"}
 
 
 @functools.lru_cache(maxsize=None)
 def known_tools():
-    """{service: {"commit": ..., "tools": [{"name", "about", "needs"}]}} as `try` recorded it; empty when unreadable."""
+    """{service: {"commit": ..., "tools": [{"name", "about", "needs", "words"}]}} as `try` recorded it; empty when unreadable."""
     try:
         parsed = json.loads(read(TOOLS))
     except (OSError, ValueError):
@@ -2422,19 +2519,47 @@ def listed_service(data, item):
     return item["id"] if item.get("mcp") and item["id"] in {s["id"] for s in data["services"]} else ""
 
 
-def plain(text):
-    """The first sentence of a description a server wrote, as plain text: no hidden character, address or markup."""
+def cleaned(text):
+    """What a server wrote, as plain text in one line: no hidden character, address or markup."""
     text = unicodedata.normalize("NFC", str(text or ""))
     text = INVISIBLE.sub("", re.sub(r"\s+", " ", text))
     for pattern in (r"\bhttps?://\S+|\bwww\.\S+", SECRETS, EMAIL, LOCAL_PATH):
         text = re.sub(pattern, "", text)
-    text = re.sub(r"\s+", " ", re.sub(r"[`*<>|\[\]#~\\]", "", text)).strip()
+    return re.sub(r"\s+", " ", re.sub(r"[`*<>|\[\]#~\\]", "", text)).strip()
+
+
+def plain(text):
+    """The first sentence of a description a server wrote, as plain text."""
+    text = cleaned(text)
     text = re.split(r"(?<=[.!?])\s+(?=[A-Z\"(])", text, maxsplit=1)[0]
     return text if len(text) <= ABOUT else text[:ABOUT - 1].rsplit(" ", 1)[0].rstrip(" ,;:") + "\u2026"
 
 
+def schema_words(schema):
+    """The argument names and the choices of an inputSchema, at any depth."""
+    if isinstance(schema, list):
+        return [w for part in schema for w in schema_words(part)]
+    if not isinstance(schema, dict):
+        return []
+    out = [str(name) for name in schema["properties"]] if isinstance(schema.get("properties"), dict) else []
+    out += [v for v in schema["enum"] if isinstance(v, str)] if isinstance(schema.get("enum"), list) else []
+    inner = [v for k, v in schema.items() if k not in ("enum", "required", "default", "examples") and isinstance(v, (dict, list))]
+    return out + schema_words(inner)
+
+
+def search_words(tool, names):
+    """What `find` reads of a tool beyond its name and first sentence: the words of the rest of its description, its
+    argument names and its choices. A part that sends the reader to another tool of the server (names) says what this
+    one is not for, so it is left out."""
+    parts = re.split(r"(?<=[.;,:])\s+", cleaned(tool.get("description")))
+    own = [p for p in parts if not any(n in names and n != tool["name"] for n in re.findall(r"\w+", p))]
+    known = {*words(tool["name"]), *words(plain(tool.get("description")))}
+    found = words(" ".join([*own, *map(cleaned, schema_words(tool.get("inputSchema")))]))
+    return " ".join(sorted({w for w in found if 2 < len(w) <= 20 and not w.isdigit()} - known))
+
+
 def tool_records(tools):
-    out = []
+    out, names = [], {t["name"] for t in tools if isinstance(t, dict) and isinstance(t.get("name"), str)}
     for tool in tools:
         name = tool.get("name") if isinstance(tool, dict) else None
         if not isinstance(name, str) or not TOOL_NAME.fullmatch(name):
@@ -2443,8 +2568,33 @@ def tool_records(tools):
         schema = tool.get("inputSchema") if isinstance(tool.get("inputSchema"), dict) else {}
         needs = schema.get("required") if isinstance(schema.get("required"), list) else []
         out.append({"name": name, "about": plain(tool.get("description")),
-                    "needs": [n for n in needs if isinstance(n, str) and TOOL_NAME.fullmatch(n)]})
+                    "needs": [n for n in needs if isinstance(n, str) and TOOL_NAME.fullmatch(n)], "words": search_words(tool, names)})
     return out
+
+
+def contract_changes(had, now):
+    """What would break someone who calls the tools as data/tools.json lists them: a tool that is gone, a new required
+    argument. Only told, as a server may change on purpose; a recipe that needs the old way fails by itself."""
+    out = []
+    for service, entry in now.items():
+        needs = {t["name"]: t["needs"] for t in entry["tools"]}
+        for tool in had.get(service, {"tools": []})["tools"]:
+            if tool["name"] not in needs:
+                out.append(f"contract: {service} no longer lists {tool['name']}")
+            else:
+                more = [n for n in needs[tool["name"]] if n not in tool.get("needs", [])]
+                if more:
+                    out.append(f"contract: {service} {tool['name']} now also needs {', '.join(more)}")
+    return out
+
+
+def hidden_in_tool(tool):
+    """The first character a person cannot see in anything a server says of a tool, or None: a model would read it."""
+    if isinstance(tool, dict):
+        return next(filter(None, map(hidden_in_tool, [*tool, *tool.values()])), None)
+    if isinstance(tool, list):
+        return next(filter(None, map(hidden_in_tool, tool)), None)
+    return next((m.group() for m in hidden_chars(tool)), None) if isinstance(tool, str) else None
 
 
 def hub_names(data):
@@ -2494,10 +2644,21 @@ def words(text):
     return [w for w in re.findall(r"[^\W_]+", re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", text).lower()) if w not in SMALL_WORDS]
 
 
+@functools.lru_cache(maxsize=None)
+def stem(word):
+    """An English word without its ending: change, changes, changed and changing are one."""
+    for ending in ("ings", "ing", "ed", "es", "s", "e"):
+        if word.endswith(ending) and len(word) - len(ending) >= 3 and not word.endswith("ss"):
+            return word[:-len(ending)]
+    return word
+
+
 def alike(asked, word):
     """How well a word of a text answers an asked one: 1 for the same, less for one that begins like it."""
     if asked == word:
         return 1.0
+    if stem(asked) == stem(word):
+        return 0.95
     short, long = sorted((asked, word), key=len)
     if re.match(r"[\uac00-\ud7a3]", asked):  # Korean words end in particles: 병합을, 병합하기
         shared = len(os.path.commonprefix([asked, word]))
@@ -2505,9 +2666,20 @@ def alike(asked, word):
     return 0.7 if len(short) >= 4 and long.startswith(short) else 0.0
 
 
+def meanings(word):
+    """The ways to say an asked word: a list of lists, where every word of an inner list has to be there."""
+    if re.match(r"[\uac00-\ud7a3]", word):
+        # A key of one syllable is short enough to begin unrelated words, so the word may only add a particle to it.
+        begins = [k for k in KOREAN if word.startswith(k) and (len(k) > 1 or len(word) <= 2)]
+        said = KOREAN[max(begins, key=len)] if begins else ""
+    else:
+        said = ENGLISH.get(word, "")
+    return [[word], *(way.split() for way in said.split("|") if way)]
+
+
 def find_tools(data, query):
     """The listed tools that answer the words of a query, best first. A rare word counts for more than a common one."""
-    asked = [(q, *(english for korean, english in KOREAN.items() if q.startswith(korean))) for q in dedup(words(" ".join(query)))]
+    asked = [meanings(q) for q in dedup(words(" ".join(query)))]
     services, called = {s["id"]: s for s in data["services"]}, called_tools(data)
     entries = []
     for name, entry in known_tools().items():
@@ -2517,10 +2689,13 @@ def find_tools(data, query):
         about_service = words(" ".join(v for part in ("role", "task") for v in (s.get(part) or {}).values()))
         for tool in entry["tools"]:
             used = called.get((name, tool["name"]), [])
-            asks = words(" ".join(v for r in used for v in (r.get("ask") or {}).values()))
-            fields = ((4, words(tool["name"])), (2, words(tool["about"])), (1, asks), (0.5, about_service))
-            entries.append((s, tool, bool(used), [max(weight * alike(way, w) for weight, ws in fields for way in ways for w in ["", *ws])
-                                                  for ways in asked]))
+            fields = [(4, words(tool["name"])), (2, words(tool["about"])), (1, words(tool.get("words", ""))), (0.5, about_service)]
+            # A request that needs many tools says little about each one.
+            fields += [(1 / math.sqrt(len(calls_of(r))), words(" ".join((r.get("ask") or {}).values()))) for r in used]
+
+            def hit(way):
+                return max(weight * alike(way, w) for weight, ws in fields for w in ["", *ws])
+            entries.append((s, tool, bool(used), [max(sum(map(hit, way)) / len(way) for way in ways) for ways in asked]))
     common = [sum(1 for e in entries if e[3][i]) for i in range(len(asked))]
     found = []
     for s, tool, used, hits in entries:
@@ -2534,19 +2709,23 @@ def find_tools(data, query):
 
 def find_command(data, query, as_json=False):
     found = find_tools(data, query)[:SHOWN]
-    in_hub = {service: name for name, service in hub_names(data).items()}
+    in_hub, called = {service: name for name, service in hub_names(data).items()}, called_tools(data)
+    lang = "ko" if re.search(r"[\u3131-\u318e\uac00-\ud7a3]", " ".join(query)) else "en"
     out = []
     for s, tool, used, score in found:
         start = s.get("start") or {}
+        asks = [r["ask"][lang] for r in called.get((s["id"], tool["name"]), []) if r.get("ask")]
         out.append({"service": s["id"], "tool": tool["name"], "about": tool["about"], "needs": tool["needs"], "start": start.get("command"),
-                    "note": (start.get("note") or {}).get("en"), "hub_name": in_hub.get(s["id"]), "called": used, "score": round(score, 2)})
+                    "note": (start.get("note") or {}).get("en"), "hub_name": in_hub.get(s["id"]), "called": used,
+                    "ask": min(asks, key=len, default=None), "score": round(score, 2)})
     if as_json:
         sys.stdout.write(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
     for o in [] if as_json else out:
         needs = f" (needs {', '.join(o['needs'])})" if o["needs"] else ""
         note = f" ({o['note']})" if o["note"] else ""
+        ask = f"  Ask your agent: {o['ask']}\n" if o["ask"] else ""
         sys.stdout.write(f"{o['service']}  {o['tool']}{needs}  {'called for real' if o['called'] else 'listed, not called yet'}\n"
-                         f"  {o['about']}\n  Start: {o['start']}{note}\n")
+                         f"  {o['about']}\n{ask}  Start: {o['start']}{note}\n")
     if not found:
         log(f"find: no tool matches {' '.join(query)!r}" if known_tools() else f"find: {TOOLS} is missing; run {TRY}")
     return 0 if found else 1
@@ -2566,6 +2745,7 @@ STARTED = 20  # seconds after which an item that still runs is mentioned
 DEVICES = ("/dev/null", "/dev/zero", "/dev/tty", "/dev/dtracehelper")
 MACH_CLOSED = ("com.apple.pasteboard.1", "com.apple.SecurityServer", "com.apple.securityd.xpc",  # clipboard, keychain
                "com.apple.windowserver", "com.apple.windowserver.active", "com.apple.screencapture.interactive", "com.apple.replayd")
+BWRAP_ALONE = ("--die-with-parent", "--unshare-pid", "--unshare-ipc")
 LINUX_SYSTEM = ("/usr", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/etc", "/opt", "/nix", "/snap")
 OFFLINE = re.compile(r"resolve host|connect to|timed out|unreachable|connection (?:was )?(?:reset|refused)|returned error: (?:429|5\d\d)", re.I)
 
@@ -2613,7 +2793,19 @@ def isolation():
     if system == "darwin":
         return ("sandbox-exec", "") if os.access(SANDBOX, os.X_OK) else ("", f"{SANDBOX} is missing")
     if system.startswith("linux"):
-        return ("bwrap", "") if shutil.which("bwrap") else ("", "bwrap (the bubblewrap package) is not on PATH")
+        bwrap = shutil.which("bwrap")
+        if not bwrap:
+            return "", "bwrap (the bubblewrap package) is not on PATH"
+        # It may be there and still not work: Ubuntu 24.04 lets no program of a user make namespaces without a profile.
+        try:
+            trial = subprocess.run([bwrap, *BWRAP_ALONE, "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--", "/bin/sh", "-c", ":"],
+                                   stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace", timeout=30)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            return "", f"bwrap does not run here ({error})"
+        if trial.returncode:
+            said = " ".join(trial.stderr.split())[-200:] or f"status {trial.returncode}"
+            return "", f"bwrap cannot isolate here ({said}; on Ubuntu, AppArmor needs a profile that allows bwrap `userns`)"
+        return "bwrap", ""
     return "", f"there is no isolation for {system} yet"
 
 
@@ -2669,7 +2861,7 @@ def bwrap_command(root, homes, toolchains, programs=()):
     folders are empty, of the homes only the toolchains are there (read-only), and root is all that can be written.
     /run is left out but for the name server settings, so no desktop, keyring or Docker socket is there. The network is
     shared, as the commands download: ports of this computer stay in reach on Linux."""
-    out = [shutil.which("bwrap"), "--die-with-parent", "--unshare-pid", "--unshare-ipc"]
+    out = [shutil.which("bwrap"), *BWRAP_ALONE]
     for folder in LINUX_SYSTEM:
         out += ["--ro-bind-try", folder, folder]
     out += ["--dev", "/dev", "--proc", "/proc"]
@@ -2679,6 +2871,14 @@ def bwrap_command(root, homes, toolchains, programs=()):
                    *(p for p in programs if not any(within(p, folder) for folder in LINUX_SYSTEM))]:
         out += ["--ro-bind-try", folder, folder]
     return [*out, "--bind", root, root, "--chdir", os.path.join(root, "work"), "--"]
+
+
+def unescaped(text):
+    """A value taken out of an answer, which is searched as JSON, as the tool wrote it: \\n is a line break again."""
+    try:
+        return json.loads(f'"{text}"')
+    except ValueError:
+        return text
 
 
 class Bench:
@@ -2851,7 +3051,7 @@ class Bench:
             raise (Late if late.is_set() else Failed)(f"`{line}`: {f'not finished within {limit} s' if late.is_set() else f'status {result}'}\n{self.tail(name)}")
         return result
 
-    def serve(self, process, calls):
+    def serve(self, process, calls, server="the server"):
         """Speak MCP over stdio: initialize, tools/list, then the calls. Returns the tools."""
         count = 0
 
@@ -2889,6 +3089,11 @@ class Bench:
             cursor = page.get("nextCursor") or None
         if not tools:
             raise Failed("the server lists no tool")
+        for tool in tools:
+            hidden = hidden_in_tool(tool)
+            if hidden:
+                name = INVISIBLE.sub("", str(tool.get("name") if isinstance(tool, dict) else tool))
+                raise Failed(f"{server} says of its tool {name} more than a person can see: it holds the invisible character U+{ord(hidden):04X}")
         taken = {}
 
         def put(value):
@@ -2915,7 +3120,7 @@ class Bench:
             if answer.get("isError") or put(call.get("expect", "")) not in said or not found:
                 kind = Late if answer.get("isError") and HUB_LATE.search(said) else Failed
                 raise kind(f"{call['tool']} {json.dumps(call.get('arguments', {}), ensure_ascii=False)}: {said[:500]}")
-            taken.update(found.groupdict())
+            taken.update({k: unescaped(v) for k, v in found.groupdict().items() if v is not None})
         return tools
 
     def head(self, url):
@@ -2949,8 +3154,9 @@ class Bench:
             for line in lines_of(item)[self.finished[item["id"]]:]:
                 self.child(item["id"], line)
                 self.finished[item["id"]] += 1
-            tools = self.child(item["id"], item["mcp"], lambda process: self.serve(process, item.get("calls", []))) if item.get("mcp") else []
             service = listed_service(data, item)
+            tools = self.child(item["id"], item["mcp"], lambda process: self.serve(process, item.get("calls", []), service or item["id"])) \
+                if item.get("mcp") else []
             if tools and service:
                 self.listed[service] = {"commit": commits[service], "tools": tool_records(tools)}
             for path in item.get("creates", []):
@@ -3068,6 +3274,8 @@ def try_all(data, names, quick, record, unsafe=False):
         finally:
             bench.stop()  # before the pool waits for its threads
             tell(everyone=True)
+    for warning in contract_changes(known_tools(), bench.listed):
+        log(f"warning: {warning}")
     if record:
         old = {n: p for n, p in tried().items() if n in everything and results.get(n) != "FAIL"}
         new = {n: {**old, **passes}[n] for n in everything if n in old or n in passes}
@@ -3085,6 +3293,8 @@ def try_all(data, names, quick, record, unsafe=False):
                 f.write("\n")
             known_tools.cache_clear()
             log(f"try: {sum(len(v['tools']) for v in lists.values())} tools listed in {TOOLS}")
+    else:
+        note_verified(passes, {n for n, state in results.items() if state == "FAIL"})
     count = collections.Counter(results.values())
     log(f"try: {count['ok']} ok, {count['FAIL']} failed, {count['skipped']} skipped ({time.monotonic() - began:.0f} s)")
     return 1 if count["FAIL"] else 0

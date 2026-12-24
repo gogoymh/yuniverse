@@ -104,7 +104,7 @@
         "passed": true,
         "command": "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
         "commits": {
-          "ontology-anything": "83b10846861e24be0509236d3d77581564ea3875"
+          "ontology-anything": "23f64a2c986e772e331168e204ef5b048a91cb8d"
         }
       }
     },
@@ -831,6 +831,239 @@
         "npx",
         "uvx",
         "claude"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "two-files-one-answer",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Load customers.csv and orders.csv into knowledge, join them, and tell me which city spent the most. Check the answer against the rows.",
+        "ko": "customers.csv와 orders.csv를 knowledge에 불러와 서로 연결하고, 어느 도시가 가장 많이 썼는지 알려 줘. 답이 데이터와 맞는지도 확인해 줘."
+      },
+      "needs": [
+        "git",
+        "uvx",
+        "claude",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "bouncing-ball",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "drawing-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Animate a bouncing ball with drawing and save it as a video, a GIF, single frames and a timelapse of the drawing.",
+        "ko": "drawing으로 공이 튀는 애니메이션을 만들어 영상, GIF, 프레임 낱장, 그리는 과정 타임랩스로 저장해 줘."
+      },
+      "needs": [
+        "git",
+        "node",
+        "npx",
+        "ffmpeg"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "try-a-new-metric",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "In knowledge, change Total Sales of the shop data to count large orders only, show which reports that touches, then put the old definition back from a backup.",
+        "ko": "knowledge의 shop 데이터에서 총매출을 큰 주문만 세도록 바꿔 보고, 영향을 받는 보고서를 알려 줘. 그다음 백업으로 원래 정의를 되돌려 줘."
+      },
+      "needs": [
+        "git",
+        "uvx",
+        "claude",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "new-column-in-a-file",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "orders.csv has a new column. Read it again with knowledge, then tell me what changed and which reports use that table.",
+        "ko": "orders.csv에 새 열이 생겼어. knowledge로 다시 읽어서 무엇이 바뀌었고 어떤 보고서가 그 표를 쓰는지 알려 줘."
+      },
+      "needs": [
+        "git",
+        "uvx",
+        "claude",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "find-the-bad-receipt",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Save my receipts in knowledge, find the one whose status breaks the rules, and fix it.",
+        "ko": "영수증을 knowledge에 저장하고, 상태 값이 규칙에 어긋난 영수증을 찾아 고쳐 줘."
+      },
+      "needs": [
+        "git",
+        "uvx",
+        "claude",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "night-market-poster",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "drawing-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Draw a night market poster with drawing: a sunset sky, a crescent moon and two mirrored lanterns with a shadow. Save it as a PNG.",
+        "ko": "drawing으로 야시장 포스터를 그려 줘. 노을 진 하늘에 초승달을 띄우고, 좌우 대칭으로 등불 두 개를 그려 그림자를 넣은 다음 PNG로 저장해 줘."
+      },
+      "needs": [
+        "git",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "poster-to-square",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "drawing-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Open poster.png with drawing, crop it to a square, flip it, fade its colors and save the result.",
+        "ko": "drawing으로 poster.png를 불러와 정사각형으로 자르고 좌우를 뒤집은 다음, 색을 흐리게 해서 저장해 줘."
+      },
+      "needs": [
+        "git",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "second-take",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "composing-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Write a short piano motif with composing, then make a second take with a variation, looser timing, more reverb and a fade-in. Tell me how the sound changed.",
+        "ko": "composing으로 짧은 피아노 모티프를 만들고, 변주와 사람다운 타이밍, 더 깊은 리버브, 서서히 커지는 음량을 더해 두 번째 버전을 만들어 줘. 소리가 어떻게 달라졌는지도 알려 줘."
+      },
+      "needs": [
+        "git",
+        "uv",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "match-a-reference",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "composing-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Compare my current composing project with the reference song walk/master.wav and tell me whether the tempo and key match.",
+        "ko": "지금 composing 프로젝트를 참고 곡 walk/master.wav와 비교해서 템포와 조성이 맞는지 알려 줘."
+      },
+      "needs": [
+        "git",
+        "uv",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "cancel-and-restore",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "git-ontology-agent"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Ask goa to plan a Daegu day trip, cancel it, bring it back, and show what merging it would change.",
+        "ko": "goa에 대구 당일 여행 계획을 부탁했다가 취소하고, 다시 되살려서 병합하면 무엇이 바뀌는지 보여 줘."
+      },
+      "needs": [
+        "git",
+        "python3",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "what-if-the-city-changes",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "git-ontology-agent"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Ask goa what in my trip plan would break if the city changed to Jeju, where the city came from, and which assumptions are risky.",
+        "ko": "여행지를 제주로 바꾸면 일정에서 무엇이 틀어지는지 goa에 물어봐 줘. 도시가 언제 정해졌는지, 위험한 가정이 있는지도 알려 줘."
+      },
+      "needs": [
+        "git",
+        "python3",
+        "node",
+        "npx"
       ],
       "passed": true,
       "current": true

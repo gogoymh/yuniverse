@@ -1565,6 +1565,1895 @@
       }
     },
     {
+      "id": "two-files-one-answer",
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp"
+      ],
+      "ask": {
+        "en": "Load customers.csv and orders.csv into knowledge, join them, and tell me which city spent the most. Check the answer against the rows.",
+        "ko": "customers.csv와 orders.csv를 knowledge에 불러와 서로 연결하고, 어느 도시가 가장 많이 썼는지 알려 줘. 답이 데이터와 맞는지도 확인해 줘."
+      },
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "knowledge"
+        ],
+        "run": [
+          "mkdir -p shop && printf 'customer_id,name,city\\n1,Mina,Busan\\n2,Joon,Seoul\\n3,Hana,Busan\\n' > shop/customers.csv",
+          "printf 'order_id,customer_id,ordered_on,amount\\n101,1,2026-11-03,40\\n102,2,2026-11-05,25\\n103,3,2026-11-09,35\\n104,1,2026-12-01,10\\n' > shop/orders.csv"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "add_datasource",
+              "arguments": {
+                "name": "shop",
+                "url": "/path/to/shop",
+                "description": "Orders of a small tea shop.",
+                "scan": false
+              }
+            },
+            "expect": "customers.csv"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "scan_datasource",
+              "arguments": {
+                "datasource": "shop"
+              }
+            },
+            "expect": "\"tables\": 2"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "get_modeling_worklist",
+              "arguments": {
+                "datasource": "shop"
+              }
+            },
+            "expect": "orders.customer_id"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "save_table_terms",
+              "arguments": {
+                "table": "customers",
+                "terms": [
+                  {
+                    "name": "Customer",
+                    "description": "One person who bought tea.",
+                    "columns": [
+                      {
+                        "column": "customer_id",
+                        "display_name": "Customer Number"
+                      },
+                      {
+                        "column": "name",
+                        "display_name": "Name"
+                      },
+                      {
+                        "column": "city",
+                        "display_name": "City"
+                      }
+                    ]
+                  }
+                ],
+                "datasource": "shop"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "save_table_terms",
+              "arguments": {
+                "table": "orders",
+                "terms": [
+                  {
+                    "name": "Order",
+                    "description": "One purchase of a customer.",
+                    "columns": [
+                      {
+                        "column": "order_id",
+                        "display_name": "Order Number"
+                      },
+                      {
+                        "column": "ordered_on",
+                        "display_name": "Order Date"
+                      },
+                      {
+                        "column": "amount",
+                        "display_name": "Amount"
+                      }
+                    ]
+                  }
+                ],
+                "datasource": "shop"
+              }
+            },
+            "expect": "\"remaining\": 0"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "list_relationships",
+              "arguments": {
+                "status": "accepted",
+                "datasource": "shop"
+              }
+            },
+            "take": "relationships\\W+id\\W+(?P<join>rel_\\w+)"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "set_relationship",
+              "arguments": {
+                "action": "update",
+                "relationship_id": "${join}",
+                "role": "buyer",
+                "description": "The customer who placed the order.",
+                "datasource": "shop"
+              }
+            },
+            "expect": "buyer"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "find_join_path",
+              "arguments": {
+                "source": "Order",
+                "target": "Customer",
+                "datasource": "shop"
+              }
+            },
+            "expect": "orders.customer_id = customers.customer_id"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "check_answerable",
+              "arguments": {
+                "question": "Which city spent the most on tea?",
+                "entities": [
+                  "Order",
+                  "Customer"
+                ],
+                "datasource": "shop"
+              }
+            },
+            "expect": "\"verdict\": \"answerable\""
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "get_query_context",
+              "arguments": {
+                "terms": [
+                  "Order",
+                  "Customer"
+                ],
+                "question": "Which city spent the most on tea?",
+                "datasource": "shop"
+              }
+            },
+            "expect": "customers.customer_id"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "lookup_values",
+              "arguments": {
+                "column": "customers.city",
+                "datasource": "shop"
+              }
+            },
+            "expect": "Busan"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "validate_sql",
+              "arguments": {
+                "sql": "SELECT customers.city, SUM(orders.amount) AS total FROM orders JOIN customers ON orders.customer_id = customers.customer_id GROUP BY customers.city ORDER BY total DESC",
+                "question": "Which city spent the most on tea?",
+                "datasource": "shop"
+              }
+            },
+            "expect": "\"valid\": true"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "run_sql",
+              "arguments": {
+                "sql": "SELECT customers.city, SUM(orders.amount) AS total FROM orders JOIN customers ON orders.customer_id = customers.customer_id GROUP BY customers.city ORDER BY total DESC",
+                "question": "Which city spent the most on tea?",
+                "datasource": "shop"
+              }
+            },
+            "take": "query_id\": \"(?P<query>q_\\w+)\".*\"rows\": \\[\\[\"(?P<city>\\w+)\", (?P<total>\\d+)\\]",
+            "expect": "[[\"Busan\", 85], [\"Seoul\", 25]]"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "check_answer",
+              "arguments": {
+                "answer": "${city} spent the most: ${total}.",
+                "query_id": "${query}",
+                "question": "Which city spent the most on tea?",
+                "datasource": "shop"
+              }
+            },
+            "expect": "\"ok\": true"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "save_example_query",
+              "arguments": {
+                "question": "Which city spent the most on tea?",
+                "sql": "SELECT customers.city, SUM(orders.amount) AS total FROM orders JOIN customers ON orders.customer_id = customers.customer_id GROUP BY customers.city ORDER BY total DESC",
+                "datasource": "shop"
+              }
+            },
+            "expect": "\"examples\": 1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bouncing-ball",
+      "services": [
+        "meta-agentic-mcp",
+        "drawing-mcp"
+      ],
+      "ask": {
+        "en": "Animate a bouncing ball with drawing and save it as a video, a GIF, single frames and a timelapse of the drawing.",
+        "ko": "drawing으로 공이 튀는 애니메이션을 만들어 영상, GIF, 프레임 낱장, 그리는 과정 타임랩스로 저장해 줘."
+      },
+      "try": {
+        "needs": [
+          "npx",
+          "ffmpeg"
+        ],
+        "after": [
+          "drawing"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "new_animation",
+              "arguments": {
+                "width": 160,
+                "height": 120,
+                "frames": 8,
+                "fps": 8,
+                "background": "#bfe3ff",
+                "subject": "Bouncing ball"
+              }
+            },
+            "expect": "8 frames"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "add_layer",
+              "arguments": {
+                "name": "ground"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "draw_gradient",
+              "arguments": {
+                "layer": "ground",
+                "shape": "rectangle",
+                "x": 0,
+                "y": 100,
+                "width": 160,
+                "height": 20,
+                "color": "#3c8d40"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "add_layer",
+              "arguments": {
+                "name": "ball"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "stroke",
+              "arguments": {
+                "layer": "ball",
+                "points": [
+                  [
+                    20,
+                    30
+                  ],
+                  [
+                    21,
+                    30
+                  ]
+                ],
+                "brush": "pen",
+                "size": 24,
+                "color": "#e63946"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "tween_frames",
+              "arguments": {
+                "layer": "ball",
+                "startFrame": 1,
+                "endFrame": 8,
+                "to": {
+                  "dx": 110,
+                  "dy": 56
+                },
+                "easing": "ease_out_bounce"
+              }
+            },
+            "expect": "frames 1..8"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "select_frame",
+              "arguments": {
+                "frame": 8
+              }
+            },
+            "expect": "frame 8/8"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "get_layer",
+              "arguments": {
+                "layer": "ball"
+              }
+            },
+            "expect": "ball"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "get_pixel",
+              "arguments": {
+                "x": 130,
+                "y": 86
+              }
+            },
+            "expect": "[230,57,70,255]"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "save_frames",
+              "arguments": {
+                "directory": "/path/to/ball-frames"
+              }
+            },
+            "expect": "8 numbered PNGs"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "save_animation",
+              "arguments": {
+                "path": "/path/to/ball.gif"
+              }
+            },
+            "expect": "8 frames"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "save_video",
+              "arguments": {
+                "path": "/path/to/ball.mp4",
+                "loops": 2,
+                "scale": 2
+              }
+            },
+            "expect": "16 frames"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "save_timelapse",
+              "arguments": {
+                "path": "/path/to/ball-timelapse.gif",
+                "duration": 2
+              }
+            },
+            "expect": "timelapse GIF"
+          }
+        ],
+        "creates": [
+          "ball.mp4",
+          "ball.gif",
+          "ball-frames/frame-0008.png",
+          "ball-timelapse.gif"
+        ]
+      }
+    },
+    {
+      "id": "try-a-new-metric",
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp"
+      ],
+      "ask": {
+        "en": "In knowledge, change Total Sales of the shop data to count large orders only, show which reports that touches, then put the old definition back from a backup.",
+        "ko": "knowledge의 shop 데이터에서 총매출을 큰 주문만 세도록 바꿔 보고, 영향을 받는 보고서를 알려 줘. 그다음 백업으로 원래 정의를 되돌려 줘."
+      },
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "two-files-one-answer"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "describe_table",
+              "arguments": {
+                "table": "orders",
+                "datasource": "shop"
+              }
+            },
+            "expect": "ordered_on"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "save_sql_attribute",
+              "arguments": {
+                "term": "Order",
+                "name": "Total Sales",
+                "expression": "SUM(orders.amount)",
+                "description": "Money taken over all orders.",
+                "datasource": "shop"
+              }
+            },
+            "expect": "\"validated\": true"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "save_glossary",
+              "arguments": {
+                "entries": [
+                  {
+                    "name": "GMV",
+                    "definition": "Gross merchandise value, the same as Total Sales."
+                  }
+                ],
+                "datasource": "shop"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "search_ontology",
+              "arguments": {
+                "query": "GMV",
+                "datasource": "shop"
+              }
+            },
+            "expect": "the same as Total Sales"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "save_golden_query",
+              "arguments": {
+                "name": "sales total",
+                "sql": "SELECT SUM(amount) AS total FROM orders",
+                "expected_values": {
+                  "total": 110
+                },
+                "datasource": "shop"
+              }
+            },
+            "expect": "\"golden_queries\": 1"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "register_report",
+              "arguments": {
+                "name": "City Sales",
+                "sql": "SELECT customers.city, SUM(orders.amount) AS total FROM orders JOIN customers ON orders.customer_id = customers.customer_id GROUP BY customers.city ORDER BY total DESC",
+                "question": "Which city spent the most on tea?",
+                "terms": [
+                  "Order"
+                ],
+                "policy": "verify",
+                "datasource": "shop"
+              }
+            },
+            "expect": "City Sales"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "export_ontology",
+              "arguments": {
+                "format": "json",
+                "datasource": "shop"
+              }
+            },
+            "take": "structuredContent.*?\"document\": \"(?P<backup>(?:[^\"\\\\]|\\\\.)*)\"",
+            "expect": "SUM(orders.amount)"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "stage_changes",
+              "arguments": {
+                "action": "begin",
+                "label": "count large orders only"
+              }
+            },
+            "expect": "\"golden_queries\": 1"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "save_sql_attribute",
+              "arguments": {
+                "term": "Order",
+                "name": "Total Sales",
+                "expression": "SUM(CASE WHEN orders.amount >= 30 THEN orders.amount END)",
+                "datasource": "shop"
+              }
+            },
+            "expect": "\"validated\": true"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "analyze_impact",
+              "arguments": {
+                "terms": [
+                  "Order"
+                ],
+                "datasource": "shop"
+              }
+            },
+            "expect": "City Sales"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "revalidate_impacted",
+              "arguments": {
+                "terms": [
+                  "Order"
+                ],
+                "datasource": "shop"
+              }
+            },
+            "expect": "\"all_passed\": true"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "stage_changes",
+              "arguments": {
+                "action": "verify"
+              }
+            },
+            "expect": "\"passed\": true"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "stage_changes",
+              "arguments": {
+                "action": "commit"
+              }
+            },
+            "expect": "commit"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "get_term",
+              "arguments": {
+                "term": "Order",
+                "datasource": "shop"
+              }
+            },
+            "expect": "orders.amount >= 30"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "import_ontology",
+              "arguments": {
+                "document": "${backup}",
+                "datasource": "shop"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "get_term",
+              "arguments": {
+                "term": "Order",
+                "datasource": "shop"
+              }
+            },
+            "take": "\"expression\": \"SUM\\(orders\\.amount\\)\""
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "recent_changes",
+              "arguments": {
+                "limit": 10
+              }
+            },
+            "expect": "Total Sales"
+          }
+        ]
+      }
+    },
+    {
+      "id": "new-column-in-a-file",
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp"
+      ],
+      "ask": {
+        "en": "orders.csv has a new column. Read it again with knowledge, then tell me what changed and which reports use that table.",
+        "ko": "orders.csv에 새 열이 생겼어. knowledge로 다시 읽어서 무엇이 바뀌었고 어떤 보고서가 그 표를 쓰는지 알려 줘."
+      },
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "try-a-new-metric"
+        ],
+        "run": [
+          "printf 'order_id,customer_id,ordered_on,amount,channel\\n101,1,2026-11-03,40,web\\n102,2,2026-11-05,25,shop\\n103,3,2026-11-09,35,web\\n104,1,2026-12-01,10,shop\\n' > shop/orders.csv"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "scan_datasource",
+              "arguments": {
+                "datasource": "shop"
+              }
+            },
+            "take": "\"change_event_id\": (?P<event>[^,]+),",
+            "expect": "\"channel\""
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "list_change_events",
+              "arguments": {
+                "kind": "schema_change"
+              }
+            },
+            "expect": "channel"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "analyze_impact",
+              "arguments": {
+                "tables": [
+                  "orders"
+                ],
+                "datasource": "shop"
+              }
+            },
+            "expect": "City Sales"
+          }
+        ]
+      }
+    },
+    {
+      "id": "find-the-bad-receipt",
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp"
+      ],
+      "ask": {
+        "en": "Save my receipts in knowledge, find the one whose status breaks the rules, and fix it.",
+        "ko": "영수증을 knowledge에 저장하고, 상태 값이 규칙에 어긋난 영수증을 찾아 고쳐 줘."
+      },
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "knowledge"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "define_entity",
+              "arguments": {
+                "name": "Receipt",
+                "description": "One receipt to be paid back.",
+                "columns": [
+                  {
+                    "name": "number",
+                    "type": "text",
+                    "required": true
+                  },
+                  {
+                    "name": "amount",
+                    "type": "number"
+                  },
+                  {
+                    "name": "status",
+                    "type": "text",
+                    "enum_values": [
+                      "paid",
+                      "open"
+                    ]
+                  }
+                ],
+                "keys": [
+                  "number"
+                ]
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "add_records",
+              "arguments": {
+                "entity": "Receipt",
+                "records": [
+                  {
+                    "number": "R-1",
+                    "amount": 12000,
+                    "status": "paid"
+                  },
+                  {
+                    "number": "R-2",
+                    "amount": 8000,
+                    "status": "lost"
+                  }
+                ],
+                "source": {
+                  "title": "receipts.csv",
+                  "authority": "secondary"
+                }
+              }
+            },
+            "take": "\"source_id\": (?P<source>\\d+)",
+            "expect": "\"total_records\": 2"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "audit_rules",
+              "arguments": {
+                "entity": "Receipt"
+              }
+            },
+            "take": "\"violating_rows\": \\[\\{[^}]*?\"row_id\": (?P<row>\\d+)",
+            "expect": "\"value\": \"lost\""
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "edit_records",
+              "arguments": {
+                "entity": "Receipt",
+                "action": "update",
+                "ids": [
+                  "${row}"
+                ],
+                "values": {
+                  "status": "open"
+                }
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "audit_rules",
+              "arguments": {
+                "entity": "Receipt"
+              }
+            },
+            "expect": "\"violating_rows\": []"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "verify_source_authority",
+              "arguments": {
+                "source_id": "${source}",
+                "authority": "primary",
+                "verified_by": "Accounting",
+                "note": "Checked against the paper receipts."
+              }
+            },
+            "expect": "\"verified_authority\": \"primary\""
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "list_terms",
+              "arguments": {
+                "kind": "entity",
+                "datasource": "knowledge"
+              }
+            },
+            "expect": "Receipt"
+          }
+        ]
+      }
+    },
+    {
+      "id": "night-market-poster",
+      "services": [
+        "meta-agentic-mcp",
+        "drawing-mcp"
+      ],
+      "ask": {
+        "en": "Draw a night market poster with drawing: a sunset sky, a crescent moon and two mirrored lanterns with a shadow. Save it as a PNG.",
+        "ko": "drawing으로 야시장 포스터를 그려 줘. 노을 진 하늘에 초승달을 띄우고, 좌우 대칭으로 등불 두 개를 그려 그림자를 넣은 다음 PNG로 저장해 줘."
+      },
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "drawing"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "new_canvas",
+              "arguments": {
+                "width": 320,
+                "height": 480,
+                "background": "#10203a",
+                "subject": "Night market poster"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "add_layer",
+              "arguments": {
+                "name": "sky"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "draw_gradient",
+              "arguments": {
+                "layer": "sky",
+                "from": "#1b2a6b",
+                "to": "#f2784b",
+                "x0": 0,
+                "y0": 0,
+                "x1": 0,
+                "y1": 480
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "add_layer",
+              "arguments": {
+                "name": "moon"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "set_selection",
+              "arguments": {
+                "shape": "ellipse",
+                "cx": 160,
+                "cy": 130,
+                "rx": 60,
+                "ry": 60
+              }
+            },
+            "expect": "Selection active"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "draw_gradient",
+              "arguments": {
+                "layer": "moon",
+                "color": "#fff4d6"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "set_selection",
+              "arguments": {
+                "clear": true
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "erase",
+              "arguments": {
+                "layer": "moon",
+                "shape": "ellipse",
+                "cx": 185,
+                "cy": 115,
+                "rx": 45,
+                "ry": 45
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "get_pixel",
+              "arguments": {
+                "x": 185,
+                "y": 115,
+                "layer": "moon"
+              }
+            },
+            "expect": "[0,0,0,0]"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "undo",
+              "arguments": {}
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "get_pixel",
+              "arguments": {
+                "x": 185,
+                "y": 115,
+                "layer": "moon"
+              }
+            },
+            "expect": "[255,244,214,255]"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "redo",
+              "arguments": {}
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "get_pixel",
+              "arguments": {
+                "x": 185,
+                "y": 115,
+                "layer": "moon"
+              }
+            },
+            "expect": "[0,0,0,0]"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "get_pixel",
+              "arguments": {
+                "x": 125,
+                "y": 145,
+                "layer": "moon"
+              }
+            },
+            "expect": "[255,244,214,255]"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "add_layer",
+              "arguments": {
+                "name": "lanterns"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "set_symmetry",
+              "arguments": {
+                "mode": "vertical"
+              }
+            },
+            "expect": "vertical"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "select_brush",
+              "arguments": {
+                "brush": "pen",
+                "size": 6
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "select_color",
+              "arguments": {
+                "color": "#d62828"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "stroke",
+              "arguments": {
+                "shape": "ellipse",
+                "cx": 70,
+                "cy": 310,
+                "rx": 28,
+                "ry": 34
+              }
+            },
+            "expect": "Drew 2 stroke(s)"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "set_symmetry",
+              "arguments": {
+                "mode": "off"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "fill",
+              "arguments": {
+                "x": 70,
+                "y": 310,
+                "color": "#ffcc33"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "fill",
+              "arguments": {
+                "x": 250,
+                "y": 310,
+                "color": "#ffcc33"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "get_pixel",
+              "arguments": {
+                "x": 250,
+                "y": 310,
+                "layer": "lanterns"
+              }
+            },
+            "expect": "[255,204,51,255]"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "layer_effect",
+              "arguments": {
+                "layer": "lanterns",
+                "effect": "shadow",
+                "size": 4
+              }
+            },
+            "expect": "shadow"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "draw_text",
+              "arguments": {
+                "text": "Night Market",
+                "x": 160,
+                "y": 390,
+                "size": 36,
+                "align": "center",
+                "color": "#ffffff"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "list_layers",
+              "arguments": {}
+            },
+            "expect": "lanterns"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "save_canvas",
+              "arguments": {
+                "path": "/path/to/poster.png"
+              }
+            },
+            "expect": "320x480 PNG"
+          }
+        ],
+        "creates": [
+          "poster.png"
+        ]
+      }
+    },
+    {
+      "id": "poster-to-square",
+      "services": [
+        "meta-agentic-mcp",
+        "drawing-mcp"
+      ],
+      "ask": {
+        "en": "Open poster.png with drawing, crop it to a square, flip it, fade its colors and save the result.",
+        "ko": "drawing으로 poster.png를 불러와 정사각형으로 자르고 좌우를 뒤집은 다음, 색을 흐리게 해서 저장해 줘."
+      },
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "night-market-poster"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "load_image",
+              "arguments": {
+                "path": "/path/to/poster.png",
+                "asCanvas": true
+              }
+            },
+            "expect": "320x480"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "pick_color",
+              "arguments": {
+                "x": 125,
+                "y": 145,
+                "saveAs": "moon"
+              }
+            },
+            "expect": "#fff4d6"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "transform_canvas",
+              "arguments": {
+                "crop": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 320,
+                  "height": 320
+                }
+              }
+            },
+            "expect": "320x320"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "transform_canvas",
+              "arguments": {
+                "flip": "horizontal"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "get_pixel",
+              "arguments": {
+                "x": 194,
+                "y": 145
+              }
+            },
+            "expect": "[255,244,214,255]"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "duplicate_layer",
+              "arguments": {
+                "name": "gray"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "adjust_layer",
+              "arguments": {
+                "layer": "gray",
+                "grayscale": true
+              }
+            },
+            "expect": "grayscale"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "set_layer",
+              "arguments": {
+                "layer": "gray",
+                "opacity": 0.5
+              }
+            },
+            "expect": "gray 50%"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "merge_layers",
+              "arguments": {
+                "all": true
+              }
+            },
+            "expect": "Flattened"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "save_canvas",
+              "arguments": {
+                "path": "/path/to/square.png"
+              }
+            },
+            "expect": "320x320 PNG"
+          }
+        ],
+        "creates": [
+          "square.png"
+        ]
+      }
+    },
+    {
+      "id": "second-take",
+      "services": [
+        "meta-agentic-mcp",
+        "composing-mcp"
+      ],
+      "ask": {
+        "en": "Write a short piano motif with composing, then make a second take with a variation, looser timing, more reverb and a fade-in. Tell me how the sound changed.",
+        "ko": "composing으로 짧은 피아노 모티프를 만들고, 변주와 사람다운 타이밍, 더 깊은 리버브, 서서히 커지는 음량을 더해 두 번째 버전을 만들어 줘. 소리가 어떻게 달라졌는지도 알려 줘."
+      },
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "composing"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "project_create",
+              "arguments": {
+                "name": "Harbor Walk",
+                "bpm": 84,
+                "length_bars": 4,
+                "workspace_dir": "/path/to/"
+              }
+            },
+            "expect": "\"ok\": true"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "track_manage",
+              "arguments": {
+                "action": "add",
+                "track_id": "keys",
+                "role": "melody"
+              }
+            },
+            "expect": "\"ok\": true"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "notes_edit",
+              "arguments": {
+                "track_id": "keys",
+                "action": "add",
+                "notes": [
+                  {
+                    "pitch": "C4",
+                    "start_beat": 0,
+                    "duration_beats": 1
+                  },
+                  {
+                    "pitch": "E4",
+                    "start_beat": 1,
+                    "duration_beats": 1
+                  },
+                  {
+                    "pitch": "G4",
+                    "start_beat": 2,
+                    "duration_beats": 2
+                  }
+                ]
+              }
+            },
+            "expect": "\"added_count\": 3"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "compose_motif_variation",
+              "arguments": {
+                "track_id": "keys",
+                "source_start_bar": 1,
+                "source_end_bar": 1,
+                "target_bar": 2,
+                "variation_type": "embellish"
+              }
+            },
+            "expect": "\"notes_added\": 5"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "render_and_listen",
+              "arguments": {
+                "output_dir": "/path/to/walk",
+                "generate_charts": false,
+                "save_report_json": "before.json"
+              }
+            },
+            "take": "\"integrated_lufs\": (?P<before>-[\\d.]+)",
+            "expect": "\"ok\": true"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "project_history_and_storage",
+              "arguments": {
+                "action": "snapshot_save",
+                "snapshot_name": "first take"
+              }
+            },
+            "expect": "\"total_snapshots\": 1"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "compose_section_duplicate_and_vary",
+              "arguments": {
+                "source_start_bar": 1,
+                "source_end_bar": 2,
+                "target_start_bar": 3,
+                "new_section_name": "B"
+              }
+            },
+            "expect": "\"section_name\": \"B\""
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "track_humanize",
+              "arguments": {
+                "track_id": "keys",
+                "swing": 0.1
+              }
+            },
+            "expect": "\"swing\": 0.1"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "synth_tune_patch",
+              "arguments": {
+                "track_id": "keys",
+                "effects": [
+                  {
+                    "type": "reverb",
+                    "wet": 0.3
+                  }
+                ]
+              }
+            },
+            "expect": "\"ok\": true"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "track_set_automation",
+              "arguments": {
+                "track_id": "keys",
+                "parameter": "volume_db",
+                "points": [
+                  {
+                    "bar": 1,
+                    "beat": 1,
+                    "value": -12
+                  },
+                  {
+                    "bar": 4,
+                    "beat": 1,
+                    "value": -3
+                  }
+                ]
+              }
+            },
+            "expect": "\"ok\": true"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "project_update_timeline",
+              "arguments": {
+                "bpm": 96
+              }
+            },
+            "expect": "\"bpm\": 96"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "project_get_summary",
+              "arguments": {}
+            },
+            "expect": "first take"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "render_and_listen",
+              "arguments": {
+                "output_dir": "/path/to/walk",
+                "generate_charts": false,
+                "save_report_json": "after.json"
+              }
+            },
+            "take": "\"integrated_lufs\": (?P<after>-[\\d.]+)",
+            "expect": "\"ok\": true"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "compare_ear_reports",
+              "arguments": {
+                "report_before_path": "/path/to/walk/before.json",
+                "report_after_path": "/path/to/walk/after.json"
+              }
+            },
+            "expect": "\"before\": ${before}, \"after\": ${after}"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "export_deliverables",
+              "arguments": {
+                "output_dir": "/path/to/walk",
+                "midi_filename": "walk.mid"
+              }
+            },
+            "expect": "\"ok\": true"
+          }
+        ],
+        "creates": [
+          "walk/after.json",
+          "walk/master.wav",
+          "walk/walk.mid"
+        ]
+      }
+    },
+    {
+      "id": "match-a-reference",
+      "services": [
+        "meta-agentic-mcp",
+        "composing-mcp"
+      ],
+      "ask": {
+        "en": "Compare my current composing project with the reference song walk/master.wav and tell me whether the tempo and key match.",
+        "ko": "지금 composing 프로젝트를 참고 곡 walk/master.wav와 비교해서 템포와 조성이 맞는지 알려 줘."
+      },
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "second-take"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "reference_register_and_analyze",
+              "arguments": {
+                "path": "/path/to/walk/master.wav",
+                "reference_id": "walk"
+              }
+            },
+            "expect": "\"estimated_key\": \"C\""
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "reference_list",
+              "arguments": {}
+            },
+            "expect": "\"reference_id\": \"walk\""
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "reference_compare",
+              "arguments": {
+                "reference_id": "walk",
+                "output_dir": "/path/to/walk"
+              }
+            },
+            "take": "\"tempo_comparison\": \\{[^}]*\"match\": true.*\"key_comparison\": \\{[^}]*\"match\": true"
+          }
+        ],
+        "creates": [
+          "walk/reference_comparison.png"
+        ]
+      }
+    },
+    {
+      "id": "cancel-and-restore",
+      "services": [
+        "meta-agentic-mcp",
+        "git-ontology-agent"
+      ],
+      "ask": {
+        "en": "Ask goa to plan a Daegu day trip, cancel it, bring it back, and show what merging it would change.",
+        "ko": "goa에 대구 당일 여행 계획을 부탁했다가 취소하고, 다시 되살려서 병합하면 무엇이 바뀌는지 보여 줘."
+      },
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "review-before-merge"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "goa",
+              "tool": "goa_ask",
+              "arguments": {
+                "messages": [
+                  "Plan a Daegu day trip on Friday",
+                  "Remember to book a window seat"
+                ]
+              }
+            },
+            "take": "source\\W+(?P<branch>req/\\d+)@",
+            "expect": "Should I apply this"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "goa",
+              "tool": "goa_stop",
+              "arguments": {
+                "branch": "${branch}"
+              }
+            },
+            "expect": "cancelled/${branch}"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "goa",
+              "tool": "goa_state",
+              "arguments": {}
+            },
+            "expect": "\"cancelled\": [\"cancelled/${branch}\"]"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "goa",
+              "tool": "goa_restore",
+              "arguments": {
+                "branch": "${branch}"
+              }
+            },
+            "expect": "${branch}"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "goa",
+              "tool": "goa_preview_merge",
+              "arguments": {
+                "branch": "${branch}"
+              }
+            },
+            "take": "\"old_value\": \"Busan\", \"new_value\": \"Daegu\"",
+            "expect": "${branch}"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "goa",
+              "tool": "goa_stop",
+              "arguments": {
+                "branch": "${branch}"
+              }
+            },
+            "expect": "cancelled/${branch}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "what-if-the-city-changes",
+      "services": [
+        "meta-agentic-mcp",
+        "git-ontology-agent"
+      ],
+      "ask": {
+        "en": "Ask goa what in my trip plan would break if the city changed to Jeju, where the city came from, and which assumptions are risky.",
+        "ko": "여행지를 제주로 바꾸면 일정에서 무엇이 틀어지는지 goa에 물어봐 줘. 도시가 언제 정해졌는지, 위험한 가정이 있는지도 알려 줘."
+      },
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "review-before-merge"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "goa",
+              "tool": "goa_impact",
+              "arguments": {
+                "claim_id": "trip.city"
+              }
+            },
+            "expect": "plan.hotel"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "goa",
+              "tool": "goa_simulate",
+              "arguments": {
+                "changes": [
+                  {
+                    "id": "trip.city",
+                    "value": "Jeju"
+                  }
+                ]
+              }
+            },
+            "take": "\"invalidated\": \\[[^\\]]*\"plan\\.hotel\"",
+            "expect": "\"new_value\": \"Jeju\""
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "goa",
+              "tool": "goa_trace",
+              "arguments": {
+                "claim_id": "trip.city"
+              }
+            },
+            "expect": "Busan trip plan"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "goa",
+              "tool": "goa_policy",
+              "arguments": {}
+            },
+            "expect": "relation_confidence"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "goa",
+              "tool": "goa_safety_audit",
+              "arguments": {}
+            },
+            "take": "\"unattributed\": \\[[^\\]]*\"trip\\.city\""
+          }
+        ]
+      }
+    },
+    {
       "id": "trilogy",
       "shown": false,
       "services": [

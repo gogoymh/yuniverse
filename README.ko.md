@@ -159,13 +159,6 @@ npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path
 ```
 
 이제 에이전트에게 이렇게 부탁해 보세요. "knowledge에 Orbit이라는 개념을 저장하고 다시 검색한 다음, 그 이름을 drawing으로 그려서 SVG로 저장해 줘."
-이제 에이전트에게 이렇게 부탁해 보세요. "knowledge에 Merge Gate 의사결정 규칙을 저장하고 다시 검색한 다음, goa로 브랜치 상태를 확인해 줘."
-이제 에이전트에게 이렇게 부탁해 보세요. "knowledge에 Nocturne 음악 모티프를 저장하고 다시 검색한 다음, composing으로 악기 프리셋 목록을 불러와 줘."
-이제 에이전트에게 이렇게 부탁해 보세요. "Harbor Clinic이 여는 시간을 서로 다르게 적은 메모 두 개를 knowledge에 저장하고, 충돌을 찾아 새 메모의 값으로 정해 줘. 그다음 여는 시간을 출처와 함께 읽어 줘."
-이제 에이전트에게 이렇게 부탁해 보세요. "화음 두 개를 적은 노래 메모를 knowledge에 저장하고 다시 검색해 줘. 그다음 drawing으로 두 장짜리 GIF 애니메이션을 그리고, composing으로 그 화음을 드럼과 아르페지오로 연주해 WAV와 MIDI로 저장해 줘."
-이제 에이전트에게 이렇게 부탁해 보세요. "goa에 부산 출장 일정을 짜고 우산도 챙기라고 요청해 줘. goa가 되묻는 동안 병합 결과와 바뀌는 내용을 미리 보여 주고, 반영하라고 답한 다음 병합된 결과를 감사해 줘."
-이제 에이전트에게 이렇게 부탁해 보세요. "위성과 그 위성이 도는 행성을 CSV로 만들고 ontology-anything으로 온톨로지로 바꿔 knowledge에 저장해 줘. 그다음 Titan을 검색해서 나온 행성 이름을 drawing으로 그려 SVG로 저장해 줘."
-이제 에이전트에게 이렇게 부탁해 보세요. "곡마다 첫 화음과 끝 화음을 적은 CSV를 만들고 ontology-anything으로 온톨로지로 바꿔 knowledge에 저장해 줘. 그다음 Tidewater를 검색해서 나온 화음을 composing으로 연주해 WAV와 MIDI로 저장해 줘."
 
 </details>
 
@@ -209,18 +202,20 @@ npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path
 
 | 에이전트에게 부탁할 말 | 쓰는 도구 | 마지막 실행일 |
 | --- | --- | --- |
-| knowledge에 Orbit이라는 개념을 저장하고 다시 검색한 다음, 그 이름을 drawing으로 그려서 SVG로 저장해 줘. | auto-ontology-mcp, drawing-mcp | 2026-12-23 |
-| knowledge에 Merge Gate 의사결정 규칙을 저장하고 다시 검색한 다음, goa로 브랜치 상태를 확인해 줘. | auto-ontology-mcp, git-ontology-agent | 2026-12-23 |
-| knowledge에 Nocturne 음악 모티프를 저장하고 다시 검색한 다음, composing으로 악기 프리셋 목록을 불러와 줘. | auto-ontology-mcp, composing-mcp | 2026-12-23 |
-| Harbor Clinic이 여는 시간을 서로 다르게 적은 메모 두 개를 knowledge에 저장하고, 충돌을 찾아 새 메모의 값으로 정해 줘. 그다음 여는 시간을 출처와 함께 읽어 줘. | auto-ontology-mcp | 2026-12-23 |
-| 화음 두 개를 적은 노래 메모를 knowledge에 저장하고 다시 검색해 줘. 그다음 drawing으로 두 장짜리 GIF 애니메이션을 그리고, composing으로 그 화음을 드럼과 아르페지오로 연주해 WAV와 MIDI로 저장해 줘. | auto-ontology-mcp, drawing-mcp, composing-mcp | 2026-12-23 |
-| goa에 부산 출장 일정을 짜고 우산도 챙기라고 요청해 줘. goa가 되묻는 동안 병합 결과와 바뀌는 내용을 미리 보여 주고, 반영하라고 답한 다음 병합된 결과를 감사해 줘. | git-ontology-agent | 2026-12-23 |
-| 위성과 그 위성이 도는 행성을 CSV로 만들고 ontology-anything으로 온톨로지로 바꿔 knowledge에 저장해 줘. 그다음 Titan을 검색해서 나온 행성 이름을 drawing으로 그려 SVG로 저장해 줘. | ontology-anything, auto-ontology-mcp, drawing-mcp | 2026-12-23 |
-| 곡마다 첫 화음과 끝 화음을 적은 CSV를 만들고 ontology-anything으로 온톨로지로 바꿔 knowledge에 저장해 줘. 그다음 Tidewater를 검색해서 나온 화음을 composing으로 연주해 WAV와 MIDI로 저장해 줘. | ontology-anything, auto-ontology-mcp, composing-mcp | 2026-12-23 |
+| knowledge에 Orbit이라는 개념을 저장하고 다시 검색한 다음, 그 이름을 drawing으로 그려서 SVG로 저장해 줘. | auto-ontology-mcp, drawing-mcp | 2026-12-24 |
+| knowledge에 Merge Gate 의사결정 규칙을 저장하고 다시 검색한 다음, goa로 브랜치 상태를 확인해 줘. | auto-ontology-mcp, git-ontology-agent | 2026-12-24 |
+| knowledge에 Nocturne 음악 모티프를 저장하고 다시 검색한 다음, composing으로 악기 프리셋 목록을 불러와 줘. | auto-ontology-mcp, composing-mcp | 2026-12-24 |
+| Harbor Clinic이 여는 시간을 서로 다르게 적은 메모 두 개를 knowledge에 저장하고, 충돌을 찾아 새 메모의 값으로 정해 줘. 그다음 여는 시간을 출처와 함께 읽어 줘. | auto-ontology-mcp | 2026-12-24 |
+| 화음 두 개를 적은 노래 메모를 knowledge에 저장하고 다시 검색해 줘. 그다음 drawing으로 두 장짜리 GIF 애니메이션을 그리고, composing으로 그 화음을 드럼과 아르페지오로 연주해 WAV와 MIDI로 저장해 줘. | auto-ontology-mcp, drawing-mcp, composing-mcp | 2026-12-24 |
+| goa에 부산 출장 일정을 짜고 우산도 챙기라고 요청해 줘. goa가 되묻는 동안 병합 결과와 바뀌는 내용을 미리 보여 주고, 반영하라고 답한 다음 병합된 결과를 감사해 줘. | git-ontology-agent | 2026-12-24 |
+| 위성과 그 위성이 도는 행성을 CSV로 만들고 ontology-anything으로 온톨로지로 바꿔 knowledge에 저장해 줘. 그다음 Titan을 검색해서 나온 행성 이름을 drawing으로 그려 SVG로 저장해 줘. | ontology-anything, auto-ontology-mcp, drawing-mcp | 2026-12-24 |
+| 곡마다 첫 화음과 끝 화음을 적은 CSV를 만들고 ontology-anything으로 온톨로지로 바꿔 knowledge에 저장해 줘. 그다음 Tidewater를 검색해서 나온 화음을 composing으로 연주해 WAV와 MIDI로 저장해 줘. | ontology-anything, auto-ontology-mcp, composing-mcp | 2026-12-24 |
+| customers.csv와 orders.csv를 knowledge에 불러와 서로 연결하고, 어느 도시가 가장 많이 썼는지 알려 줘. 답이 데이터와 맞는지도 확인해 줘. | auto-ontology-mcp | 2026-12-24 |
+| drawing으로 공이 튀는 애니메이션을 만들어 영상, GIF, 프레임 낱장, 그리는 과정 타임랩스로 저장해 줘. | drawing-mcp | 2026-12-24 |
 
 이음마다 따로 확인한 경로는 73개입니다. 경로 전체를 한 번에 실행한 것은 아니며, `python3 scripts/universe.py jobs`나 [llms.txt](llms.txt)에서 볼 수 있습니다.
 
-이 MCP 서버들의 도구 140개는 `python3 scripts/universe.py find 병합 미리`처럼 낱말로 찾습니다.
+같은 방식으로 실행해 본 요청이 9개 더 있습니다. 이 MCP 서버들의 도구 140개를 `python3 scripts/universe.py find 병합 미리`처럼 낱말로 찾으면, 실행해 본 도구에는 그대로 붙여 넣을 부탁 문장도 함께 나옵니다.
 
 <!-- universe:jobs:end -->
 
@@ -347,4 +342,4 @@ scripts/add-yuniverse-icon.sh ../drawing-mcp ../composing-mcp ../auto-ontology-m
 | **LinkedIn** | [linkedin.com/in/gogoymh](https://www.linkedin.com/in/gogoymh/) |
 | **GoyoDrive** | [goyodrive.com](https://goyodrive.com) |
 
-프로젝트 정보와 프로젝트를 잇는 연계 시나리오는 모두 [`data/universe.json`](data/universe.json) 한 곳에 있고, `python3 scripts/universe.py build`가 두 허브 페이지, [gogoymh](https://github.com/gogoymh)([`profile/README.md`](profile/README.md))와 [preconquer](https://github.com/preconquer)([`profile/preconquer/README.md`](profile/preconquer/README.md))의 GitHub 프로필, `llms.txt`를 함께 고칩니다. 시작 명령이나 연결 명령을 바꾸면 `python3 scripts/universe.py try`가 실제로 실행해 보고(macOS에서는 샌드박스 안에서 실행해 자기 임시 폴더에만 쓸 수 있고, 툴체인을 뺀 홈 폴더와 클립보드, 키체인, 화면, 로컬 포트에는 닿지 못합니다. Linux에서는 `bwrap`으로 격리하지만 실제 기기에서는 아직 실행해 보지 않았고, 그 밖의 환경에서는 `--unsafe`를 붙여야만 실행합니다), 통과하기 전에는 `check`가 프로필 게시를 막습니다. Preconquer 워크플로우가 매일 레포 변경을 반영하고, 매주 모든 명령을 다시 실행합니다.
+프로젝트 정보와 프로젝트를 잇는 연계 시나리오는 모두 [`data/universe.json`](data/universe.json) 한 곳에 있고, `python3 scripts/universe.py build`가 두 허브 페이지, [gogoymh](https://github.com/gogoymh)([`profile/README.md`](profile/README.md))와 [preconquer](https://github.com/preconquer)([`profile/preconquer/README.md`](profile/preconquer/README.md))의 GitHub 프로필, `llms.txt`를 함께 고칩니다. 시작 명령이나 연결 명령을 바꾸면 `python3 scripts/universe.py try`가 실제로 실행해 보고(macOS에서는 샌드박스 안에서 실행해 자기 임시 폴더에만 쓸 수 있고, 툴체인을 뺀 홈 폴더와 클립보드, 키체인, 화면, 로컬 포트에는 닿지 못합니다. Linux에서는 `bwrap`으로 파일을 똑같이 격리하며 Ubuntu 24.04에서 확인했습니다. 다만 로컬 포트는 막지 못합니다. 그 밖의 환경에서는 `--unsafe`를 붙여야만 실행합니다), 통과하기 전에는 `check`가 프로필 게시를 막습니다. Preconquer 워크플로우가 매일 레포 변경을 반영하고, 매주 모든 명령을 다시 실행합니다.
