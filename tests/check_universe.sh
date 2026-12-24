@@ -814,12 +814,16 @@ assert all(f"- {path}\n" in llms for path in read(every).split("\n")[:-1]), "a p
 assert len(llms) <= 15000, len(llms)
 for page, lang in (("README.md", "en"), ("README.ko.md", "ko")):
     block = re.search(r"<!-- universe:jobs:start\b.*?-->(.*)<!-- universe:jobs:end -->", read(f"{root}/{page}"), re.S).group(1)
-    assert len(block) <= 600 + 200 * sum(1 for r in data["recipes"] if r.get("ask")), (page, len(block))  # it stays a short list
+    fresh = []
     for r in (r for r in data["recipes"] if r.get("ask")):
         record = tried.get(r["id"]) or {}
-        fresh = record.get("command") == r["ask"]["en"] and all(heads.get(n) == sha for n, sha in record["commits"].items())
-        row = next((x for x in block.splitlines() if x.startswith(f"| {r['ask'][lang]} |")), "")
-        assert bool(row) == fresh and (not fresh or row.endswith(f"| {record['date']} |")), (page, r["id"])
+        if record.get("command") == r["ask"]["en"] and all(heads.get(n) == sha for n, sha in record["commits"].items()):
+            fresh.append((r["ask"][lang], record["date"]))
+    rows = [x.strip("| ").split(" | ") for x in block.splitlines() if x.startswith("| ")][2:]
+    assert [(row[0], row[-1]) for row in rows] == fresh[:10], (page, rows)  # the first ten, in the order of the data
+    assert (f"{len(fresh) - 10} more requests" in block or f"요청이 {len(fresh) - 10}개 더" in block) == (len(fresh) > 10), page
+    commands = re.search(r"<!-- universe:recipes:start\b.*?-->(.*)<!-- universe:recipes:end -->", read(f"{root}/{page}"), re.S).group(1)
+    assert sum(1 for r in data["recipes"] if r.get("ask") and r["ask"][lang] in commands) <= 2, page  # the table has them already
 PY
   for secret in github.com/gogoymh/scholar-monster github.com/gogoymh/sentence-monster github.com/gogoymh/preconquer; do
     grep -R -qF "$secret" "$t/README.md" "$t/README.ko.md" "$t/llms.txt" "$t/profile" && fail "private GitHub URL $secret"
