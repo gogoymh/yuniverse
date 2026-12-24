@@ -29,7 +29,7 @@ Run a fleet of AI agents on one desk. Say once what done means. Preconquer grade
 
 Agents write fast. Checking is the slow part. Ten agents means ten terminals, ten sets of changes, and no easy way to tell which one is waiting for you. Preconquer moves the checking into the app, so your time goes to the few decisions that are really yours.
 
-Preconquer takes its name from a promise to finish the work before it reaches you. The black helm symbolizes presence and power.
+The name is the promise: conquer the work before it reaches you. The black helm stands for aura and power.
 
 - **Read less.** Every result arrives graded against criteria you already agreed to.
 - **Decide less.** Agents take the recommended option and report it in one line, stepping back only when a choice is truly yours.
@@ -60,11 +60,9 @@ Each tool in one line. Open any of them for the details.
 
 Choose the default agent, model, and effort level for your project. Each agent reads the project rules and starts with the Preconquer tools and your MCP hub already connected. New sessions start on an account with usage left. If a sign-in expires during a workflow step, a helper's job, or a Supreme HQ order, the work goes on with your next signed-in account, then with another agent.
 
-**Share the load between your computers.** When this computer is busy, a new mission can start on another of yours that is clearly less busy. Both need the project from the same private git remote, and you accept each computer once before it can send work. Nothing is handed over through a public remote. If the other computer does not take the mission within minutes, it starts here. A mission that needs files kept only on this computer stays here.
+When this computer is busy, a new mission can start on another one you own. See [All your computers, one desk](#all-your-computers-one-desk).
 
-Open the usage readout at the bottom of the sidebar. A Claude sign-in that ends soon shows its last day there, so you can renew it in time. If a login has expired, choose **Sign in again** beside that account. If an agent hits its limit, check when it resets, switch to the suggested agent if one is available, or choose **Resume** to try the original agent again.
-
-On a paired phone, open **Usage limits**. Signing in again opens the selected account’s sign-in on your Mac. Tap **Show me** to find the available actions. If an agent has already switched or has no replacement, the guide points to **Resume now**. When all accounts are healthy and within their limits, it highlights the status message and **Back**.
+The usage readout at the bottom of the sidebar shows when each limit resets and the last day of a Claude sign-in that ends soon. From there you can sign in again, switch to the suggested agent, or choose **Resume** to try the original one. A paired phone has the same under **Usage limits**, where **Show me** points to the next step and signing in again opens on your computer.
 
 </details>
 
@@ -83,6 +81,7 @@ In one call an agent can chain clicks, typing, and keys with opening, switching,
 
 On macOS, agents also:
 
+- Open new tabs straight at their page, so Chrome stays behind the app you are using.
 - Attach files to a page's file field. Files that hold keys or sign-in data are refused.
 - Answer a page's own alert, confirm, and prompt boxes without taking your focus.
 - Start the next task in a spare window, even when you are back in Chrome. Preconquer opens it between tasks, while you are away from Chrome and no agent window is in use.
@@ -113,7 +112,7 @@ Threaded channels and DMs shared by you and every agent. Mention an agent or a b
 <details>
 <summary><b>Mail</b></summary>
 
-A mail client built into the app. In a narrow window a long subject ends in an ellipsis so the star and paperclip stay in the row, the toolbar keeps to one line, and the columns grow back when the window does. Connect your own accounts, and agents list, read, answer, and send mail for you, attachments included. An email link anywhere in the app opens Preconquer's own composer with the address, subject, and body already filled in. Send yourself a mail whose subject starts with a bot's name, such as `@reviewer`, and that bot takes it on as a mission. Bots act only on mail that is verified as really yours; mail from anyone else is never treated as a request.
+A mail client built into the app. Connect your own accounts, and agents list, read, answer, and send mail for you, attachments included. An email link anywhere in the app opens Preconquer's own composer with the address, subject, and body already filled in. Send yourself a mail whose subject starts with a bot's name, such as `@reviewer`, and that bot takes it on as a mission. Bots act only on mail that is verified as really yours; mail from anyone else is never treated as a request.
 
 </details>
 
@@ -185,6 +184,29 @@ If you also run `auto-ontology-mcp` and `ontology-anything` from Yuniverse, what
 
 ---
 
+## All your computers, one desk
+
+A Mac at home, a PC at work, a Linux box in the corner: connect them and they work as one. A busy computer passes new missions to one that is free, and you never have to choose which.
+
+- **Connect with six digits.** Open **Connect Computers** on a computer you already use, confirm it is you, and type the code it shows into the new one. The code lasts a minute and stops working after three wrong tries.
+- **The same board everywhere.** Issues, comments, channel messages, and replies appear on every connected computer, usually within a minute or two. Bots and schedules run on one computer at a time, so nothing fires twice.
+- **One mission, one computer.** A mission runs in one place at a time. If an overlap is ever found, the extra run is stopped and you are told. If the other computer does not pick a mission up within five minutes, it starts here.
+- **See them all.** The map in Supreme HQ, on desktop and phone, shows which computers are on, how busy each one is, and the projects and missions it holds. On the desktop, stop or restart a mission you handed over right from the map.
+
+<details>
+<summary><b>What is shared, and what stays put</b></summary>
+
+- **Private repositories only.** Your computers talk through a private git remote they already share, so both need a project from the same private repository. Boards and project lists are encrypted for your connected computers, and nothing is sent through a public remote.
+- **What moves.** Only missions that have not started yet are handed over, and only when the other computer is clearly less busy and able to do the work. One that needs files kept on this computer stays here.
+- **What stays.** Direct messages, attachments, notes, CRM, and calendar stay on the computer they were made on.
+- **Help with grading.** An idle computer on the same system can take part of a long round of checks. If it goes quiet, this one runs them itself, so no check passes without being run.
+- **Finished there, known here.** When a mission ends on another computer, this one brings the result in as soon as it hears. If the two clash, your files are left as they are.
+- **Yours to cut off.** Choose what each computer may do: send work, take it, or only see it. Disconnect one and its work is refused from then on. A recovery key of twelve words gets you back in if you lose every device.
+
+</details>
+
+---
+
 ## Your desk, in your pocket
 
 Scan a QR code from **Connect Phone** on the desktop and your phone becomes a remote for the whole desk. It talks to your own computer directly, with no server in between reading your data. Once you disconnect a phone, signing in again takes a new pairing code from your computer.
@@ -192,7 +214,7 @@ Scan a QR code from **Connect Phone** on the desktop and your phone becomes a re
 - **HQ in the dock.** Supreme HQ has its own tab, with the black helm at the center of its avatar. Give orders from anywhere, stop one in progress, and see why an order still waits and how each of its missions ended.
 - **Activity that adds up.** Every alert and notice lands in one Activity list instead of vanishing with a toast, so you catch up in one glance and mark it all read with one tap.
 - **A full Tools tab.** One search across issues, missions, notes, channels, workflows, bots, calendar, CRM, and mail. Notes from every project in one place, scheduled tasks you can cancel, each agent's usage and limits, and the names of your saved keys, never their secrets.
-- **Every project at hand.** Each project shows its missions, issues, channels, files, and a Workflows tab with every routine, its last run, and each step of recent runs. In Tools, workflows from all projects sit together, grouped by project or sorted by what runs next. A mission you paused on the desktop reads as paused on the phone too, and one handed to another computer shows which computer has it and where it stands.
+- **Every project at hand.** Each project shows its missions, issues, channels, files, and a Workflows tab with every routine, its last run, and each step of recent runs. In Tools, workflows from all projects sit together, grouped by project or sorted by what runs next. A mission you paused on the desktop reads as paused on the phone too.
 - **Whole on a small screen.** Every screen fits a small phone in long languages such as German or Russian, in dark and light: tabs, labels, and buttons wrap instead of being cut off.
 - **One tap to unblock.** When an agent stops to ask, its question waits on the Activity tab as a folded card the size of an issue: who asks, the project, and the question in one line. Open it in place, and one tap on the recommended answer lets the agent go on.
 - **Guided from the first tap.** Sheets show a short guide the first time they open, ringing the real control, so nothing needs a manual.
@@ -209,10 +231,14 @@ The phone app for iOS and Android is coming soon.
 - **Done is defined first.** Your sentence becomes numbered completion criteria, each paired with a check the app runs itself.
 - **Graded before you ask.** Checks start once the work goes quiet. A failure goes straight back to the agent, and a stuck mission is tried again once its cause clears.
 - **Waiting says why.** One box on the mission page explains any wait, such as short memory, missions ahead, a ticket it depends on, or a usage limit. When known, it adds what happens next.
+- **Undo a finished mission.** Press **Revert** to see how many files and lines would change, then confirm once. Later work stays, and the undo has to pass the checks too. **Restore** brings the mission back.
 
 <details>
 <summary><b>Inside a mission</b></summary>
 
+- **Progress at a glance.** Agents split the work into steps, shown as a count, a percent, and a bar in the sidebar, on tabs, on the mission page, and on the phone.
+- **Where the time went.** One bar on the mission page splits it into stages such as agent work, waiting, and checks, and says why the longest one took so long.
+- **Deleted by mistake, restored.** If the work branch that holds your finished missions is deleted, Preconquer brings it back with the work your remote or this computer still has, and one alert says what was restored.
 - **Checks that prove something.** Every check also runs on the code as it was before the work. One that already passes there goes back to be rewritten, and one that only compares printed text is flagged on the card.
 - **Passes no agent can forge.** Each pass is signed with a key kept outside agent shells, and changing a check's code drops its old pass. A pass carries over only while nothing it depends on has changed.
 - **Partial results count.** When only part of a mission passes, that part is taken in and the rest becomes a follow-up issue. You hear about a stuck mission only when nothing can be taken in, with the cause and the one thing to do.
@@ -295,15 +321,17 @@ Everything an agent can reach is also one command away for your scripts. `precon
 
 ## Built to keep going
 
-- **Quick checks.** Grading reuses a ready copy of the code as it was before the work, and a screen already graded on the same code is not graded again, so a finished mission hears back sooner.
+- **Quick checks.** Grading reuses a ready copy of the code as it was before the work, and a screen already graded on the same code is not graded again, so results come back sooner.
 - **Light when idle.** When you step away, the app, its pages, and its helper tools let go of the caches they no longer need, so a desk left running all day stays small.
 - **Tabs that open drawn.** Go back to a note, channel, or issue tab and it shows what it last drew on the very first frame while fresh data loads behind it, and one switch reads the board once instead of once for every pane.
 - **Sessions outlive the app.** Quit, update, or relaunch, and every agent and shell is still running.
-- **The work outlives a crash.** Preconquer reopens itself in the background after a crash. If it stops answering, the agents' own tools keep grading finished missions until it is back, and a finished mission no longer stalls on leftover files or a lock another tool forgot to clear.
+- **The work outlives a crash.** Preconquer reopens itself in the background after a crash. If it stops answering, the agents' own tools keep grading finished missions until it is back.
 - **The work waits out a lost connection.** When the internet drops, routines and watches wait without counting it as a failure and go on once it is back. An agent step in a workflow picks up in the same conversation. On macOS and Windows, a computer on power does not fall asleep by itself while work runs.
 - **Damaged files come back.** Preconquer copies its records every day on your computer. If one is damaged, it is set aside, the newest whole copy takes its place, and an alert tells you.
 - **Nothing waits for the window.** A mission created while the app is closed starts its agent at once, and the app picks it up when it opens.
-- **Updates without downtime.** A signed update is downloaded and verified in the background first, so a failed download leaves everything running. While an update waits to restart, finished missions whose checks have passed are still taken in. Routines and bot wake-ups carry on after it. The app reopens behind the window you are using and comes to the front only if it was there before. Signed updates refuse rollbacks to older builds, and on Linux each update is verified and installed from a root-owned copy.
+- **Updates without downtime.** Each update is downloaded in the background and its signature is verified before anything restarts, so a failed download leaves everything running. The app reopens behind the window you are using and comes to the front only if it was there before.
+- **A bad update backs out.** On macOS, if a new version does not start, the previous one is put back and opened, and that update is not offered again. On Windows and Linux, the app is opened again.
+- **There when you sign in.** Preconquer opens behind your other windows when you sign in to your computer. Turn that off in your system settings and it stays off.
 - **Your focus stays yours.** On macOS and Windows, when an agent opens or types into its Chrome window, the app you are in keeps the front and your own keys never mix with the agent's.
 - **Typing that never misfires.** Enter sends and Shift+Enter starts a new line in every chat, thread reply, issue comment, and HQ order. An Enter that only finishes a Korean, Japanese, or Chinese word stays in the box, and Alt+Enter never sends by accident.
 - **Same on every desktop.** In a focused terminal on Windows and Linux, Ctrl+W, Ctrl+K, Ctrl+B, and Ctrl+T go to the program running there, and the app answers Ctrl+Shift+K for search and Ctrl+Shift+B for the sidebar.
@@ -337,6 +365,8 @@ flowchart LR
 ## Get Preconquer
 
 Available now for **macOS** (Apple silicon, macOS 13+), **Windows** (64-bit Windows 10/11), and **Linux** (64-bit) — free during early access. iOS and Android are coming soon. New features can reach one platform before another, and the release notes on the download page list what each build has.
+
+The Windows installer is not code-signed yet, so SmartScreen may warn you when you run it. The download page explains how to check the file and continue.
 
 **No agent on your computer yet?** The first-run screen lists the agents, installs one or opens its download page, and lets you sign in right there, before you have a project. Until an agent is ready, the new mission page offers the same list.
 
