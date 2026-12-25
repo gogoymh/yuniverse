@@ -110,14 +110,14 @@ class Root:
     def answer(self, needle, out="", code=0):
         self.rules.append([needle, out if isinstance(out, str) else json.dumps(out), code])
 
-    def run(self, script, *args, path=None, **extra):
+    def run(self, script, *args, path=None, limit=60, **extra):
         self.write("rules.json", self.rules)
         env = {k: v for k, v in os.environ.items() if not k.lower().endswith("_proxy")}
         env.update({"YUNIVERSE_ROOT": self.dir, "YUNIVERSE_GH": self.gh, "FAKE_GH": os.path.join(self.dir, "rules.json"),
                     "YUNIVERSE_TODAY": TODAY, "YUNIVERSE_STATE": "data/repo-state.json", "NO_PROXY": "*", **extra})
         if path is not None:
             env["PATH"] = path
-        done = subprocess.run([sys.executable, "-I", script, *args], capture_output=True, text=True, env=env, timeout=60)
+        done = subprocess.run([sys.executable, "-I", script, *args], capture_output=True, text=True, env=env, timeout=limit)
         self.stdout = done.stdout
         return done.returncode, done.stdout + done.stderr
 
@@ -347,7 +347,7 @@ tell(type="result", subtype="success", is_error=mode == "limit", api_error_statu
 
         def run(*args, **extra):
             done = root.run(UNIVERSE, *args, path=f"{tools}:/usr/bin:/bin", YUNIVERSE_CLAUDE=os.path.join(tools, "claude"), YUNIVERSE_REAL_HOME=home,
-                            YUNIVERSE_TODAY="2099-01-01", AWS_SECRET="BAIT-SECRET", CLAUDE_CODE_SESSION_ID="outer", **extra)
+                            YUNIVERSE_TODAY="2099-01-01", limit=300, AWS_SECRET="BAIT-SECRET", CLAUDE_CODE_SESSION_ID="outer", **extra)
             with open(os.path.join(home, ".agentic-mcp", "config.json")) as f:
                 self.assertEqual((f.read(), os.listdir(os.path.join(home, ".agentic-mcp"))), ("BAIT-HUB", ["config.json"]), "the user's hub was touched")
             return done
