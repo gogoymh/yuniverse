@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-25T01:10:16Z",
+  "checked_at": "2026-12-25T06:12:02Z",
   "repos": {
     "auto-ontology-mcp": {
       "sha": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924",
@@ -110,7 +110,7 @@
       ]
     },
     "git-ontology-agent": {
-      "sha": "a82859694c354d82f1da609fa7a4bbd2b5df7070",
+      "sha": "4730e78c916838d2b2253a6754f5b9a93a85f119",
       "description": "Talk to your agent mid-task: every request is a git branch, an ontology decides what to redo and how to merge. OpenAI, Anthropic, Gemini, xAI, Meta, OpenRouter + Typesafe Jev, OpenAI, Gemini, Cloudflare decision models.",
       "visibility": "public",
       "archived": false,

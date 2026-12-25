@@ -633,7 +633,7 @@
   ]
  },
  "git-ontology-agent": {
-  "commit": "a82859694c354d82f1da609fa7a4bbd2b5df7070",
+  "commit": "4730e78c916838d2b2253a6754f5b9a93a85f119",
   "tools": [
    {
     "name": "goa_ask",

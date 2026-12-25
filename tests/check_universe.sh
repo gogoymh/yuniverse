@@ -35,9 +35,11 @@ copy() { # fresh copy of the repo in $1
   cp -R README.md README.ko.md llms.txt assets data docs profile scripts tests "$1/"
   # A pass recorded after the fixed YUNIVERSE_TODAY would read as one from the future: date it that day.
   python3 -I -c 'import json, os, sys
-p = sys.argv[1]; t = json.load(open(p, encoding="utf-8")); day = os.environ["YUNIVERSE_TODAY"]
-for r in t.values(): r["date"] = min(r.get("date") or day, day)
-json.dump(t, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=2)' "$1/data/tried.json"
+day = os.environ["YUNIVERSE_TODAY"]
+for p in sys.argv[1:]:
+    t = json.load(open(p, encoding="utf-8"))
+    for r in t.values(): r["date"] = min(r.get("date") or day, day)
+    json.dump(t, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=2)' "$1/data/tried.json" "$1/data/asked.json"
   # The jobs table shows those days. Whether the pages of the repo itself are current is what `check` says there.
   python3 -I "$1/scripts/universe.py" build 2>/dev/null
 }
@@ -70,6 +72,22 @@ if universe.npm_packages(item):
     tried[name]["packages"] = {package: "1.0.0" for package in universe.npm_packages(item)}
 json.dump(tried, open(root + "/data/tried.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 open(root + "/data/tried.json", "a", encoding="utf-8").write("\n")
+PY
+}
+
+asked() { # root item...: record that an agent did these requests as they are now
+  python3 -I - "$@" <<'PY'
+import json, sys
+root, *names = sys.argv[1:]
+sys.dont_write_bytecode = True
+sys.path.insert(0, root + "/scripts")
+import universe
+data = json.load(open(root + "/data/universe.json", encoding="utf-8"))
+asked = json.load(open(root + "/data/asked.json", encoding="utf-8"))
+for r in data["recipes"]:
+    if r["id"] in names:
+        asked[r["id"]]["ran"] = universe.ask_print(data, r)
+json.dump(asked, open(root + "/data/asked.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 PY
 }
 
@@ -524,7 +542,12 @@ assert old in s; open(p, "w", encoding="utf-8").write(s.replace(old, old.replace
   grep -q 'what goa runs, or an item before it, is not what passed; run .*universe.py try goa$' "$TMP/out" || fail "a recipe after a changed command is not named: $(cat "$TMP/out")"
   for item in $(sed -n 's/.*tried.json: what \([a-z-]*\) runs, or.*/\1/p' "$TMP/out"); do pass "$t" "$item"; done
   universe "$t" build 2>/dev/null
-  universe "$t" check || fail "check fails although the new command passed"
+  ! universe "$t" check > "$TMP/out" 2>&1 || fail "the requests an agent did with the old command still count"
+  ! grep -q 'data/tried.json' "$TMP/out" || fail "check fails although the new command passed: $(cat "$TMP/out")"
+  grep -q 'run .*universe.py ask knowledge-to-goa$' "$TMP/out" || fail "a request on a changed server is not named: $(cat "$TMP/out")"
+  asked "$t" $(sed -n 's/.*data\/asked.json: what \([a-z-]*\) asks.*/\1/p' "$TMP/out")
+  universe "$t" build 2>/dev/null
+  universe "$t" check || fail "check fails although an agent did it with the new command"
   publish || fail "a proved command is not published: $(cat "$TMP/out")"
   copy "$t"; rm -f "$f/puts.log"
   grep -qE '^  AMC -->.* DRW$' "$t/README.md" || fail "a proved recipe is not solid"
@@ -814,6 +837,8 @@ root, every, current = sys.argv[1:]
 read = lambda p: open(p, encoding="utf-8").read()
 llms, data, tried = read(root + "/llms.txt"), json.loads(read(root + "/data/universe.json")), json.loads(read(root + "/data/tried.json"))
 heads = {n: r["sha"] for n, r in json.loads(read(root + "/data/repo-state.json"))["repos"].items()}
+asked = json.loads(read(root + "/data/asked.json"))
+did = lambda r: all(run["ok"] for run in asked.get(r["id"], {}).get("runs", [{"ok": False}])[-(len(r.get("fill", [])) or 2):])  # an agent, each way
 now = re.search(r"^## Jobs you can run now$(.*?)^## ", llms, re.M | re.S).group(1)
 assert re.findall(r"^- (\S+(?: -> \S+)+)$", now, re.M) == read(current).split("\n")[:-1], "current paths"
 assert all(f"- {path}\n" in llms for path in read(every).split("\n")[:-1]), "a proved path is missing"
@@ -821,13 +846,13 @@ assert len(llms) <= 15000, len(llms)
 for page, lang in (("README.md", "en"), ("README.ko.md", "ko")):
     block = re.search(r"<!-- universe:jobs:start\b.*?-->(.*)<!-- universe:jobs:end -->", read(f"{root}/{page}"), re.S).group(1)
     fresh = []
-    for r in (r for r in data["recipes"] if r.get("ask")):
+    for r in sorted((r for r in data["recipes"] if r.get("ask") and did(r)), key=lambda r: "fill" not in r):  # those to fill in first
         record = tried.get(r["id"]) or {}
         if record.get("command") == r["ask"]["en"] and all(heads.get(n) == sha for n, sha in record["commits"].items()):
-            fresh.append((r["ask"][lang], record["date"]))
+            fresh.append((r["ask"][lang], asked[r["id"]]["date"]))
     rows = [x.strip("| ").split(" | ") for x in block.splitlines() if x.startswith("| ")][2:]
     assert [(row[0], row[-1]) for row in rows] == fresh[:10], (page, rows)  # the first ten, in the order of the data
-    assert (f"{len(fresh) - 10} more requests" in block or f"요청이 {len(fresh) - 10}개 더" in block) == (len(fresh) > 10), page
+    assert (f"did {len(fresh) - 10} more the same way" in block or f"부탁이 {len(fresh) - 10}개 더" in block) == (len(fresh) > 10), page
     commands = re.search(r"<!-- universe:recipes:start\b.*?-->(.*)<!-- universe:recipes:end -->", read(f"{root}/{page}"), re.S).group(1)
     assert sum(1 for r in data["recipes"] if r.get("ask") and r["ask"][lang] in commands) <= 2, page  # the table has them already
 PY

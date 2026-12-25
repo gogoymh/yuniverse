@@ -20,8 +20,9 @@ Usage:
   scripts/universe.py find <word ...> [--json]
                               # offline: what does the job these words name (English or Korean), best first: a request to
                               # an agent that ran, a service, or a tool of the MCP servers here, with its start command,
-                              # whether a recipe called it for real, and the shortest request that did. Exit 1 and one
-                              # line when nothing here does it
+                              # whether a recipe called it for real, and the shortest request that did. A verb a service
+                              # is known by takes any object: `draw a cat` answers a request with a cat in its blank.
+                              # Exit 1 and one line when nothing here does it
   scripts/universe.py try [--quick] [--no-record] [--unsafe] [name ...]
                               # run the start commands and recipes for real, up to 4 at once, in a throwaway folder.
                               # On macOS sandbox-exec lets them write in that folder only, and keeps your home (but for
@@ -31,6 +32,11 @@ Usage:
                               # them with the whole network, which the downloads need. Without either, as on Windows or
                               # where AppArmor denies bwrap its namespace, nothing runs and try fails, unless you say
                               # --unsafe: then the commands can reach your files
+  scripts/universe.py ask [--no-record] [--runs N] [name ...]
+                              # give the published requests to a real agent (Claude Code, signed in as you) and look at
+                              # what it made. It uses your Claude plan, about 0.05 to 0.40 dollars a run, so nothing else
+                              # starts it: not check, audit or a routine. A request that an agent did as it is now is not
+                              # asked again, unless --runs says how often
 
 To add or change a service, edit data/universe.json and run build. Text outside the
 `<!-- universe:<block>:start ... -->` / `<!-- universe:<block>:end -->` markers is written by hand and kept.
@@ -41,7 +47,7 @@ Preconquer `page` here) or a `recipe` that passed `try`; any other edge is dotte
 only those are drawn. A step that uses an edge with no evidence and no passing recipe ends with "not run yet"
 (한글 "아직 실행으로 확인하지 않음"); the step sentence in the data stays as it is. `jobs` lists every simple
 path of those proved edges, and llms.txt has them all. The hub READMEs show a table of the requests (`ask` of a
-recipe) that ran from start to end at the recorded heads, 10 at most, and name the repos tried at an older commit. In every
+recipe) that an agent did, whose tools ran at the recorded heads, 10 at most and those to fill in first, and name the repos tried at an older commit. In every
 mermaid diagram of the four pages, an arrow between two services must be an edge of the data with its direction
 and kind, solid when proved and dotted otherwise; `check` names the line if not.
 
@@ -69,6 +75,25 @@ once before and once after. An item whose repo changed meanwhile is not recorded
 `/path/to/` stands for the work folder. Rust is built without optimizing, which only makes the build faster. --no-record leaves both files alone; a failure drops the old pass.
 `try` warns `contract: ...` when a server no longer lists a tool of data/tools.json, or changed its description or its
 arguments, and fails an item whose server hides invisible characters in what it says of a tool.
+
+A request (`ask`) is published when an agent did it. Beside it a recipe has:
+  goal     what has to be there afterwards. No model judges it, and what the agent says it did counts for nothing:
+             uses   servers of the hub, or server.tool, that must have worked for it (default: those of `services`)
+             files  files a server saved, not the agent itself: kind (png, svg, gif, mp4, mid, wav, md), and if it matters
+                    name, many, colors, square, frames, parts, notes, holds. A blank picture, a still GIF or a silent WAV is none
+             state  calls to the same hub after the agent has left, each with `expect` or `take`, as in `calls`
+             says   what its answer has to hold: a text, or a list of which one is enough
+  given    files that lie in the agent's work folder: {path: text}
+  fill     for a request with one {blank} in each language: at least three of {lang, value, and more of a goal}
+`ask` sets up the servers once, as `try` does, and gives each agent a HOME, a hub daemon and a work folder of its own, with
+the requests in `after` already done there by their `calls`. The hub and its servers run in the isolation of `try`; without
+one nothing is asked. The agent gets the text alone and the hub's tools, and may read and write files in its work folder: no
+shell, web, other agents or schedules, and `agentic_manage` only where `uses` names it. It has 5 minutes and one dollar.
+data/asked.json keeps every run of a request as it is now, failed ones too. It counts as done when the last runs, one in each
+language or one with each `fill`, were all ok. `ran` is the sha256 of the request, its goal, fill, given and what sets up
+its servers: change any of that and `check` names the `ask` line to run again. A run in which the agent could not work (not
+signed in, a usage limit) is not recorded. A recipe without a goal, as one that needs a shell, is not in the table.
+
 What passes with --no-record is noted in yuniverse-verified.json in the .git folder, which all worktrees share, and what
 fails is taken out. Only `audit` reads it: it fails when a published item last passed, by either record, more than 14
 days ago (the weekly run stopped). The pages and `check` go by data/tried.json alone.
@@ -78,7 +103,10 @@ recorded in data/repo-state.json still had it and a commit of the last 3 days re
 has not reported it yet. Gone at the recorded head, or removed earlier, it fails, whatever else changed lately.
 Either way audit prints `suggest: <text>`, the sentence of the current README most like the lost quote.
 
-Optional fields: find (English and Korean words `find` knows a service by: only what its README or product page says it does),
+Optional fields: find (English and Korean words `find` knows a service or a request by: only what its README or product page says it does),
+does (the jobs `find` takes from a service whatever they are about: `act`, its verbs, `to`, the things they go with when not
+anything will do, `ask`, the request that does it, `takes`, whether its blank gets the whole object or the style before the
+noun, and `new` for a verb that, with "the" or "my", is about a thing that is there already),
 catalog_order and preconquer_order (smaller first, none last), homepage, formerly
 (old names that must not come back), workflows (the hub workflows that must name the service), url of a private
 service (its website, never its repo), app_store (https://apps.apple.com/app/<slug>/id<number>, no country code), and
@@ -87,12 +115,16 @@ Environment: YUNIVERSE_GH (gh binary), YUNIVERSE_ROOT (repo folder), YUNIVERSE_T
 run), YUNIVERSE_NPM and YUNIVERSE_PYPI (registry addresses), YUNIVERSE_TODAY (the day `audit` counts from, YYYY-MM-DD),
 YUNIVERSE_STATE (the repo watch state file, default data/repo-state.json), YUNIVERSE_APP_STORE (the App Store lookup
 address, default https://itunes.apple.com), YUNIVERSE_REAL_HOME (the home folder `try` keeps commands out of),
-YUNIVERSE_PLATFORM (the system `try` picks its isolation for, default this one; for tests).
+YUNIVERSE_PLATFORM (the system `try` picks its isolation for, default this one; for tests), YUNIVERSE_CLAUDE (the claude
+binary), YUNIVERSE_ASK_LIMIT (seconds an agent has) and YUNIVERSE_ASK_LOGS (a folder that keeps what each agent did).
 """
 import collections
 import concurrent.futures
+import contextlib
+import copy
 import datetime
 import difflib
+import fnmatch
 import functools
 import hashlib
 import html
@@ -104,6 +136,7 @@ import re
 import shlex
 import shutil
 import signal
+import struct
 import subprocess
 import sys
 import tempfile
@@ -113,6 +146,8 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree
+import zlib
 
 try:
     import pwd
@@ -123,13 +158,14 @@ ROOT = os.environ.get("YUNIVERSE_ROOT") or os.path.dirname(os.path.dirname(os.pa
 # A routine may run with a bare PATH, so look where gh is usually installed too.
 GH = os.environ.get("YUNIVERSE_GH") or shutil.which("gh") or next(
     (p for p in ("/opt/homebrew/bin/gh", "/usr/local/bin/gh", "/usr/bin/gh") if os.path.exists(p)), "gh")
-DATA, TRIED, CATALOG, TOOLS = "data/universe.json", "data/tried.json", "data/catalog.json", "data/tools.json"
+DATA, TRIED, ASKED, CATALOG, TOOLS = "data/universe.json", "data/tried.json", "data/asked.json", "data/catalog.json", "data/tools.json"
 VERIFIED = "yuniverse-verified.json"  # in the .git folder: what passed without being recorded
 # The heads the repo watch (scripts/yuniverse-repos.py) recorded last; relative to ROOT unless absolute.
 STATE = os.environ.get("YUNIVERSE_STATE") or "data/repo-state.json"
 REPORT = "python3 scripts/yuniverse-repos.py report"
 BUILD = "python3 scripts/universe.py build"
 TRY = "python3 -I scripts/universe.py try"
+ASK = "python3 -I scripts/universe.py ask"
 HUBS = {"README.md": "en", "README.ko.md": "ko"}
 PROFILE, PRECONQUER, LLMS = "profile/README.md", "profile/preconquer/README.md", "llms.txt"
 PAGES = [*HUBS, PROFILE, PRECONQUER]
@@ -154,6 +190,7 @@ SEP = " \u00b7 "  # between the links of one cell, as the map nodes already join
 LAST = 10**6
 STALE_DAYS = 14  # two weekly runs missed
 JOBS_SHOWN = 10  # requests a page lists; `find` has the others
+LLMS_LIMIT = 15000  # characters of llms.txt, so that an agent reads it whole
 PENDING_DAYS = 3  # how long a README change may wait for the daily repo watch before audit fails on it
 TEXT = {
     "en": {
@@ -168,11 +205,12 @@ TEXT = {
         "ask": "Then ask your agent: \"{ask}\"",
         "not_run": "not run yet",
         "jobs": "| Ask your agent | Tools it uses | Last run |",
-        "jobs_intro": "Each request below ran from start to end in one go. The tools other than `ontology-anything` answer through `meta-agentic-mcp`.",
-        "jobs_none": "No request has run at the latest commit of every tool it uses.",
+        "jobs_intro": "{agents} did each request below twice in a row or more through `meta-agentic-mcp`, at least once in Korean, and a script checked the "
+                      "result. Put your own words in place of the ones in {{braces}}.",
+        "jobs_none": "No agent has done a request at the latest commit of every tool it uses.",
         "jobs_paths": "Each link of {n} more paths is proved on its own, not the path as a whole: `python3 scripts/universe.py jobs` or [llms.txt](llms.txt) lists them.",
         "jobs_find": "Find a request, a service or one of {n} tools for a job: `python3 scripts/universe.py find preview merge`.",
-        "jobs_more": "{more} more requests ran the same way. Find a request to paste, a service or one of {n} tools for a job with "
+        "jobs_more": "An agent did {more} more the same way. Find a request to paste, a service or one of {n} tools for a job with "
                      "`python3 scripts/universe.py find preview merge`. It says so when nothing here does the job.",
         "jobs_older": "Tried at an older commit, so not listed: ",
         "jobs_moved": "{repo} (tried `{tried}`, now `{head}`)",
@@ -190,11 +228,12 @@ TEXT = {
         "ask": "이제 에이전트에게 이렇게 부탁해 보세요. \"{ask}\"",
         "not_run": "아직 실행으로 확인하지 않음",
         "jobs": "| 에이전트에게 부탁할 말 | 쓰는 도구 | 마지막 실행일 |",
-        "jobs_intro": "아래 요청은 모두 처음부터 끝까지 한 번에 실행해 봤습니다. `ontology-anything`을 뺀 도구는 `meta-agentic-mcp`를 거쳐 호출합니다.",
-        "jobs_none": "쓰는 도구가 모두 최신 커밋일 때 실행해 본 요청이 아직 없습니다.",
+        "jobs_intro": "아래 부탁은 모두 {agents}가 `meta-agentic-mcp`를 거쳐 두 번 이상 연달아 해냈고, 그중 한 번 이상은 한국어로 부탁했습니다. 결과는 스크립트로 "
+                      "확인했습니다. {{중괄호}} 안의 말은 원하는 내용으로 바꿔 쓰세요.",
+        "jobs_none": "쓰는 도구가 모두 최신 커밋일 때 에이전트가 해낸 부탁이 아직 없습니다.",
         "jobs_paths": "이음마다 따로 확인한 경로는 {n}개입니다. 경로 전체를 한 번에 실행한 것은 아니며, `python3 scripts/universe.py jobs`나 [llms.txt](llms.txt)에서 볼 수 있습니다.",
         "jobs_find": "할 일을 `python3 scripts/universe.py find 병합 미리`처럼 적으면 맞는 요청과 서비스, 도구 {n}개 중 하나를 찾아 줍니다.",
-        "jobs_more": "같은 방식으로 실행해 본 요청이 {more}개 더 있습니다. 할 일을 `python3 scripts/universe.py find 병합 미리`처럼 적으면 "
+        "jobs_more": "에이전트가 같은 방식으로 해낸 부탁이 {more}개 더 있습니다. 할 일을 `python3 scripts/universe.py find 병합 미리`처럼 적으면 "
                      "붙여 넣을 부탁 문장과 서비스, 도구 {n}개 중 맞는 것을 찾아 주고, 할 수 있는 것이 없으면 없다고 답합니다.",
         "jobs_older": "예전 커밋에서 실행해 목록에서 뺀 도구: ",
         "jobs_moved": "{repo} (실행 `{tried}`, 현재 `{head}`)",
@@ -234,6 +273,7 @@ def read(path):
 
 # --- data ---------------------------------------------------------------------------------------
 
+@functools.lru_cache(maxsize=None)
 def load():
     return json.loads(read(DATA))
 
@@ -501,8 +541,9 @@ def stale_commands(data, heads):
 
 
 def run_jobs(data, heads):
-    """The recipes with a request to an agent that ran from start to end at the recorded heads."""
-    return [r for r in data.get("recipes", []) if r.get("ask") and r.get("shown", True) and recipe_current(data, r["id"], heads)]
+    """The requests an agent did, whose tools also ran at the recorded heads; those to fill in with your own words first."""
+    return sorted((r for r in data.get("recipes", []) if r.get("ask") and r.get("shown", True) and agent_did(data, r["id"])
+                   and recipe_current(data, r["id"], heads)), key=lambda r: not r.get("fill"))
 
 
 def job_tools(recipe):
@@ -530,8 +571,9 @@ def jobs_block(data, lang):
     """The requests that ran end to end as a table, and one line on the proved paths (all of them are in llms.txt)."""
     text, heads = TEXT[lang], repo_heads()
     ran = run_jobs(data, heads)
-    lines = [text["jobs_intro"], "", table(text["jobs"], [(r["ask"][lang], job_tools(r), tried()[r["id"]].get("date") or "")
-                                                          for r in ran[:JOBS_SHOWN]])] if ran else [text["jobs_none"]]
+    agents = ", ".join(dedup(f"{asked()[r['id']]['agent'].rsplit(' ', 1)[0]} ({asked()[r['id']]['model']})" for r in ran))
+    lines = [text["jobs_intro"].format(agents=agents), "", table(text["jobs"], [(r["ask"][lang], job_tools(r), asked()[r["id"]]["date"])
+                                                                                for r in ran[:JOBS_SHOWN]])] if ran else [text["jobs_none"]]
     lines += ["", text["jobs_paths"].format(n=len(job_paths(data)))]
     if known_tools():
         more = len(ran) - JOBS_SHOWN
@@ -1103,6 +1145,8 @@ def doctor_data(data):
         "missing_runtimes": missing_runtimes,
         "tools_called": len(called_tools(data)),
         "tools_listed": listed_count(),
+        "asked_passed": sum(agent_did(data, r["id"]) for r in asked_recipes(data)),
+        "asked_open": sum(agent_did(data, r["id"]) for r in asked_recipes(data) if r.get("fill")),
     }
 
 
@@ -1124,6 +1168,7 @@ def doctor_command(data, as_json=False):
     lines.append(f"Runnable jobs: {report['runnable_jobs']}/{report['total_jobs']}")
     lines.append(f"Runnable current jobs: {report['runnable_current_jobs']}/{report['total_current_jobs']}")
     lines.append(f"Tools called for real: {report['tools_called']}/{report['tools_listed']}")
+    lines.append(f"Requests an agent did: {report['asked_passed']}/{len(asked_recipes(data))} ({report['asked_open']} to fill in with your own words)")
     if report["missing_runtimes"]:
         lines.append("Install priority:")
         for item in report["missing_runtimes"]:
@@ -1266,8 +1311,13 @@ def data_problems(data):
         if "command" in r:
             if not isinstance(r["command"], str) or not r["command"].strip() or CMD_INJECTION.search(r["command"]):
                 out.append(f"{r['id']}: a recipe command is one line without | or ` or $(")
+        if "find" in r:
+            both(f"{r['id']}: find", r["find"])
         if "ask" in r:
+            said = len(out)
             both(f"{r['id']}: ask", r["ask"])
+            if len(out) == said and "goal" in r:
+                out += goal_problems(r)
         elif not r.get("command"):
             out.append(f"{r['id']}: a recipe needs a command or an ask")
     return [f"{DATA}: {p}" for p in out or item_problems(data)]
@@ -1392,7 +1442,7 @@ def tasks(data, lang):
 def recipe_parts(data, lang):
     """(commands that add a tool to the hub, what to ask an agent next)."""
     shown = [r for r in data.get("recipes", []) if r.get("shown", True)]
-    return [r["command"] for r in shown if r.get("command")], [r["ask"][lang] for r in shown if r.get("ask")]
+    return [r["command"] for r in shown if r.get("command")], [r["ask"][lang] for r in sorted(shown, key=lambda r: not r.get("fill")) if agent_did(data, r["id"])]
 
 
 def hub_setup(data):
@@ -1448,7 +1498,8 @@ def blocks(data, page):
                                [(title(s), s["preconquer"]) for s in by(shown, "preconquer_order")])}
 
 
-def llms(data):
+def llms(data, shown=JOBS_SHOWN):
+    """The page for agents, with as many of the requests in the README table as keep it within LLMS_LIMIT characters."""
     def start(s):
         begin = s.get("start") or {}
         if begin.get("link"):
@@ -1487,11 +1538,11 @@ def llms(data):
     heads = repo_heads()
     current = current_paths(data, heads)
     older = [path for path in job_paths(data) if path not in set(current)]
-    out += ["", "## Jobs you can run now", "", "### Requests that ran from start to end in one go", ""]
+    out += ["", "## Jobs you can run now", "", "### Requests an agent did twice in a row or more", ""]
     ran = run_jobs(data, heads)
-    out += [f"- {r['ask']['en']} ({job_tools(r)}; {tried()[r['id']].get('date')})" for r in ran[:JOBS_SHOWN]] or ["None."]
-    if len(ran) > JOBS_SHOWN:
-        out += ["", f"{len(ran) - JOBS_SHOWN} more ran the same way; `find` prints one with each tool it finds."]
+    out += [f"- {r['ask']['en']} ({job_tools(r)}; {asked()[r['id']]['date']})" for r in ran[:shown]] or ["None."]
+    if len(ran) > shown:
+        out += ["", f"{len(ran) - shown} more were done the same way; `find` prints one with each tool it finds."]
     out += ["", "### Paths whose links are each proved, not run as a whole", "",
             "The start command of each service is under Services.", "", *(f"- {path}" for path in current)]
     if older or moved_repos(data, heads):
@@ -1504,7 +1555,8 @@ def llms(data):
     out += ["", "## Research papers", "", *(f"- [{p['title']}]({p['arxiv']}), code: {p['url']}" for p in data["papers"])]
     out += ["", "## Creator", "", *(f"- {name}: {url}" for name, url in data["creator"].items())]
     out += ["", f"<!-- generated: edit {DATA}, then run {BUILD} -->"]
-    return "\n".join(out) + "\n"
+    page = "\n".join(out) + "\n"
+    return llms(data, min(shown, len(ran)) - 1) if len(page) > LLMS_LIMIT and min(shown, len(ran)) > 1 else page
 
 
 def markers(name):
@@ -2076,6 +2128,8 @@ def jobs_problems(data, texts):
         for row, recipe in zip(rows, shown[page]):
             if recipe is None or not recipe_current(data, recipe, heads):
                 out.append(f"{page}: current jobs include {row!r}, which did not run from start to end at the heads in {STATE}")
+            elif not agent_did(data, recipe):
+                out.append(f"{page}: current jobs include {row!r}, which no agent did twice in a row as it is now")
     if len(shown) == len(HUBS) and shown["README.md"] != shown["README.ko.md"]:
         out.append("README.ko.md: current jobs differ from README.md")
     for page in HUBS:
@@ -2207,7 +2261,7 @@ def check(data):
                          if m.group() not in text]
 
     # Nothing is published that was not run, and no quote is made up.
-    problems += tried_problems(data) + tools_problems(data)
+    problems += tried_problems(data) + tools_problems(data) + asked_problems(data)
     for i in items(data):
         record = tried().get(i["id"])
         if (i["shown"] or record) and not passed(data, i["id"]):
@@ -2544,7 +2598,7 @@ KOREAN = {
     "노트": "note", "메모": "note", "옵시디언": "obsidian", "색인": "index", "데이터베이스": "database", "데이터": "data", "디비": "database", "테이블": "table",
     "표": "table", "조인": "join", "경로": "path|route", "질의": "query", "쿼리": "query|sql", "질문": "question", "답": "answer", "보고서": "report", "지표": "metric",
     # pictures
-    "그리": "draw|paint", "그림자": "shadow", "그림": "picture|draw", "사진": "image|picture", "이미지": "image", "원": "ellipse", "동그라미": "ellipse",
+    "그리": "draw|paint", "그림자": "shadow", "그림": "picture|draw", "사진": "photo|image|picture", "이미지": "image", "원": "ellipse", "동그라미": "ellipse",
     "네모": "rectangle", "선": "line|stroke", "글자": "text", "글씨": "text", "텍스트": "text", "레이어": "layer", "캔버스": "canvas", "배경": "background",
     "지우개": "eraser|erase", "좌우": "vertical|horizontal", "대칭": "symmetry|mirror", "뒤집": "flip", "회전": "rotate", "자르": "crop", "색": "color",
     "색칠": "fill|paint", "채우": "fill", "붓": "brush", "브러시": "brush", "빛": "light", "질감": "texture", "그라데이션": "gradient", "그러데이션": "gradient",
@@ -2569,14 +2623,30 @@ SMALL_WORDS = {"a", "an", "and", "as", "at", "by", "for", "from", "i", "in", "in
 
 
 COVERS = 0.6  # the part of what a query is about, by rarity, that an answer has to have more than
+SMALL_PRINT = 0.45  # what a word counts for when an answer has it only in passing; one in its name or first sentence counts whole
 FAINT = 0.5  # what a word that fits any job counts for, beside the others
 EXACT = 0.95  # a word found in a tool's name or first sentence
 HANGUL = re.compile("[\uac00-\ud7a3]")
 PARTICLES = set("을를이가은는의도에로과와만")
+# The syllables that end a word: a particle, or the ending of a verb. After a noun any other one makes another word of it:
+# 노래방 is a place to sing, not a song.
+ENDINGS = PARTICLES | set("기고자서해한할하된될들다지면어아여려줘게")
 KINDS = ("request", "service", "tool")
 # Words that fit any job, so they alone find nothing.
 BROAD = ("make", "create", "write", "do", "get", "show", "find", "add", "run", "use", "new", "change", "만들", "하기", "보기", "보여", "찾", "쓰기", "추가",
          "넣", "look", "알려", "해줘", "바꾸")
+
+
+# How a request is built, whatever it is about. English says the verb first, Korean says it last.
+OPENERS = {"please", "can", "could", "you", "i", "want", "need", "to", "help", "me", "let", "us"}
+ARTICLES = {"a", "an", "one", "two", "three", "some", "the", "my", "your", "our", "his", "her", "their", "this", "that", "these", "those"}
+THERE = {"the", "my", "your", "our", "his", "her", "their", "this", "that", "these", "those"}  # it is there already
+PLACES = {"from", "for", "with", "in", "at", "of", "on", "to", "into", "by", "about", "over", "under", "behind", "like", "and"}
+PARTS = {"up", "out", "off", "down", "away", "over"}  # after a verb they make it another one: draw up, tune up
+POINTERS = {"this", "that", "it", "these", "those", "everything", "\uc774\uac70", "\uc774\uac83", "\uadf8\uac70", "\uc774"}  # say nothing to put in a blank
+ASKING = {"\uc918", "\ub46c", "\uc8fc\uc138\uc694", "\ud574", "\ud574\uc918", "\ud574\uc8fc\uc138\uc694", "\uc880", "\ud558\uae30"}
+HOLDERS = {"file", "files", "data", "\ud30c\uc77c", "\ub370\uc774\ud130"}
+OBJECT = re.compile(r"(?<=[\uac00-\ud7a3])(?:\uc744|\ub97c)$")
 
 
 @functools.lru_cache(maxsize=None)
@@ -2754,6 +2824,7 @@ def with_particle(word, noun):
     return word == noun or (len(word) == 2 and word[0] == noun and word[1] in PARTICLES)
 
 
+@functools.lru_cache(maxsize=None)
 def alike(asked, word):
     """How well a word of a text answers an asked one: 1 for the same, less for one that begins like it."""
     if asked == word:
@@ -2763,6 +2834,8 @@ def alike(asked, word):
     short, long = sorted((asked, word), key=len)
     if re.match(r"[\uac00-\ud7a3]", asked):  # Korean words end in particles: 병합을, 병합하기
         shared = len(os.path.commonprefix([asked, word]))
+        if shared == len(asked) - 1 and asked[-1] not in ENDINGS:
+            return 0.0
         return 0.7 if shared >= 2 or (shared == len(short) == 1 and with_particle(long, short)) else 0.0
     return 0.7 if len(short) >= 4 and long.startswith(short) else 0.0
 
@@ -2771,14 +2844,24 @@ def meanings(word):
     """The ways to say an asked word: a list of lists, where every word of an inner list has to be there."""
     if re.match(r"[\uac00-\ud7a3]", word):
         # A key of one syllable is short enough to begin unrelated words, so the word may only add a particle to it.
-        begins = [k for k in KOREAN if word.startswith(k) and (len(k) > 1 or with_particle(word, k))]
+        begins = [k for k in KOREAN if word.startswith(k) and (len(k) > 1 or with_particle(word, k))
+                  and (len(word) != len(k) + 1 or word[-1] in ENDINGS)]
         said = KOREAN[max(begins, key=len)] if begins else ""
     else:
         said = ENGLISH.get(word, "")
     return [[word], *(way.split() for way in said.split("|") if way)]
 
 
+ENTRIES = [None, []]  # as PUBLISHED: the data asked about last and all that `find` can answer with
+
+
 def find_entries(data):
+    if ENTRIES[0] is not data:
+        ENTRIES[:] = data, all_entries(data)
+    return ENTRIES[1]
+
+
+def all_entries(data):
     """Everything `find` can answer with: the requests that ran, the services and the tools, each with the words it is found
     by as (weight, words)."""
     services, called, out = {s["id"]: s for s in data["services"]}, called_tools(data), []
@@ -2788,7 +2871,7 @@ def find_entries(data):
     for r in data.get("recipes", []):
         if r.get("ask") and r.get("shown", True) and passed(data, r["id"]):
             used = [services[name] for name in r["services"] if name != HUB and name in services]
-            fields = [(3, [*words(r["id"]), *said(r, "ask")]), (0.5, [w for s in used for w in [*words(s["id"]), *said(s, "task", "find")]])]
+            fields = [(3, [*words(r["id"]), *said(r, "ask", "find")]), (0.5, [w for s in used for w in [*words(s["id"]), *said(s, "task", "find")]])]
             out.append({"kind": "request", "id": r["id"], "recipe": r, "used": True, "fields": fields})
     for s in data["services"]:
         out.append({"kind": "service", "id": s["id"], "service": s, "used": True,
@@ -2797,7 +2880,9 @@ def find_entries(data):
         s = services.get(name)
         for tool in entry["tools"] if s else []:
             used = called.get((name, tool["name"]), [])
-            fields = [(4, words(tool["name"])), (2, words(tool["about"])), (1, words(tool.get("words", ""))), (0.5, said(s, "role", "task"))]
+            # What a server writes of "a call" is a call of a tool, not a job.
+            about, more = ([w for w in words(text) if stem(w) != "call"] for text in (tool["about"], tool.get("words", "")))
+            fields = [(4, words(tool["name"])), (2, about), (1, more), (0.5, said(s, "role", "task"))]
             # A request that needs many tools says little about each one, and every request goes through the hub's own.
             fields += [(1 / math.sqrt(len(calls_of(r))), said(r, "ask")) for r in used if name != HUB or tool["name"] != "agentic_call"]
             out.append({"kind": "tool", "id": tool["name"], "service": s, "tool": tool, "used": bool(used), "fields": fields})
@@ -2809,36 +2894,124 @@ def is_broad(word):
     return any(word.startswith(b) if HANGUL.match(b) else stem(word) == stem(b) for b in BROAD)
 
 
+def korean_acts(data):
+    return [a for s in data["services"] for how in s.get("does", []) for a in how["act"]["ko"].split()]
+
+
+def about(nouns):
+    """The noun that says what a thing is: the last one, or the one before it for a file of some kind."""
+    return "" if not nouns else nouns[-2] if len(nouns) > 1 and nouns[-1] in HOLDERS else nouns[-1]
+
+
+def phrase(query, acts):
+    """(verb, its object as it was written, the noun the object is about) of a request, or None when it is not built like
+    one. A Korean request without a verb names what it wants: its verb is ''."""
+    said = " ".join(query).split()
+    low = [re.sub(r"[^\w-]", "", w).lower() for w in said]
+    if HANGUL.search(" ".join(low)):
+        while low and low[-1] in ASKING:
+            said, low = said[:-1], low[:-1]
+        if not low:
+            return None
+        ends = re.search(r"(?:\uae30|\uc918|\ub46c|\uc8fc\uc138\uc694|\ud574)$", low[-1])  # -gi, -jwo, -dwo, -juseyo, -hae
+        verb = low[-1] if ends or (len(low) > 1 and is_act(low[-1], acts)) else ""
+        thing = [w for w in (said[:-1] if verb else said) if not re.search(r"(?:\ud558\uac8c|\ud788)$", w)]  # -hage, -hi: how, not what
+        thing = [*thing[:-1], OBJECT.sub("", thing[-1])] if thing else []
+        return verb, thing, about([w.lower() for w in thing])
+    while low and low[0] in OPENERS:
+        said, low = said[1:], low[1:]
+    if len(low) < 2 or low[1] in PARTS:
+        return None
+    end = next((i for i, w in enumerate(low[1:], 1) if w in PLACES), len(low))
+    inner = [w for w in low[1:end] if w not in ARTICLES and not w.endswith("ly")]
+    return low[0], said[1:], about(inner) or low[1]
+
+
+def is_act(verb, acts):
+    return any(verb.startswith(a) if HANGUL.match(a) else stem(verb) == stem(a) for a in acts)
+
+
+def is_thing(noun, things):
+    """True for one of these things, in English whatever its ending, in Korean with at most a particle."""
+    return any(noun == t or (noun[:-1] == t and noun[-1] in PARTICLES) if HANGUL.search(t) else stem(noun) == stem(t) for t in things)
+
+
+def open_jobs(data, query):
+    """[(service, how, what to put in the blank of its request)] of the services that do what a request says, whatever it is
+    about: the data has the verbs of each and, where not anything will do, the things they go with."""
+    built = phrase(query, korean_acts(data))
+    if not built or not built[2]:
+        return []
+    (verb, thing, noun), out = built, []
+    for s in data["services"]:
+        for how in s.get("does", []):
+            acts, things = ([w for text in (how.get(k) or {}).values() for w in text.split()] for k in ("act", "to"))
+            if not (is_act(verb, acts) if verb else how.get("takes") == "style"):
+                continue
+            if things and not is_thing(noun, things):
+                continue
+            if how.get("new") and thing[0].lower() in THERE:  # paint the fence: not a picture of one
+                continue
+            words_in = thing
+            if how.get("takes") == "style":  # a jazz song: jazz
+                words_in = [w for w in thing[:next((i for i, w in enumerate(thing) if w.lower() == noun), len(thing) - 1)] if w.lower() not in ARTICLES]
+            fits = how.get("takes") and words_in and words_in[0].lower() not in POINTERS
+            out.append((s, how, " ".join(words_in) if fits else ""))
+            break
+    return out
+
+
+def served_by(entry):
+    """The services an answer of `find` uses."""
+    return {s for s in entry["recipe"]["services"] if s != HUB} if entry["kind"] == "request" else {entry["service"]["id"]}
+
+
+def open_answers(data, fits, entries):
+    """What `find` answers to an open job: the request to paste, with the words of the query in its blank, when an agent
+    did it, and the service."""
+    out = []
+    for s, how, value in fits:
+        r = next((r for r in data.get("recipes", []) if r["id"] == how.get("ask")), None)
+        if r and passed(data, r["id"]) and agent_did(data, r["id"]):
+            out.append(({"kind": "request", "id": r["id"], "recipe": r, "used": True, "value": value}, 2.0))
+        out += [(e, 1.0) for e in entries if e["kind"] == "service" and e["id"] == s["id"]]
+    return sorted(out, key=lambda o: -o[1])
+
+
 def find_all(data, query):
     """The requests, services and tools that answer the words of a query, best first, each with its score. A rare word
     counts for more than a common one. Nothing is found when a word that says what the job is about is known nowhere, and
     an answer that has only a small part of those words, by their rarity, is left out."""
     asked = [(meanings(q), is_broad(q)) for q in dedup(words(" ".join(query)))]
-    entries = find_entries(data)
+    entries, fits = find_entries(data), open_jobs(data, query)
 
     def hit(entry, way):
         return max(weight * alike(way, w) for weight, ws in entry["fields"] for w in ["", *ws])
     hits = [[max(sum(hit(e, w) for w in way) / len(way) for way in ways) for ways, _ in asked] for e in entries]
     common = [sum(1 for h in hits if h[i]) for i in range(len(asked))]
     if any(not n and not broad for n, (_, broad) in zip(common, asked)):
-        return []
+        return open_answers(data, fits, entries)
     rare = [math.log(1 + len(entries) / n) if n else 0 for n in common]
     topic = [0 if broad else r for r, (_, broad) in zip(rare, asked)]
     rare = [t or r * FAINT for t, r in zip(topic, rare)]
     found = []
     for e, h in zip(entries, hits):
-        if sum(t for t, x in zip(topic, h) if x) <= COVERS * sum(topic):
+        if sum(t * min(1, SMALL_PRINT + x / 4) for t, x in zip(topic, h) if x) <= COVERS * sum(topic):
             continue
         score = sum(x * r for x, r in zip(h, rare)) * sum(1 for x in h if x) / len(asked)
         # One tool whose own name or first sentence has every word does the job by itself.
         if e["kind"] == "tool" and all(x >= EXACT or broad for x, (_, broad) in zip(h, asked)):
             score *= 1.3
-        # A request is more than one step, and one word seldom asks for that.
-        if e["kind"] == "request" and sum(map(bool, topic)) == 1:
-            score *= 0.7
+        # A request is more than one step, and one or two words seldom ask for that.
+        if e["kind"] == "request" and sum(map(bool, topic)) <= 2:
+            score *= 0.7 if sum(map(bool, topic)) == 1 else 0.83
         found.append((-score, KINDS.index(e["kind"]), not e["used"], e["id"], e))
     found.sort(key=lambda f: f[:4])
-    return [(f[4], -f[0]) for f in found if f[0] <= found[0][0] * WORTH]
+    out = [(f[4], -f[0]) for f in found if f[0] <= found[0][0] * WORTH]
+    able = {s["id"] for s, _, _ in fits}
+    if able and not (out and able & served_by(out[0][0])):  # the words are here and there, the job is of another service
+        return open_answers(data, fits, entries)
+    return out
 
 
 def find_command(data, query, as_json=False):
@@ -2851,7 +3024,9 @@ def find_command(data, query, as_json=False):
                "called": e["used"], "ask": None, "score": round(score, 2)}
         if e["kind"] == "request":
             r = e["recipe"]
-            one.update(recipe=r["id"], ask=r["ask"][lang], uses=[s for s in r["services"] if s != HUB] or [HUB], date=tried()[r["id"]].get("date"))
+            ask = BLANK.sub(lambda m: e.get("value") or m.group(1), r["ask"][lang])
+            one.update(recipe=r["id"], ask=ask, uses=[s for s in r["services"] if s != HUB] or [HUB], date=tried()[r["id"]].get("date"),
+                       agent=asked()[r["id"]]["agent"] if agent_did(data, r["id"]) else None)
         else:
             s = e["service"]
             start = s.get("start") or {}
@@ -2868,7 +3043,8 @@ def find_command(data, query, as_json=False):
         sys.stdout.write(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
     for o in [] if as_json else out:
         if o["kind"] == "request":
-            sys.stdout.write(f"Ask your agent: {o['ask']}\n  Uses {', '.join(o['uses'])}. Ran from start to end on {o['date']}.\n")
+            sys.stdout.write(f"Ask your agent: {o['ask']}\n  Uses {', '.join(o['uses'])}. "
+                             + (f"{o['agent']} did it twice in a row or more.\n" if o["agent"] else f"Its tool calls ran from start to end on {o['date']}.\n"))
             continue
         needs = f" (needs {', '.join(o['needs'])})" if o["needs"] else ""
         note = f" ({o['note']})" if o["note"] else ""
@@ -3045,6 +3221,7 @@ class Bench:
         self.lock, self.live, self.stopped = threading.Lock(), set(), False
         self.finished = collections.Counter()  # how many lines of an item ended well, so that a second try goes on from there
         self.listed = {}  # service: what its server listed
+        self.twins = []
         self.commits, self.reading = {}, collections.defaultdict(threading.Lock)  # url: the commit every item goes by
         tmp, tools, homes = os.path.join(self.root, "tmp"), os.path.join(self.root, "tools"), real_homes()
         user = homes[0]
@@ -3093,10 +3270,51 @@ class Bench:
     def __enter__(self):
         return self
 
+    def twin(self, number, clones):
+        """A folder inside this one with a HOME, a hub and a work folder of its own, for one agent. The programs and the
+        clones stay where they are. The hub's settings name its home, socket, pid, lock and token by their full paths: left
+        as they are, every copy would talk to one daemon and see what the others did."""
+        new = copy.copy(self)
+        new.root = os.path.join(self.root, f"{os.path.basename(self.root)}-{number:02d}")  # end_strays goes by this name
+        new.home, new.work, new.logs = (os.path.join(new.root, n) for n in ("home", "work", "logs"))
+        for folder in (new.root, new.home, new.work, new.logs, os.path.join(new.root, "tmp")):
+            os.mkdir(folder)
+        new.env = {**self.env, "HOME": new.home, "TMPDIR": os.path.join(new.root, "tmp")}
+        new.guard = [new.work if part == self.work else part for part in self.guard]  # where bwrap starts a command
+        for name in SHARED_HOME:
+            if os.path.exists(os.path.join(self.home, name)):
+                os.symlink(os.path.join(self.home, name), os.path.join(new.home, name))
+
+        def moved(value):
+            if isinstance(value, dict):
+                return {k: moved(v) for k, v in value.items()}
+            if isinstance(value, list):
+                return [moved(v) for v in value]
+            if not isinstance(value, str):
+                return value
+            for clone in clones:
+                value = value.replace(f"{self.work}/{clone}", f"\0{clone}")
+            return value.replace(self.home, new.home).replace(self.work, new.work).replace("\0", f"{self.work}/")
+        for path in HUB_CONFIGS:
+            had, now = os.path.join(self.home, path), os.path.join(new.home, path)
+            if os.path.exists(had):
+                shutil.copytree(os.path.dirname(had), os.path.dirname(now), ignore=HUB_LIVE)
+                with open(had, encoding="utf-8") as f:
+                    config = moved(json.load(f))
+                config.setdefault("daemon", {})["defaultCallTimeoutMs"] = PATIENT_MS
+                with open(now, "w", encoding="utf-8") as f:
+                    json.dump(config, f, indent=2)
+        with self.lock:
+            self.twins.append(new)
+            new.stopped = self.stopped
+        return new
+
     def stop(self):
         """End every command that still runs, and start no more."""
         with self.lock:
-            self.stopped, live = True, list(self.live)
+            live = list(self.live)
+            for bench in [self, *self.twins]:
+                bench.stopped = True
         enders = [threading.Thread(target=end_group, args=(pid,)) for pid in live]
         for t in enders:
             t.start()
@@ -3546,6 +3764,577 @@ def try_all(data, names, quick, record, unsafe=False):
     return 1 if count["FAIL"] or count["moved"] else 0
 
 
+# --- ask ----------------------------------------------------------------------------------------
+
+ASK_LIMIT = int(os.environ.get("YUNIVERSE_ASK_LIMIT") or 300)  # seconds one request may take an agent
+ASK_BUDGET = "1"  # US dollars one request may cost at most
+ASK_MODEL = "sonnet"
+AGENT_TOOLS = ("Read", "Write", "Edit", "Glob", "Grep")  # kept to its work folder by --restricted: no shell, web, agents or schedules
+AGENT_ENV = re.compile(r"HOME|USER|LOGNAME|SHELL|PATH|TMPDIR|LANG|LC_\w+|CLAUDE_CONFIG_DIR|CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_\w+|\w+_proxy", re.I)
+SHARED_HOME = (".cache", ".cargo", ".elan", ".local", ".npm", ".npm-global", ".rustup", "Library")  # programs and caches, no state
+HUB_LIVE = shutil.ignore_patterns("daemon.*", "http.token", "logs", "backups", "memory.json")  # what one running hub owns
+WISHES = ("kind", "name", "many", "colors", "square", "frames", "parts", "notes", "holds")  # of a file in a goal
+BLANK = re.compile(r"\{([^{}]*)\}")  # in a request: words the reader puts their own in place of
+
+
+class Unasked(Exception):
+    """No agent got as far as working on the request, so it says nothing about the request."""
+
+
+def variants(recipe):
+    """The ways a request is given to an agent: in each language or, when it has a blank, with each `fill`."""
+    ask, goal = recipe["ask"], recipe["goal"]
+    if not recipe.get("fill"):
+        return [{"lang": lang, "text": ask[lang], "goal": goal} for lang in LANGS]
+    return [{"lang": f["lang"], "value": f["value"], "text": BLANK.sub(lambda _: f["value"], ask[f["lang"]]),
+             "goal": {**goal, **{k: [*goal.get(k, []), *f[k]] for k in ("files", "state", "says") if k in f}}} for f in recipe["fill"]]
+
+
+def given_as(way):
+    return (way.get("lang"), way.get("value"))
+
+
+def asked_recipes(data):
+    return [r for r in data.get("recipes", []) if r.get("ask") and "goal" in r]  # {} too: then `fill` says it all
+
+
+def ask_print(data, recipe):
+    """The digest of a request: its text in both languages, how the result is judged, the files the agent finds, and all
+    that sets up the servers it uses."""
+    prints = fingerprints(data)
+    return digest({**{k: recipe.get(k) for k in ("ask", "goal", "fill", "given")}, "services": recipe["services"],
+                   "after": [prints.get(n, n) for n in recipe.get("try", {}).get("after", [])]})
+
+
+@functools.lru_cache(maxsize=None)
+def asked():
+    """The recorded runs by recipe; empty when there is no readable object record."""
+    try:
+        parsed = json.loads(read(ASKED))
+    except (OSError, ValueError):
+        return {}
+    return parsed if isinstance(parsed, dict) else {}
+
+
+JUDGED = [None, {}]  # as PUBLISHED: the data asked about last and {recipe: did an agent do it}
+
+
+def agent_did(data, name):
+    """True when an agent did this request, as it is now, each way it is given, the last times it was asked."""
+    if JUDGED[0] is not data:
+        JUDGED[:] = data, {}
+    if name not in JUDGED[1]:
+        recipe, record = next((r for r in asked_recipes(data) if r["id"] == name), None), asked().get(name)
+        good = bool(recipe) and isinstance(record, dict) and record.get("ran") == ask_print(data, recipe)
+        if good:
+            ways = [given_as(w) for w in variants(recipe)]
+            last = record.get("runs", [])[-len(ways):]
+            good = all(r.get("ok") is True and r.get("tools") for r in last) and {given_as(r) for r in last} == set(ways)
+        JUDGED[1][name] = good
+    return JUDGED[1][name]
+
+
+def goal_problems(recipe):
+    """Faults that would let a request pass without its result being seen, or that a reader could not use."""
+    name, goal, fill = recipe["id"], recipe["goal"], recipe.get("fill", [])
+    out = []
+    if not all(any(g.get(k) for g in (goal, f) for k in ("files", "state", "says")) for f in fill or [{}]):
+        out.append(f"{name}: goal needs `files`, `state` or `says`, else nothing of the result is checked")
+    out += [f"{name}: goal has no {k!r}" for k in goal if k not in ("uses", "files", "state", "says")]
+    out += [f"{name}: goal knows no file of kind {f.get('kind')!r}" for f in goal.get("files", []) if f.get("kind") not in LOOKS]
+    out += [f"{name}: goal knows no file of kind {f.get('kind')!r}" for g in fill for f in g.get("files", []) if f.get("kind") not in LOOKS]
+    out += [f"{name}: goal knows no {k!r} of a file" for g in [goal, *fill] for f in g.get("files", []) for k in f if k not in WISHES]
+    for call in [c for g in [goal, *fill] for c in g.get("state", [])]:
+        if not answer_checked(call):
+            out.append(f"{name}: a `state` call of its goal needs an `expect` or a `take` that not every answer fits")
+    blanks = {lang: BLANK.findall(recipe["ask"][lang]) for lang in LANGS}
+    if fill or any(blanks.values()):
+        ways = [(f.get("lang"), f.get("value")) for f in fill]
+        if any(len(b) != 1 for b in blanks.values()):
+            out.append(f"{name}: a request to fill in has one {{blank}} in each language")
+        elif len(set(ways)) < 3 or any((lang, blanks[lang][0]) not in ways for lang in LANGS):
+            out.append(f"{name}: `fill` needs three different values, with the one each language shows among them")
+    own = {t["name"] for entry in known_tools().values() for t in entry["tools"] if "_" in t["name"]}
+    out += [f"{name}: ask names the tool {w}; say what you want, not how" for text in recipe["ask"].values() for w in re.findall(r"\w+", text) if w in own]
+    return out
+
+
+def asked_problems(data):
+    """data/asked.json holds what `ask` wrote: every request with a goal, as it is now, and nothing that was not asked."""
+    recipes = {r["id"]: r for r in asked_recipes(data)}
+    if not recipes and not os.path.exists(os.path.join(ROOT, ASKED)):
+        return []
+    try:
+        parsed = json.loads(read(ASKED))
+    except (OSError, ValueError) as error:
+        return [f"{ASKED}: missing or not readable ({type(error).__name__}); run {ASK}"]
+    if not isinstance(parsed, dict):
+        return [f"{ASKED}: must be a JSON object"]
+    out = [f"{ASKED}: {n} has no recipe with an ask and a goal; remove it" for n in parsed if n not in recipes]
+    for name, recipe in recipes.items():
+        entry = parsed.get(name)
+        if not isinstance(entry, dict):
+            out.append(f"{ASKED}: no agent was given {name} yet; run {ASK} {name}")
+            continue
+        if entry.get("ran") != ask_print(data, recipe):
+            out.append(f"{ASKED}: what {name} asks, how its result is judged or what it runs on is not what the agent had; run {ASK} {name}")
+        runs, date = entry.get("runs"), str(entry.get("date"))
+        good = isinstance(runs, list) and runs and all(
+            isinstance(r, dict) and isinstance(r.get("ok"), bool) and isinstance(r.get("tools"), list) and (r["tools"] or not r["ok"])
+            and isinstance(r.get("seconds"), (int, float)) for r in runs)
+        if not good or not all(isinstance(entry.get(k), str) and entry[k] for k in ("agent", "model")):
+            out.append(f"{ASKED}: {name} does not say which agent and model ran, and for each run whether it was ok, its tools and seconds; run {ASK} {name}")
+        try:
+            if not re.fullmatch(r"\d{4}-\d\d-\d\d", date) or datetime.date.fromisoformat(date) > today():
+                raise ValueError
+        except ValueError:
+            out.append(f"{ASKED}: {name} has the date {date!r}, which is no day up to today")
+    return out
+
+
+# What the files an agent saved really hold. Each takes the bytes and the wish of the goal and returns what is wrong, or "".
+
+def png_look(data, wish):
+    """An 8-bit PNG has to have some colors; its rows are read only until there are enough."""
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        return "is no PNG"
+    at, packed, head = 8, b"", None
+    while at + 8 <= len(data):
+        size, kind = int.from_bytes(data[at:at + 4], "big"), data[at + 4:at + 8]
+        if kind == b"IHDR":
+            head = data[at + 8:at + 8 + size]
+        elif kind == b"IDAT":
+            packed += data[at + 8:at + 8 + size]
+        at += size + 12
+    if not head or len(head) < 13:
+        return "is a broken PNG"
+    width, height = int.from_bytes(head[:4], "big"), int.from_bytes(head[4:8], "big")
+    if wish.get("square") and width != height:
+        return f"is {width}x{height}, not a square"
+    wide = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(head[9])
+    if head[8] != 8 or head[12] or not wide:
+        return "is a PNG of a kind that is not read here"
+    try:
+        raw = zlib.decompress(packed)
+    except zlib.error:
+        return "is a broken PNG"
+    seen, before, line = set(), bytearray(width * wide), width * wide
+    for y in range(height):
+        how, row = raw[y * (line + 1)], bytearray(raw[y * (line + 1) + 1:(y + 1) * (line + 1)])
+        if len(row) != line:
+            return "is a broken PNG"
+        for x in range(line if how else 0):
+            left, up = row[x - wide] if x >= wide else 0, before[x]
+            if how == 4:
+                corner = before[x - wide] if x >= wide else 0
+                guess = left + up - corner
+                add = min((abs(guess - left), 0, left), (abs(guess - up), 1, up), (abs(guess - corner), 2, corner))[2]
+            else:
+                add = {1: left, 2: up, 3: (left + up) // 2}.get(how, 0)
+            row[x] = (row[x] + add) & 255
+        seen |= {bytes(row[x:x + wide]) for x in range(0, line, wide)}
+        if wide in (2, 4):  # what is transparent has no color
+            seen = {p if p[-1] else b"" for p in seen}
+        if len(seen) >= wish.get("colors", 2):
+            return ""
+        before = row
+    return "is a blank picture" if len(seen) < 2 else f"has only {len(seen)} colors"
+
+
+def svg_look(data, wish):
+    """An SVG has to draw more than one flat background and, when the goal says so, hold these words."""
+    try:
+        top = xml.etree.ElementTree.fromstring(data)
+    except (xml.etree.ElementTree.ParseError, ValueError):
+        return "is no SVG"
+    if not top.tag.endswith("svg"):
+        return "is no SVG"
+    kinds = [(str(e.tag).rsplit("}", 1)[-1], e) for e in top.iter()]
+    drawn = [e for kind, e in kinds if kind in ("path", "circle", "ellipse", "line", "polyline", "polygon", "image") or kind == "text" and "".join(e.itertext()).strip()]
+    if not drawn and sum(kind == "rect" for kind, _ in kinds) < 2:  # one rectangle is a background
+        return "is a blank picture"
+    words = re.sub(r"\s+", "", "".join(top.itertext())).lower()
+    missing = [w for w in wish.get("holds", []) if re.sub(r"\s+", "", w).lower() not in words]
+    return f"does not say {missing[0]!r}" if missing else ""
+
+
+def gif_look(data, wish):
+    """A GIF has to have two frames or more that are not all the same."""
+    if data[:6] not in (b"GIF87a", b"GIF89a") or len(data) < 14:
+        return "is no GIF"
+    at, frames = 13 + (3 << (data[10] & 7) + 1 if data[10] & 128 else 0), []
+
+    def blocks(at):
+        while at < len(data) and data[at]:
+            at += data[at] + 1
+        return at + 1
+    while at < len(data) and data[at] != 0x3B:
+        if data[at] == 0x21:
+            at = blocks(at + 2)
+        elif data[at] == 0x2C and at + 10 < len(data):
+            packed, begin = data[at + 9], at
+            at = blocks(at + 10 + (3 << (packed & 7) + 1 if packed & 128 else 0) + 1)
+            frames.append(data[begin:at])
+        else:
+            return "is a broken GIF"
+    if len(frames) < wish.get("frames", 2):
+        return f"has {len(frames)} frame(s), not {wish.get('frames', 2)}"
+    return "" if len(set(frames)) > 1 else "does not move"
+
+
+def mp4_look(data, wish):
+    """An MP4 has to hold two frames or more: a track says how many in its `stsz` box."""
+    if data[4:8] != b"ftyp" or b"mdat" not in data:
+        return "is no MP4"
+    counts = [int.from_bytes(data[m.end() + 8:m.end() + 12], "big") for m in re.finditer(b"stsz", data)]
+    return "" if max(counts, default=0) >= wish.get("frames", 2) else "has no moving picture"
+
+
+def midi_look(data, wish):
+    """A MIDI file has to play notes, by as many parts (a track and channel each) as the goal says and only those it allows."""
+    if data[:4] != b"MThd":
+        return "is no MIDI file"
+    parts, played, at, track = set(), set(), 8 + int.from_bytes(data[4:8], "big"), 0
+    try:
+        while at + 8 <= len(data):
+            kind, end = data[at:at + 4], at + 8 + int.from_bytes(data[at + 4:at + 8], "big")
+            at, status, track = at + 8, 0, track + 1
+
+            def number(at):
+                value = 0
+                while data[at] & 128:
+                    value, at = value << 7 | data[at] & 127, at + 1
+                return value << 7 | data[at], at + 1
+            while kind == b"MTrk" and at < end:
+                at = number(at)[1]
+                if data[at] & 128:
+                    status, at = data[at], at + 1
+                if status in (0xFF, 0xF0, 0xF7):
+                    size, at = number(at + (status == 0xFF))
+                    at += size
+                    continue
+                if status >> 4 == 9 and data[at + 1]:
+                    parts.add((track, status & 15))
+                    played.add("C C# D D# E F F# G G# A A# B".split()[data[at] % 12] + str(data[at] // 12 - 1))  # 60 is C4
+                at += 1 if status >> 4 in (12, 13) else 2
+            at = end
+    except IndexError:
+        return "is a broken MIDI file"
+    if parts and wish.get("notes") and not played <= set(wish["notes"]):
+        return f"plays {', '.join(sorted(played - set(wish['notes'])))}, which it may not"
+    return "plays no note" if not parts else f"has {len(parts)} part(s), not {wish['parts']}" if len(parts) < wish.get("parts", 1) else ""
+
+
+def wav_look(data, wish):
+    """A WAV has to be heard: some samples are louder than a hundredth of the most there can be."""
+    if data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+        return "is no WAV"
+    at, kind, bits = 12, 1, 16
+    while at + 8 <= len(data):
+        name, size = data[at:at + 4], int.from_bytes(data[at + 4:at + 8], "little")
+        if name == b"fmt ":
+            kind, bits = int.from_bytes(data[at + 8:at + 10], "little"), int.from_bytes(data[at + 22:at + 24], "little")
+            kind = int.from_bytes(data[at + 32:at + 34], "little") if kind == 0xFFFE else kind
+        elif name == b"data":
+            sound = data[at + 8:at + 8 + size]
+            if kind == 3 and bits == 32:
+                loud = sum(1 for (v,) in struct.iter_unpack("<f", sound[:len(sound) // 4 * 4]) if abs(v) > 0.01)
+            elif bits in (16, 24, 32):
+                step = bits // 8  # the highest byte of a sample says how loud it is
+                loud = sum(1 for b in sound[step - 1::step] if 1 < b < 254)
+            else:
+                return "is a WAV of a kind that is not read here"
+            return "" if loud > 100 else "is silent"
+        at += 8 + size + size % 2
+    return "is a broken WAV"
+
+
+def text_look(data, wish):
+    said = data.decode("utf-8", "replace")
+    missing = [w for w in wish.get("holds", []) if w.lower() not in said.lower()]
+    return "is empty" if not said.strip() else f"does not say {missing[0]!r}" if missing else ""
+
+
+LOOKS = {"png": png_look, "svg": svg_look, "gif": gif_look, "mp4": mp4_look, "mid": midi_look, "wav": wav_look, "md": text_look}
+
+
+def files_in(folder):
+    """{path: (time, size)} of the real files below a folder."""
+    out = {}
+    for top, _, names in os.walk(folder):
+        for name in names:
+            path = os.path.join(top, name)
+            if os.path.isfile(path) and not os.path.islink(path):
+                out[path] = (os.stat(path).st_mtime_ns, os.stat(path).st_size)
+    return out
+
+
+def file_faults(wishes, made):
+    """What is missing of the files a goal wants, among the files that were made meanwhile."""
+    out = []
+    for wish in wishes:
+        kind, faults, good = wish["kind"], [], 0
+        for path in sorted(made):
+            if not path.lower().endswith((".mid", ".midi") if kind == "mid" else f".{kind}") or not fnmatch.fnmatch(os.path.basename(path), wish.get("name", "*")):
+                continue
+            with open(path, "rb") as f:
+                fault = LOOKS[kind](f.read(), wish)
+            good += not fault
+            faults += [fault] if fault else []
+        if good < wish.get("many", 1):
+            out.append(f"the {kind.upper()} {faults[0]}" if faults else f"a server saved {good} {kind.upper()} file(s), not {wish.get('many', 1)}")
+    return out
+
+
+def says(answer, wish):
+    """True when an answer has this value, or one of these: 85 is not in 185, and 1,200 is 1200."""
+    answer = re.sub(r"(?<=\d),(?=\d{3})", "", answer).lower()
+
+    def there(value):
+        edge = r"[0-9a-z]" if value.isascii() else r"(?!)"
+        return re.search(rf"(?<!{edge}){re.escape(value.lower())}(?!{edge})", answer)
+    return any(there(v) for v in ([wish] if isinstance(wish, str) else wish))
+
+
+def agent_events(text):
+    """What an agent did, from its stream of JSON lines: which hub it had, the calls it made and whether each one worked,
+    the files it wrote by itself, and its last answer. What tools returned is only searched, never followed."""
+    out = {"hub": False, "agent": "", "model": "", "calls": [], "wrote": set(), "answer": "", "ended": None}
+    waiting = {}
+    for line in text.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(event, dict):
+            continue
+        message = event.get("message") if isinstance(event.get("message"), dict) else {}
+        parts = [p for p in message.get("content") or [] if isinstance(p, dict)] if isinstance(message.get("content"), list) else []
+        if event.get("type") == "system" and event.get("subtype") == "init":
+            out["agent"], out["model"] = f"Claude Code {event.get('claude_code_version', '')}".strip(), str(event.get("model") or "")
+            out["hub"] = any(s.get("name") == "hub" and s.get("status") != "failed" for s in event.get("mcp_servers") or [])
+        for part in parts:
+            if part.get("type") == "tool_use":
+                waiting[part.get("id")] = (str(part.get("name")), part.get("input") if isinstance(part.get("input"), dict) else {})
+            elif part.get("type") == "tool_result" and part.get("tool_use_id") in waiting:
+                name, given = waiting.pop(part["tool_use_id"])
+                worked = not part.get("is_error")
+                if name in ("Write", "Edit") and worked:
+                    out["wrote"].add(os.path.realpath(str(given.get("file_path"))))
+                elif name == "mcp__hub__agentic_call" and TOOL_NAME.fullmatch(f"{given.get('mcp')}") and TOOL_NAME.fullmatch(f"{given.get('tool')}"):
+                    out["calls"].append((f"{given['mcp']}.{given['tool']}", worked))
+                elif name.startswith("mcp__hub__"):
+                    out["calls"].append((name[len("mcp__hub__"):], worked))
+        if event.get("type") == "result":
+            out["ended"], out["answer"] = event, str(event.get("result") or "")
+    return out
+
+
+def agent_faults(bench, name, goal, services, did, before):
+    """Why the result of a request does not count, as a list; empty when an agent did it. No model has a say in this."""
+    worked = dedup(tool for tool, ok in did["calls"] if ok)
+    out = [f"it called no tool of {want}" for want in goal.get("uses") or services
+           if not any(tool == want or tool.startswith(f"{want}.") for tool in worked)]
+    made = {p for p, stamp in files_in(bench.work).items() if before.get(p) != stamp and os.path.realpath(p) not in did["wrote"]}
+    out += file_faults(goal.get("files", []), made)
+    out += [f"its answer does not say {' or '.join([wish] if isinstance(wish, str) else wish)}" for wish in goal.get("says", []) if not says(did["answer"], wish)]
+    if goal.get("state") and not out:  # the hub it used is still there: ask it, not the agent
+        try:
+            bench.child(name, HUB_SERVE, lambda process: bench.serve(process, goal["state"], HUB), ASK_LIMIT)
+        except Failed as why:
+            call = re.search(r"\"tool\": \"(\w+)\", \"arguments\"", str(why)) or re.search(r"`: (\w+)", str(why))
+            out.append(f"the state it left is not right{f' ({call.group(1)})' if call else ''}")
+            log(f"ask {name}: {str(why).splitlines()[0][:400]}")
+    return out
+
+
+def ask_agent(bench, name, way, services, manage):
+    """Give an agent one request in a folder of its own: (the run as it is recorded, agent, model). Raises Unasked."""
+    began = time.monotonic()
+    settings = os.path.join(bench.root, "hub.json")
+    hub = {"command": "/usr/bin/env", "args": ["-i", *(f"{k}={v}" for k, v in bench.env.items()), *bench.guard, *HUB_SERVE.split()]}
+    with open(os.open(settings, os.O_WRONLY | os.O_CREAT, 0o600), "w", encoding="utf-8") as f:
+        json.dump({"mcpServers": {"hub": hub}}, f)
+    closed = [] if manage else ["mcp__hub__agentic_manage"]
+    allowed = [f"mcp__hub__{t}" for t in ("agentic_ask", "agentic_call", "agentic_status", *(["agentic_manage"] if manage else []))]
+    command = [os.environ.get("YUNIVERSE_CLAUDE") or "claude", "-p", "--model", ASK_MODEL, "--output-format", "stream-json", "--verbose",
+               "--strict-mcp-config", "--mcp-config", settings, "--setting-sources", "", "--no-session-persistence", "--restricted",
+               "--permission-mode", "dontAsk", "--max-budget-usd", ASK_BUDGET, "--tools", ",".join(AGENT_TOOLS),
+               "--allowedTools", ",".join([*AGENT_TOOLS, *allowed]), *(["--disallowedTools", ",".join(closed)] if closed else [])]
+    env = {**{k: v for k, v in os.environ.items() if AGENT_ENV.fullmatch(k)}, "MCP_TIMEOUT": "120000", "MCP_TOOL_TIMEOUT": str(PATIENT_MS)}
+    before, stream, late = files_in(bench.work), os.path.join(bench.logs, "agent.jsonl"), False
+    with open(stream, "wb") as out, open(os.path.join(bench.logs, "agent.err"), "wb") as err:
+        with bench.lock:
+            if bench.stopped:
+                raise Unasked("ask was stopped")
+            try:
+                process = subprocess.Popen(command, cwd=bench.work, env=env, stdin=subprocess.PIPE, stdout=out, stderr=err, start_new_session=True)
+            except OSError as why:
+                raise Unasked(f"claude does not start ({why.strerror})")
+            bench.live.add(process.pid)
+        try:
+            process.communicate(way["text"].encode(), timeout=ASK_LIMIT)
+        except subprocess.TimeoutExpired:
+            late = True
+        finally:
+            bench.end(process)
+            process.wait()
+    with open(stream, encoding="utf-8", errors="replace") as f:
+        did = agent_events(f.read())
+    end = did["ended"] or {}
+    if bench.stopped:
+        raise Unasked("ask was stopped")
+    if not did["hub"]:
+        raise Unasked("the agent did not start with the hub; see that `claude` is signed in")
+    if end.get("api_error_status") or (end.get("is_error") and not did["calls"] and not str(end.get("subtype", "")).startswith("error_max")):
+        raise Unasked(f"the agent could not work (status {end.get('api_error_status') or end.get('subtype')})")
+    faults = [f"not done within {ASK_LIMIT} s"] if late else ["it reached its budget"] if end.get("subtype") == "error_max_budget_usd" else \
+        ["it ended with an error"] if end.get("is_error") or not end else agent_faults(bench, name, way["goal"], services, did, before)
+    run = {"lang": way["lang"], **({"value": way["value"]} if "value" in way else {}), "ok": not faults,
+           "tools": sorted({tool for tool, ok in did["calls"] if ok}), "seconds": round(time.monotonic() - began), **({"why": "; ".join(faults)} if faults else {})}
+    return run, did["agent"], did["model"], end.get("total_cost_usd") or 0
+
+
+def note_asked(data, name, run, agent, model):
+    """Add a run to data/asked.json at once, whatever came of it. What was asked in other words before is dropped."""
+    asked.cache_clear()
+    recipes = {r["id"]: r for r in asked_recipes(data)}
+    ran, had = ask_print(data, recipes[name]), asked().get(name) or {}
+    new = {**asked(), name: {"ran": ran, "agent": agent, "model": model, "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
+                             "runs": [*(had.get("runs", []) if had.get("ran") == ran else []), run]}}
+    path = os.path.join(ROOT, ASKED)
+    with open(f"{path}.new", "w", encoding="utf-8") as f:
+        json.dump({n: new[n] for n in recipes if n in new}, f, ensure_ascii=False, indent=1)
+        f.write("\n")
+    os.replace(f"{path}.new", path)
+    asked.cache_clear()
+    JUDGED[0] = None
+
+
+def ask_all(data, names, runs, record):
+    """Give requests to an agent and look at what it made. `runs` is how many times each, by default once each way it can be
+    given, and then only when the agent has not done it as it is now."""
+    recipes, everything = {r["id"]: r for r in asked_recipes(data)}, {i["id"]: i for i in items(data)}
+    unknown = [n for n in names if n not in recipes]
+    if unknown:
+        log(f"ask: no request with a goal called {', '.join(unknown)}; there is {', '.join(recipes)}")
+        return 2
+    wanted = [n for n in recipes if n in (names or recipes) and (runs or not agent_did(data, n))]
+    for name in names:
+        if name not in wanted:
+            log(f"ask {name}: an agent did it as it is now; --runs asks again")
+    if not wanted:
+        log("ask: nothing to ask")
+        return 0
+    guard, why = isolation()
+    if not guard:
+        log(f"ask: FAIL {why}, so nothing would keep the servers out of your files; nothing was asked")
+        return 1
+    if not shutil.which(os.environ.get("YUNIVERSE_CLAUDE") or "claude"):
+        log("ask: FAIL claude is not on PATH; nothing was asked")
+        return 1
+    # What the servers need is set up once; what an earlier request leaves behind is made anew for each agent.
+    setup, story = [], {}
+
+    for name in wanted:
+        seen = set()
+        stack = list(everything[name].get("after", []))
+        while stack:
+            other = stack.pop()
+            if other not in seen:
+                seen.add(other)
+                stack += everything[other].get("after", [])
+        asks = {r["id"] for r in data["recipes"] if r.get("ask")}
+        story[name] = [n for n in everything if n in seen and n in asks]
+        setup += [n for n in everything if n in seen and n not in asks]
+    setup = [n for n in everything if n in set(setup)]
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+    hub_name = {service: name for name, service in reversed(hub_names(data).items())}
+    jobs, results, broken = [], {}, []
+    for name in wanted:
+        ways, had = variants(recipes[name]), asked().get(name) or {}
+        last = had.get("runs", []) if had.get("ran") == ask_print(data, recipes[name]) else []
+        spot = next((i + 1 for i, w in enumerate(ways) if last and given_as(w) == given_as(last[-1])), 0)
+        jobs += [(name, k, ways[(spot + k) % len(ways)]) for k in range(runs or len(ways))]
+    began, cost = time.monotonic(), 0
+    with Bench(guard) as bench, concurrent.futures.ThreadPoolExecutor(max(len(setup), TOGETHER)) as many, \
+            concurrent.futures.ThreadPoolExecutor(TOGETHER) as few:
+        slots, hub_lock, ready = threading.Semaphore(TOGETHER), threading.Lock(), {}
+
+        def prepare(name):
+            for other in everything[name].get("after", []):
+                ready[other].result()
+            with hub_lock if uses_hub(everything[name]) else contextlib.nullcontext(), slots:
+                try:
+                    bench.run(data, everything[name])
+                except Late:
+                    bench.hub_patience()
+                    bench.run(data, everything[name])
+
+        def give(number, name, way):
+            recipe = recipes[name]
+            twin = bench.twin(number, [s["id"] for s in data["services"]])
+            try:
+                for other in story[name]:
+                    for line in lines_of(everything[other]):
+                        twin.child(other, line)
+                    twin.child(other, everything[other]["mcp"], lambda process, other=other: twin.serve(process, everything[other].get("calls", []), HUB))
+                for path, text in recipe.get("given", {}).items():
+                    os.makedirs(os.path.dirname(os.path.join(twin.work, path)), exist_ok=True)
+                    with open(os.path.join(twin.work, path), "w", encoding="utf-8") as f:
+                        f.write(text)
+                uses = way["goal"].get("uses", [])
+                return ask_agent(twin, name, {**way, "text": bench.fill(way["text"])}, [hub_name.get(s, s) for s in recipe["services"] if s != HUB],
+                                 any(u.startswith("agentic_manage") for u in uses))
+            finally:
+                twin.end_strays()
+                keep = os.environ.get("YUNIVERSE_ASK_LOGS")
+                if keep:
+                    shutil.copytree(twin.logs, os.path.join(keep, f"{name}-{number:02d}"), dirs_exist_ok=True)
+                    shutil.copytree(twin.work, os.path.join(keep, f"{name}-{number:02d}", "work"), dirs_exist_ok=True, symlinks=True)
+        try:
+            for name in setup:
+                ready[name] = many.submit(prepare, name)
+            for job in ready.values():
+                job.result()
+            bench.end_strays()  # its hub is only copied from here on
+            log(f"ask: {len(setup)} servers and connections ready ({time.monotonic() - began:.0f} s); {len(jobs)} request(s) to an agent, up to {TOGETHER} at once")
+            running = {few.submit(give, n, name, way): (n, name, way) for n, (name, _, way) in enumerate(jobs)}
+            kept = collections.defaultdict(dict)  # {name: {job: its run}} not recorded yet: a run waits for those before it
+            for job in concurrent.futures.as_completed(running):
+                n, name, way = running[job]
+                said = f"ask {name} ({way.get('value', way['lang'])})"
+                try:
+                    run, agent, model, dollars = job.result()
+                except (Unasked, Failed) as why:
+                    broken.append(name)
+                    log(f"{said}: not asked: {why}")
+                    run, agent, model, dollars = None, "", "", 0
+                kept[name][n] = (run, agent, model)
+                for m in [m for m, job in enumerate(jobs) if job[0] == name]:
+                    if m not in kept[name]:
+                        break
+                    if kept[name][m] and kept[name][m][0] and record:
+                        note_asked(data, name, *kept[name][m])
+                    kept[name][m] = None
+                if not run:
+                    continue
+                results[n], cost = run, cost + dollars
+                log(f"{said}: {'ok' if run['ok'] else 'FAIL ' + run['why']} ({len(run['tools'])} tools, {run['seconds']} s, ${dollars:.2f})")
+        except (Failed, Skipped, Moved) as why:
+            log(f"ask: FAIL the servers could not be set up, so nothing was asked: {why}")
+            return 1
+        finally:
+            bench.stop()
+            for job in ready.values():
+                job.cancel()
+    if record and results:
+        log(f"ask: recorded in {ASKED}; now run {BUILD}")
+    good = sum(run["ok"] for run in results.values())
+    log(f"ask: {good} ok, {len(results) - good} failed, {len(broken)} not asked (${cost:.2f}, {time.monotonic() - began:.0f} s)")
+    return 1 if broken or good < len(results) else 0
+
+
 def parse_plan_args(rest):
     flags = set()
     names = []
@@ -3589,6 +4378,11 @@ def main(argv):
         flags, names = parsed_plan[3], []
     else:
         parsed_plan = None
+        runs = 0
+        if command == "ask" and "--runs" in rest:
+            at = rest.index("--runs")
+            runs = int(rest[at + 1]) if len(rest) > at + 1 and re.fullmatch(r"[1-9]\d?", rest[at + 1]) else 0
+            rest = rest[:at] + (rest[at + 2:] if runs else ["--runs"])
         flags = {a for a in rest if a.startswith("-")}
         names = [a for a in rest if a not in flags]
         allowed = {
@@ -3596,11 +4390,12 @@ def main(argv):
             "check": set(),
             "audit": set(),
             "try": {"--quick", "--no-record", "--unsafe"},
+            "ask": {"--no-record"},
             "jobs": {"--current"},
             "doctor": {"--json"},
             "find": {"--json"},
         }
-        if command not in allowed or flags - allowed[command] or (names and command not in ("try", "find")) or (command == "find" and not names):
+        if command not in allowed or flags - allowed[command] or (names and command not in ("try", "ask", "find")) or (command == "find" and not names):
             print(__doc__.strip(), file=sys.stderr)
             return 2
     try:
@@ -3639,6 +4434,11 @@ def main(argv):
             for p in problems:
                 log(p)
             return 1 if problems else try_all(data, names, "--quick" in flags, "--no-record" not in flags, "--unsafe" in flags)
+        if command == "ask":
+            problems = data_problems(data)
+            for p in problems:
+                log(p)
+            return 1 if problems else ask_all(data, names, runs, "--no-record" not in flags)
         problems = check(data) if command == "check" else audit(data)
     except KeyError as error:
         log(f"{DATA}: an entry has no {error} field; add it")

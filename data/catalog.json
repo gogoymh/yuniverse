@@ -206,7 +206,7 @@
         "passed": true,
         "command": "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
         "commits": {
-          "git-ontology-agent": "a82859694c354d82f1da609fa7a4bbd2b5df7070"
+          "git-ontology-agent": "4730e78c916838d2b2253a6754f5b9a93a85f119"
         }
       }
     },
@@ -646,6 +646,152 @@
       "current": true
     },
     {
+      "id": "draw-anything",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "drawing-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Using the drawing server of my MCP hub, draw {a cat} and save it as a PNG.",
+        "ko": "내 MCP 허브의 drawing 서버로 {고양이} 그림을 그려서 PNG로 저장해 줘."
+      },
+      "needs": [
+        "git",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "animate-anything",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "drawing-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Using the drawing server of my MCP hub, animate {a rocket taking off} in at least four frames and save it as a GIF.",
+        "ko": "내 MCP 허브의 drawing 서버로 {로켓이 날아오르는 모습}을 네 프레임 이상의 애니메이션으로 만들어 GIF로 저장해 줘."
+      },
+      "needs": [
+        "git",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "song-in-any-style",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "composing-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Using the composing server of my MCP hub, write a short {jazz} song with at least two instruments and save it as WAV and MIDI.",
+        "ko": "내 MCP 허브의 composing 서버로 악기를 두 개 이상 써서 짧은 {재즈} 곡을 만들고 WAV와 MIDI로 저장해 줘."
+      },
+      "needs": [
+        "git",
+        "uv",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "ask-my-table",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Using the knowledge server of my MCP hub, load sales.csv as a data source and answer from it: {which month had the most revenue, and how much?}",
+        "ko": "내 MCP 허브의 knowledge 서버에 sales.csv를 데이터 소스로 불러와서 이 질문에 답해 줘. {어느 달 매출이 얼마로 가장 컸어?}"
+      },
+      "needs": [
+        "git",
+        "uvx",
+        "claude",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "remember-anything",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Using the knowledge server of my MCP hub, remember this with the source team wiki: {the office printer is called Gutenberg}. Then search for it and read it back to me with its source.",
+        "ko": "내 MCP 허브의 knowledge 서버에 출처를 team wiki로 해서 이 내용을 기억해 줘: {회의실 이름은 은하수다}. 그다음 다시 검색해서 출처와 함께 읽어 줘."
+      },
+      "needs": [
+        "git",
+        "uvx",
+        "claude",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "poster-with-my-words",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "drawing-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Using the drawing server of my MCP hub, design a poster that says {Grand Opening} in large letters, with a border and one decoration. Save it as a vector SVG in which the words are still text.",
+        "ko": "내 MCP 허브의 drawing 서버로 {봄맞이 할인}이라고 크게 쓴 포스터를 만들어 줘. 테두리와 장식 하나를 넣고, 글자가 텍스트로 남는 벡터 SVG로 저장해 줘."
+      },
+      "needs": [
+        "git",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "workshop-for-any-number",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "git-ontology-agent"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Using the goa server of my MCP hub, ask goa to plan a workshop for {25} guests. Tell me the total it comes to and show me what the last merge changed.",
+        "ko": "내 MCP 허브의 goa 서버에 참석 인원 {30}명짜리 워크숍을 준비해 달라고 해 줘. 총액이 얼마인지 알려 주고 마지막 병합으로 무엇이 바뀌었는지 보여 줘."
+      },
+      "needs": [
+        "git",
+        "python3",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
       "id": "concept-to-drawing",
       "shown": true,
       "services": [
@@ -655,8 +801,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "Save the concept Orbit in knowledge, search for it, then draw its name with drawing and save it as an SVG.",
-        "ko": "knowledge에 Orbit이라는 개념을 저장하고 다시 검색한 다음, 그 이름을 drawing으로 그려서 SVG로 저장해 줘."
+        "en": "Using my MCP hub, save the concept Orbit (the path one body takes around another) with the knowledge server and search for it. Then draw its name with the drawing server and save it as an SVG.",
+        "ko": "내 MCP 허브의 knowledge 서버에 Orbit(한 천체가 다른 천체 둘레를 도는 길)이라는 개념을 저장하고 다시 검색해 줘. 그다음 그 이름을 drawing 서버로 그려서 SVG로 저장해 줘."
       },
       "needs": [
         "git",
@@ -678,8 +824,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "Save the decision rule Merge Gate in knowledge, search for it, then check the branch state with goa.",
-        "ko": "knowledge에 Merge Gate 의사결정 규칙을 저장하고 다시 검색한 다음, goa로 브랜치 상태를 확인해 줘."
+        "en": "Using my MCP hub, save the decision rule Merge Gate (run every check on a branch before merging it) with the knowledge server and search for it. Then tell me which branch the goa server is on and whether a request is open.",
+        "ko": "내 MCP 허브의 knowledge 서버에 Merge Gate(병합하기 전에 브랜치의 모든 검사를 돌린다)라는 의사결정 규칙을 저장하고 다시 검색해 줘. 그다음 goa 서버가 지금 어느 브랜치에 있고 열려 있는 요청이 있는지 알려 줘."
       },
       "needs": [
         "git",
@@ -702,8 +848,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "Save the musical motif Nocturne in knowledge, search for it, then list the instrument presets with composing.",
-        "ko": "knowledge에 Nocturne 음악 모티프를 저장하고 다시 검색한 다음, composing으로 악기 프리셋 목록을 불러와 줘."
+        "en": "Using my MCP hub, save the musical motif Nocturne (a quiet melody over a slow accompaniment) with the knowledge server and search for it. Then list the instrument presets of the composing server.",
+        "ko": "내 MCP 허브의 knowledge 서버에 Nocturne(느린 반주 위의 조용한 선율)이라는 음악 모티프를 저장하고 다시 검색해 줘. 그다음 composing 서버의 악기 프리셋 목록을 보여 줘."
       },
       "needs": [
         "git",
@@ -725,8 +871,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "Write two notes with different opening times for Harbor Clinic, save both in knowledge, settle the conflict in favor of the newer note, then read the time back with its source.",
-        "ko": "Harbor Clinic이 여는 시간을 서로 다르게 적은 메모 두 개를 knowledge에 저장하고, 충돌을 찾아 새 메모의 값으로 정해 줘. 그다음 여는 시간을 출처와 함께 읽어 줘."
+        "en": "Using the knowledge server of my MCP hub, record that Harbor Clinic opens at 09:00 according to its website of 2026-01-05 and at 10:00 according to a notice of 2026-12-01, flagging the second as a conflict instead of overwriting the first. Then settle the conflict in favor of the notice, and tell me the opening time with its source.",
+        "ko": "내 MCP 허브의 knowledge 서버에 Harbor Clinic이 여는 시간을 2026-01-05 웹사이트에 따르면 09:00, 2026-12-01 공지에 따르면 10:00이라고 기록하되, 두 번째 값은 덮어쓰지 말고 충돌로 표시해 줘. 그다음 공지 쪽으로 충돌을 정리하고 여는 시간을 출처와 함께 알려 줘."
       },
       "needs": [
         "git",
@@ -749,8 +895,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "Write a song note with two chords, save it in knowledge, search for it, draw it as a two-frame GIF with drawing, then play its chords as an arpeggio over drums with composing and save WAV and MIDI.",
-        "ko": "화음 두 개를 적은 노래 메모를 knowledge에 저장하고 다시 검색해 줘. 그다음 drawing으로 두 장짜리 GIF 애니메이션을 그리고, composing으로 그 화음을 드럼과 아르페지오로 연주해 WAV와 MIDI로 저장해 줘."
+        "en": "Using my MCP hub, save the song note Low Tide with its chords Am7 and Fmaj7 in the knowledge server and search for it. Then draw its title and chords as a two-frame GIF with the drawing server, and play the chords as an arpeggio over drums with the composing server, saved as WAV and MIDI.",
+        "ko": "내 MCP 허브의 knowledge 서버에 Low Tide라는 노래 메모를 화음 Am7, Fmaj7과 함께 저장하고 다시 검색해 줘. 그다음 drawing 서버로 제목과 화음을 두 장짜리 GIF로 그리고, composing 서버로 그 화음을 드럼 위의 아르페지오로 연주해 WAV와 MIDI로 저장해 줘."
       },
       "needs": [
         "git",
@@ -772,8 +918,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "Ask goa to plan a Busan business trip and remember an umbrella, preview the merge and the diff while it waits for your answer, then apply it and audit the merged result.",
-        "ko": "goa에 부산 출장 일정을 짜고 우산도 챙기라고 요청해 줘. goa가 되묻는 동안 병합 결과와 바뀌는 내용을 미리 보여 주고, 반영하라고 답한 다음 병합된 결과를 감사해 줘."
+        "en": "Using the goa server of my MCP hub, send goa two messages in one go: \"Plan my Busan business trip next week\" and \"Remember to bring umbrella\". While goa waits for my answer, show me what the merge would change, then answer \"yes, apply it\" and audit the merged result.",
+        "ko": "내 MCP 허브의 goa 서버에 \"다음 주 부산 출장 일정 짜 줘\"와 \"우산 챙기라고 기억해 줘\"를 한 번에 보내 줘. goa가 내 답을 기다리는 동안 병합하면 무엇이 바뀌는지 보여 주고, \"응, 반영해 줘\"라고 답한 다음 병합된 결과를 감사해 줘."
       },
       "needs": [
         "git",
@@ -844,8 +990,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "Load customers.csv and orders.csv into knowledge, join them, and tell me which city spent the most. Check the answer against the rows.",
-        "ko": "customers.csv와 orders.csv를 knowledge에 불러와 서로 연결하고, 어느 도시가 가장 많이 썼는지 알려 줘. 답이 데이터와 맞는지도 확인해 줘."
+        "en": "Using the knowledge server of my MCP hub, load customers.csv and orders.csv as one data source and join them. Tell me which city spent the most and how much, and check the answer against the rows.",
+        "ko": "내 MCP 허브의 knowledge 서버로 customers.csv와 orders.csv를 데이터 소스 하나로 불러와 서로 연결해 줘. 어느 도시가 얼마로 가장 많이 썼는지 알려 주고, 답이 데이터와 맞는지도 확인해 줘."
       },
       "needs": [
         "git",
@@ -866,8 +1012,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "Animate a bouncing ball with drawing and save it as a video, a GIF, single frames and a timelapse of the drawing.",
-        "ko": "drawing으로 공이 튀는 애니메이션을 만들어 영상, GIF, 프레임 낱장, 그리는 과정 타임랩스로 저장해 줘."
+        "en": "Using the drawing server of my MCP hub, animate a bouncing ball. Save it as an MP4 video, a GIF and single PNG frames, and save a timelapse of the drawing as a second GIF.",
+        "ko": "내 MCP 허브의 drawing 서버로 공이 튀는 애니메이션을 만들어 줘. MP4 영상, GIF, PNG 프레임 낱장으로 저장하고, 그리는 과정 타임랩스도 GIF로 하나 더 저장해 줘."
       },
       "needs": [
         "git",
@@ -887,8 +1033,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "In knowledge, change Total Sales of the shop data to count large orders only, show which reports that touches, then put the old definition back from a backup.",
-        "ko": "knowledge의 shop 데이터에서 총매출을 큰 주문만 세도록 바꿔 보고, 영향을 받는 보고서를 알려 줘. 그다음 백업으로 원래 정의를 되돌려 줘."
+        "en": "Using the knowledge server of my MCP hub and its shop data, save the measure Total Sales (all order amounts added up) and a report City Sales (amounts added up by city). Then change Total Sales to count only orders of 30 or more, tell me which report that touches, and put the first definition back.",
+        "ko": "내 MCP 허브 knowledge 서버의 shop 데이터에 지표 Total Sales(모든 주문 금액의 합)와 보고서 City Sales(도시별 금액의 합)를 저장해 줘. 그다음 Total Sales를 30 이상인 주문만 세도록 바꿔 어떤 보고서가 영향을 받는지 알려 주고, 처음 정의로 되돌려 줘."
       },
       "needs": [
         "git",
@@ -909,8 +1055,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "orders.csv has a new column. Read it again with knowledge, then tell me what changed and which reports use that table.",
-        "ko": "orders.csv에 새 열이 생겼어. knowledge로 다시 읽어서 무엇이 바뀌었고 어떤 보고서가 그 표를 쓰는지 알려 줘."
+        "en": "The file orders.csv in the shop folder has a new column. Using the knowledge server of my MCP hub, read the shop data again, then tell me which column is new and which saved report uses that table.",
+        "ko": "shop 폴더의 orders.csv에 새 열이 생겼어. 내 MCP 허브의 knowledge 서버로 shop 데이터를 다시 읽어서 어떤 열이 새로 생겼고 저장해 둔 어떤 보고서가 그 표를 쓰는지 알려 줘."
       },
       "needs": [
         "git",
@@ -931,8 +1077,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "Save my receipts in knowledge, find the one whose status breaks the rules, and fix it.",
-        "ko": "영수증을 knowledge에 저장하고, 상태 값이 규칙에 어긋난 영수증을 찾아 고쳐 줘."
+        "en": "Using the knowledge server of my MCP hub, save three receipts as records whose status may only be open or paid: R-1 is paid, R-2 is lost, R-3 is open. Find the one that breaks this rule and set it to open.",
+        "ko": "내 MCP 허브의 knowledge 서버에 영수증 세 장을 레코드로 저장하고, 상태 값은 open과 paid만 허용한다는 규칙을 걸어 줘. R-1은 paid, R-2는 lost, R-3은 open인데, 규칙에 어긋난 영수증을 찾아 open으로 고쳐 줘."
       },
       "needs": [
         "git",
@@ -953,8 +1099,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "Draw a night market poster with drawing: a sunset sky, a crescent moon and two mirrored lanterns with a shadow. Save it as a PNG.",
-        "ko": "drawing으로 야시장 포스터를 그려 줘. 노을 진 하늘에 초승달을 띄우고, 좌우 대칭으로 등불 두 개를 그려 그림자를 넣은 다음 PNG로 저장해 줘."
+        "en": "Using the drawing server of my MCP hub, draw a night market poster with a sunset sky, a crescent moon and two mirrored lanterns that have a shadow. Save it as a PNG.",
+        "ko": "내 MCP 허브의 drawing 서버로 야시장 포스터를 그려 줘. 노을 진 하늘에 초승달을 띄우고, 좌우 대칭으로 그림자가 있는 등불 두 개를 그려서 PNG로 저장해 줘."
       },
       "needs": [
         "git",
@@ -973,8 +1119,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "Open poster.png with drawing, crop it to a square, flip it, fade its colors and save the result.",
-        "ko": "drawing으로 poster.png를 불러와 정사각형으로 자르고 좌우를 뒤집은 다음, 색을 흐리게 해서 저장해 줘."
+        "en": "Using the drawing server of my MCP hub, open poster.png, crop it to a square, flip it left to right and fade its colors. Save the result as square.png.",
+        "ko": "내 MCP 허브의 drawing 서버로 poster.png를 열어 정사각형으로 자르고 좌우를 뒤집은 다음 색을 흐리게 해 줘. 결과는 square.png로 저장해 줘."
       },
       "needs": [
         "git",
@@ -993,8 +1139,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "Write a short piano motif with composing, then make a second take with a variation, looser timing, more reverb and a fade-in. Tell me how the sound changed.",
-        "ko": "composing으로 짧은 피아노 모티프를 만들고, 변주와 사람다운 타이밍, 더 깊은 리버브, 서서히 커지는 음량을 더해 두 번째 버전을 만들어 줘. 소리가 어떻게 달라졌는지도 알려 줘."
+        "en": "Using the composing server of my MCP hub, write a four-bar piano motif and measure how it sounds. Then make a second take with a variation, looser timing, more reverb and a fade-in, save it as WAV and MIDI, and tell me how the loudness changed in LUFS.",
+        "ko": "내 MCP 허브의 composing 서버로 네 마디짜리 피아노 모티프를 만들고 소리를 측정해 줘. 그다음 변주와 느슨한 타이밍, 더 깊은 리버브, 페이드인을 넣은 두 번째 버전을 만들어 WAV와 MIDI로 저장하고, 음량이 몇 LUFS 달라졌는지 알려 줘."
       },
       "needs": [
         "git",
@@ -1014,8 +1160,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "Compare my current composing project with the reference song walk/master.wav and tell me whether the tempo and key match.",
-        "ko": "지금 composing 프로젝트를 참고 곡 walk/master.wav와 비교해서 템포와 조성이 맞는지 알려 줘."
+        "en": "Using the composing server of my MCP hub, compare my current project with the reference song walk/master.wav. Tell me whether the tempo and the key match.",
+        "ko": "내 MCP 허브의 composing 서버로 지금 프로젝트를 참고 곡 walk/master.wav와 비교해 줘. 템포와 조성이 맞는지 알려 줘."
       },
       "needs": [
         "git",
@@ -1035,8 +1181,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "Ask goa to plan a Daegu day trip, cancel it, bring it back, and show what merging it would change.",
-        "ko": "goa에 대구 당일 여행 계획을 부탁했다가 취소하고, 다시 되살려서 병합하면 무엇이 바뀌는지 보여 줘."
+        "en": "Using the goa server of my MCP hub, send goa \"Plan a Daegu day trip on Friday\" and \"Remember to book a window seat\" in one go and cancel that request while goa waits for an answer. Then bring it back and show me what merging it would change, without merging it.",
+        "ko": "내 MCP 허브의 goa 서버에 \"금요일 대구 당일 여행 일정 짜 줘\"와 \"창가 자리 예약하라고 기억해 줘\"를 한 번에 보내고, goa가 답을 기다리는 동안 그 요청을 취소해 줘. 그다음 다시 되살려서 병합하면 무엇이 바뀌는지 보여 주되, 병합하지는 마."
       },
       "needs": [
         "git",
@@ -1056,8 +1202,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "Ask goa what in my trip plan would break if the city changed to Jeju, where the city came from, and which assumptions are risky.",
-        "ko": "여행지를 제주로 바꾸면 일정에서 무엇이 틀어지는지 goa에 물어봐 줘. 도시가 언제 정해졌는지, 위험한 가정이 있는지도 알려 줘."
+        "en": "Using the goa server of my MCP hub, tell me what in my trip plan would break if the city changed to Jeju. Also tell me which request set the city, and which assumptions are risky.",
+        "ko": "내 MCP 허브의 goa 서버로 여행지를 제주로 바꾸면 일정에서 무엇이 틀어지는지 알려 줘. 도시가 어느 요청에서 정해졌고 위험한 가정이 무엇인지도 알려 줘."
       },
       "needs": [
         "git",
@@ -1077,8 +1223,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "Install the drawing-mcp server in the hub as sketchpad, show me its state, then remove it again. I approve both changes.",
-        "ko": "허브에 drawing-mcp 서버를 sketchpad라는 이름으로 추가하고 상태를 보여 준 다음, 다시 떼어 줘. 두 변경 모두 승인할게."
+        "en": "Add a server called sketchpad to my MCP hub that starts with node /path/to/drawing-mcp/src/server.js, show me its state and one of its tools, then remove it again. I approve both changes.",
+        "ko": "내 MCP 허브에 node /path/to/drawing-mcp/src/server.js 로 시작하는 서버를 sketchpad라는 이름으로 추가하고, 상태와 도구 하나를 보여 준 다음 다시 떼어 줘. 두 변경 모두 승인할게."
       },
       "needs": [
         "git",
@@ -1116,8 +1262,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "Index my Obsidian vault with knowledge, find the note that mentions the lighthouse, read it in full, then export everything as a wiki.",
-        "ko": "내 옵시디언 노트를 knowledge로 색인하고, 등대가 나오는 노트를 찾아 원문을 읽어 줘. 그다음 전체를 위키로 내보내 줘."
+        "en": "Using the vault server of my MCP hub, index my Obsidian vault, find the note that mentions the lighthouse and tell me the time it gives. Then export everything as a wiki.",
+        "ko": "내 MCP 허브의 vault 서버로 내 옵시디언 노트를 색인하고, 등대(lighthouse)가 나오는 노트를 찾아 거기 적힌 시각을 알려 줘. 그다음 전체를 위키로 내보내 줘."
       },
       "needs": [
         "git",
@@ -1138,8 +1284,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "Paint a misty forest with drawing: leafy texture, a glowing sun behind the trees and scattered leaves. Save it as a PNG.",
-        "ko": "drawing으로 안개 낀 숲을 그려 줘. 나뭇잎 질감을 넣고, 나무 뒤에서 해가 빛나게 하고, 낙엽을 흩뿌려서 PNG로 저장해 줘."
+        "en": "Using the drawing server of my MCP hub, paint a misty forest with leafy texture, a glowing sun behind the trees and scattered leaves. Save it as a PNG.",
+        "ko": "내 MCP 허브의 drawing 서버로 안개 낀 숲을 그려 줘. 나뭇잎 질감을 넣고, 나무 뒤에서 해가 빛나게 하고, 낙엽을 흩뿌려서 PNG로 저장해 줘."
       },
       "needs": [
         "git",
@@ -1158,8 +1304,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "Draw a small character with drawing, using a body proportion guide, in two frames where only the arm waves. Save it as a GIF.",
-        "ko": "drawing으로 인체 비율 안내선에 맞춰 작은 캐릭터를 그려 줘. 두 프레임에서 팔만 흔들게 하고 GIF로 저장해 줘."
+        "en": "Using the drawing server of my MCP hub, draw a small character with the help of a body proportion guide, in two frames where only the arm waves. Save it as a GIF.",
+        "ko": "내 MCP 허브의 drawing 서버로 인체 비율 안내선에 맞춰 작은 캐릭터를 그려 줘. 두 프레임에서 팔만 흔들게 하고 GIF로 저장해 줘."
       },
       "needs": [
         "git",
@@ -1178,8 +1324,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "Write a short handpan tune with composing that uses only the notes a D Kurd handpan can play, and save it as WAV and MIDI with a playing guide.",
-        "ko": "composing으로 D Kurd 핸드팬에서 칠 수 있는 음만 써서 짧은 곡을 만들고, 연주 안내서와 함께 WAV와 MIDI로 저장해 줘."
+        "en": "Using the composing server of my MCP hub, write a short handpan tune with only the notes a D Kurd 9 handpan can play (D3, A3, Bb3, C4, D4, E4, F4, G4, A4). Save it as WAV and MIDI.",
+        "ko": "내 MCP 허브의 composing 서버로 D Kurd 9 핸드팬에서 칠 수 있는 음(D3, A3, Bb3, C4, D4, E4, F4, G4, A4)만 써서 짧은 핸드팬 곡을 만들어 줘. WAV와 MIDI로 저장해 줘."
       },
       "needs": [
         "git",
@@ -1199,8 +1345,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "Check what the shop data in knowledge still needs, suggest measures worth saving, and remember that we call a customer a member.",
-        "ko": "knowledge의 shop 데이터에 아직 무엇이 부족한지 확인하고 저장할 만한 지표를 추천해 줘. 우리는 고객을 회원이라고 부른다는 것도 기억해 줘."
+        "en": "Using the knowledge server of my MCP hub and its shop data, tell me what the data still lacks and suggest a measure worth saving. Then remember that we also call a Customer a member.",
+        "ko": "내 MCP 허브 knowledge 서버의 shop 데이터에 아직 무엇이 부족한지 알려 주고 저장할 만한 지표를 하나 추천해 줘. 그다음 우리는 Customer를 회원이라고도 부른다는 것을 기억해 줘."
       },
       "needs": [
         "git",
