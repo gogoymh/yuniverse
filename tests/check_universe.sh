@@ -66,6 +66,8 @@ item = next(i for i in universe.items(data) if i["id"] == name)
 sha = "c0" * 20
 tried = json.load(open(root + "/data/tried.json", encoding="utf-8"))
 tried[name] = {"command": item["text"], "ran": universe.fingerprints(data)[name], "commits": {s: sha for s in item["services"]}, "date": "2026-12-16"}
+if universe.npm_packages(item):
+    tried[name]["packages"] = {package: "1.0.0" for package in universe.npm_packages(item)}
 json.dump(tried, open(root + "/data/tried.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 open(root + "/data/tried.json", "a", encoding="utf-8").write("\n")
 PY
@@ -517,6 +519,10 @@ check_tried_gate() {
 assert old in s; open(p, "w", encoding="utf-8").write(s.replace(old, old.replace("clone", "clone --depth 1")))' "$t/data/universe.json"
   refused git-ontology-agent "a changed start command"
   pass "$t" git-ontology-agent
+  universe "$t" build 2>/dev/null
+  ! universe "$t" check > "$TMP/out" 2>&1 || fail "the recipes after a changed command still count as run"
+  grep -q 'what goa runs, or an item before it, is not what passed; run .*universe.py try goa$' "$TMP/out" || fail "a recipe after a changed command is not named: $(cat "$TMP/out")"
+  for item in $(sed -n 's/.*tried.json: what \([a-z-]*\) runs, or.*/\1/p' "$TMP/out"); do pass "$t" "$item"; done
   universe "$t" build 2>/dev/null
   universe "$t" check || fail "check fails although the new command passed"
   publish || fail "a proved command is not published: $(cat "$TMP/out")"
