@@ -11,10 +11,12 @@ whether a command inside `try` got anything: nothing of it is printed, kept or c
     python3 -I tests/check_regressions.py TryTests [Class.test ...]   # only these, one after another
 """
 import concurrent.futures
+import contextlib
 import datetime
 import hashlib
 import http.server
 import importlib.util
+import io
 import json
 import os
 import re
@@ -24,6 +26,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest import mock
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UNIVERSE = os.path.join(REPO, "scripts", "universe.py")
@@ -990,37 +993,39 @@ class FindTests(Case):
         self.assertEqual(root.stdout, "")
         self.assertEqual(root.run(UNIVERSE, "find")[0], 2)
 
+    @classmethod
+    def setUpClass(cls):
+        """The real data, read once: `find` runs in this process, through the same main() as the command."""
+        with mock.patch.dict(os.environ, {"YUNIVERSE_ROOT": REPO}):
+            cls.universe = universe_module()
+        with open(os.path.join(REPO, "tests", "find_words.json"), encoding="utf-8") as f:
+            cls.asked = json.load(f)
+
+    def find(self, query):
+        """(status, stdout, stderr) of `find <query> --json`."""
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = self.universe.main(["universe.py", "find", *query.split(), "--json"])
+        return code, out.getvalue(), err.getvalue()
+
     def test_find_answers_everyday_words(self):
         """The real list of tools, asked with the words of tests/find_words.json. Its answers are not changed to pass."""
-        with open(os.path.join(REPO, "tests", "find_words.json"), encoding="utf-8") as f:
-            asked = json.load(f)
-        self.assertEqual((len(asked["words"]), len(asked["unseen"])), (40, 20))
-        env = {**os.environ, "YUNIVERSE_ROOT": REPO}
-
-        def first_three(row):
-            done = subprocess.run([sys.executable, "-I", UNIVERSE, "find", *row["query"].split(), "--json"], capture_output=True, text=True, env=env)
-            return [found["tool"] for found in json.loads(done.stdout)][:3]
-        with concurrent.futures.ThreadPoolExecutor(4) as pool:
-            got = {part: list(pool.map(first_three, asked[part])) for part in ("words", "unseen")}
+        self.assertEqual((len(self.asked["words"]), len(self.asked["unseen"])), (40, 20))
+        got = {part: [[found["tool"] for found in json.loads(self.find(row["query"])[1])][:3] for row in self.asked[part]] for part in ("words", "unseen")}
         for part, top, least in (("words", 1, 36), ("unseen", 3, 16)):
-            missed = [f"{row['query']}: {found}, not {row['tools']}" for row, found in zip(asked[part], got[part]) if not set(found[:top]) & set(row["tools"])]
-            right = len(asked[part]) - len(missed)
-            print(f"{part}: {right} of {len(asked[part])}", *missed, sep="\n  ", file=sys.stderr)
+            missed = [f"{row['query']}: {found}, not {row['tools']}" for row, found in zip(self.asked[part], got[part]) if not set(found[:top]) & set(row["tools"])]
+            right = len(self.asked[part]) - len(missed)
+            print(f"{part}: {right} of {len(self.asked[part])}", *missed, sep="\n  ", file=sys.stderr)
             self.assertGreaterEqual(right, least, "\n".join(missed))
 
     def answers(self, parts):
         """{part: [(row, what `find` lists first or None)]}, asked of the real data."""
-        with open(os.path.join(REPO, "tests", "find_words.json"), encoding="utf-8") as f:
-            asked = json.load(f)
-        env = {**os.environ, "YUNIVERSE_ROOT": REPO}
-
         def first(row):
-            done = subprocess.run([sys.executable, "-I", UNIVERSE, "find", *row["query"].split(), "--json"], capture_output=True, text=True, env=env)
-            found = json.loads(done.stdout)
-            self.assertEqual(done.returncode, 0 if found else 1, done.stderr)
+            code, out, err = self.find(row["query"])
+            found = json.loads(out)
+            self.assertEqual(code, 0 if found else 1, err)
             return found[0] if found else None
-        with concurrent.futures.ThreadPoolExecutor(4) as pool:
-            return {part: list(zip(asked[part], pool.map(first, asked[part]))) for part in parts}
+        return {part: [(row, first(row)) for row in self.asked[part]] for part in parts}
 
     def judge(self, answers, right, least):
         for part, rows in answers.items():
@@ -1045,6 +1050,17 @@ class FindTests(Case):
         done = subprocess.run([sys.executable, "-I", UNIVERSE, "find", "book", "a", "flight"], capture_output=True, text=True,
                               env={**os.environ, "YUNIVERSE_ROOT": REPO})
         self.assertEqual((done.returncode, done.stdout, len(done.stderr.splitlines())), (1, "", 1), done.stderr)
+
+    def test_find_answers_open_jobs(self):
+        """A job whose object is any word: the right service comes first, as itself, by its tool or by a request to it."""
+        def right(row, found):
+            return found and set(row["services"]) & {found["service"], *found.get("uses", [])}
+        self.judge(self.answers(["open", "open_unseen"]), right, {"open": (24, 21), "open_unseen": (10, 8)})
+
+    def test_find_says_no_to_lookalike_jobs(self):
+        """The words look like a job done here, the job is not."""
+        self.judge(self.answers(["absent_more", "absent_more_unseen"]), lambda row, found: found is None,
+                   {"absent_more": (10, 9), "absent_more_unseen": (10, 8)})
 
     def test_find_answers_with_services(self):
         self.judge(self.answers(["services", "services_unseen"]),
