@@ -18,9 +18,10 @@ Usage:
                               # check local runtimes and count runnable services, recipes, and proved jobs;
                               # a service runs only when its start command's first program is on PATH
   scripts/universe.py find <word ...> [--json]
-                              # offline: the tools of the MCP servers here that fit the words (English or Korean), with
-                              # the start command, whether a recipe called the tool for real, and the shortest request
-                              # to an agent that did; exit 1 when none fits
+                              # offline: what does the job these words name (English or Korean), best first: a request to
+                              # an agent that ran, a service, or a tool of the MCP servers here, with its start command,
+                              # whether a recipe called it for real, and the shortest request that did. Exit 1 and one
+                              # line when nothing here does it
   scripts/universe.py try [--quick] [--no-record] [--unsafe] [name ...]
                               # run the start commands and recipes for real, up to 4 at once, in a throwaway folder.
                               # On macOS sandbox-exec lets them write in that folder only, and keeps your home (but for
@@ -60,9 +61,14 @@ An item that fails only because it ran out of time (the limit here, or the hub's
 alone, after the others, from the line it stopped at, and its log line then says `second try`. No other failure repeats.
 Results are logged in the order of the data. The tools each server lists go to data/tools.json, which `find` reads;
 `check` fails when it is missing or when a recipe calls a tool that is not in it. `doctor` counts the tools called for real.
+A pass says what ran: `ran` is the sha256 of the item's run, mcp, calls, creates and needs and of the items it runs after.
+Change or remove any of that and `check` names the `try` line to run again; a pass without `ran` counts for nothing. The
+last call of a recipe needs an `expect` or a `take`. `packages` holds the version npx really ran, read from its cache: the
+npm package of the hub can be older than the newest commit of its repo, which `commits` holds. Each repo's commit is read
+once before and once after. An item whose repo changed meanwhile is not recorded and has to run again (exit 1).
 `/path/to/` stands for the work folder. Rust is built without optimizing, which only makes the build faster. --no-record leaves both files alone; a failure drops the old pass.
-`try` warns `contract: ...` when a server no longer lists a tool of data/tools.json or asks for a new argument, and fails
-an item whose server hides invisible characters in what it says of a tool.
+`try` warns `contract: ...` when a server no longer lists a tool of data/tools.json, or changed its description or its
+arguments, and fails an item whose server hides invisible characters in what it says of a tool.
 What passes with --no-record is noted in yuniverse-verified.json in the .git folder, which all worktrees share, and what
 fails is taken out. Only `audit` reads it: it fails when a published item last passed, by either record, more than 14
 days ago (the weekly run stopped). The pages and `check` go by data/tried.json alone.
@@ -72,7 +78,8 @@ recorded in data/repo-state.json still had it and a commit of the last 3 days re
 has not reported it yet. Gone at the recorded head, or removed earlier, it fails, whatever else changed lately.
 Either way audit prints `suggest: <text>`, the sentence of the current README most like the lost quote.
 
-Optional fields: catalog_order and preconquer_order (smaller first, none last), homepage, formerly
+Optional fields: find (English and Korean words `find` knows a service by: only what its README or product page says it does),
+catalog_order and preconquer_order (smaller first, none last), homepage, formerly
 (old names that must not come back), workflows (the hub workflows that must name the service), url of a private
 service (its website, never its repo), app_store (https://apps.apple.com/app/<slug>/id<number>, no country code), and
 app_store_developer at the top (audit fails on an app of that account that no service links).
@@ -87,6 +94,7 @@ import concurrent.futures
 import datetime
 import difflib
 import functools
+import hashlib
 import html
 import ipaddress
 import json
@@ -163,9 +171,9 @@ TEXT = {
         "jobs_intro": "Each request below ran from start to end in one go. The tools other than `ontology-anything` answer through `meta-agentic-mcp`.",
         "jobs_none": "No request has run at the latest commit of every tool it uses.",
         "jobs_paths": "Each link of {n} more paths is proved on its own, not the path as a whole: `python3 scripts/universe.py jobs` or [llms.txt](llms.txt) lists them.",
-        "jobs_find": "Search the {n} tools of these MCP servers: `python3 scripts/universe.py find preview merge`.",
-        "jobs_more": "{more} more requests ran the same way. Search the {n} tools of these MCP servers with `python3 scripts/universe.py find preview merge`, "
-                     "and each tool that ran comes with a request you can paste.",
+        "jobs_find": "Find a request, a service or one of {n} tools for a job: `python3 scripts/universe.py find preview merge`.",
+        "jobs_more": "{more} more requests ran the same way. Find a request to paste, a service or one of {n} tools for a job with "
+                     "`python3 scripts/universe.py find preview merge`. It says so when nothing here does the job.",
         "jobs_older": "Tried at an older commit, so not listed: ",
         "jobs_moved": "{repo} (tried `{tried}`, now `{head}`)",
         "jobs_no_head": "not recorded",
@@ -185,9 +193,9 @@ TEXT = {
         "jobs_intro": "아래 요청은 모두 처음부터 끝까지 한 번에 실행해 봤습니다. `ontology-anything`을 뺀 도구는 `meta-agentic-mcp`를 거쳐 호출합니다.",
         "jobs_none": "쓰는 도구가 모두 최신 커밋일 때 실행해 본 요청이 아직 없습니다.",
         "jobs_paths": "이음마다 따로 확인한 경로는 {n}개입니다. 경로 전체를 한 번에 실행한 것은 아니며, `python3 scripts/universe.py jobs`나 [llms.txt](llms.txt)에서 볼 수 있습니다.",
-        "jobs_find": "이 MCP 서버들의 도구 {n}개는 `python3 scripts/universe.py find 병합 미리`처럼 낱말로 찾습니다.",
-        "jobs_more": "같은 방식으로 실행해 본 요청이 {more}개 더 있습니다. 이 MCP 서버들의 도구 {n}개를 `python3 scripts/universe.py find 병합 미리`처럼 낱말로 찾으면, "
-                     "실행해 본 도구에는 그대로 붙여 넣을 부탁 문장도 함께 나옵니다.",
+        "jobs_find": "할 일을 `python3 scripts/universe.py find 병합 미리`처럼 적으면 맞는 요청과 서비스, 도구 {n}개 중 하나를 찾아 줍니다.",
+        "jobs_more": "같은 방식으로 실행해 본 요청이 {more}개 더 있습니다. 할 일을 `python3 scripts/universe.py find 병합 미리`처럼 적으면 "
+                     "붙여 넣을 부탁 문장과 서비스, 도구 {n}개 중 맞는 것을 찾아 주고, 할 수 있는 것이 없으면 없다고 답합니다.",
         "jobs_older": "예전 커밋에서 실행해 목록에서 뺀 도구: ",
         "jobs_moved": "{repo} (실행 `{tried}`, 현재 `{head}`)",
         "jobs_no_head": "기록 없음",
@@ -311,9 +319,36 @@ def lines_of(item):
     return item.get("run", [] if item.get("mcp") else [item["text"]])
 
 
+def digest(value):
+    """The sha256 of a value written as JSON in one way only, so that the order of keys and the spacing say nothing."""
+    return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8", "surrogatepass")).hexdigest()
+
+
+def fingerprints(data):
+    """{item: the digest of all that `try` runs and checks for it, and of the items that run before it}."""
+    out = {}
+    for item in items(data):
+        out[item["id"]] = digest({"run": lines_of(item), "mcp": item.get("mcp", ""), "calls": item.get("calls", []),
+                                  "creates": item.get("creates", []), "needs": item.get("needs", []),
+                                  "after": [out.get(name, name) for name in item.get("after", [])]})
+    return out
+
+
+PUBLISHED = [None, {}]  # the data asked about last and its {item: (text, fingerprint)}: a command asks hundreds of times
+
+
+def ran_as(data, name, record):
+    """True when this record is a pass of what the data says now: the text the pages show and all that runs behind it.
+    Every question whether an item passed ends here."""
+    if PUBLISHED[0] is not data:
+        prints = fingerprints(data)
+        PUBLISHED[:] = data, {i["id"]: (i["text"], prints[i["id"]]) for i in items(data)}
+    return isinstance(record, dict) and (record.get("command"), record.get("ran")) == PUBLISHED[1].get(name)
+
+
 def passed(data, name):
-    """True when the text the pages show of this item is the one that passed."""
-    return any(i["id"] == name and (tried().get(name) or {}).get("command") == i["text"] for i in items(data))
+    """True when this item passed as it is now."""
+    return ran_as(data, name, tried().get(name))
 
 
 def proved(data, edge):
@@ -377,7 +412,7 @@ def service_current(data, name, heads):
     if not command:
         return bool(start.get("link"))
     record = tried().get(name) or {}
-    if record.get("command") != command or name not in (record.get("commits") or {}):
+    if not ran_as(data, name, record) or name not in (record.get("commits") or {}):
         return False
     if not heads.get(name):
         return False
@@ -385,9 +420,7 @@ def service_current(data, name, heads):
 
 
 def recipe_current(data, name, heads):
-    item = next(i for i in items(data) if i["id"] == name)
-    record = tried().get(name) or {}
-    return record.get("command") == item["text"] and commits_match(record, heads)
+    return passed(data, name) and commits_match(tried().get(name), heads)
 
 
 def job_paths(data):
@@ -698,10 +731,10 @@ def catalog_json(data):
     return json.dumps(catalog_data(data), ensure_ascii=False, indent=2) + "\n"
 
 
-def item_stale_diffs(item_id, command, heads):
+def item_stale_diffs(data, item_id, command, heads):
     rec = tried().get(item_id) or {}
     diffs = []
-    if rec.get("command") != command:
+    if not ran_as(data, item_id, rec):
         diffs.append({"item": item_id, "command": command, "repo": item_id, "tried": "", "head": heads.get(item_id, "")})
         return diffs
     commits = rec.get("commits") or {}
@@ -729,12 +762,12 @@ def path_stale_diffs(data, names, heads):
     for name in names:
         start = services[name].get("start") or {}
         if start.get("command"):
-            for d in item_stale_diffs(name, start["command"], heads):
+            for d in item_stale_diffs(data, name, start["command"], heads):
                 push(d)
     for left, right in zip(names, names[1:]):
         recipe = (edge_between(data, left, right) or {}).get("recipe")
         if recipe and recipe in by_item:
-            for d in item_stale_diffs(recipe, by_item[recipe]["text"], heads):
+            for d in item_stale_diffs(data, recipe, by_item[recipe]["text"], heads):
                 push(d)
     return diffs
 
@@ -847,7 +880,7 @@ def plan_stale_diffs(data, path, heads):
     recipes = {r["id"] for r in data.get("recipes", [])}
     for item_id in plan_items(data, [path], heads):
         if item_id in recipes and item_id in by_item:
-            for d in item_stale_diffs(item_id, by_item[item_id]["text"], heads):
+            for d in item_stale_diffs(data, item_id, by_item[item_id]["text"], heads):
                 if (d["item"], d["repo"]) not in seen:
                     seen.add((d["item"], d["repo"]))
                     diffs.append(d)
@@ -1102,6 +1135,25 @@ def doctor_command(data, as_json=False):
     return 0
 
 
+def answer_checked(call):
+    """True when a call says what its answer must hold. A `take` that fits an empty answer says nothing."""
+    try:
+        return bool(call.get("expect") or (call.get("take") and not re.search(call["take"], "")))
+    except re.error:
+        return False
+
+
+def npm_packages(item):
+    """The npm packages an item runs through npx, as its lines name them."""
+    return dedup(source for line in [*lines_of(item), item.get("mcp", "")] for program, source in installs(line)
+                 if program == "npx" and ":" not in source and ("/" not in source or source.startswith("@")))
+
+
+def package_name(source):
+    """An npm package without its version: x@1.2 is x, @a/x@1.2 is @a/x."""
+    return re.sub(r"(?<=.)@.*", "", source)
+
+
 def item_problems(data):
     """Faults that would let a pass stand for something that was not run."""
     out, before = [], set()
@@ -1119,6 +1171,8 @@ def item_problems(data):
             out.append(f"{name}: `try` does not run the command the pages show")
         if any(re.search(r"meta-agentic-mcp init\b(?!.*--dry-run)", line) for line in ran):
             out.append(f"{name}: `try` runs init without --dry-run, which rewrites client settings")
+        if i.get("calls") and not answer_checked(i["calls"][-1]):
+            out.append(f"{name}: nothing checks the answer of its last call; give it an `expect` or a `take` that not every answer fits")
     recipes = {r["id"]: r for r in data.get("recipes", [])}
     for e in data["edges"]:
         if e.get("recipe") and not {e["from"], e["to"]} <= set(recipes.get(e["recipe"], {}).get("services", [])):
@@ -1161,6 +1215,8 @@ def data_problems(data):
         if link.startswith("https://apps.apple.com/") and link != store:
             out.append(f"{name}: start link is an App Store page, so app_store must be that same address")
         both(f"{name}: role", s.get("role"))
+        if "find" in s:
+            both(f"{name}: find", s["find"])
         label(f"{name}: label", s.get("label"))
         if "task" in s or "start" in s:
             both(f"{name}: task", s.get("task"))
@@ -1421,7 +1477,7 @@ def llms(data):
     out += ["", "## Pick a tool by task", ""]
     out += [f"- {s['task']['en']}: {link(s)}" for s in data["services"] if s.get("task")]
     if known_tools():
-        out += ["", f"Search the {listed_count()} tools of the MCP servers, inside a clone of the hub: `python3 scripts/universe.py find <words>`"]
+        out += ["", f"Find what does a job among these requests, services and {listed_count()} tools, inside a clone of the hub: `python3 scripts/universe.py find <words>`"]
     commands = recipe_parts(data, "en")[0]
     out += ["", "## Connect the tools through one hub", "", TEXT["en"]["before"].format(hub=hub_setup(data)), ""]
     out += [f"- `{c}`" for c in commands]
@@ -1498,6 +1554,9 @@ def build(data):
             changed.append(page)
     log(f"built {', '.join(changed)}" if changed else "nothing to build: every page is current")
     return 0
+
+
+VERSION = re.compile(r"\d+\.\d+\.\d+[\w.+-]*")
 
 
 # --- check --------------------------------------------------------------------------------------
@@ -1757,7 +1816,7 @@ def tried_problems(data):
         day = today()
     except ValueError:
         return [f"YUNIVERSE_TODAY={os.environ.get('YUNIVERSE_TODAY')!r} is no day; write it as YYYY-MM-DD"]
-    known_items = {i["id"] for i in items(data)}
+    known_items = {i["id"]: i for i in items(data)}
     out = []
     for name, entry in parsed.items():
         if name not in known_items:
@@ -1767,6 +1826,14 @@ def tried_problems(data):
             continue
         if not isinstance(entry.get("command"), str) or not entry["command"].strip():
             out.append(f"{TRIED}: {name} needs a non-empty command string")
+        if not isinstance(entry.get("ran"), str) or not re.fullmatch(r"[0-9a-f]{64}", entry["ran"]):
+            out.append(f"{TRIED}: {name} does not say what ran (`ran`, a sha256), so it is no pass; run {TRY} {name}")
+        packages = entry.get("packages", {})
+        if not isinstance(packages, dict) or not all(isinstance(v, str) and VERSION.fullmatch(v) for v in packages.values()):
+            out.append(f"{TRIED}: {name} has invalid packages {packages!r}; expected {{package: version that ran}}")
+        elif passed(data, name):
+            out += [f"{TRIED}: {name} does not say which version of {package} ran; run {TRY} {name}"
+                    for package in map(package_name, npm_packages(known_items[name])) if package not in packages]
         date_val = entry.get("date")
         if not isinstance(date_val, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_val):
             out.append(f"{TRIED}: {name} has invalid date {date_val!r}; expected YYYY-MM-DD")
@@ -2142,8 +2209,11 @@ def check(data):
     # Nothing is published that was not run, and no quote is made up.
     problems += tried_problems(data) + tools_problems(data)
     for i in items(data):
-        if i["shown"] and not passed(data, i["id"]):
-            problems.append(f"{TRIED}: no pass for exactly `{i['text']}`; run {TRY} {i['id']}")
+        record = tried().get(i["id"])
+        if (i["shown"] or record) and not passed(data, i["id"]):
+            what = f"what {i['id']} runs, or an item before it, is not what passed" \
+                if isinstance(record, dict) and record.get("command") == i["text"] else f"no pass for exactly `{i['text']}`"
+            problems.append(f"{TRIED}: {what}; run {TRY} {i['id']}")
     for e in data["edges"]:
         proof = e.get("evidence") or {}
         if proof.get("page") in texts and proof["text"] not in texts[proof["page"]]:
@@ -2404,7 +2474,7 @@ def stale_passes(data, day):
             continue  # check already fails on a missing pass
         date = tried()[i["id"]].get("date") or ""
         again = noted.get(i["id"], {})
-        if again.get("command") == i["text"] and date < str(again.get("date")) <= day.isoformat():
+        if ran_as(data, i["id"], again) and date < str(again.get("date")) <= day.isoformat():
             date = again["date"]
         try:
             age = (day - datetime.date.fromisoformat(date)).days
@@ -2448,11 +2518,12 @@ def audit(data):
 
 # --- tools --------------------------------------------------------------------------------------
 
-HUB_SERVE = "npx meta-agentic-mcp serve"
+HUB = "meta-agentic-mcp"
+HUB_SERVE = f"npx {HUB} serve"
 TOOL_NAME = re.compile(r"[A-Za-z0-9_.-]{1,128}")
 ABOUT = 160  # characters of a tool's description that are kept
-SHOWN = 8  # tools `find` prints at most
-WORTH = 0.3  # of the best score, below which a tool is left out
+SHOWN = 8  # answers `find` prints at most
+WORTH = 0.3  # of the best score, below which an answer is left out
 # How a Korean word begins: what the servers, which describe their tools in English, call it. The longest beginning that
 # fits counts. "a b" asks for both words, "a|b" for either.
 KOREAN = {
@@ -2460,7 +2531,7 @@ KOREAN = {
     "가져오": "import", "불러오": "load|import", "내보내": "export", "저장": "save", "만들": "create|generate|compose", "추가": "add|attach",
     "넣": "add", "등록": "register|save", "설치": "install", "연결": "connect|attach", "삭제": "delete", "지우": "erase|delete", "제거": "remove|delete",
     "고치": "edit|update", "수정": "edit|update", "편집": "edit", "바꾸": "update|change", "변경": "change", "변환": "transform", "옮기": "transpose|move",
-    "이동": "move", "복사": "copy|duplicate", "복제": "duplicate", "합치": "merge", "나누": "split", "찾": "list|search|find", "검색": "search",
+    "이동": "move", "복사": "copy|duplicate", "복제": "duplicate", "합치": "merge|join", "합쳐": "merge|join", "잘못": "breaks|conflict", "다르": "conflict|disagree|different", "다를": "conflict|disagree|different", "나누": "split", "찾": "list|search|find", "검색": "search",
     "보기": "view", "보여": "view", "목록": "list", "확인": "get|verify|check", "검사": "check", "검증": "validate|verify", "비교": "compare",
     "분석": "analyze", "실행": "run|execute", "되돌리": "undo", "취소": "cancel", "중단": "cancel|stop", "멈추": "stop|cancel", "작업": "request|task",
     "복원": "restore|reopen", "되살리": "restore|reopen", "이전": "previous|earlier", "버전": "version|snapshot", "최근": "recent|newest", "상태": "state|status",
@@ -2489,12 +2560,23 @@ ENGLISH = {
     "clip": "video", "write": "render|enter|save", "reorder": "reorder|move", "flatten": "flatten|merge", "undo": "undo|revert", "revert": "undo|restore",
     "reverb": "mixer effects", "echo": "mixer effects", "delay": "mixer effects", "mix": "mixer", "song": "project|composition", "music": "musical|audio",
     "beat": "drum|groove", "speed": "tempo|fps", "timing": "timing|swing", "connect": "connect|attach", "database": "database|datasource",
-    "contradictory": "conflict|disagree", "contradiction": "conflict", "disagree": "conflict", "earlier": "cancelled|previous|history",
+    "wrong": "breaks|conflict", "contradictory": "conflict|disagree", "contradiction": "conflict", "disagree": "conflict", "earlier": "cancelled|previous|history",
     "restore": "restore|reopen", "lookup": "retrieve|search", "affect": "impact|touches", "affects": "impact|touches", "break": "impact|invalidated",
     "bring": "restore|reopen", "abort": "cancel", "stop": "cancel|stop", "remove": "delete|remove", "make": "create|generate", "change": "update|change",
     "lately": "recent|newest", "recently": "recent|newest"}
 SMALL_WORDS = {"a", "an", "and", "as", "at", "by", "for", "from", "i", "in", "into", "is", "it", "my", "of", "on", "or", "the", "to", "with",
-               "does", "do", "how", "this", "that", "me", "what", "which"}
+               "does", "do", "how", "this", "that", "me", "what", "which", "up", "once", "\ub54c"}
+
+
+COVERS = 0.6  # the part of what a query is about, by rarity, that an answer has to have more than
+FAINT = 0.5  # what a word that fits any job counts for, beside the others
+EXACT = 0.95  # a word found in a tool's name or first sentence
+HANGUL = re.compile("[\uac00-\ud7a3]")
+PARTICLES = set("을를이가은는의도에로과와만")
+KINDS = ("request", "service", "tool")
+# Words that fit any job, so they alone find nothing.
+BROAD = ("make", "create", "write", "do", "get", "show", "find", "add", "run", "use", "new", "change", "만들", "하기", "보기", "보여", "찾", "쓰기", "추가",
+         "넣", "look", "알려", "해줘", "바꾸")
 
 
 @functools.lru_cache(maxsize=None)
@@ -2558,6 +2640,12 @@ def search_words(tool, names):
     return " ".join(sorted({w for w in found if 2 < len(w) <= 20 and not w.isdigit()} - known))
 
 
+def definition(tool):
+    """Short digests of what a model reads of a tool: its whole description, whatever its line breaks, and its arguments."""
+    about = re.sub(r"\s+", " ", unicodedata.normalize("NFC", str(tool.get("description") or ""))).strip()
+    return {"description": digest(about)[:12], "arguments": digest(tool.get("inputSchema"))[:12]}
+
+
 def tool_records(tools):
     out, names = [], {t["name"] for t in tools if isinstance(t, dict) and isinstance(t.get("name"), str)}
     for tool in tools:
@@ -2568,23 +2656,29 @@ def tool_records(tools):
         schema = tool.get("inputSchema") if isinstance(tool.get("inputSchema"), dict) else {}
         needs = schema.get("required") if isinstance(schema.get("required"), list) else []
         out.append({"name": name, "about": plain(tool.get("description")),
-                    "needs": [n for n in needs if isinstance(n, str) and TOOL_NAME.fullmatch(n)], "words": search_words(tool, names)})
+                    "needs": [n for n in needs if isinstance(n, str) and TOOL_NAME.fullmatch(n)],
+                    "digest": definition(tool), "words": search_words(tool, names)})
     return out
 
 
 def contract_changes(had, now):
-    """What would break someone who calls the tools as data/tools.json lists them: a tool that is gone, a new required
-    argument. Only told, as a server may change on purpose; a recipe that needs the old way fails by itself."""
+    """What changed for someone who calls the tools as data/tools.json lists them: a tool that is gone, another
+    description or other arguments. Only told, as a server may change on purpose; a recipe that needs the old way fails
+    by itself. A description is what a model acts on, so the new one is shown."""
     out = []
     for service, entry in now.items():
-        needs = {t["name"]: t["needs"] for t in entry["tools"]}
-        for tool in had.get(service, {"tools": []})["tools"]:
-            if tool["name"] not in needs:
-                out.append(f"contract: {service} no longer lists {tool['name']}")
-            else:
-                more = [n for n in needs[tool["name"]] if n not in tool.get("needs", [])]
-                if more:
-                    out.append(f"contract: {service} {tool['name']} now also needs {', '.join(more)}")
+        new = {t["name"]: t for t in entry["tools"]}
+        for old in had.get(service, {"tools": []})["tools"]:
+            tool, name = new.get(old["name"]), f"contract: {service} {old['name']}"
+            if not tool:
+                out.append(f"contract: {service} no longer lists {old['name']}")
+                continue
+            before = old.get("digest") or tool["digest"]  # an older list has none to compare with
+            if before.get("description") != tool["digest"]["description"]:
+                out.append(f"{name} changed its description, which now begins: {tool['about'] or '(nothing)'}")
+            more = [n for n in tool["needs"] if n not in old.get("needs", [])]
+            if more or before.get("arguments") != tool["digest"]["arguments"]:
+                out.append(f"{name} changed its arguments" + (f" and now also needs {', '.join(more)}" if more else ""))
     return out
 
 
@@ -2604,9 +2698,11 @@ def hub_names(data):
 
 
 def calls_of(recipe):
-    """(name in the hub, tool) of each call a recipe makes through the hub."""
-    return dedup((c["arguments"].get("mcp"), c["arguments"].get("tool")) for c in recipe.get("try", {}).get("calls", [])
-                 if c.get("tool") == "agentic_call")
+    """(name in the hub, tool) of each call a recipe makes: the hub's own tools, and those it reaches through the hub."""
+    how = recipe.get("try", {})
+    calls = how.get("calls", []) if how.get("mcp") == HUB_SERVE else []
+    own = [(HUB, c.get("tool")) for c in calls]
+    return dedup(own + [(c["arguments"].get("mcp"), c["arguments"].get("tool")) for c in calls if c.get("tool") == "agentic_call"])
 
 
 def called_tools(data):
@@ -2626,7 +2722,7 @@ def tools_problems(data):
     lists, again = known_tools(), f"run {TRY}"
     if not lists:
         return [f"{TOOLS}: missing or not readable; {again}"]
-    ids, names = {s["id"] for s in data["services"]}, hub_names(data)
+    ids, names = {s["id"] for s in data["services"]}, {HUB: HUB, **hub_names(data)}
     out = [f"{TOOLS}: unknown service {name!r}; remove it" for name in lists if name not in ids]
     has = {name: {t.get("name") for t in entry["tools"]} for name, entry in lists.items()}
     for name in dedup(filter(None, (listed_service(data, i) for i in items(data)))):
@@ -2641,7 +2737,7 @@ def tools_problems(data):
 
 def words(text):
     """The words of a text or of a tool's name, in lower case, without the smallest ones."""
-    return [w for w in re.findall(r"[^\W_]+", re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", text).lower()) if w not in SMALL_WORDS]
+    return [w for w in re.findall(r"[^\W_]+", re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Za-z0-9])(?=[\uac00-\ud7a3])", " ", text).lower()) if w not in SMALL_WORDS]
 
 
 @functools.lru_cache(maxsize=None)
@@ -2653,6 +2749,11 @@ def stem(word):
     return word
 
 
+def with_particle(word, noun):
+    """True when a Korean word is this noun of one syllable, alone or with a particle: \uc6d0, \uc6d0\uc744, not \uc6d0\uace0."""
+    return word == noun or (len(word) == 2 and word[0] == noun and word[1] in PARTICLES)
+
+
 def alike(asked, word):
     """How well a word of a text answers an asked one: 1 for the same, less for one that begins like it."""
     if asked == word:
@@ -2662,7 +2763,7 @@ def alike(asked, word):
     short, long = sorted((asked, word), key=len)
     if re.match(r"[\uac00-\ud7a3]", asked):  # Korean words end in particles: 병합을, 병합하기
         shared = len(os.path.commonprefix([asked, word]))
-        return 0.7 if shared >= 2 or (shared == len(short) == 1 and len(long) <= 3) else 0.0
+        return 0.7 if shared >= 2 or (shared == len(short) == 1 and with_particle(long, short)) else 0.0
     return 0.7 if len(short) >= 4 and long.startswith(short) else 0.0
 
 
@@ -2670,64 +2771,112 @@ def meanings(word):
     """The ways to say an asked word: a list of lists, where every word of an inner list has to be there."""
     if re.match(r"[\uac00-\ud7a3]", word):
         # A key of one syllable is short enough to begin unrelated words, so the word may only add a particle to it.
-        begins = [k for k in KOREAN if word.startswith(k) and (len(k) > 1 or len(word) <= 2)]
+        begins = [k for k in KOREAN if word.startswith(k) and (len(k) > 1 or with_particle(word, k))]
         said = KOREAN[max(begins, key=len)] if begins else ""
     else:
         said = ENGLISH.get(word, "")
     return [[word], *(way.split() for way in said.split("|") if way)]
 
 
-def find_tools(data, query):
-    """The listed tools that answer the words of a query, best first. A rare word counts for more than a common one."""
-    asked = [meanings(q) for q in dedup(words(" ".join(query)))]
-    services, called = {s["id"]: s for s in data["services"]}, called_tools(data)
-    entries = []
+def find_entries(data):
+    """Everything `find` can answer with: the requests that ran, the services and the tools, each with the words it is found
+    by as (weight, words)."""
+    services, called, out = {s["id"]: s for s in data["services"]}, called_tools(data), []
+
+    def said(item, *parts):
+        return words(" ".join(v for part in parts for v in (item.get(part) or {}).values()))
+    for r in data.get("recipes", []):
+        if r.get("ask") and r.get("shown", True) and passed(data, r["id"]):
+            used = [services[name] for name in r["services"] if name != HUB and name in services]
+            fields = [(3, [*words(r["id"]), *said(r, "ask")]), (0.5, [w for s in used for w in [*words(s["id"]), *said(s, "task", "find")]])]
+            out.append({"kind": "request", "id": r["id"], "recipe": r, "used": True, "fields": fields})
+    for s in data["services"]:
+        out.append({"kind": "service", "id": s["id"], "service": s, "used": True,
+                    "fields": [(2 if known_tools().get(s["id"]) else 3.5, [*words(s["id"]), *said(s, "task", "find")]), (1, said(s, "role", "label"))]})
     for name, entry in known_tools().items():
         s = services.get(name)
-        if not s:
-            continue
-        about_service = words(" ".join(v for part in ("role", "task") for v in (s.get(part) or {}).values()))
-        for tool in entry["tools"]:
+        for tool in entry["tools"] if s else []:
             used = called.get((name, tool["name"]), [])
-            fields = [(4, words(tool["name"])), (2, words(tool["about"])), (1, words(tool.get("words", ""))), (0.5, about_service)]
-            # A request that needs many tools says little about each one.
-            fields += [(1 / math.sqrt(len(calls_of(r))), words(" ".join((r.get("ask") or {}).values()))) for r in used]
+            fields = [(4, words(tool["name"])), (2, words(tool["about"])), (1, words(tool.get("words", ""))), (0.5, said(s, "role", "task"))]
+            # A request that needs many tools says little about each one, and every request goes through the hub's own.
+            fields += [(1 / math.sqrt(len(calls_of(r))), said(r, "ask")) for r in used if name != HUB or tool["name"] != "agentic_call"]
+            out.append({"kind": "tool", "id": tool["name"], "service": s, "tool": tool, "used": bool(used), "fields": fields})
+    return out
 
-            def hit(way):
-                return max(weight * alike(way, w) for weight, ws in fields for w in ["", *ws])
-            entries.append((s, tool, bool(used), [max(sum(map(hit, way)) / len(way) for way in ways) for ways in asked]))
-    common = [sum(1 for e in entries if e[3][i]) for i in range(len(asked))]
+
+def is_broad(word):
+    """True for a word that fits any job, whatever its ending."""
+    return any(word.startswith(b) if HANGUL.match(b) else stem(word) == stem(b) for b in BROAD)
+
+
+def find_all(data, query):
+    """The requests, services and tools that answer the words of a query, best first, each with its score. A rare word
+    counts for more than a common one. Nothing is found when a word that says what the job is about is known nowhere, and
+    an answer that has only a small part of those words, by their rarity, is left out."""
+    asked = [(meanings(q), is_broad(q)) for q in dedup(words(" ".join(query)))]
+    entries = find_entries(data)
+
+    def hit(entry, way):
+        return max(weight * alike(way, w) for weight, ws in entry["fields"] for w in ["", *ws])
+    hits = [[max(sum(hit(e, w) for w in way) / len(way) for way in ways) for ways, _ in asked] for e in entries]
+    common = [sum(1 for h in hits if h[i]) for i in range(len(asked))]
+    if any(not n and not broad for n, (_, broad) in zip(common, asked)):
+        return []
+    rare = [math.log(1 + len(entries) / n) if n else 0 for n in common]
+    topic = [0 if broad else r for r, (_, broad) in zip(rare, asked)]
+    rare = [t or r * FAINT for t, r in zip(topic, rare)]
     found = []
-    for s, tool, used, hits in entries:
-        score = sum(hit * math.log(1 + len(entries) / common[i]) for i, hit in enumerate(hits) if hit)
-        if score:
-            score *= sum(1 for hit in hits if hit) / len(asked)
-            found.append((-score, not used, s["id"], tool["name"], s, tool))
+    for e, h in zip(entries, hits):
+        if sum(t for t, x in zip(topic, h) if x) <= COVERS * sum(topic):
+            continue
+        score = sum(x * r for x, r in zip(h, rare)) * sum(1 for x in h if x) / len(asked)
+        # One tool whose own name or first sentence has every word does the job by itself.
+        if e["kind"] == "tool" and all(x >= EXACT or broad for x, (_, broad) in zip(h, asked)):
+            score *= 1.3
+        # A request is more than one step, and one word seldom asks for that.
+        if e["kind"] == "request" and sum(map(bool, topic)) == 1:
+            score *= 0.7
+        found.append((-score, KINDS.index(e["kind"]), not e["used"], e["id"], e))
     found.sort(key=lambda f: f[:4])
-    return [(s, tool, not unused, -score) for score, unused, _, _, s, tool in found if score <= found[0][0] * WORTH]
+    return [(f[4], -f[0]) for f in found if f[0] <= found[0][0] * WORTH]
 
 
 def find_command(data, query, as_json=False):
-    found = find_tools(data, query)[:SHOWN]
-    in_hub, called = {service: name for name, service in hub_names(data).items()}, called_tools(data)
+    found = find_all(data, query)[:SHOWN]
+    in_hub, called = {service: name for name, service in reversed(hub_names(data).items())}, called_tools(data)
     lang = "ko" if re.search(r"[\u3131-\u318e\uac00-\ud7a3]", " ".join(query)) else "en"
     out = []
-    for s, tool, used, score in found:
-        start = s.get("start") or {}
-        asks = [r["ask"][lang] for r in called.get((s["id"], tool["name"]), []) if r.get("ask")]
-        out.append({"service": s["id"], "tool": tool["name"], "about": tool["about"], "needs": tool["needs"], "start": start.get("command"),
-                    "note": (start.get("note") or {}).get("en"), "hub_name": in_hub.get(s["id"]), "called": used,
-                    "ask": min(asks, key=len, default=None), "score": round(score, 2)})
+    for e, score in found:
+        one = {"kind": e["kind"], "service": None, "tool": None, "about": None, "needs": [], "start": None, "note": None, "hub_name": None,
+               "called": e["used"], "ask": None, "score": round(score, 2)}
+        if e["kind"] == "request":
+            r = e["recipe"]
+            one.update(recipe=r["id"], ask=r["ask"][lang], uses=[s for s in r["services"] if s != HUB] or [HUB], date=tried()[r["id"]].get("date"))
+        else:
+            s = e["service"]
+            start = s.get("start") or {}
+            one.update(service=s["id"], start=start.get("command") or start.get("link") or s.get("url"),
+                       note=(start.get("note") or {}).get("en"), hub_name=in_hub.get(s["id"]))
+            if e["kind"] == "service":
+                one["about"] = re.sub(r"\s*\(?\[([^\]]*)\]\([^)]*\)\)?", "", s["role"][lang])
+            else:
+                tool = e["tool"]
+                asks = [r["ask"][lang] for r in called.get((s["id"], tool["name"]), []) if r.get("ask")]
+                one.update(tool=tool["name"], about=tool["about"], needs=tool["needs"], ask=min(asks, key=len, default=None))
+        out.append(one)
     if as_json:
         sys.stdout.write(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
     for o in [] if as_json else out:
+        if o["kind"] == "request":
+            sys.stdout.write(f"Ask your agent: {o['ask']}\n  Uses {', '.join(o['uses'])}. Ran from start to end on {o['date']}.\n")
+            continue
         needs = f" (needs {', '.join(o['needs'])})" if o["needs"] else ""
         note = f" ({o['note']})" if o["note"] else ""
         ask = f"  Ask your agent: {o['ask']}\n" if o["ask"] else ""
-        sys.stdout.write(f"{o['service']}  {o['tool']}{needs}  {'called for real' if o['called'] else 'listed, not called yet'}\n"
-                         f"  {o['about']}\n{ask}  Start: {o['start']}{note}\n")
+        what = "service" if o["kind"] == "service" else f"{o['tool']}{needs}  {'called for real' if o['called'] else 'listed, not called yet'}"
+        sys.stdout.write(f"{o['service']}  {what}\n  {o['about']}\n{ask}  Start: {o['start']}{note}\n")
     if not found:
-        log(f"find: no tool matches {' '.join(query)!r}" if known_tools() else f"find: {TOOLS} is missing; run {TRY}")
+        log(f"find: nothing here does {' '.join(query)!r}" if known_tools() else f"find: {TOOLS} is missing; run {TRY}")
     return 0 if found else 1
 
 
@@ -2765,6 +2914,10 @@ class Late(Failed):
 
 class Skipped(Exception):
     pass
+
+
+class Moved(Exception):
+    """It worked, but not surely on the commit that was read, so it is neither a pass nor a failure: it has to run again."""
 
 
 def end_group(pid):
@@ -2892,6 +3045,7 @@ class Bench:
         self.lock, self.live, self.stopped = threading.Lock(), set(), False
         self.finished = collections.Counter()  # how many lines of an item ended well, so that a second try goes on from there
         self.listed = {}  # service: what its server listed
+        self.commits, self.reading = {}, collections.defaultdict(threading.Lock)  # url: the commit every item goes by
         tmp, tools, homes = os.path.join(self.root, "tmp"), os.path.join(self.root, "tools"), real_homes()
         user = homes[0]
         for folder in (self.home, self.work, self.logs, tmp, tools):
@@ -3137,19 +3291,61 @@ class Bench:
         error = err.strip()[-300:]
         raise (Skipped if OFFLINE.search(error) else Failed)(f"cannot read {url}: {error}")
 
+    def commit(self, url):
+        """The commit of a repo for this whole run: read once, so that every item is judged by the same one."""
+        with self.lock:
+            reading = self.reading[url]
+        with reading:
+            if url not in self.commits:
+                self.commits[url] = self.head(url)
+            return self.commits[url]
+
+    def cloned(self, name):
+        """The commit of a repo's clone in the work folder, or '' when there is none."""
+        if not os.path.exists(os.path.join(self.work, name, ".git")):
+            return ""
+        process = self.start(["git", "-C", os.path.join(self.work, name), "rev-parse", "HEAD"], stdin=subprocess.DEVNULL,
+                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, errors="replace")
+        try:
+            out = process.communicate(timeout=60)[0]
+        except subprocess.TimeoutExpired:
+            out = ""
+        finally:
+            self.end(process)
+            process.wait()
+        if process.returncode or not out.strip():
+            raise Failed(f"cannot read the commit of the clone of {name}")
+        return out.split()[0]
+
+    def package_version(self, source):
+        """The version of an npm package that npx ran, from its cache in the throwaway HOME. The registry is not asked:
+        its latest may be another one by now."""
+        name, cache = package_name(source), os.path.join(self.home, ".npm", "_npx")
+        for folder in sorted(os.listdir(cache)) if os.path.isdir(cache) else []:
+            try:
+                with open(os.path.join(cache, folder, "package.json"), encoding="utf-8") as f:
+                    asked = json.load(f)["_npx"]["packages"]
+                with open(os.path.join(cache, folder, "node_modules", *name.split("/"), "package.json"), encoding="utf-8") as f:
+                    version = json.load(f)["version"]
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
+            if source in asked and isinstance(version, str) and VERSION.fullmatch(version):
+                return version
+        raise Failed(f"npx left no version of {source} in its cache, so there is no telling what ran")
+
     def run(self, data, item):
-        """(what it did, commit of each repo) of an item that works."""
+        """(what it did, commit of each repo, version of each npm package) of an item that works."""
         missing = [n for n in ["git", *item.get("needs", [])] if not shutil.which(n, path=self.env["PATH"])]
         if missing:
             raise Skipped(f"{', '.join(missing)} not on this computer")
         urls = {s["id"]: s["url"] for s in data["services"] if s["id"] in item["services"]}
 
-        def heads():
+        def heads(read):
             try:
-                return {name: self.head(url) for name, url in urls.items()}
+                return {name: read(url) for name, url in urls.items()}
             except subprocess.TimeoutExpired:
                 raise Skipped("GitHub does not answer")
-        commits = heads()
+        commits = heads(self.commit)
         try:
             for line in lines_of(item)[self.finished[item["id"]]:]:
                 self.child(item["id"], line)
@@ -3162,11 +3358,20 @@ class Bench:
             for path in item.get("creates", []):
                 if not os.path.exists(os.path.join(self.work, re.sub("^~", self.home, path))):
                     raise Failed(f"it ended well, but {path} is not there")
+            packages = {package_name(source): self.package_version(source) for source in npm_packages(item)}
         except Failed:
-            heads()  # raises Skipped when the network went away meanwhile
+            heads(self.head)  # raises Skipped when the network went away meanwhile
             raise
+        for name, sha in commits.items():
+            clone = self.cloned(name)
+            if clone and clone != sha:
+                raise Moved(moved_text(name, sha, clone))
         calls = len(item.get("calls", []))
-        return (f"{len(tools)} tools" + (f", {calls} calls" if calls else "") if tools else "done"), commits
+        return (f"{len(tools)} tools" + (f", {calls} calls" if calls else "") if tools else "done"), commits, packages
+
+
+def moved_text(name, old, new):
+    return f"the repo {name} changed while it ran ({old[:7]} -> {new[:7]})"
 
 
 def uses_hub(item):
@@ -3195,7 +3400,7 @@ def try_all(data, names, quick, record, unsafe=False):
         return 1
     if not guard:
         log(f"warning: try is not isolated ({why}): the commands it runs can read and change your files")
-    results, passes, told = {}, {}, {}
+    results, passes, told, moved, prints = {}, {}, {}, {}, fingerprints(data)
     order = [n for n in everything if n in wanted]
     untold = list(order)
 
@@ -3205,7 +3410,8 @@ def try_all(data, names, quick, record, unsafe=False):
         return nexts.union(*map(behind, nexts))
 
     def attempt(bench, name, again=False):
-        """What became of an item: "ok", "FAIL", "skipped" or, when a first try ran out of time, "late"."""
+        """What became of an item: "ok", "FAIL", "skipped", "moved" when a repo changed meanwhile or, when a first try ran
+        out of time, "late"."""
         item, began = everything[name], time.monotonic()
         try:
             if quick and item.get("slow"):
@@ -3216,7 +3422,10 @@ def try_all(data, names, quick, record, unsafe=False):
                         raise error(f"it needs {other}, which did not run through")
             if again and uses_hub(item):
                 bench.hub_patience()
-            did, commits = bench.run(data, item)
+            did, commits, packages = bench.run(data, item)
+        except Moved as why:
+            moved[name] = str(why)
+            return "moved"
         except Skipped as why:
             told[name] = f"skipped ({why})"
             return "skipped"
@@ -3226,7 +3435,7 @@ def try_all(data, names, quick, record, unsafe=False):
                 return "late"
             told[name] = "" if bench.stopped else f"FAIL {why}".rstrip()
             return "FAIL"
-        passes[name] = {"command": item["text"], "commits": commits,
+        passes[name] = {"command": item["text"], "ran": prints[name], "commits": commits, **({"packages": packages} if packages else {}),
                         "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")}
         told[name] = f"ok ({'second try, ' if again else ''}{did}, {time.monotonic() - began:.0f} s)"
         return "ok"
@@ -3237,6 +3446,41 @@ def try_all(data, names, quick, record, unsafe=False):
             name = untold.pop(0)
             if told.get(name):
                 log(f"try {name}: {told[name]}")
+
+    def read_again(bench):
+        """Take the pass from every item whose repo is no longer at the commit it was read at, or that stands on such an
+        item. Read once a repo when all is done: a change after an item ended costs one more run, never a wrong record."""
+        urls = {s["id"]: s["url"] for s in data["services"]}
+        used = dedup([*(repo for p in passes.values() for repo in p["commits"]), *bench.listed])
+
+        def now(repo):
+            try:
+                return bench.head(urls[repo])
+            except (Failed, Skipped, subprocess.TimeoutExpired):
+                return None
+        with concurrent.futures.ThreadPoolExecutor(TOGETHER) as readers:
+            heads = dict(zip(used, readers.map(now, used)))
+        for name in order:
+            if name not in passes:
+                continue
+            for repo, sha in passes[name]["commits"].items():
+                if heads[repo] is None:
+                    results[name] = "skipped"
+                    log(f"try {name}: skipped (GitHub does not say whether {repo} changed meanwhile)")
+                    break
+                if heads[repo] != sha:
+                    moved.setdefault(name, moved_text(repo, sha, heads[repo]))
+            for other in everything[name].get("after", []):
+                if other in moved:
+                    moved.setdefault(name, moved[other])
+            if name in moved:
+                results[name] = "moved"
+            if results[name] != "ok":
+                del passes[name]
+        for name in (n for n in order if n in moved):
+            log(f"try {name}: not recorded: {moved[name]}; run {TRY} {name} again")
+        for service in [s for s in bench.listed if heads[s] != bench.listed[s]["commit"]]:
+            del bench.listed[service]
 
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # so that the folder goes away then too
     began = time.monotonic()
@@ -3271,6 +3515,7 @@ def try_all(data, names, quick, record, unsafe=False):
                         mentioned.add(name)
                         log(f"try {name}: started {STARTED} s ago, still running")
                 tell()
+            read_again(bench)
         finally:
             bench.stop()  # before the pool waits for its threads
             tell(everyone=True)
@@ -3296,8 +3541,9 @@ def try_all(data, names, quick, record, unsafe=False):
     else:
         note_verified(passes, {n for n, state in results.items() if state == "FAIL"})
     count = collections.Counter(results.values())
-    log(f"try: {count['ok']} ok, {count['FAIL']} failed, {count['skipped']} skipped ({time.monotonic() - began:.0f} s)")
-    return 1 if count["FAIL"] else 0
+    log(f"try: {count['ok']} ok, {count['FAIL']} failed, {count['skipped']} skipped"
+        + (f", {count['moved']} to run again" if count["moved"] else "") + f" ({time.monotonic() - began:.0f} s)")
+    return 1 if count["FAIL"] or count["moved"] else 0
 
 
 def parse_plan_args(rest):

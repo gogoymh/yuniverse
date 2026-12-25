@@ -65,7 +65,7 @@ data = json.load(open(root + "/data/universe.json", encoding="utf-8"))
 item = next(i for i in universe.items(data) if i["id"] == name)
 sha = "c0" * 20
 tried = json.load(open(root + "/data/tried.json", encoding="utf-8"))
-tried[name] = {"command": item["text"], "commits": {s: sha for s in item["services"]}, "date": "2026-12-16"}
+tried[name] = {"command": item["text"], "ran": universe.fingerprints(data)[name], "commits": {s: sha for s in item["services"]}, "date": "2026-12-16"}
 json.dump(tried, open(root + "/data/tried.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 open(root + "/data/tried.json", "a", encoding="utf-8").write("\n")
 PY
@@ -589,7 +589,7 @@ recipes = [
     {"id": "wired", "services": ["good-mcp"], "command": "idletool /path/to/x",
      "try": {"after": ["good-mcp"], "run": ["idletool /path/to/x"], "mcp": "mcptool", "calls": [{"tool": "echo", "arguments": {"p": "/path/to/x"}, "expect": "/work/x"}]}},
     {"id": "refused", "services": ["good-mcp"], "command": "idletool y",
-     "try": {"run": ["idletool y"], "mcp": "mcptool", "calls": [{"tool": "other"}]}},
+     "try": {"run": ["idletool y"], "mcp": "mcptool", "calls": [{"tool": "other", "expect": "other"}]}},
     {"id": "behind", "services": ["bad-cli"], "command": "idletool z", "try": {"after": ["bad-cli"]}}]
 json.dump({"hub": "https://github.com/gogoymh/yuniverse", "constellations": [{"id": "C", "name": "C"}], "services": services, "recipes": recipes, "edges": []},
           open(sys.argv[1], "w"))
@@ -623,7 +623,7 @@ text = open(sys.argv[1]).read()
 tried = json.loads(text)
 assert list(tried) == ["good-cli", "good-mcp", "slow-cli", "wired"], list(tried)
 assert tried["good-mcp"]["command"] == "claude mcp add x -- mcptool" and tried["good-mcp"]["commits"] == {"good-mcp": "c0ffee"}
-assert set(tried["good-cli"]) == {"command", "commits", "date"} and sys.argv[2] not in text and "yuniverse-try" not in text
+assert set(tried["good-cli"]) == {"command", "ran", "commits", "date"} and sys.argv[2] not in text and "yuniverse-try" not in text
 PY
   attempt lost-tool offline || fail "items that are only skipped fail: $(cat "$TMP/out")"
 

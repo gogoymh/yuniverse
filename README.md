@@ -202,20 +202,20 @@ Each request below ran from start to end in one go. The tools other than `ontolo
 
 | Ask your agent | Tools it uses | Last run |
 | --- | --- | --- |
-| Save the concept Orbit in knowledge, search for it, then draw its name with drawing and save it as an SVG. | auto-ontology-mcp, drawing-mcp | 2026-12-24 |
-| Save the decision rule Merge Gate in knowledge, search for it, then check the branch state with goa. | auto-ontology-mcp, git-ontology-agent | 2026-12-24 |
-| Save the musical motif Nocturne in knowledge, search for it, then list the instrument presets with composing. | auto-ontology-mcp, composing-mcp | 2026-12-24 |
-| Write two notes with different opening times for Harbor Clinic, save both in knowledge, settle the conflict in favor of the newer note, then read the time back with its source. | auto-ontology-mcp | 2026-12-24 |
-| Write a song note with two chords, save it in knowledge, search for it, draw it as a two-frame GIF with drawing, then play its chords as an arpeggio over drums with composing and save WAV and MIDI. | auto-ontology-mcp, drawing-mcp, composing-mcp | 2026-12-24 |
-| Ask goa to plan a Busan business trip and remember an umbrella, preview the merge and the diff while it waits for your answer, then apply it and audit the merged result. | git-ontology-agent | 2026-12-24 |
-| Make a CSV of moons and the planets they orbit, turn it into an ontology with ontology-anything, save it in knowledge, search for Titan, then draw its planet with drawing and save it as an SVG. | ontology-anything, auto-ontology-mcp, drawing-mcp | 2026-12-24 |
-| Make a CSV of tunes with an opening and a closing chord, turn it into an ontology with ontology-anything, save it in knowledge, search for Tidewater, then play its chords with composing and save them as WAV and MIDI. | ontology-anything, auto-ontology-mcp, composing-mcp | 2026-12-24 |
-| Load customers.csv and orders.csv into knowledge, join them, and tell me which city spent the most. Check the answer against the rows. | auto-ontology-mcp | 2026-12-24 |
-| Animate a bouncing ball with drawing and save it as a video, a GIF, single frames and a timelapse of the drawing. | drawing-mcp | 2026-12-24 |
+| Save the concept Orbit in knowledge, search for it, then draw its name with drawing and save it as an SVG. | auto-ontology-mcp, drawing-mcp | 2026-12-25 |
+| Save the decision rule Merge Gate in knowledge, search for it, then check the branch state with goa. | auto-ontology-mcp, git-ontology-agent | 2026-12-25 |
+| Save the musical motif Nocturne in knowledge, search for it, then list the instrument presets with composing. | auto-ontology-mcp, composing-mcp | 2026-12-25 |
+| Write two notes with different opening times for Harbor Clinic, save both in knowledge, settle the conflict in favor of the newer note, then read the time back with its source. | auto-ontology-mcp | 2026-12-25 |
+| Write a song note with two chords, save it in knowledge, search for it, draw it as a two-frame GIF with drawing, then play its chords as an arpeggio over drums with composing and save WAV and MIDI. | auto-ontology-mcp, drawing-mcp, composing-mcp | 2026-12-25 |
+| Ask goa to plan a Busan business trip and remember an umbrella, preview the merge and the diff while it waits for your answer, then apply it and audit the merged result. | git-ontology-agent | 2026-12-25 |
+| Make a CSV of moons and the planets they orbit, turn it into an ontology with ontology-anything, save it in knowledge, search for Titan, then draw its planet with drawing and save it as an SVG. | ontology-anything, auto-ontology-mcp, drawing-mcp | 2026-12-25 |
+| Make a CSV of tunes with an opening and a closing chord, turn it into an ontology with ontology-anything, save it in knowledge, search for Tidewater, then play its chords with composing and save them as WAV and MIDI. | ontology-anything, auto-ontology-mcp, composing-mcp | 2026-12-25 |
+| Load customers.csv and orders.csv into knowledge, join them, and tell me which city spent the most. Check the answer against the rows. | auto-ontology-mcp | 2026-12-25 |
+| Animate a bouncing ball with drawing and save it as a video, a GIF, single frames and a timelapse of the drawing. | drawing-mcp | 2026-12-25 |
 
 Each link of 73 more paths is proved on its own, not the path as a whole: `python3 scripts/universe.py jobs` or [llms.txt](llms.txt) lists them.
 
-9 more requests ran the same way. Search the 140 tools of these MCP servers with `python3 scripts/universe.py find preview merge`, and each tool that ran comes with a request you can paste.
+16 more requests ran the same way. Find a request to paste, a service or one of 140 tools for a job with `python3 scripts/universe.py find preview merge`. It says so when nothing here does the job.
 
 <!-- universe:jobs:end -->
 
