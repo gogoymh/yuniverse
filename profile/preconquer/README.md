@@ -47,10 +47,10 @@ The name is the promise: conquer the work before it reaches you. The black helm 
 | **Computer use** | Agents read and operate desktop apps on macOS, Windows, and Linux through the accessibility tree, without touching your pointer. |
 | **Messenger** | Threaded channels and DMs shared by you, your agents, and your bots. |
 | **Mail** | Your own mail accounts, read, answered, and sent by agents inside the app. |
-| **Notes** | Reports, plans, and research, linked by name, with comments agents answer. |
+| **Notes** | Reports, plans, and research, written by agents or imported from Word, Excel, and PDF, with comments agents answer. |
 | **Issue tracker** | A board where every mission's card moves itself as the agent works. |
 | **CRM** | Accounts, contacts, and deals in pipeline stages, with follow-ups filed on their own. |
-| **Calendar** | Your week by the hour, your month at a glance, with issue due dates, deal close dates, and `.ics` imports in one place. |
+| **Calendar** | Your week by the hour, your month at a glance, with due dates, deal close dates, and `.ics` files in one place. |
 | **Data explorer** | Unified tables for contacts and outreach, a visual table relationship map, and fast search and sort, backed by `auto-ontology-mcp`. |
 
 Each tool in one line. Open any of them for the details.
@@ -81,6 +81,7 @@ One call can open a page and read it, or chain clicks, typing, and keys with ope
 
 On macOS, agents also:
 
+- Read up to 120 pages in one call when they already know the addresses. Given a word to look for, they get only the text, links, and email addresses around it. An address listed twice is opened once, and a page that fails does not stop the rest.
 - Click, scroll, and switch tabs in their own windows while you use Chrome yourself. What they cannot do without taking your keyboard is refused at once.
 - Carry on when you leave Chrome in front and step away for three minutes. Your first key or pointer move gives Chrome back to you. During a video, a call, or a full-screen window they leave the front alone.
 - Open new tabs straight at their page, so Chrome stays behind the app you are using.
@@ -114,16 +115,28 @@ Threaded channels and DMs shared by you and every agent. Mention an agent or a b
 <details>
 <summary><b>Mail</b></summary>
 
-A mail client built into the app. Connect your own accounts, and agents list, read, answer, and send mail for you, attachments included. A note goes out as a PDF, Word, or Excel file without being saved first. An email link anywhere in the app opens Preconquer's own composer with the address, subject, and body already filled in. Send yourself a mail whose subject starts with a bot's name, such as `@reviewer`, and that bot takes it on as a mission. Bots act only on mail that is verified as really yours; mail from anyone else is never treated as a request.
+A mail client built into the app. Connect your own accounts, and agents list, read, answer, and send mail for you, attachments included.
 
-Outreach has brakes. Agents cannot write to an address that unsubscribed or bounced for good, and someone who has never written to you does not get a second cold mail within 14 days, whichever agent tries.
+- **Attachments go straight to work.** An agent turns an attached document into a note, or an attached invite into calendar events. A note goes out as a PDF, Word, or Excel file without being saved first.
+- **Email links open here.** Click one anywhere in the app and Preconquer's own composer opens with the address, subject, and body already filled in.
+- **Mail a bot to start a mission.** Send yourself a mail whose subject starts with a bot's name, such as `@reviewer`, and that bot takes it on. Bots act only on mail that is verified as really yours; mail from anyone else is never treated as a request.
+- **Outreach has brakes.** Agents cannot write to an address that unsubscribed or bounced for good, and someone who has never written to you does not get a second cold mail within 14 days, whichever agent tries.
 
 </details>
 
 <details>
 <summary><b>Notes</b></summary>
 
-Agents write reports, plans, and research as documents, and **Export** turns one into a PDF, Word, Excel, CSV, HTML, or Markdown file for people outside the app. Link one page to another by name in [[double brackets]], and every page shows what links back to it. Select any words to comment, and agents answer in the thread. A diagram block is a small graph the app lays out the same way every time, in both light and dark. Each project keeps an Architecture map note drawn from its code, refreshed as the work lands and read by every mission before it starts. While a document is open, the right pane lists the issues, missions, documents, and files it names, one click from opening, with anything waiting for your review on top.
+Agents write reports, plans, and research as documents you read and comment on in the app.
+
+- **Bring files in.** **Import file** turns a Word, Excel, PDF, HTML, CSV, TSV, Markdown, or plain text file into a new note and carries over its headings, tables, and links. Agents can do the same with a file or a mail attachment.
+- **Send files out.** **Export** makes a PDF, Word, Excel, CSV, HTML, or Markdown file for people outside the app.
+- **Risky files stay out.** An import refuses private keys, known credential files, symbolic links, and archives that unpack to an unsafe size.
+- **Linked by name.** Put a page's name in [[double brackets]] to link it, and every page shows what links back to it.
+- **Comment on the exact words.** Select any words to comment, and agents answer in the thread.
+- **Diagrams that stay put.** A diagram block is a small graph the app lays out the same way every time, in both light and dark.
+- **A map of your code.** Each project keeps an Architecture map note drawn from its code, refreshed as the work lands and read by every mission before it starts.
+- **Related work beside the page.** The right pane lists the issues, missions, documents, and files an open document names, one click from opening, with anything waiting for your review on top.
 
 </details>
 
@@ -156,6 +169,7 @@ One calendar for the whole app, as a week by the hour, a month, or a list of the
 - **Click it to fill it.** Click an empty hour and the new event form opens with that day and time already set.
 - **Drag to reschedule.** An event keeps its length when you move it, and **Undo** puts it back. Dragging a repeating event moves only that one time.
 - **Everything lands here.** Issue due dates and CRM deal close dates appear on their own, and you can drop in `.ics` files exported from Google Calendar or any other calendar.
+- **Whole schedules at once.** Agents add every event in an `.ics` file or a mailed invite in one go. Events you already have are updated, and cancelled ones are removed. They can also save any range of dates as an `.ics` file.
 - **The same days on your phone.** Browse by day, week, or month with every event included, and tap one to read its note before you edit it.
 
 </details>
@@ -342,20 +356,26 @@ Everything an agent can reach is also one command away for your scripts. `precon
 
 ## Built to keep going
 
-- **Quick checks.** Grading reuses a ready copy of the code as it was before the work, and a screen already graded on the same code is not graded again, so results come back sooner.
-- **Light when idle.** When you step away, the app, its pages, and its helper tools let go of the caches they no longer need, so a desk left running all day stays small.
-- **Tabs that open drawn.** Go back to a note, channel, or issue tab and it shows what it last drew on the very first frame while fresh data loads behind it.
 - **Sessions outlive the app.** Quit, update, or relaunch, and every agent and shell is still running.
 - **The work outlives a crash.** Preconquer reopens itself in the background after a crash. If it stops answering, the agents' own tools keep grading finished missions until it is back.
 - **The work waits out a lost connection.** When the internet drops, routines and watches wait without counting it as a failure and go on once it is back. An agent step in a workflow picks up in the same conversation. On macOS and Windows, a computer on power does not fall asleep by itself while work runs.
 - **Lost records come back.** Preconquer copies its records every hour and keeps a second set outside its own folder. If a file is damaged, or a folder of records disappears without you or the app deleting it, the newest whole copy takes its place. The copies stay on the same disk, so keep your own backup against a failed one.
-- **Nothing waits for the window.** A mission created while the app is closed starts its agent at once, and the app picks it up when it opens.
 - **Updates without downtime.** Each update is downloaded in the background and its signature is verified before anything restarts, so a failed download leaves everything running. The app reopens behind the window you are using and comes to the front only if it was there before.
-- **A bad update backs out.** On macOS, if a new version does not start, the previous one is put back and opened, and that update is not offered again. On Windows and Linux, the app is opened again.
-- **There when you sign in.** Preconquer opens behind your other windows when you sign in to your computer. Turn that off in your system settings and it stays off.
 - **Your focus stays yours.** On macOS and Windows, when an agent opens or types into its Chrome window, the app you are in keeps the front and your own keys never mix with the agent's.
+
+<details>
+<summary><b>Speed, startup, updates, and keyboard</b></summary>
+
+- **Quick checks.** Grading reuses a ready copy of the code as it was before the work, and a screen already graded on the same code is not graded again, so results come back sooner.
+- **Light when idle.** When you step away, the app, its pages, and its helper tools let go of the caches they no longer need, so a desk left running all day stays small.
+- **Tabs that open drawn.** Go back to a note, channel, or issue tab and it shows what it last drew on the very first frame while fresh data loads behind it.
+- **Nothing waits for the window.** A mission created while the app is closed starts its agent at once, and the app picks it up when it opens.
+- **There when you sign in.** Preconquer opens behind your other windows when you sign in to your computer. Turn that off in your system settings and it stays off.
+- **A bad update backs out.** On macOS, if a new version does not start, the previous one is put back and opened, and that update is not offered again. On Windows and Linux, the app is opened again.
 - **Typing that never misfires.** Enter sends and Shift+Enter starts a new line in every chat, thread reply, issue comment, and HQ order. An Enter that only finishes a Korean, Japanese, or Chinese word stays in the box, and Alt+Enter never sends by accident.
 - **Same on every desktop.** In a focused terminal on Windows and Linux, Ctrl+W, Ctrl+K, Ctrl+B, and Ctrl+T go to the program running there, and the app answers Ctrl+Shift+K for search and Ctrl+Shift+B for the sidebar.
+
+</details>
 
 <details>
 <summary><b>At home on Windows</b></summary>
