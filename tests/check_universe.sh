@@ -65,7 +65,9 @@ data = json.load(open(root + "/data/universe.json", encoding="utf-8"))
 item = next(i for i in universe.items(data) if i["id"] == name)
 sha = "c0" * 20
 tried = json.load(open(root + "/data/tried.json", encoding="utf-8"))
-tried[name] = {"command": item["text"], "commits": {s: sha for s in item["services"]}, "date": "2026-12-16"}
+tried[name] = {"command": item["text"], "ran": universe.fingerprints(data)[name], "commits": {s: sha for s in item["services"]}, "date": "2026-12-16"}
+if universe.npm_packages(item):
+    tried[name]["packages"] = {package: "1.0.0" for package in universe.npm_packages(item)}
 json.dump(tried, open(root + "/data/tried.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 open(root + "/data/tried.json", "a", encoding="utf-8").write("\n")
 PY
@@ -518,6 +520,10 @@ assert old in s; open(p, "w", encoding="utf-8").write(s.replace(old, old.replace
   refused git-ontology-agent "a changed start command"
   pass "$t" git-ontology-agent
   universe "$t" build 2>/dev/null
+  ! universe "$t" check > "$TMP/out" 2>&1 || fail "the recipes after a changed command still count as run"
+  grep -q 'what goa runs, or an item before it, is not what passed; run .*universe.py try goa$' "$TMP/out" || fail "a recipe after a changed command is not named: $(cat "$TMP/out")"
+  for item in $(sed -n 's/.*tried.json: what \([a-z-]*\) runs, or.*/\1/p' "$TMP/out"); do pass "$t" "$item"; done
+  universe "$t" build 2>/dev/null
   universe "$t" check || fail "check fails although the new command passed"
   publish || fail "a proved command is not published: $(cat "$TMP/out")"
   copy "$t"; rm -f "$f/puts.log"
@@ -589,7 +595,7 @@ recipes = [
     {"id": "wired", "services": ["good-mcp"], "command": "idletool /path/to/x",
      "try": {"after": ["good-mcp"], "run": ["idletool /path/to/x"], "mcp": "mcptool", "calls": [{"tool": "echo", "arguments": {"p": "/path/to/x"}, "expect": "/work/x"}]}},
     {"id": "refused", "services": ["good-mcp"], "command": "idletool y",
-     "try": {"run": ["idletool y"], "mcp": "mcptool", "calls": [{"tool": "other"}]}},
+     "try": {"run": ["idletool y"], "mcp": "mcptool", "calls": [{"tool": "other", "expect": "other"}]}},
     {"id": "behind", "services": ["bad-cli"], "command": "idletool z", "try": {"after": ["bad-cli"]}}]
 json.dump({"hub": "https://github.com/gogoymh/yuniverse", "constellations": [{"id": "C", "name": "C"}], "services": services, "recipes": recipes, "edges": []},
           open(sys.argv[1], "w"))
@@ -623,7 +629,7 @@ text = open(sys.argv[1]).read()
 tried = json.loads(text)
 assert list(tried) == ["good-cli", "good-mcp", "slow-cli", "wired"], list(tried)
 assert tried["good-mcp"]["command"] == "claude mcp add x -- mcptool" and tried["good-mcp"]["commits"] == {"good-mcp": "c0ffee"}
-assert set(tried["good-cli"]) == {"command", "commits", "date"} and sys.argv[2] not in text and "yuniverse-try" not in text
+assert set(tried["good-cli"]) == {"command", "ran", "commits", "date"} and sys.argv[2] not in text and "yuniverse-try" not in text
 PY
   attempt lost-tool offline || fail "items that are only skipped fail: $(cat "$TMP/out")"
 

@@ -8,12 +8,20 @@
     "needs": [
      "query"
     ],
+    "digest": {
+     "description": "ee543414d5d0",
+     "arguments": "8a02d9658fcb"
+    },
     "words": "answer context cwd media noisy outputs preserves query raw refines results return returns structured"
    },
    {
     "name": "agentic_call",
     "about": "Directly invoke a known sub-MCP tool or a saved feature memory shortcut (pass-through) without invoking the internal routing LLM.",
     "needs": [],
+    "digest": {
+     "description": "af27780c2a5e",
+     "arguments": "aea9be3ddf4e"
+    },
     "words": "arguments cwd exact fastest name path when"
    },
    {
@@ -22,12 +30,20 @@
     "needs": [
      "action"
     ],
+    "digest": {
+     "description": "33aa5c2f0e0f",
+     "arguments": "103a70c91e75"
+    },
     "words": "action agents alias all api approval approve args arguments auth changes chat clear client command config configuration description destructive directly editing enabled env explicit external files forget headers http important installation instead keys level memory mode must name never output override overrides passed pending per pinned preserve purpose raw reject reload remember requests require risk routes safety secrets sensitive session set shared stdio tokens tool transport trigger triggers updates url use user version write"
    },
    {
     "name": "agentic_status",
     "about": "Inspect connected sub-MCP servers, their versions, runtime states (idle/running/error), tool risk labels, frequently used MCPs/tools & saved feature memory…",
     "needs": [],
+    "digest": {
+     "description": "55b9f807c98c",
+     "arguments": "87d3cabcc65a"
+    },
     "words": "approvals audit cwd include limit log logs pending recent rollback routing shortcuts update"
    }
   ]
@@ -39,6 +55,10 @@
     "name": "check_readiness",
     "about": "Inspect every registered datasource and the personal knowledge store to report SQL connectivity, modeling coverage (Terms, relationships, SQL attributes)…",
     "needs": [],
+    "digest": {
+     "description": "bafbfdaeaefd",
+     "arguments": "99334726611c"
+    },
     "words": "after call counts databases failures next only opens per read recommended record returns session start status steps summaries unexpected"
    },
    {
@@ -48,18 +68,30 @@
      "name",
      "url"
     ],
+    "digest": {
+     "description": "4d60aca3312d",
+     "arguments": "0659008e2f1d"
+    },
     "words": "are columns connection connections credentials description driver error existing fails filter invent its modeled modify name never optionally pii preserving reusing saved scan schema schemas strictly supplies tables target terms unreachable updates use user when while"
    },
    {
     "name": "scan_datasource",
     "about": "Re-read a registered database or changed data files to refresh schema, profiles, and inferred joins.",
     "needs": [],
+    "digest": {
+     "description": "a22c8c5f10d0",
+     "arguments": "311794c0690d"
+    },
     "words": "added after before catalog column columns connects declared diff keys kind modeling nullability objects only pii preserves primary profile removed reports schemas table tables types unchanged values"
    },
    {
     "name": "get_modeling_worklist",
     "about": "Fetch the next batch of unmodeled database tables (or modeled tables with newly scanned columns), including candidate column profiles, foreign keys, linked…",
     "needs": [],
+    "digest": {
+     "description": "3db027230b14",
+     "arguments": "cab301deda64"
+    },
     "words": "building count current datasource limit new ontology over remaining returns rules sql terms use while"
    },
    {
@@ -69,12 +101,20 @@
      "table",
      "terms"
     ],
+    "digest": {
+     "description": "a62766fbe0e8",
+     "arguments": "aa2097dafcfc"
+    },
     "words": "are atomically attach attributes candidate clashes columns cross datasource description descriptions display draft duplicates error every first junction name named new nothing previous removed replaces return same sql start synonyms term unassigned unknown unreferenced update validates without"
    },
    {
     "name": "list_relationships",
     "about": "List table join relationships with their evidence (declared FK, inferred name/containment scores, or manual), plus multi-role joins, unlinked identifier…",
     "needs": [],
+    "digest": {
+     "description": "0e7f46e393b6",
+     "arguments": "bbbfcac19925"
+    },
     "words": "accepted all columns datasource grouped hoc not notes proposed query recorded rejected returns review rules status yet"
    },
    {
@@ -83,12 +123,20 @@
     "needs": [
      "action"
     ],
+    "digest": {
+     "description": "bde3e669558e",
+     "arguments": "deab6da373ab"
+    },
     "words": "accepted action column datasource decision delete enter exist fails identify joins negative not only paths permanently preserves record removes scans source survive target while"
    },
    {
     "name": "suggest_sql_attributes",
     "about": "Mine candidate reusable SQL attributes (measures, filters, dimensions, and join patterns) from executed queries, verified examples, bridge tables, and column…",
     "needs": [],
+    "digest": {
+     "description": "0734d3700fbc",
+     "arguments": "9a6efcf06168"
+    },
     "words": "alongside available candidates count datasource limit more profiles promotion returns rules term"
    },
    {
@@ -98,6 +146,10 @@
      "term",
      "name"
     ],
+    "digest": {
+     "description": "e43ac978d817",
+     "arguments": "2b19bbccb132"
+    },
     "words": "against are before broken certified columns compared database datasource deprecated description dimension draft editing filter join kind listed masked measure name only pii probes query read rejects removes resets saving status stored true values without"
    },
    {
@@ -106,12 +158,20 @@
     "needs": [
      "term"
     ],
+    "digest": {
+     "description": "5d0ad0122678",
+     "arguments": "3edbc5390504"
+    },
     "words": "add after also attributes certified datasource deprecated description display draft editing edits its mappings modeling name note passed relations removes resets sql targeted true unless updates use user"
    },
    {
     "name": "save_glossary",
     "about": "Create, update, or permanently delete glossary entries mapping abbreviations and internal jargon (e.g.",
     "needs": [],
+    "digest": {
+     "description": "df4cb9b111dd",
+     "arguments": "a5bc87ae916b"
+    },
     "words": "are chosen datasource definition either global monthly mrr name named names one passed place recurring removed revenue same scope upsert"
    },
    {
@@ -120,6 +180,10 @@
     "needs": [
      "name"
     ],
+    "digest": {
+     "description": "1f99e0ff5c5f",
+     "arguments": "7299f2973d9e"
+    },
     "words": "adds all altering cardinality column constraints countable deleting description disjoint display drop enum exist existing facts filterable force iri key keys metadata name new ontology pass permanently records required requires returns rows same schema subclass synonyms true type types unit use values without"
    },
    {
@@ -129,6 +193,10 @@
      "entity",
      "records"
     ],
+    "digest": {
+     "description": "e51a4486efca",
+     "arguments": "3a3bd0e1bfbe"
+    },
     "words": "aborts all any atomically author authority batch conflict content create currency dates entire error errors file flag ids inserted invalid kind missing normalizing original published record refs resolving returns skip skipped summary tags text title update updated uri validates write"
    },
    {
@@ -139,6 +207,10 @@
      "action",
      "ids"
     ],
+    "digest": {
+     "description": "f1fc1d8470d8",
+     "arguments": "4ecb6a1168aa"
+    },
     "words": "action author authority authorize columns content fails file governance history ids kind manage modifies original permanent published recording referenced retract source summary supersede supplied tags text title uri value values while"
    },
    {
@@ -151,19 +223,31 @@
      "valid_at",
      "known_at"
     ],
+    "digest": {
+     "description": "58ca1f160507",
+     "arguments": "177fb3eb87a9"
+    },
     "words": "entity identifies keys locators matching overlapping quotes record returns source times titles unknown values"
    },
    {
     "name": "list_conflicts",
     "about": "List stored fact conflicts recorded by add_records with on_conflict='flag' when multiple sources disagree on the same entity record.",
     "needs": [],
+    "digest": {
+     "description": "77c3ee4d6de5",
+     "arguments": "df65bec76646"
+    },
     "words": "all authority both dismissed evidence existing grades incoming limit locators open quotes resolved returns source status tags values"
    },
    {
     "name": "resolve_conflict",
     "about": "Update and resolve open fact conflicts recorded by add_records(on_conflict='flag') using either a source tag/authority priority policy or manual human review.",
     "needs": [],
-    "words": "accept all are authorize authorized custom decision dismiss entity existing history incoming its keep marks note once optionally preserving record replaced resolved settled use value values while winning writes"
+    "digest": {
+     "description": "02f9ac7a1bde",
+     "arguments": "4ecc47b5a487"
+    },
+    "words": "accept all are authorize authorized custom decision dismiss entity existing history incoming its keep marks note optionally preserving record replaced resolved settled use value values while winning writes"
    },
    {
     "name": "save_concept",
@@ -171,18 +255,30 @@
     "needs": [
      "name"
     ],
+    "digest": {
+     "description": "8373a7afdf9e",
+     "arguments": "1e1a92b72483"
+    },
     "words": "adds append are author authority authorized cardinality certified code columns compares concepts constraints content created datasource deprecated description disjoint disputed documenting draft editing empty entity enum evidence existing file frameworks ideas iri its key kind listed locator masked missing name ontology original pii prose published reason relation remove replaces resets retracted same status stored stub subclass summary superseded synonyms tags target targets terms text title unit until unverified uri use valid values while"
    },
    {
     "name": "save_passages",
     "about": "Store, update, replace, or delete searchable excerpts and section summaries for one source document, linked to Terms and an Obsidian vault original.",
     "needs": [],
+    "digest": {
+     "description": "d3c2b0024043",
+     "arguments": "357d64bedc47"
+    },
     "words": "any articles author authority authorized books concepts content created deleted disputed file heading identical ids inserted kind locator note papers permanently place prunes published quote removes requires retracted returns same specified stale status stub summary superseded tags text title true unchanged unverified updated updates uri use"
    },
    {
     "name": "index_vault",
     "about": "Store the user's Obsidian vault in the knowledge store without a model: each markdown note becomes a source, a concept Term and one passage per heading, and…",
     "needs": [],
+    "digest": {
+     "description": "f47f4b5e8c44",
+     "arguments": "6ad8d4fd1231"
+    },
     "words": "after again are become between call changed counts deleted dry edits exclude export files first ids keep limit links mentions moved notes ones pages path read reasons relations removed returns run skipped skips their trash unchanged unresolved unsafe warnings when wikilinks"
    },
    {
@@ -191,6 +287,10 @@
     "needs": [
      "query"
     ],
+    "digest": {
+     "description": "0ccb8b288e37",
+     "arguments": "16cb2aa89a5d"
+    },
     "words": "any authorized back disputed embeddings example extra falls fts fuses inside installed kinds korean limit links matching obsidian particles passage prose query quotes ranked returns rrf searching semantic snippets source sql stored strips use via warnings when word"
    },
    {
@@ -199,24 +299,40 @@
     "needs": [
      "source"
     ],
+    "digest": {
+     "description": "c372dc101146",
+     "arguments": "ffd52626369c"
+    },
     "words": "again audit cite contributed current document fact full matching metadata passage passages provenance ref reference relations return search status unavailable use warnings"
    },
    {
     "name": "list_terms",
     "about": "List a paginated index of every Term (entities and concepts) in one datasource with one-line definitions, status, synonyms, record/relation counts, and…",
     "needs": [],
+    "digest": {
+     "description": "49107015eede",
+     "arguments": "0669e2beae43"
+    },
     "words": "all before browse catalog certified check concept count creating deprecated draft empty entity existing flags kind limit new offset ones paged returns stub summaries total use"
    },
    {
     "name": "recent_changes",
     "about": "Return the newest changelog entries across all datasources and the personal knowledge store, recording Terms, records, concepts, relationships, passages, and…",
     "needs": [],
+    "digest": {
+     "description": "809db83197b0",
+     "arguments": "d15a7adc9698"
+    },
     "words": "action activity added answer attributes certified changed deleted details first lately limit ordered returns review session sql timestamps updated use"
    },
    {
     "name": "export_wiki",
     "about": "Generate an Obsidian-compatible markdown vault for one datasource (defaulting to the knowledge store): one page per Term with synonym aliases, links, and…",
     "needs": [],
+    "digest": {
+     "description": "fbb472600bb1",
+     "arguments": "1a95762dbdb1"
+    },
     "words": "alters are auto back browse edits generated graph index inspect log mcp never not only ontology originals pages passages plus previously prunes read source strictly use way writes"
    },
    {
@@ -225,6 +341,10 @@
     "needs": [
      "query"
     ],
+    "digest": {
+     "description": "bdbd39853f3b",
+     "arguments": "0a69c141d2eb"
+    },
     "words": "are attribute blends datasource discovery embeddings exact example examples hits installed kinds limit local merges names primary query ranked record source sources table tables tags term tool unknown unmodeled use value values verified when"
    },
    {
@@ -233,6 +353,10 @@
     "needs": [
      "term"
     ],
+    "digest": {
+     "description": "4370b5927e5a",
+     "arguments": "c7561c9aedd8"
+    },
     "words": "attributes closest conditions counts datasource explain fails inspect join knowledge known record relations sources suggestions typed unmatched use"
    },
    {
@@ -241,6 +365,10 @@
     "needs": [
      "table"
     ],
+    "digest": {
+     "description": "2812b8b11ae1",
+     "arguments": "6543b7df5aaa"
+    },
     "words": "attributes closest datasource exist fails join name not raw relationships sql structure suggestions use verify"
    },
    {
@@ -250,6 +378,10 @@
      "source",
      "target"
     ],
+    "digest": {
+     "description": "4b35b1402ab0",
+     "arguments": "c60face1f1f7"
+    },
     "words": "alternative attributes billing caveats checking city connects datasource delivery false found full joins multi one pairwise parent query returns roles shared source specific target term them use when"
    },
    {
@@ -258,6 +390,10 @@
     "needs": [
      "question"
     ],
+    "digest": {
+     "description": "158fbd66506f",
+     "arguments": "91179f88dae9"
+    },
     "words": "coverage cross datasource entities hints join key metrics next not overall source sources span steps substitute tags uncovered verdict when"
    },
    {
@@ -266,6 +402,10 @@
     "needs": [
      "terms"
     ],
+    "digest": {
+     "description": "0af83fd709fc",
+     "arguments": "e02688b05251"
+    },
     "words": "attributes authorized candidates cautions columns cross examples fan format formats glossary internal join joins key mapped multi out paths question rules samples source sqlite"
    },
    {
@@ -274,6 +414,10 @@
     "needs": [
      "column"
     ],
+    "digest": {
+     "description": "72ed7dfaf5b8",
+     "arguments": "f80a6c5ce9f7"
+    },
     "words": "close contains counts datasource limit matches matching nothing omitted returns row spelling suggestions top when"
    },
    {
@@ -282,6 +426,10 @@
     "needs": [
      "sql"
     ],
+    "digest": {
+     "description": "6c9089d6dd9e",
+     "arguments": "584056e95369"
+    },
     "words": "aggregations avg can combine conditions corrected count datasource demo drops dry each errors fan fix fraction join many mismatches one out percent qualify question relied returns run runs scale share sources sqlite states sum table targets terms top under warnings year"
    },
    {
@@ -290,6 +438,10 @@
     "needs": [
      "sql"
     ],
+    "digest": {
+     "description": "16eac550078d",
+     "arguments": "48e91227654a"
+    },
     "words": "authorized combined connection current ddl demo explore join logs max multiple name policy provenance qualify question refuses report runs several sources sqlite statements states status table tables targets uncataloged verify warnings writes"
    },
    {
@@ -298,6 +450,10 @@
     "needs": [
      "answer"
     ],
+    "digest": {
+     "description": "7f2d081fb591",
+     "arguments": "c2833dd2ae05"
+    },
     "words": "are backed cell column count counts datasource dates difference different draft earlier empty facts false figure flags knowledge mean numbers only question quotes ranks ratio replaced result retired retracted row runs share skipped small sql sum superseded them understood verdict without years"
    },
    {
@@ -307,12 +463,20 @@
      "question",
      "sql"
     ],
+    "digest": {
+     "description": "183bd621cb41",
+     "arguments": "59c565065260"
+    },
     "words": "after again against answer are call columns compared confirms correct database datasource fails first its listed masked note nothing only ontology pii place same saving stored updates validates validation values"
    },
    {
     "name": "export_ontology",
     "about": "Serialize one datasource's entire semantic layer as a single YAML or JSON document containing tables, relationships, Terms with column mappings, SQL…",
     "needs": [],
+    "digest": {
+     "description": "d2b83f131f29",
+     "arguments": "296ed45f2393"
+    },
     "words": "apart are attributes backup carries concepts control current entities entries every example fact format glossary history its keys known left lists lossless move names ones out queries record records relations retired review row rows status true typed unless use version"
    },
    {
@@ -321,6 +485,10 @@
     "needs": [
      "document"
     ],
+    "digest": {
+     "description": "7b63cdd93bc6",
+     "arguments": "3db943041e7a"
+    },
     "words": "apply are empty entities importing invalid items knowledge listed missing partial prerequisite record recreates rows skipped sql without"
    },
    {
@@ -329,6 +497,10 @@
     "needs": [
      "name"
     ],
+    "digest": {
+     "description": "65d0d40b952e",
+     "arguments": "d739d173f829"
+    },
     "words": "before checked column columns datasource expect few its key letting mappings max min name own place reconcile records register rel rows same saved schema updates values when write"
    },
    {
@@ -337,18 +509,30 @@
     "needs": [
      "action"
     ],
+    "digest": {
+     "description": "6ebab1ec5221",
+     "arguments": "e0354f5b7ef5"
+    },
     "words": "action both call changed commit conflicts disputed each every exclusive explore finish force increase keeps label lists max meanwhile one other owner policy recover report restores rollback row saved session sessions sides snapshot status stays value verify"
    },
    {
     "name": "analyze_impact",
     "about": "List the facts, example queries, golden queries and registered reports a change touches.",
     "needs": [],
+    "digest": {
+     "description": "8488cf16e0e8",
+     "arguments": "e0228b2d34ad"
+    },
     "words": "after all are call columns datasource document edit impacted including items least many metric name one returns revision schema source tables terms totals"
    },
    {
     "name": "revalidate_impacted",
     "about": "Run analyze_impact for the same change, then re-run only the impacted golden queries and reports and re-validate the impacted example queries; unrelated ones…",
     "needs": [],
+    "digest": {
+     "description": "b937157af84f",
+     "arguments": "e0228b2d34ad"
+    },
     "words": "after all are columns counted datasource document each everything instead item last passed per records report results returns revision running schema skipped source status tables terms use"
    },
    {
@@ -358,18 +542,30 @@
      "name",
      "sql"
     ],
+    "digest": {
+     "description": "1568632d6d95",
+     "arguments": "e93dfe2392af"
+    },
     "words": "checked datasource explore name only people policy question read recurring rely reports sql terms use verify"
    },
    {
     "name": "list_change_events",
     "about": "List detected document revisions, schema changes and metric edits, newest first, each with its diff and the impact found at the time.",
     "needs": [],
+    "digest": {
+     "description": "9874ba242162",
+     "arguments": "1e49261d71ee"
+    },
     "words": "affect answer changed did kind limit revision use"
    },
    {
     "name": "audit_rules",
     "about": "Validate knowledge records against their entities' rules (required, enum, pattern): lists enforced rules, rules only stored, and each violating row.",
     "needs": [],
+    "digest": {
+     "description": "46d53a555888",
+     "arguments": "64aec054ad2e"
+    },
     "words": "before entity report trusting"
    },
    {
@@ -380,6 +576,10 @@
      "authority",
      "verified_by"
     ],
+    "digest": {
+     "description": "56b16da59fce",
+     "arguments": "64b96e03bb56"
+    },
     "words": "admin both claim did grades higher ingest mismatch not note returns was when who"
    },
    {
@@ -388,6 +588,10 @@
     "needs": [
      "payload"
     ],
+    "digest": {
+     "description": "3ccd9e6c8ca1",
+     "arguments": "56c3490f0154"
+    },
     "words": "audit could current deduplicated document facts held keys linked match not note ones payload record retracted returns rule same sending stored superseded vault warnings was when"
    },
    {
@@ -396,6 +600,10 @@
     "needs": [
      "mappings"
     ],
+    "digest": {
+     "description": "1500a50c9156",
+     "arguments": "7c0a0fd9c9e0"
+    },
     "words": "about any applying before can conflicts containment count data datasource derived diagnostics fact hashes join lists live mapping mismatches present registering report result returns review skipped source verification warns when you"
    },
    {
@@ -404,6 +612,10 @@
     "needs": [
      "query"
     ],
+    "digest": {
+     "description": "b4eb98eda2b7",
+     "arguments": "7798ef5ee9ce"
+    },
     "words": "document ids list opaque query results returns"
    },
    {
@@ -412,6 +624,10 @@
     "needs": [
      "id"
     ],
+    "digest": {
+     "description": "2be7a8eb984d",
+     "arguments": "91e0cc76051f"
+    },
     "words": "chat clients connectors deep exclusively fails gpt intended malformed research second step unknown"
    }
   ]
@@ -425,24 +641,40 @@
     "needs": [
      "messages"
     ],
+    "digest": {
+     "description": "07bf2b382494",
+     "arguments": "b8e8c12eb691"
+    },
     "words": "apply before follow order pass request running them ups work"
    },
    {
     "name": "goa_history",
     "about": "Read recent GOA conversation turns from Git in chronological order.",
     "needs": [],
+    "digest": {
+     "description": "c1661e2c753f",
+     "arguments": "e9d707029ca8"
+    },
     "words": "before limit next older page pass returned value"
    },
    {
     "name": "goa_state",
     "about": "Inspect ontology claims, branches, policy, and any pending clarifying question at a ref or commit.",
     "needs": [],
+    "digest": {
+     "description": "db4842e470c9",
+     "arguments": "896039565add"
+    },
     "words": ""
    },
    {
     "name": "goa_preview_merge",
     "about": "Preview the 3-way ontology merge of a request branch into main without changing Git refs.",
     "needs": [],
+    "digest": {
+     "description": "00b5cbafed1a",
+     "arguments": "6f7ef8603b99"
+    },
     "words": ""
    },
    {
@@ -451,24 +683,40 @@
     "needs": [
      "claim_id"
     ],
+    "digest": {
+     "description": "2d9538dd35f2",
+     "arguments": "10efaf6719b0"
+    },
     "words": ""
    },
    {
     "name": "goa_audit",
     "about": "Audit committed ontology snapshots for missing dependencies, cycles, stale confirmed results, and optional redundant edges.",
     "needs": [],
+    "digest": {
+     "description": "85a34a1428f6",
+     "arguments": "90c6dd5fcc71"
+    },
     "words": "history refs"
    },
    {
     "name": "goa_diff",
     "about": "Compute a read-only structured ontology claim diff for a branch against its base commit (or main against its parent).",
     "needs": [],
+    "digest": {
+     "description": "1a6d3064b47c",
+     "arguments": "1216ff928c32"
+    },
     "words": "ref"
    },
    {
     "name": "goa_stop",
     "about": "Cancel the latest open request branch, a named request branch (req/n or n), or \"all\" open requests into cancelled/req/n without merging into main.",
     "needs": [],
+    "digest": {
+     "description": "aa7ae1ecba24",
+     "arguments": "b1d66f7ac720"
+    },
     "words": ""
    },
    {
@@ -477,12 +725,20 @@
     "needs": [
      "branch"
     ],
+    "digest": {
+     "description": "33ec8d5309bc",
+     "arguments": "dfdf6d2c7246"
+    },
     "words": ""
    },
    {
     "name": "goa_safety_audit",
     "about": "Audit a committed ontology state for semantic conflicts, low-confidence or missing required assumptions with counterfactual blast radius, unresolved issues…",
     "needs": [],
+    "digest": {
+     "description": "89d08b2a5bc8",
+     "arguments": "71f929d06e75"
+    },
     "words": "confirmed cycles dependencies history ids min ref refs results stale"
    },
    {
@@ -491,24 +747,40 @@
     "needs": [
      "changes"
     ],
+    "digest": {
+     "description": "88410e09cb8e",
+     "arguments": "e8dba3364bf3"
+    },
     "words": "assumption claims conflicts constraint correct decision dependency depends diagnostics finding label merge mode optional preview semantic supplement type value way"
    },
    {
     "name": "goa_trace",
     "about": "Build the end-to-end requirement-to-verification traceability graph at a ref, or trace a specific claim's upstream/downstream causes and first-parent Git…",
     "needs": [],
+    "digest": {
+     "description": "45ae56e85055",
+     "arguments": "ac795464d94d"
+    },
     "words": "commit history lineage"
    },
    {
     "name": "goa_policy",
     "about": "Read decision policy thresholds (when called with no arguments) or update a git-versioned threshold in policy.yaml on main.",
     "needs": [],
+    "digest": {
+     "description": "57f1fc0c3d4c",
+     "arguments": "face9fd274e5"
+    },
     "words": "change confidence intent key relation value"
    },
    {
     "name": "goa_recheck",
     "about": "Re-run claim verification checks on open tasks held after a failed check and merge those that now pass.",
     "needs": [],
+    "digest": {
+     "description": "c2b7a3ae266c",
+     "arguments": "99334726611c"
+    },
     "words": ""
    }
   ]
@@ -520,6 +792,10 @@
     "name": "new_canvas",
     "about": "Start a drawing: create an empty RGBA canvas (512x512 when width or height is left out).",
     "needs": [],
+    "digest": {
+     "description": "4f8906a26496",
+     "arguments": "36a656043d8c"
+    },
     "words": "anything asks background call first never subject user"
    },
    {
@@ -529,6 +805,10 @@
      "width",
      "height"
     ],
+    "digest": {
+     "description": "cad5cffe217f",
+     "arguments": "6949f9dccd1e"
+    },
     "words": "background fps frames height normal starts subject tools use width"
    },
    {
@@ -537,12 +817,20 @@
     "needs": [
      "frame"
     ],
+    "digest": {
+     "description": "4e06bb028a44",
+     "arguments": "b1e19d52a80d"
+    },
     "words": "active changed clear clears copy custom display duration frames freeze hit hold its just layer layers named only optional redraw replace sets source stop target time you"
    },
    {
     "name": "next_frame",
     "about": "Advance to the next animation frame (or target frame), carrying every layer and its held brush strokes from the current frame (or copyFrom) so unchanged…",
     "needs": [],
+    "digest": {
+     "description": "074b8ddc6a9f",
+     "arguments": "5316f7a50ff5"
+    },
     "words": "active brushes clear duration easy intact just layers modify move nearby only pass pose previous redraw redrawing reply stay summarizes their want you"
    },
    {
@@ -551,6 +839,10 @@
     "needs": [
      "directory"
     ],
+    "digest": {
+     "description": "bf5687f11c0e",
+     "arguments": "a0009300b6fb"
+    },
     "words": "directory"
    },
    {
@@ -559,6 +851,10 @@
     "needs": [
      "path"
     ],
+    "digest": {
+     "description": "7b10dd33399a",
+     "arguments": "a27a0dd4279c"
+    },
     "words": "frame gif loops optional path pure quality resize stride width"
    },
    {
@@ -567,6 +863,10 @@
     "needs": [
      "path"
     ],
+    "digest": {
+     "description": "b0256fdb5f55",
+     "arguments": "4c1512678724"
+    },
     "words": "aac are audio background ffmpeg file flattened installed loops muxes needs onto optional path pixels scale transparent trim volume"
    },
    {
@@ -575,12 +875,20 @@
     "needs": [
      "steps"
     ],
-    "words": "arguments each end error first item live name once preview refreshes stops"
+    "digest": {
+     "description": "bbd3be5a4c03",
+     "arguments": "55dc7f266232"
+    },
+    "words": "arguments each end error first item live name preview refreshes stops"
    },
    {
     "name": "get_palette",
     "about": "List the brushes and palette colors of the paint app, plus the current canvas, brush and color.",
     "needs": [],
+    "digest": {
+     "description": "3e8d47515d9a",
+     "arguments": "efddc7bd8bbc"
+    },
     "words": ""
    },
    {
@@ -589,6 +897,10 @@
     "needs": [
      "brush"
     ],
+    "digest": {
+     "description": "506991fc7ca4",
+     "arguments": "2b4b5424326e"
+    },
     "words": "1px airbrush aliased aliasing along angle anti around art background backgrounds bands bark bead best blend blur both break bright bristle bristles calligraphy charcoal cleanup clears color colored colors core crayon crisp cut dark darker dashed defaults density depth diameter direction dirt dots dotted drama droplets dry drying edged edges effects elegant end ends eraser erasers expressive fades feather field fills flat flung four fur glazes glints glow gradients grass hair hard hardness heavily highlighter hot ignores ink its lasers layer layers leaves lettering lighten lights line lines magic marker middle motion neon nib oil opacity opaque optional out outline outlines overlapping override painterly partial path paths pen pencil pixel pixels pointed points pressure purple rain rainbow red removes rim rough roughness round row run scribble seams seed selected shading shadows short side signs six size sketches smooth smudge smudgy soft soften sparkle speckled splashes splatter spray square stars stitches stone streaks strings strokes surfaces swells taper texture textured thick thin thins tip toward trails translucent transparent upper very visible wash washes watercolor weathered white whole without wood"
    },
    {
@@ -597,6 +909,10 @@
     "needs": [
      "color"
     ],
+    "digest": {
+     "description": "00d72642f333",
+     "arguments": "f657202db647"
+    },
     "words": "hsl hsla rgba rrggbb rrggbbaa skin sky transparent"
    },
    {
@@ -606,54 +922,90 @@
      "x",
      "y"
     ],
+    "digest": {
+     "description": "d670b368c70f",
+     "arguments": "13e4229b623d"
+    },
     "words": "active can default named save select selects swatch"
    },
    {
     "name": "manage_palette",
     "about": "Color palette & harmony studio: save named custom swatches, mix two colors, generate painter color harmonies (\"shading\", \"hue_shifted\", \"complementary\"…",
     "needs": [],
+    "digest": {
+     "description": "f0883e23cd35",
+     "arguments": "b3afc47170ae"
+    },
     "words": "action analogous arcane base bright clear cool curated dark delete earth electric ember fire forest generates gold highlight holy ice inspect lighting like list lists load loads metal monochromatic name night ocean painterly prefix preset presets ramp ramps ratio sakura scheme select set shadow shift skin smoke split steps stone sunset tetradic triadic twilight warm water wood"
    },
    {
     "name": "set_symmetry",
     "about": "Symmetry guide: automatically mirrors or rotates subsequent stroke and erase calls across vertical, horizontal, quadrant, or N-fold radial (kaleidoscope) axes.",
     "needs": [],
+    "digest": {
+     "description": "8a4885643ed3",
+     "arguments": "4d1607d8aeb8"
+    },
     "words": "angle asymmetric call detail disable draw false individual mirror mode off one paint pass slices"
    },
    {
     "name": "set_pose_guide",
     "about": "Set an articulated 3D-to-2D artist mannequin proportion guide on the canvas so you can draw accurate human/character anatomy, 3/4 views, foreshortening, and…",
     "needs": [],
+    "digest": {
+     "description": "8b6c3483c96f",
+     "arguments": "4b14920060cd"
+    },
     "words": "across action anime blue bow cast chest chibi clear consistent coordinates crouch dance elbows every exact flip foot frames hand hands head height hips joint jump knees layer lean left neck off opacity optionally paint pass pelvis poses preset projected realistic returns right run shoulders sit sketch slash spell stamp stand tilt true underdrawing walk wave yaw"
    },
    {
     "name": "stroke",
     "about": "Paint by dragging a brush through points.",
     "needs": [],
-    "words": "active airbrush angle apple apply arc around bezier blur buttons call calligraphy can catmull charcoal close closed color control corner crayon cubic curve dashed density dotted dry ellipse end eraser false frames given guide hardness height highlighter honors ideal ink inline instead iris join layer marker modulates neon oil once only opacity optional outline pass pen pencil pixel point pressure quadratic radius rainbow rectangle rings rom rotation roughness rounded row run scribble seed shape sharp size smooth smudge soft sparkle splatter spline start stays strokes style symmetry taper true twice unless watercolor wheels width"
+    "digest": {
+     "description": "aa0da13672f5",
+     "arguments": "6e5095439730"
+    },
+    "words": "active airbrush angle apple apply arc around bezier blur buttons call calligraphy can catmull charcoal close closed color control corner crayon cubic curve dashed density dotted dry ellipse end eraser false frames given guide hardness height highlighter honors ideal ink inline instead iris join layer marker modulates neon oil only opacity optional outline pass pen pencil pixel point pressure quadratic radius rainbow rectangle rings rom rotation roughness rounded row run scribble seed shape sharp size smooth smudge soft sparkle splatter spline start stays strokes style symmetry taper true twice unless watercolor wheels width"
    },
    {
     "name": "draw_gradient",
     "about": "Paint a smooth linear or radial gradient, or one flat color, across the canvas or clipped inside a shape (rectangle, rounded_rectangle, ellipse, arc, polygon).",
     "needs": [],
+    "digest": {
+     "description": "278e38f702a2",
+     "arguments": "9a2e7cc9fb7f"
+    },
     "words": "angle close end height layer lighting multi offset opacity points radius shading skies start stop stops true type width"
    },
    {
     "name": "draw_light",
     "about": "Paint smooth, luminous painterly lighting onto a layer (additive light lift on painted surfaces or soft glow on transparent lighting layers): \"pool\" (radial…",
     "needs": [],
+    "digest": {
+     "description": "3b827cae731a",
+     "arguments": "e0e0139b890d"
+    },
     "words": "active add along alpha anamorphic angle arc beam blend bounce catchlight cinematic color core elliptical end energy falloff flare glint glowing halo honors inner intensity kind lantern lens lock normal points radius ray rays ring screen selection shaft size sparkle specular star start streak symmetry taper thickness tilted width"
    },
    {
     "name": "draw_texture",
     "about": "Paint deterministic procedural organic textures using smooth multi-octave FBM noise across the canvas or clipped inside a shape: \"clouds\" (soft…",
     "needs": [],
+    "digest": {
+     "description": "e1afed4efbd5",
+     "arguments": "d659ed4b1eb0"
+    },
     "words": "alpha angle arc canopy caustics close clusters color contrast dappled edge ellipse end fog foliage grain height honors kind layer lock marble mist octaves opacity paper pigment points polygon radius rectangle ripples rounded scale seamlessly secondary seed selection set start stone threshold tileable tooth true veined wash water watercolor wavy wet width wood wrapping"
    },
    {
     "name": "draw_scatter",
     "about": "Scatter deterministic seeded organic elements, atmospheric particles, or branching natural paths in one call: \"petals\" (cherry blossoms/petals), \"leaves\"…",
     "needs": [],
+    "digest": {
+     "description": "4a52ff3f2363",
+     "arguments": "15d7f0d8f498"
+    },
     "words": "along alpha angle angled anime arc area base blue blur bokeh bolts branch bubbles change close cloud color colors count cracks cumulus depth discs dome dust edge ellipse embers end fireflies flat floating focus forks gently glossy glow glowing height honors its jag kind layer light lightning lit lock lumpy motes new night opacity out outline points polygon puff puffs puffy radius rain range rectangle recursive roots rounded see seed selection shade shaded shape silhouette size smooth snow sparks specular spread starfield stars start streaks style takes taper top tree twigs twinkles width you"
    },
    {
@@ -662,6 +1014,10 @@
     "needs": [
      "text"
     ],
+    "digest": {
+     "description": "2a61d0cf95fd",
+     "arguments": "0d22d9bc6aa5"
+    },
     "words": "align alignment angle bold center color custom family font height left letter line max mono opacity optional outline pixel right rotation round sans serif size spacing sticker style width word wrap"
    },
    {
@@ -670,6 +1026,10 @@
     "needs": [
      "path"
     ],
+    "digest": {
+     "description": "c9ba0e709d36",
+     "arguments": "e4a4074ff877"
+    },
     "words": "bilinear filter nearest opacity path"
    },
    {
@@ -679,30 +1039,50 @@
      "x",
      "y"
     ],
+    "digest": {
+     "description": "eb8c59c62ea5",
+     "arguments": "e2d6b45e21dd"
+    },
     "words": "aliased all anti canvas cleanly close color drawn edges expand gaps hand ink its layer lineart lines may meet not opacity out outline pass quite reference reply sample spilled touching true tuck under underneath warns was when without"
    },
    {
     "name": "erase",
     "about": "Erase in one call, keeping your selected brush and color: along a path (points or strokes, with optional smooth/curve/pressure), inside a shape, or a whole…",
     "needs": [],
+    "digest": {
+     "description": "076b86869845",
+     "arguments": "212b4a4a761d"
+    },
     "words": "active all angle arc background become below catmull close cubic ellipse end erased eraser false guide hardness height honors layer layers opacity paper pixel pixels polygon quadratic radius rectangle rounded show size soft solid start symmetry transparent true unless width"
    },
    {
     "name": "set_selection",
     "about": "Selection mask: confine subsequent strokes, shapes, gradients, fills, erasures and adjustments to a shape, a layer alpha silhouette (fromLayer), or a Magic…",
     "needs": [],
+    "digest": {
+     "description": "c23c92560510",
+     "arguments": "c3985cec0b46"
+    },
     "words": "add all angle clear close combining ellipse end feather feathering height intersect invert points polygon radius rectangle region replace rounded sample smooth start subtract supports tolerance true wand width"
    },
    {
     "name": "adjust_layer",
     "about": "Layer adjustments: adjust hue (-180..180), saturation (-100..100), lightness (-100..100), brightness (-100..100), contrast (-100..100), temperature…",
     "needs": [],
+    "digest": {
+     "description": "f24ed0f6ec29",
+     "arguments": "ce2e9641ba84"
+    },
     "words": "active all along alpha blur color custom frames gaussian gradient grading grayscale honors ice invert like list lock map noise optional posterize preset ramp selection smooth sunset tonal true twilight"
    },
    {
     "name": "layer_effect",
     "about": "Add a clean Euclidean sticker outline (\"outline\"), drop shadow (\"shadow\") or outer halo (\"glow\") behind a layer (or behind all visible layers with…",
     "needs": [],
+    "digest": {
+     "description": "91272a350db8",
+     "arguments": "72a5ac1f3502"
+    },
     "words": "across after animation apply blur call changed color every except frame frames line mode one onto opacity optionally part pass redraws replace size target true writing"
    },
    {
@@ -712,12 +1092,20 @@
      "x",
      "y"
     ],
+    "digest": {
+     "description": "2a432b055882",
+     "arguments": "6d70b7a6a78d"
+    },
     "words": ""
    },
    {
     "name": "add_layer",
     "about": "Add an empty transparent layer above the active one and make it active.",
     "needs": [],
+    "digest": {
+     "description": "361081f01899",
+     "arguments": "f2368f451f47"
+    },
     "words": "alpha below blend burn clip color darken difference dodge exclusion existing hard hue inside light lighten lock luminosity mask mode multiply name normal opacity options overlay paint pixels saturation screen soft stays supports"
    },
    {
@@ -726,48 +1114,80 @@
     "needs": [
      "layer"
     ],
+    "digest": {
+     "description": "229757985863",
+     "arguments": "f6e1cdc7c771"
+    },
     "words": ""
    },
    {
     "name": "set_layer",
     "about": "Hide or show a layer, change its opacity, rename it, or set blendMode, alphaLock or clipToBelow.",
     "needs": [],
+    "digest": {
+     "description": "b824fdec1a82",
+     "arguments": "8430a1d0a944"
+    },
     "words": "active add burn color darken default difference dodge exclusion hard hue light lighten luminosity multiply name normal overlay saturation screen soft visible"
    },
    {
     "name": "move_layer",
     "about": "Reorder a layer in the stack: pass to (target index 0=bottom, or \"up\", \"down\", \"top\", \"bottom\"), or above/below another layer.",
     "needs": [],
+    "digest": {
+     "description": "457a4bd65472",
+     "arguments": "ddc777f73c0c"
+    },
     "words": ""
    },
    {
     "name": "duplicate_layer",
     "about": "Duplicate a layer (pixels, held vector strokes, opacity, blend mode and masks) right above the source and make the copy active.",
     "needs": [],
+    "digest": {
+     "description": "a3177edd7d92",
+     "arguments": "6fee2b12e88d"
+    },
     "words": "animation both canvases frames name single works"
    },
    {
     "name": "merge_layers",
     "about": "Merge a layer down into the layer below it (default: the active layer). all=true flattens every visible layer into one and drops hidden ones.",
     "needs": [],
+    "digest": {
+     "description": "67169774cced",
+     "arguments": "d69ae989f909"
+    },
     "words": ""
    },
    {
     "name": "delete_layer",
     "about": "Delete a layer (default: the active layer).",
     "needs": [],
+    "digest": {
+     "description": "09ac938c89e8",
+     "arguments": "a3af5ea08c12"
+    },
     "words": "cannot deleted last remaining"
    },
    {
     "name": "list_layers",
     "about": "List the layers bottom to top with visibility, opacity and which one is active.",
     "needs": [],
+    "digest": {
+     "description": "4dedc9c8d22b",
+     "arguments": "efddc7bd8bbc"
+    },
     "words": ""
    },
    {
     "name": "get_layer",
     "about": "Inspect the brush strokes and shapes held on a layer (brushes, colors, bounding box and coordinates) on the current canvas or on any animation frame (e.g.…",
     "needs": [],
+    "digest": {
+     "description": "57fccc33bbce",
+     "arguments": "0677bd8fd148"
+    },
     "words": "align end loop start"
    },
    {
@@ -776,18 +1196,30 @@
     "needs": [
      "fromFrame"
     ],
+    "digest": {
+     "description": "d2fc265a562c",
+     "arguments": "e7613fb47eb8"
+    },
     "words": "adding new ones other place touching without"
    },
    {
     "name": "transform_layer",
     "about": "Modify one or more layers on the current frame without touching other layers: re-renders held brush strokes shifted (dx, dy), scaled (scaleX, scaleY), flipped…",
     "needs": [],
+    "digest": {
+     "description": "acb55a3030c8",
+     "arguments": "4d6ee91b4557"
+    },
     "words": "across anchor around brushes call canvas crisp degrees drift edges flip opacity original pass pixels relative rotate rotated several true updates wrap wraps"
    },
    {
     "name": "transform_canvas",
     "about": "Canvas actions: flip the whole canvas horizontally/vertically (great for checking proportions!), rotate 90/180/270 degrees, crop to a sub-rectangle, or resize…",
     "needs": [],
+    "digest": {
+     "description": "c6ac51496991",
+     "arguments": "dfcb800e0148"
+    },
     "words": "anchor around art bilinear bottom center cleanly edges expands filter height horizontal left mode nearest one resizes right scale shrinks step top undoable vertical width"
    },
    {
@@ -797,30 +1229,50 @@
      "layer",
      "to"
     ],
+    "digest": {
+     "description": "390c238cd2ae",
+     "arguments": "a6e47080a001"
+    },
     "words": "afterimage amplitude anchor applying back blur bounce bump camera count cubic decay deterministic ease eased easing easings elastic expo fading impact linear motion opacity optional out ping pong punchy quart relative rotate scale seamless seed shake sine source supports tint trail trails transforms wrap"
    },
    {
     "name": "undo",
     "about": "Undo the last drawing, layer, or canvas action (up to 30 steps).",
     "needs": [],
+    "digest": {
+     "description": "6828927b2dd4",
+     "arguments": "efddc7bd8bbc"
+    },
     "words": ""
    },
    {
     "name": "redo",
     "about": "Redo the last undone action.",
     "needs": [],
+    "digest": {
+     "description": "9209c66185b6",
+     "arguments": "efddc7bd8bbc"
+    },
     "words": ""
    },
    {
     "name": "set_zoom",
     "about": "Zoom into a canvas region so you can see fine details as a magnified PNG image and keep painting there.",
     "needs": [],
+    "digest": {
+     "description": "8683f971c0e5",
+     "arguments": "31a7e07b51a4"
+    },
     "words": "active back bounds box center compare factor frame full grid guides height immediately layer magnification new onion only out pan pass reference reset returns scale skin true while width zoomed"
    },
    {
     "name": "view_canvas",
     "about": "Look at the canvas (all visible layers) as a PNG image, or at one layer alone.",
     "needs": [],
+    "digest": {
+     "description": "0c7d8f2137e0",
+     "arguments": "115a884ad0f4"
+    },
     "words": "active animation axes compare coordinate crop cyan frame frames full grid guide guides height mannequin next off onion only outline overlay pass pose previous reference rose rulers scale selection sheet skin symmetry width zoom"
    },
    {
@@ -829,6 +1281,10 @@
     "needs": [
      "path"
     ],
+    "digest": {
+     "description": "9e240b510e01",
+     "arguments": "2b81bf1a6a2d"
+    },
     "words": ""
    },
    {
@@ -837,6 +1293,10 @@
     "needs": [
      "path"
     ],
+    "digest": {
+     "description": "b2a568c52eda",
+     "arguments": "619ee3e8f364"
+    },
     "words": "auto curves default embeds filters frame gradients hidden image include keeps loops lossless mode native only outputs path paths png precision pressure pure raster strokes tags text variable vector width"
    },
    {
@@ -845,12 +1305,20 @@
     "needs": [
      "path"
     ],
+    "digest": {
+     "description": "e1cead07aa67",
+     "arguments": "ed9b13c12a7d"
+    },
     "words": "duration"
    },
    {
     "name": "get_feedback",
     "about": "Read the comments the user left on the live preview page.",
     "needs": [],
+    "digest": {
+     "description": "49c037158adc",
+     "arguments": "9a67350e520d"
+    },
     "words": "all box canvas comment each earlier every fix has height image lists marks not ones open outlined pixels plus point reason rejected reopened reopening repeat reply returns round spot them they unresolved width your"
    },
    {
@@ -859,6 +1327,10 @@
     "needs": [
      "ids"
     ],
+    "digest": {
+     "description": "87653d6a74c6",
+     "arguments": "fbecd2900baf"
+    },
     "words": "after before can change crop each ids line needed one optional reason reopen reply see shown spot under user"
    }
   ]
@@ -870,6 +1342,10 @@
     "name": "preset_list",
     "about": "List built-in instrument presets with mood tags, recommended ranges, and descriptions.",
     "needs": [],
+    "digest": {
+     "description": "95477b22d02f",
+     "arguments": "a41db41fcd17"
+    },
     "words": "role tag"
    },
    {
@@ -878,18 +1354,30 @@
     "needs": [
      "name"
     ],
+    "digest": {
+     "description": "e140618a8194",
+     "arguments": "fa689dff9dfe"
+    },
     "words": "bars bpm den dir key length name num scale sections seed signature time workspace"
    },
    {
     "name": "project_get_summary",
     "about": "Return a concise summary of the active or specified project, tracks, sections, and constraints.",
     "needs": [],
+    "digest": {
+     "description": "0fb4ff1c6b88",
+     "arguments": "7ad5fbd316e7"
+    },
     "words": ""
    },
    {
     "name": "project_update_timeline",
     "about": "Update project tempo, key/scale, length, section markers, or master bus settings.",
     "needs": [],
+    "digest": {
+     "description": "3bff1990080f",
+     "arguments": "ebb17238d421"
+    },
     "words": "bars bpm config sections"
    },
    {
@@ -898,6 +1386,10 @@
     "needs": [
      "action"
     ],
+    "digest": {
+     "description": "a4e821ca4247",
+     "arguments": "6c1990877e79"
+    },
     "words": "action list load name path restore save snapshot"
    },
    {
@@ -907,6 +1399,10 @@
      "action",
      "track_id"
     ],
+    "digest": {
+     "description": "325b9dfebc49",
+     "arguments": "7f1477cddea7"
+    },
     "words": "action bass chords drums melody mute name new overrides pad pan percussion project role solo volume"
    },
    {
@@ -915,6 +1411,10 @@
     "needs": [
      "track_id"
     ],
+    "digest": {
+     "description": "61dd277a3ffe",
+     "arguments": "fadfed67a282"
+    },
     "words": "chain effects params project track"
    },
    {
@@ -924,6 +1424,10 @@
      "track_id",
      "parameter"
     ],
+    "digest": {
+     "description": "7e48e19ef457",
+     "arguments": "13f55c7cacae"
+    },
     "words": "accepts bar beat chorus cutoff delay each effect exponential filter float index int interpolation linear mix pan parameter point points project resonance reverb saturation value volume wet"
    },
    {
@@ -932,6 +1436,10 @@
     "needs": [
      "track_id"
     ],
+    "digest": {
+     "description": "92dea583024b",
+     "arguments": "7bcb8cb34deb"
+    },
     "words": "beats clear constraint instrument interval labels min mode note project reject scale snap strike warn"
    },
    {
@@ -941,6 +1449,10 @@
      "track_id",
      "action"
     ],
+    "digest": {
+     "description": "c112cee08880",
+     "arguments": "ca7926d65e88"
+    },
     "words": "action bar bars end ids note project semitones start target"
    },
    {
@@ -950,6 +1462,10 @@
      "track_id",
      "chords"
     ],
+    "digest": {
+     "description": "7670981eac7e",
+     "arguments": "0f66b9466441"
+    },
     "words": "arpeggio bar bars chords clear close down drop2 half lofi octave per project range rhythm spread start syncopated velocity whole"
    },
    {
@@ -958,6 +1474,10 @@
     "needs": [
      "track_id"
     ],
+    "digest": {
+     "description": "da6506a3099c",
+     "arguments": "6b675b2c5062"
+    },
     "words": "bars basic chill clear floor four lofi num pop project scale sparse start style track velocity"
    },
    {
@@ -967,6 +1487,10 @@
      "track_id",
      "chords"
     ],
+    "digest": {
+     "description": "fa74d0f76a60",
+     "arguments": "752c0bec1f7e"
+    },
     "words": "bar bars broken chords clear down octaves per project random range start track velocity"
    },
    {
@@ -978,6 +1502,10 @@
      "source_end_bar",
      "target_bar"
     ],
+    "digest": {
+     "description": "68e5b18a94e9",
+     "arguments": "6ee2c39c3cad"
+    },
     "words": "change clear embellish ending invert octave project rhythmic shift track type"
    },
    {
@@ -988,6 +1516,10 @@
      "source_end_bar",
      "target_start_bar"
     ],
+    "digest": {
+     "description": "f02859328dce",
+     "arguments": "ea111129d4f1"
+    },
     "words": "add clear delta end exclude include name new project source tracks turnaround"
    },
    {
@@ -996,12 +1528,20 @@
     "needs": [
      "track_id"
     ],
+    "digest": {
+     "description": "74f77a694f83",
+     "arguments": "2ac36f9b2e6b"
+    },
     "words": "beats project seed"
    },
    {
     "name": "render_and_listen",
     "about": "Hybrid 'Ear' tool: render audio (preview or 44.1kHz 24-bit master), compute quantitative acoustic & musicality report, and generate PNG visualizations.",
     "needs": [],
+    "digest": {
+     "description": "fb110c4414db",
+     "arguments": "8ec21e8c62c4"
+    },
     "words": "bar charts dir end filename ids json mode output project save solo spectrogram start track wav"
    },
    {
@@ -1011,6 +1551,10 @@
      "report_before_path",
      "report_after_path"
     ],
+    "digest": {
+     "description": "86c1ddb19e8b",
+     "arguments": "44e68f1d7582"
+    },
     "words": "after before path"
    },
    {
@@ -1019,12 +1563,20 @@
     "needs": [
      "path"
     ],
+    "digest": {
+     "description": "f3b546883ca3",
+     "arguments": "1521b0ee99d5"
+    },
     "words": "curve energy path segment"
    },
    {
     "name": "reference_list",
     "about": "List all registered reference tracks.",
     "needs": [],
+    "digest": {
+     "description": "864157fccc2c",
+     "arguments": "1a6c0d436afb"
+    },
     "words": ""
    },
    {
@@ -1033,6 +1585,10 @@
     "needs": [
      "reference_id"
     ],
+    "digest": {
+     "description": "2d270ea43b2a",
+     "arguments": "60ad7ed6bcb5"
+    },
     "words": "bar dir end filename image master mode output png preview save start"
    },
    {
@@ -1041,6 +1597,10 @@
     "needs": [
      "output_dir"
     ],
+    "digest": {
+     "description": "1b9b39765962",
+     "arguments": "1868157f6f4c"
+    },
     "words": "bit depth dir filename output play project track"
    }
   ]
