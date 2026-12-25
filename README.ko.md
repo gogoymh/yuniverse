@@ -158,7 +158,7 @@ npx meta-agentic-mcp add knowledge --command uvx --args "--from,git+https://gith
 npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path/to/goa-conversation,--llm,offline,--decision,local"
 ```
 
-이제 에이전트에게 이렇게 부탁해 보세요. "knowledge에 Orbit이라는 개념을 저장하고 다시 검색한 다음, 그 이름을 drawing으로 그려서 SVG로 저장해 줘."
+이제 에이전트에게 이렇게 부탁해 보세요. "내 MCP 허브의 drawing 서버로 {고양이} 그림을 그려서 PNG로 저장해 줘."
 
 </details>
 
@@ -198,24 +198,24 @@ npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path
 
 <!-- universe:jobs:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
-아래 요청은 모두 처음부터 끝까지 한 번에 실행해 봤습니다. `ontology-anything`을 뺀 도구는 `meta-agentic-mcp`를 거쳐 호출합니다.
+아래 부탁은 모두 Claude Code (claude-sonnet-5-6)가 `meta-agentic-mcp`를 거쳐 두 번 이상 연달아 해냈고, 그중 한 번 이상은 한국어로 부탁했습니다. 결과는 스크립트로 확인했습니다. {중괄호} 안의 말은 원하는 내용으로 바꿔 쓰세요.
 
 | 에이전트에게 부탁할 말 | 쓰는 도구 | 마지막 실행일 |
 | --- | --- | --- |
-| knowledge에 Orbit이라는 개념을 저장하고 다시 검색한 다음, 그 이름을 drawing으로 그려서 SVG로 저장해 줘. | auto-ontology-mcp, drawing-mcp | 2026-12-25 |
-| knowledge에 Merge Gate 의사결정 규칙을 저장하고 다시 검색한 다음, goa로 브랜치 상태를 확인해 줘. | auto-ontology-mcp, git-ontology-agent | 2026-12-25 |
-| knowledge에 Nocturne 음악 모티프를 저장하고 다시 검색한 다음, composing으로 악기 프리셋 목록을 불러와 줘. | auto-ontology-mcp, composing-mcp | 2026-12-25 |
-| Harbor Clinic이 여는 시간을 서로 다르게 적은 메모 두 개를 knowledge에 저장하고, 충돌을 찾아 새 메모의 값으로 정해 줘. 그다음 여는 시간을 출처와 함께 읽어 줘. | auto-ontology-mcp | 2026-12-25 |
-| 화음 두 개를 적은 노래 메모를 knowledge에 저장하고 다시 검색해 줘. 그다음 drawing으로 두 장짜리 GIF 애니메이션을 그리고, composing으로 그 화음을 드럼과 아르페지오로 연주해 WAV와 MIDI로 저장해 줘. | auto-ontology-mcp, drawing-mcp, composing-mcp | 2026-12-25 |
-| goa에 부산 출장 일정을 짜고 우산도 챙기라고 요청해 줘. goa가 되묻는 동안 병합 결과와 바뀌는 내용을 미리 보여 주고, 반영하라고 답한 다음 병합된 결과를 감사해 줘. | git-ontology-agent | 2026-12-25 |
-| 위성과 그 위성이 도는 행성을 CSV로 만들고 ontology-anything으로 온톨로지로 바꿔 knowledge에 저장해 줘. 그다음 Titan을 검색해서 나온 행성 이름을 drawing으로 그려 SVG로 저장해 줘. | ontology-anything, auto-ontology-mcp, drawing-mcp | 2026-12-25 |
-| 곡마다 첫 화음과 끝 화음을 적은 CSV를 만들고 ontology-anything으로 온톨로지로 바꿔 knowledge에 저장해 줘. 그다음 Tidewater를 검색해서 나온 화음을 composing으로 연주해 WAV와 MIDI로 저장해 줘. | ontology-anything, auto-ontology-mcp, composing-mcp | 2026-12-25 |
-| customers.csv와 orders.csv를 knowledge에 불러와 서로 연결하고, 어느 도시가 가장 많이 썼는지 알려 줘. 답이 데이터와 맞는지도 확인해 줘. | auto-ontology-mcp | 2026-12-25 |
-| drawing으로 공이 튀는 애니메이션을 만들어 영상, GIF, 프레임 낱장, 그리는 과정 타임랩스로 저장해 줘. | drawing-mcp | 2026-12-25 |
+| 내 MCP 허브의 drawing 서버로 {고양이} 그림을 그려서 PNG로 저장해 줘. | drawing-mcp | 2026-12-25 |
+| 내 MCP 허브의 drawing 서버로 {로켓이 날아오르는 모습}을 네 프레임 이상의 애니메이션으로 만들어 GIF로 저장해 줘. | drawing-mcp | 2026-12-25 |
+| 내 MCP 허브의 composing 서버로 악기를 두 개 이상 써서 짧은 {재즈} 곡을 만들고 WAV와 MIDI로 저장해 줘. | composing-mcp | 2026-12-25 |
+| 내 MCP 허브의 knowledge 서버에 sales.csv를 데이터 소스로 불러와서 이 질문에 답해 줘. {어느 달 매출이 얼마로 가장 컸어?} | auto-ontology-mcp | 2026-12-25 |
+| 내 MCP 허브의 knowledge 서버에 출처를 team wiki로 해서 이 내용을 기억해 줘: {회의실 이름은 은하수다}. 그다음 다시 검색해서 출처와 함께 읽어 줘. | auto-ontology-mcp | 2026-12-25 |
+| 내 MCP 허브의 drawing 서버로 {봄맞이 할인}이라고 크게 쓴 포스터를 만들어 줘. 테두리와 장식 하나를 넣고, 글자가 텍스트로 남는 벡터 SVG로 저장해 줘. | drawing-mcp | 2026-12-25 |
+| 내 MCP 허브의 goa 서버에 참석 인원 {30}명짜리 워크숍을 준비해 달라고 해 줘. 총액이 얼마인지 알려 주고 마지막 병합으로 무엇이 바뀌었는지 보여 줘. | git-ontology-agent | 2026-12-25 |
+| 내 MCP 허브의 knowledge 서버에 Orbit(한 천체가 다른 천체 둘레를 도는 길)이라는 개념을 저장하고 다시 검색해 줘. 그다음 그 이름을 drawing 서버로 그려서 SVG로 저장해 줘. | auto-ontology-mcp, drawing-mcp | 2026-12-25 |
+| 내 MCP 허브의 knowledge 서버에 Merge Gate(병합하기 전에 브랜치의 모든 검사를 돌린다)라는 의사결정 규칙을 저장하고 다시 검색해 줘. 그다음 goa 서버가 지금 어느 브랜치에 있고 열려 있는 요청이 있는지 알려 줘. | auto-ontology-mcp, git-ontology-agent | 2026-12-25 |
+| 내 MCP 허브의 knowledge 서버에 Nocturne(느린 반주 위의 조용한 선율)이라는 음악 모티프를 저장하고 다시 검색해 줘. 그다음 composing 서버의 악기 프리셋 목록을 보여 줘. | auto-ontology-mcp, composing-mcp | 2026-12-25 |
 
 이음마다 따로 확인한 경로는 73개입니다. 경로 전체를 한 번에 실행한 것은 아니며, `python3 scripts/universe.py jobs`나 [llms.txt](llms.txt)에서 볼 수 있습니다.
 
-같은 방식으로 실행해 본 요청이 16개 더 있습니다. 할 일을 `python3 scripts/universe.py find 병합 미리`처럼 적으면 붙여 넣을 부탁 문장과 서비스, 도구 140개 중 맞는 것을 찾아 주고, 할 수 있는 것이 없으면 없다고 답합니다.
+에이전트가 같은 방식으로 해낸 부탁이 20개 더 있습니다. 할 일을 `python3 scripts/universe.py find 병합 미리`처럼 적으면 붙여 넣을 부탁 문장과 서비스, 도구 140개 중 맞는 것을 찾아 주고, 할 수 있는 것이 없으면 없다고 답합니다.
 
 <!-- universe:jobs:end -->
 

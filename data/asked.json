@@ -1,0 +1,1201 @@
+{
+ "draw-anything": {
+  "ran": "0252dbe1c098802b95a74ecc32399fe5130bd49330f43af674c15ab90aef0e09",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "ko",
+    "value": "고양이",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "drawing.batch",
+     "drawing.fill",
+     "drawing.new_canvas",
+     "drawing.save_canvas",
+     "drawing.view_canvas"
+    ],
+    "seconds": 18
+   },
+   {
+    "lang": "en",
+    "value": "a cat",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "drawing.batch",
+     "drawing.fill",
+     "drawing.new_canvas",
+     "drawing.save_canvas"
+    ],
+    "seconds": 72
+   },
+   {
+    "lang": "en",
+    "value": "a red sailboat at sunset",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "drawing.batch",
+     "drawing.fill",
+     "drawing.new_canvas"
+    ],
+    "seconds": 84
+   }
+  ]
+ },
+ "animate-anything": {
+  "ran": "374a4f52962052ce20e5ed7d9846bcadb86abb4cce36fcea8f168513a716ed0a",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "value": "a rocket taking off",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "drawing.batch",
+     "drawing.fill",
+     "drawing.new_animation",
+     "drawing.save_animation",
+     "drawing.stroke",
+     "drawing.view_canvas"
+    ],
+    "seconds": 90
+   },
+   {
+    "lang": "ko",
+    "value": "로켓이 날아오르는 모습",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "drawing.batch",
+     "drawing.fill",
+     "drawing.new_animation",
+     "drawing.save_animation",
+     "drawing.stroke",
+     "drawing.view_canvas"
+    ],
+    "seconds": 112
+   },
+   {
+    "lang": "en",
+    "value": "a blinking lighthouse at night",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "drawing.batch",
+     "drawing.draw_light",
+     "drawing.draw_scatter",
+     "drawing.fill",
+     "drawing.new_animation",
+     "drawing.save_animation"
+    ],
+    "seconds": 60
+   }
+  ]
+ },
+ "song-in-any-style": {
+  "ran": "949d3201d42e45e7fbadd6968d5e2b73b6e5e91ec1902c6fcdcd8a6872344b02",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "value": "jazz",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "composing.export_deliverables",
+     "composing.notes_edit",
+     "composing.preset_list",
+     "composing.project_create",
+     "composing.project_get_summary",
+     "composing.render_and_listen",
+     "composing.track_manage"
+    ],
+    "seconds": 167
+   },
+   {
+    "lang": "ko",
+    "value": "재즈",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "composing.compose_chord_progression",
+     "composing.export_deliverables",
+     "composing.notes_edit",
+     "composing.preset_list",
+     "composing.project_create",
+     "composing.project_get_summary",
+     "composing.project_update_timeline",
+     "composing.render_and_listen",
+     "composing.track_manage"
+    ],
+    "seconds": 179
+   },
+   {
+    "lang": "en",
+    "value": "lo-fi hip-hop",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "composing.compose_chord_progression",
+     "composing.compose_drum_groove",
+     "composing.export_deliverables",
+     "composing.notes_edit",
+     "composing.preset_list",
+     "composing.project_create",
+     "composing.project_get_summary",
+     "composing.render_and_listen",
+     "composing.track_manage"
+    ],
+    "seconds": 161
+   }
+  ]
+ },
+ "ask-my-table": {
+  "ran": "a6f36ac32421c43718be46782273aa838c6a25d1fa57a9a9c17b3c6ddb71b3d0",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "value": "which month had the most revenue, and how much?",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "knowledge.add_datasource",
+     "knowledge.run_sql"
+    ],
+    "seconds": 64
+   },
+   {
+    "lang": "ko",
+    "value": "어느 달 매출이 얼마로 가장 컸어?",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "knowledge.add_datasource",
+     "knowledge.run_sql"
+    ],
+    "seconds": 62
+   },
+   {
+    "lang": "en",
+    "value": "how many units of Green tea did we sell in all?",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "knowledge.add_datasource",
+     "knowledge.run_sql"
+    ],
+    "seconds": 88
+   }
+  ]
+ },
+ "remember-anything": {
+  "ran": "aa8c13d8308064c7a853ed2f2454d4665031cb307b276f231afd4eb89ef25bc7",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "ko",
+    "value": "회의실 이름은 은하수다",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "knowledge.save_passages",
+     "knowledge.search_text"
+    ],
+    "seconds": 54
+   },
+   {
+    "lang": "en",
+    "value": "the office printer is called Gutenberg",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "knowledge.save_passages",
+     "knowledge.search_text"
+    ],
+    "seconds": 101
+   },
+   {
+    "lang": "en",
+    "value": "backups run every Sunday at 03:00",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "knowledge.save_passages",
+     "knowledge.search_text"
+    ],
+    "seconds": 241
+   }
+  ]
+ },
+ "poster-with-my-words": {
+  "ran": "855f89c5864d0cc603f45ddd20997c76d81e7f6e792d6c2ff54486a253347e11",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "value": "Grand Opening",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "drawing.add_layer",
+     "drawing.batch",
+     "drawing.draw_text",
+     "drawing.new_canvas",
+     "drawing.save_svg",
+     "drawing.view_canvas"
+    ],
+    "seconds": 63
+   },
+   {
+    "lang": "ko",
+    "value": "봄맞이 할인",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "drawing.draw_text",
+     "drawing.new_canvas",
+     "drawing.save_svg",
+     "drawing.stroke"
+    ],
+    "seconds": 26
+   },
+   {
+    "lang": "en",
+    "value": "Lost Cat: Mochi",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "drawing.draw_text",
+     "drawing.new_canvas",
+     "drawing.save_svg",
+     "drawing.stroke"
+    ],
+    "seconds": 29
+   }
+  ]
+ },
+ "workshop-for-any-number": {
+  "ran": "43ec1f6dbbfd1770d8fbdee173265233d3fe25bd8a2dcd0246b6b90560706d8b",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "value": "25",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "goa.goa_ask",
+     "goa.goa_diff",
+     "goa.goa_history"
+    ],
+    "seconds": 20
+   },
+   {
+    "lang": "ko",
+    "value": "30",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "goa.goa_ask",
+     "goa.goa_diff",
+     "goa.goa_history",
+     "goa.goa_state"
+    ],
+    "seconds": 20
+   },
+   {
+    "lang": "en",
+    "value": "60",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "goa.goa_ask",
+     "goa.goa_diff",
+     "goa.goa_history"
+    ],
+    "seconds": 18
+   }
+  ]
+ },
+ "concept-to-drawing": {
+  "ran": "0da160dd22f2a42ba14ed7b6fc17ce98623527aba21022a8965df8970cf40ebc",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "ko",
+    "ok": false,
+    "tools": [
+     "agentic_status",
+     "drawing.draw_text",
+     "drawing.new_canvas",
+     "drawing.save_svg",
+     "drawing.undo",
+     "drawing.view_canvas",
+     "knowledge.save_concept",
+     "knowledge.search_ontology",
+     "knowledge.search_text"
+    ],
+    "seconds": 109,
+    "why": "the SVG is a blank picture"
+   },
+   {
+    "lang": "en",
+    "ok": false,
+    "tools": [
+     "agentic_status",
+     "drawing.draw_text",
+     "drawing.new_canvas",
+     "drawing.save_svg",
+     "drawing.undo",
+     "drawing.view_canvas",
+     "knowledge.save_concept",
+     "knowledge.search_text"
+    ],
+    "seconds": 201,
+    "why": "the SVG is a blank picture"
+   },
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "drawing.draw_text",
+     "drawing.new_canvas",
+     "drawing.save_svg",
+     "knowledge.save_concept",
+     "knowledge.search_ontology"
+    ],
+    "seconds": 52
+   },
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "drawing.draw_text",
+     "drawing.new_canvas",
+     "drawing.save_svg",
+     "drawing.undo",
+     "drawing.view_canvas",
+     "knowledge.save_concept",
+     "knowledge.search"
+    ],
+    "seconds": 41
+   }
+  ]
+ },
+ "knowledge-to-goa": {
+  "ran": "7fc0866dd7515a792d9257e490f19f96db7edf49bc1189894a1a38d54c7dd6b0",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "goa.goa_state",
+     "knowledge.save_concept",
+     "knowledge.search_ontology",
+     "knowledge.search_text"
+    ],
+    "seconds": 236
+   },
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "goa.goa_state",
+     "knowledge.save_concept",
+     "knowledge.search_ontology"
+    ],
+    "seconds": 189
+   }
+  ]
+ },
+ "concept-to-music": {
+  "ran": "f3f90e174d15aaf84ff599225d1e2c24165ae28b55f828879c269713b822f7b3",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "composing.preset_list",
+     "knowledge.save_concept",
+     "knowledge.search_text"
+    ],
+    "seconds": 113
+   },
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "composing.preset_list",
+     "knowledge.save_passages",
+     "knowledge.search_text"
+    ],
+    "seconds": 108
+   }
+  ]
+ },
+ "settle-conflict": {
+  "ran": "cadb92e597fd0cfd5f3d36ce0e745dc6374370bd2cfb020ae6cdfdfc95c53fd0",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "knowledge.add_records",
+     "knowledge.define_entity",
+     "knowledge.list_conflicts",
+     "knowledge.read_fact",
+     "knowledge.resolve_conflict",
+     "knowledge.run_sql"
+    ],
+    "seconds": 93
+   },
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "knowledge.add_records",
+     "knowledge.define_entity",
+     "knowledge.edit_records",
+     "knowledge.get_source",
+     "knowledge.list_conflicts",
+     "knowledge.read_fact",
+     "knowledge.resolve_conflict",
+     "knowledge.run_sql"
+    ],
+    "seconds": 205
+   }
+  ]
+ },
+ "note-to-animation-and-music": {
+  "ran": "8845bf0fdc8cc8e26d912234e0f441cc91cc7ad4e80dcecb52f4a0f8a6be5f40",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "composing.compose_arpeggio",
+     "composing.compose_drum_groove",
+     "composing.export_deliverables",
+     "composing.project_create",
+     "composing.project_update_timeline",
+     "composing.track_manage",
+     "drawing.draw_text",
+     "drawing.new_animation",
+     "drawing.save_animation",
+     "drawing.select_frame",
+     "knowledge.save_passages",
+     "knowledge.search_text"
+    ],
+    "seconds": 189
+   },
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "composing.compose_arpeggio",
+     "composing.compose_drum_groove",
+     "composing.export_deliverables",
+     "composing.preset_list",
+     "composing.project_create",
+     "composing.project_get_summary",
+     "composing.project_update_timeline",
+     "composing.track_manage",
+     "drawing.draw_text",
+     "drawing.new_animation",
+     "drawing.save_animation",
+     "drawing.select_frame",
+     "drawing.undo",
+     "drawing.view_canvas",
+     "knowledge.save_passages",
+     "knowledge.search_text"
+    ],
+    "seconds": 197
+   }
+  ]
+ },
+ "review-before-merge": {
+  "ran": "ad7921aa32e5cbc10e9c52412e35cecc069dd67296d98d98d8c31886b1a5368a",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "goa.goa_ask",
+     "goa.goa_audit",
+     "goa.goa_preview_merge",
+     "goa.goa_state"
+    ],
+    "seconds": 38
+   },
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "goa.goa_ask",
+     "goa.goa_audit",
+     "goa.goa_preview_merge",
+     "goa.goa_state"
+    ],
+    "seconds": 43
+   }
+  ]
+ },
+ "two-files-one-answer": {
+  "ran": "3c16c0045776c5712cb00480022e95698327a9bbb8818d9220808641093dd31b",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "knowledge.add_datasource",
+     "knowledge.run_sql"
+    ],
+    "seconds": 78
+   },
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "knowledge.add_datasource",
+     "knowledge.check_answer",
+     "knowledge.describe_table",
+     "knowledge.list_relationships",
+     "knowledge.run_sql"
+    ],
+    "seconds": 98
+   }
+  ]
+ },
+ "bouncing-ball": {
+  "ran": "f333bfd13f5b14ab1dc5c40198fccbc5efc5f2ce4e88b1e04aa00f0c881c3e86",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "drawing.batch",
+     "drawing.draw_gradient",
+     "drawing.fill",
+     "drawing.new_animation",
+     "drawing.save_animation",
+     "drawing.save_frames",
+     "drawing.save_timelapse",
+     "drawing.save_video",
+     "drawing.tween_frames",
+     "drawing.view_canvas"
+    ],
+    "seconds": 122
+   },
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "drawing.batch",
+     "drawing.fill",
+     "drawing.list_layers",
+     "drawing.new_animation",
+     "drawing.save_animation",
+     "drawing.save_frames",
+     "drawing.save_timelapse",
+     "drawing.save_video",
+     "drawing.view_canvas"
+    ],
+    "seconds": 126
+   }
+  ]
+ },
+ "try-a-new-metric": {
+  "ran": "703f739b828a0aa5b64cdbfdf731f90346c7c1663c4a6bb54e053caf323a2ce9",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "knowledge.analyze_impact",
+     "knowledge.get_term",
+     "knowledge.register_report",
+     "knowledge.run_sql",
+     "knowledge.save_sql_attribute"
+    ],
+    "seconds": 114
+   },
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "knowledge.analyze_impact",
+     "knowledge.get_term",
+     "knowledge.list_terms",
+     "knowledge.register_report",
+     "knowledge.save_sql_attribute"
+    ],
+    "seconds": 182
+   }
+  ]
+ },
+ "new-column-in-a-file": {
+  "ran": "330fcbab18490e0e785c38ec4dbe562f59f5b7500a8dc87db6203cd6052386a8",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "knowledge.analyze_impact",
+     "knowledge.scan_datasource"
+    ],
+    "seconds": 15
+   },
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "knowledge.analyze_impact",
+     "knowledge.scan_datasource"
+    ],
+    "seconds": 16
+   }
+  ]
+ },
+ "find-the-bad-receipt": {
+  "ran": "d448ca510d19d01ce2bc43e3d19f42c0943b97b68ed56caeb0cb0667aa0d4201",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "knowledge.add_records",
+     "knowledge.define_entity",
+     "knowledge.edit_records",
+     "knowledge.run_sql"
+    ],
+    "seconds": 169
+   },
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "knowledge.add_records",
+     "knowledge.audit_rules",
+     "knowledge.define_entity",
+     "knowledge.edit_records",
+     "knowledge.run_sql"
+    ],
+    "seconds": 140
+   }
+  ]
+ },
+ "night-market-poster": {
+  "ran": "87482a01ac849b734e964ac203cad86e4d548c2e39108718540b947afdd51dc8",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "drawing.batch",
+     "drawing.save_canvas",
+     "drawing.view_canvas"
+    ],
+    "seconds": 80
+   },
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "drawing.batch",
+     "drawing.draw_gradient",
+     "drawing.fill",
+     "drawing.new_canvas",
+     "drawing.save_canvas",
+     "drawing.view_canvas"
+    ],
+    "seconds": 96
+   }
+  ]
+ },
+ "poster-to-square": {
+  "ran": "03f7e3f80dd5af930c9e891f45ff963379ce27a6de5defd62020d277f56b6b92",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "drawing.adjust_layer",
+     "drawing.list_layers",
+     "drawing.load_image",
+     "drawing.save_canvas",
+     "drawing.transform_canvas",
+     "drawing.undo"
+    ],
+    "seconds": 46
+   },
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "drawing.adjust_layer",
+     "drawing.load_image",
+     "drawing.save_canvas",
+     "drawing.transform_canvas",
+     "drawing.undo",
+     "drawing.view_canvas"
+    ],
+    "seconds": 77
+   }
+  ]
+ },
+ "second-take": {
+  "ran": "cac80c600724d8e7b8151492280722f697c335f5607ff42e4d2f96ee68c08b6e",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "composing.export_deliverables",
+     "composing.notes_edit",
+     "composing.project_create",
+     "composing.project_get_summary",
+     "composing.reference_register_and_analyze",
+     "composing.render_and_listen",
+     "composing.synth_tune_patch",
+     "composing.track_humanize",
+     "composing.track_manage",
+     "composing.track_set_automation"
+    ],
+    "seconds": 138
+   },
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "composing.compose_motif_variation",
+     "composing.export_deliverables",
+     "composing.notes_edit",
+     "composing.preset_list",
+     "composing.project_create",
+     "composing.project_get_summary",
+     "composing.project_update_timeline",
+     "composing.render_and_listen",
+     "composing.synth_tune_patch",
+     "composing.track_humanize",
+     "composing.track_manage",
+     "composing.track_set_automation"
+    ],
+    "seconds": 137
+   }
+  ]
+ },
+ "match-a-reference": {
+  "ran": "e1cd5ede1e44c896e3cc8805e928f097fd22f19c5181228b52f2818c8214d67b",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "composing.project_get_summary",
+     "composing.reference_register_and_analyze"
+    ],
+    "seconds": 15
+   },
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "composing.project_get_summary",
+     "composing.reference_compare",
+     "composing.reference_list",
+     "composing.reference_register_and_analyze"
+    ],
+    "seconds": 20
+   }
+  ]
+ },
+ "cancel-and-restore": {
+  "ran": "12f9f8b77191df5e5c151c0a896365b825ff13fec28894695caef937ea2b060b",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "goa.goa_ask",
+     "goa.goa_history",
+     "goa.goa_preview_merge",
+     "goa.goa_restore",
+     "goa.goa_state",
+     "goa.goa_stop"
+    ],
+    "seconds": 49
+   },
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "goa.goa_ask",
+     "goa.goa_diff",
+     "goa.goa_history",
+     "goa.goa_preview_merge",
+     "goa.goa_restore",
+     "goa.goa_state",
+     "goa.goa_stop"
+    ],
+    "seconds": 48
+   }
+  ]
+ },
+ "what-if-the-city-changes": {
+  "ran": "b579f9f56d5d6619b40ee0681b7ed9083cfd19c810c9a3a1a9b148b4e5668782",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "goa.goa_history",
+     "goa.goa_impact",
+     "goa.goa_safety_audit",
+     "goa.goa_state"
+    ],
+    "seconds": 25
+   },
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "goa.goa_history",
+     "goa.goa_impact",
+     "goa.goa_safety_audit",
+     "goa.goa_state"
+    ],
+    "seconds": 27
+   }
+  ]
+ },
+ "attach-a-server": {
+  "ran": "d2da368cb7092081d98253eb78d48d7def5063bd28719e278178659ab72cee50",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_manage",
+     "agentic_status"
+    ],
+    "seconds": 17
+   },
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_manage",
+     "agentic_status"
+    ],
+    "seconds": 20
+   }
+  ]
+ },
+ "index-my-notes": {
+  "ran": "aea89ba93a4385fb93e21a3ce9fa50fe36d20c0f58f9d2d0e4e1e1d23a3e077a",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "vault.export_wiki",
+     "vault.index_vault",
+     "vault.search_text"
+    ],
+    "seconds": 34
+   },
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "vault.export_wiki",
+     "vault.index_vault",
+     "vault.search_text"
+    ],
+    "seconds": 57
+   }
+  ]
+ },
+ "misty-forest": {
+  "ran": "af30eceaa20f0c58cf6e583aea12ee17ba59bebb678772e354f1d75b96b3ccf7",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "drawing.batch",
+     "drawing.draw_light",
+     "drawing.draw_texture",
+     "drawing.new_canvas",
+     "drawing.save_canvas",
+     "drawing.view_canvas"
+    ],
+    "seconds": 90
+   },
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "drawing.batch",
+     "drawing.draw_light",
+     "drawing.draw_scatter",
+     "drawing.draw_texture",
+     "drawing.new_canvas",
+     "drawing.save_canvas",
+     "drawing.set_selection",
+     "drawing.view_canvas"
+    ],
+    "seconds": 122
+   }
+  ]
+ },
+ "waving-character": {
+  "ran": "bed947708b915750f2d542b7d25d532f33077de52e78898f984d95d82c29b367",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "drawing.batch",
+     "drawing.new_animation",
+     "drawing.save_animation",
+     "drawing.set_pose_guide",
+     "drawing.view_canvas"
+    ],
+    "seconds": 67
+   },
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "drawing.batch",
+     "drawing.fill",
+     "drawing.new_animation",
+     "drawing.next_frame",
+     "drawing.save_animation",
+     "drawing.select_frame",
+     "drawing.set_pose_guide",
+     "drawing.view_canvas"
+    ],
+    "seconds": 94
+   }
+  ]
+ },
+ "handpan-tune": {
+  "ran": "e09e3273d3ca9dcad9c9e12519e2db6ddbb8fe485f247836b1b192562a41aff0",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "composing.export_deliverables",
+     "composing.notes_edit",
+     "composing.project_create",
+     "composing.project_get_summary",
+     "composing.project_history_and_storage",
+     "composing.render_and_listen",
+     "composing.track_manage"
+    ],
+    "seconds": 44
+   },
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_ask",
+     "agentic_status",
+     "composing.export_deliverables",
+     "composing.notes_edit",
+     "composing.preset_list",
+     "composing.project_create",
+     "composing.project_get_summary",
+     "composing.render_and_listen",
+     "composing.synth_tune_patch",
+     "composing.track_manage"
+    ],
+    "seconds": 54
+   }
+  ]
+ },
+ "teach-my-words": {
+  "ran": "c154207ddb2cb028b99701415c0bafaa68fce808ad3e5eb528a0d6ff3e755976",
+  "agent": "Claude Code 2.1.358",
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "runs": [
+   {
+    "lang": "en",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "knowledge.check_readiness",
+     "knowledge.get_modeling_worklist",
+     "knowledge.get_term",
+     "knowledge.run_sql",
+     "knowledge.suggest_sql_attributes",
+     "knowledge.update_term"
+    ],
+    "seconds": 21
+   },
+   {
+    "lang": "ko",
+    "ok": true,
+    "tools": [
+     "agentic_status",
+     "knowledge.check_readiness",
+     "knowledge.get_modeling_worklist",
+     "knowledge.get_term",
+     "knowledge.suggest_sql_attributes",
+     "knowledge.update_term"
+    ],
+    "seconds": 23
+   }
+  ]
+ }
+}

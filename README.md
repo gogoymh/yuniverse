@@ -158,7 +158,7 @@ npx meta-agentic-mcp add knowledge --command uvx --args "--from,git+https://gith
 npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path/to/goa-conversation,--llm,offline,--decision,local"
 ```
 
-Then ask your agent: "Save the concept Orbit in knowledge, search for it, then draw its name with drawing and save it as an SVG."
+Then ask your agent: "Using the drawing server of my MCP hub, draw {a cat} and save it as a PNG."
 
 </details>
 
@@ -198,24 +198,24 @@ Then ask your agent: "Save the concept Orbit in knowledge, search for it, then d
 
 <!-- universe:jobs:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
-Each request below ran from start to end in one go. The tools other than `ontology-anything` answer through `meta-agentic-mcp`.
+Claude Code (claude-sonnet-5-6) did each request below twice in a row or more through `meta-agentic-mcp`, at least once in Korean, and a script checked the result. Put your own words in place of the ones in {braces}.
 
 | Ask your agent | Tools it uses | Last run |
 | --- | --- | --- |
-| Save the concept Orbit in knowledge, search for it, then draw its name with drawing and save it as an SVG. | auto-ontology-mcp, drawing-mcp | 2026-12-25 |
-| Save the decision rule Merge Gate in knowledge, search for it, then check the branch state with goa. | auto-ontology-mcp, git-ontology-agent | 2026-12-25 |
-| Save the musical motif Nocturne in knowledge, search for it, then list the instrument presets with composing. | auto-ontology-mcp, composing-mcp | 2026-12-25 |
-| Write two notes with different opening times for Harbor Clinic, save both in knowledge, settle the conflict in favor of the newer note, then read the time back with its source. | auto-ontology-mcp | 2026-12-25 |
-| Write a song note with two chords, save it in knowledge, search for it, draw it as a two-frame GIF with drawing, then play its chords as an arpeggio over drums with composing and save WAV and MIDI. | auto-ontology-mcp, drawing-mcp, composing-mcp | 2026-12-25 |
-| Ask goa to plan a Busan business trip and remember an umbrella, preview the merge and the diff while it waits for your answer, then apply it and audit the merged result. | git-ontology-agent | 2026-12-25 |
-| Make a CSV of moons and the planets they orbit, turn it into an ontology with ontology-anything, save it in knowledge, search for Titan, then draw its planet with drawing and save it as an SVG. | ontology-anything, auto-ontology-mcp, drawing-mcp | 2026-12-25 |
-| Make a CSV of tunes with an opening and a closing chord, turn it into an ontology with ontology-anything, save it in knowledge, search for Tidewater, then play its chords with composing and save them as WAV and MIDI. | ontology-anything, auto-ontology-mcp, composing-mcp | 2026-12-25 |
-| Load customers.csv and orders.csv into knowledge, join them, and tell me which city spent the most. Check the answer against the rows. | auto-ontology-mcp | 2026-12-25 |
-| Animate a bouncing ball with drawing and save it as a video, a GIF, single frames and a timelapse of the drawing. | drawing-mcp | 2026-12-25 |
+| Using the drawing server of my MCP hub, draw {a cat} and save it as a PNG. | drawing-mcp | 2026-12-25 |
+| Using the drawing server of my MCP hub, animate {a rocket taking off} in at least four frames and save it as a GIF. | drawing-mcp | 2026-12-25 |
+| Using the composing server of my MCP hub, write a short {jazz} song with at least two instruments and save it as WAV and MIDI. | composing-mcp | 2026-12-25 |
+| Using the knowledge server of my MCP hub, load sales.csv as a data source and answer from it: {which month had the most revenue, and how much?} | auto-ontology-mcp | 2026-12-25 |
+| Using the knowledge server of my MCP hub, remember this with the source team wiki: {the office printer is called Gutenberg}. Then search for it and read it back to me with its source. | auto-ontology-mcp | 2026-12-25 |
+| Using the drawing server of my MCP hub, design a poster that says {Grand Opening} in large letters, with a border and one decoration. Save it as a vector SVG in which the words are still text. | drawing-mcp | 2026-12-25 |
+| Using the goa server of my MCP hub, ask goa to plan a workshop for {25} guests. Tell me the total it comes to and show me what the last merge changed. | git-ontology-agent | 2026-12-25 |
+| Using my MCP hub, save the concept Orbit (the path one body takes around another) with the knowledge server and search for it. Then draw its name with the drawing server and save it as an SVG. | auto-ontology-mcp, drawing-mcp | 2026-12-25 |
+| Using my MCP hub, save the decision rule Merge Gate (run every check on a branch before merging it) with the knowledge server and search for it. Then tell me which branch the goa server is on and whether a request is open. | auto-ontology-mcp, git-ontology-agent | 2026-12-25 |
+| Using my MCP hub, save the musical motif Nocturne (a quiet melody over a slow accompaniment) with the knowledge server and search for it. Then list the instrument presets of the composing server. | auto-ontology-mcp, composing-mcp | 2026-12-25 |
 
 Each link of 73 more paths is proved on its own, not the path as a whole: `python3 scripts/universe.py jobs` or [llms.txt](llms.txt) lists them.
 
-16 more requests ran the same way. Find a request to paste, a service or one of 140 tools for a job with `python3 scripts/universe.py find preview merge`. It says so when nothing here does the job.
+An agent did 20 more the same way. Find a request to paste, a service or one of 140 tools for a job with `python3 scripts/universe.py find preview merge`. It says so when nothing here does the job.
 
 <!-- universe:jobs:end -->
 

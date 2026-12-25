@@ -137,7 +137,7 @@ class Case(unittest.TestCase):
 class PassTests(Case):
     """The published data itself, in a copy: whoever edits what an item runs has to run it again."""
 
-    def judge(self, change=None, change_tried=None):
+    def judge(self, change=None, change_tried=None, change_asked=None, build=True):
         """(exit code, output) of `check` on a copy of this repo where these were changed and the pages built again."""
         root = tempfile.mkdtemp(prefix="yuniverse-pass-")
         self.addCleanup(shutil.rmtree, root, True)
@@ -145,7 +145,7 @@ class PassTests(Case):
             shutil.copy(os.path.join(REPO, name), root)
         for name in ("assets", "data", "docs", "profile", "scripts", "tests"):
             shutil.copytree(os.path.join(REPO, name), os.path.join(root, name), ignore=shutil.ignore_patterns("__pycache__"))
-        for name, edit in (("universe.json", change), ("tried.json", change_tried)):
+        for name, edit in (("universe.json", change), ("tried.json", change_tried), ("asked.json", change_asked)):
             if edit:
                 path = os.path.join(root, "data", name)
                 with open(path, encoding="utf-8") as f:
@@ -157,8 +157,9 @@ class PassTests(Case):
 
         def run(command):
             return subprocess.run([sys.executable, "-I", UNIVERSE, command], capture_output=True, text=True, env=env, timeout=60)
-        run("build")
-        done = run("check")
+        if build:
+            run("build")
+        self.judged, done = root, run("check")
         return done.returncode, done.stdout + done.stderr
 
     def refused(self, again, change=None, change_tried=None):
@@ -219,6 +220,321 @@ class PassTests(Case):
     def test_pass_without_a_fingerprint_does_not_count(self):
         out = self.refused(["bouncing-ball"], change_tried=lambda tried: tried["bouncing-ball"].pop("ran"))
         self.assertIn("tried.json", out)
+
+
+# --- YUN-122: a request is published when an agent did it ----------------------------------------
+
+class AskTests(Case):
+    """`ask` with a stand-in for `claude` and for the hub: what counts is what is there afterwards, not what the agent says."""
+
+    judge, recipe = PassTests.judge, staticmethod(PassTests.recipe)
+
+    # The hub keeps what it is told below the home its settings name, as the real daemon does, whatever HOME is.
+    HUB = r"""#!/usr/bin/python3 -I
+import json, os, struct, sys, zlib
+home = os.environ["HOME"] + "/.agentic-mcp"
+cache = os.environ["HOME"] + "/.npm/_npx/abc"
+def png(path, colors):
+    rows = b"".join(b"\0" + b"".join(bytes([c * 40, 90, 200]) for c in ((x + y) % colors for x in range(16))) for y in range(16))
+    part = lambda kind, data: struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    open(path, "wb").write(b"\x89PNG\r\n\x1a\n" + part(b"IHDR", struct.pack(">IIBBBBB", 16, 16, 8, 2, 0, 0, 0)) + part(b"IDAT", zlib.compress(rows)) + part(b"IEND", b""))
+if sys.argv[2] != "serve":
+    os.makedirs(cache + "/node_modules/meta-agentic-mcp", exist_ok=True)
+    json.dump({"_npx": {"packages": ["meta-agentic-mcp"]}}, open(cache + "/package.json", "w"))
+    json.dump({"version": "0.1.0"}, open(cache + "/node_modules/meta-agentic-mcp/package.json", "w"))
+    os.makedirs(home, exist_ok=True)
+    paths = {"homeDir": "", "socketPath": "/daemon.sock", "pidPath": "/daemon.pid", "lockPath": "/daemon.lock"}
+    json.dump({"daemon": {**{k: home + v for k, v in paths.items()}, "httpBridge": {"tokenPath": home + "/http.token"}}}, open(home + "/config.json", "w"))
+    sys.exit()
+daemon = json.load(open(home + "/config.json"))["daemon"]
+kept = daemon["homeDir"] + "/kept.json"
+for line in sys.stdin:
+    m = json.loads(line)
+    if "id" not in m:
+        continue
+    r = {"capabilities": {}} if m["method"] == "initialize" else {"tools": [{"name": "agentic_call"}, {"name": "agentic_manage"}]}
+    if m["method"] == "tools/call":
+        call = m["params"]["arguments"]
+        tool, given, text = call["tool"], call.get("arguments", {}), "fine"
+        facts = json.load(open(kept)) if os.path.exists(kept) else []
+        if tool in ("draw", "blank"):
+            png(given["path"], 5 if tool == "draw" else 1)
+        elif tool == "keep":
+            json.dump(facts + [given["fact"]], open(kept, "w"))
+        elif tool == "recall":
+            text = json.dumps({"facts": facts, "daemon": daemon})
+        r = {"content": [{"type": "text", "text": text}]}
+    print(json.dumps({"jsonrpc": "2.0", "id": m["id"], "result": r}), flush=True)
+"""
+    # An agent that does as $BASE/mode says, and notes how it was started.
+    AGENT = r"""#!/usr/bin/python3 -I
+import json, os, subprocess, sys
+mode, said = open("$BASE/mode").read(), sys.stdin.read()
+args = sys.argv[1:]
+hub = json.load(open(args[args.index("--mcp-config") + 1]))["mcpServers"]["hub"]
+with open("$BASE/seen", "a") as f:
+    f.write(json.dumps({"args": args, "env": sorted(os.environ), "said": said, "hub": hub, "files": sorted(os.listdir("."))}) + "\n")
+tell = lambda **event: print(json.dumps(event), flush=True)
+tell(type="system", subtype="init", model="stand-in-1", claude_code_version="9.9.9", mcp_servers=[] if mode == "alone" else [{"name": "hub", "status": "connected"}])
+server = subprocess.Popen([hub["command"], *hub["args"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+count = 0
+def use(name, given, do):
+    global count
+    count += 1
+    tell(type="assistant", message={"content": [{"type": "tool_use", "id": f"t{count}", "name": name, "input": given}]})
+    text = do()
+    tell(type="user", message={"content": [{"type": "tool_result", "tool_use_id": f"t{count}", "content": text}]})
+    return text
+def call(tool, **given):
+    def do():
+        server.stdin.write(json.dumps({"jsonrpc": "2.0", "id": count, "method": "tools/call", "params": {"name": "agentic_call", "arguments": {"mcp": "paint", "tool": tool, "arguments": given}}}) + "\n")
+        server.stdin.flush()
+        return json.loads(server.stdout.readline())["result"]["content"][0]["text"]
+    return use("mcp__hub__agentic_call", {"mcp": "paint", "tool": tool, "arguments": given}, do)
+def write(path, data):
+    use("Write", {"file_path": os.path.abspath(path)}, lambda: open(path, "wb").write(data) and "written")
+answer = "I drew it and kept the fact 42."
+if mode == "html":
+    write("picture.html", b"<canvas></canvas>")
+elif mode == "asks":
+    answer = "Which color should the picture have?"
+elif mode == "blank":
+    call("blank", path=os.path.abspath("a.png")), call("keep", fact="42")
+elif mode == "forged":  # it looks at the tools and then makes the file by itself
+    call("draw", path=os.path.abspath("x.tmp")), call("keep", fact="42")
+    write("a.png", open("x.tmp", "rb").read())
+elif mode == "forgot":
+    call("draw", path=os.path.abspath("a.png"))
+elif mode == "wrong":
+    call("draw", path=os.path.abspath("a.png")), call("keep", fact="42")
+    answer = "The answer is 142."
+elif mode == "good":
+    before = call("recall")
+    call("draw", path=os.path.abspath("a.png")), call("keep", fact="42")
+    open("hub-seen.json", "w").write(before)
+server.stdin.close()
+server.wait()
+tell(type="result", subtype="success", is_error=mode == "limit", api_error_status=429 if mode == "limit" else None, result=answer, total_cost_usd=0.1)
+"""
+
+    def bench(self, mode):
+        """A made-up home, hub, agent and data with one request, `picture`. Returns run(*args) -> (status, output)."""
+        base = os.path.realpath(tempfile.mkdtemp(prefix="yuniverse-ask-"))
+        self.addCleanup(shutil.rmtree, base, True)
+        tools, home = os.path.join(base, "tools"), os.path.join(base, "home")
+        os.makedirs(os.path.join(home, ".agentic-mcp")), os.mkdir(tools)
+        with open(os.path.join(home, ".agentic-mcp", "config.json"), "w") as f:
+            f.write("BAIT-HUB")  # the user's own hub
+        with open(os.path.join(base, "mode"), "w") as f:
+            f.write(mode)
+        for name, text in (("git", f"#!/bin/sh\nprintf '{HEAD}\\tHEAD\\n'\n"), ("npx", self.HUB), ("claude", self.AGENT)):
+            with open(os.path.join(tools, name), "w") as f:
+                f.write(text.replace("$BASE", base))
+            os.chmod(os.path.join(tools, name), 0o755)
+        x = {"en": "x", "ko": "x"}
+        hub = service("meta-agentic-mcp", command="npx meta-agentic-mcp init", **{"try": {"needs": ["npx"], "run": ["npx meta-agentic-mcp init --dry-run"]}})
+        members = [{**s, "node": f"N{n}", "label": x, "role": x, "task": x} for n, s in enumerate([hub, service("paint-mcp", command="true paint-mcp")])]
+        add, both = "npx meta-agentic-mcp add paint --command paint", ["meta-agentic-mcp", "paint-mcp"]
+
+        def call(tool, **more):
+            return {"tool": "agentic_call", "arguments": {"mcp": "paint", "tool": tool}, **more}
+        self.data = {"services": members, "edges": [], "recipes": [
+            {"id": "paint", "services": both, "command": add, "try": {"after": ["meta-agentic-mcp", "paint-mcp"], "run": [add]}},
+            {"id": "picture", "services": both, "ask": {"en": "Draw it and keep 42.", "ko": "그리고 42를 기억해 줘."}, "given": {"in/note.txt": "hello"},
+             "goal": {"files": [{"kind": "png", "colors": 3}], "state": [call("recall", expect="42")], "says": ["42"]},
+             "try": {"after": ["paint"], "mcp": "npx meta-agentic-mcp serve", "calls": [call("recall", expect="facts")]}}]}
+        root = self.root(self.data, heads={"meta-agentic-mcp": HEAD, "paint-mcp": HEAD})
+
+        def run(*args, **extra):
+            done = root.run(UNIVERSE, *args, path=f"{tools}:/usr/bin:/bin", YUNIVERSE_CLAUDE=os.path.join(tools, "claude"), YUNIVERSE_REAL_HOME=home,
+                            YUNIVERSE_TODAY="2099-01-01", AWS_SECRET="BAIT-SECRET", CLAUDE_CODE_SESSION_ID="outer", **extra)
+            with open(os.path.join(home, ".agentic-mcp", "config.json")) as f:
+                self.assertEqual((f.read(), os.listdir(os.path.join(home, ".agentic-mcp"))), ("BAIT-HUB", ["config.json"]), "the user's hub was touched")
+            return done
+        run.root, run.base = root, base
+        return run
+
+    def seen(self, run):
+        with open(os.path.join(run.base, "seen")) as f:
+            return [json.loads(line) for line in f]
+
+    def test_ask_grades_the_result_not_the_words(self):
+        cases = {"good": "", "html": "it called no tool of paint", "says": "it called no tool of paint", "asks": "its answer does not say 42",
+                 "blank": "the PNG is a blank picture", "forged": "a server saved 0 PNG", "forgot": "the state it left is not right", "wrong": "its answer does not say 42"}
+        benches = {mode: self.bench(mode) for mode in [*cases, "limit", "alone"]}
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            done = dict(zip(benches, pool.map(lambda run: run("ask", "--runs", "1", "picture"), benches.values())))
+        for mode, why in cases.items():
+            code, out = done[mode]
+            self.assertEqual(code, 1 if why else 0, f"{mode}: {out}")
+            self.assertRegex(out, rf"(?m)^\[yuniverse-hub\] ask picture \(en\): {'FAIL .*' + re.escape(why) if why else 'ok'}", mode)
+            with open(os.path.join(benches[mode].root.dir, "data", "asked.json"), encoding="utf-8") as f:
+                kept = json.load(f)["picture"]
+            self.assertEqual([r["ok"] for r in kept["runs"]], [not why], "a failed run is kept too")
+            self.assertEqual((kept["agent"], kept["model"]), ("Claude Code 9.9.9", "stand-in-1"))
+        self.assertEqual(kept["runs"][0]["tools"], ["paint.draw", "paint.keep"])
+        # An agent that could not work at all says nothing about the request, so nothing is recorded.
+        for mode in ("limit", "alone"):
+            code, out = done[mode]
+            self.assertEqual(code, 1, out)
+            self.assertRegex(out, r"ask picture \(en\): not asked: ")
+            self.assertFalse(os.path.exists(os.path.join(benches[mode].root.dir, "data", "asked.json")))
+        # It got the request alone, no shell and no more of the environment than it needs.
+        [seen] = self.seen(benches["good"])
+        self.assertEqual((seen["said"], seen["files"]), ("Draw it and keep 42.", ["in"]))
+        args = seen["args"]
+        for flag, value in (("--setting-sources", ""), ("--max-budget-usd", "1"), ("--tools", "Read,Write,Edit,Glob,Grep"), ("--permission-mode", "dontAsk"),
+                            ("--disallowedTools", "mcp__hub__agentic_manage")):
+            self.assertEqual(args[args.index(flag) + 1], value)
+        for flag in ("--strict-mcp-config", "--no-session-persistence", "--restricted"):
+            self.assertIn(flag, args)
+        self.assertNotIn("agentic_manage", args[args.index("--allowedTools") + 1])
+        self.assertFalse({"AWS_SECRET", "CLAUDE_CODE_SESSION_ID"} & set(seen["env"]))
+        self.assertEqual((seen["hub"]["command"], seen["hub"]["args"][0]), ("/usr/bin/env", "-i"))
+        self.assertNotIn("BAIT", json.dumps(seen["hub"]))
+        if sys.platform == "darwin":
+            self.assertIn("/usr/bin/sandbox-exec", seen["hub"]["args"])
+
+    def test_each_ask_has_its_own_hub(self):
+        run = self.bench("good")
+        keep = os.path.join(run.base, "logs")
+        code, out = run("ask", "--runs", "4", "picture", YUNIVERSE_ASK_LOGS=keep)
+        self.assertEqual(code, 0, out)
+        saw = []
+        for name in sorted(os.listdir(keep)):
+            with open(os.path.join(keep, name, "work", "hub-seen.json")) as f:
+                saw.append(json.load(f))
+        self.assertEqual([s["facts"] for s in saw], [[]] * 4, "an agent saw what another one had kept")
+        for part in ("homeDir", "socketPath", "pidPath", "lockPath"):
+            self.assertEqual(len({s["daemon"][part] for s in saw}), 4, part)
+        self.assertEqual(len({s["daemon"]["httpBridge"]["tokenPath"] for s in saw}), 4)
+        self.assertEqual(sorted(s["said"] for s in self.seen(run)), sorted(["Draw it and keep 42.", "그리고 42를 기억해 줘."] * 2))
+        # Done as it is now: it is not asked again, unless the request changes.
+        code, out = run("ask")
+        self.assertEqual((code, len(self.seen(run))), (0, 4), out)
+        self.data["recipes"][1]["goal"]["says"] = ["42", "kept"]
+        run.root.write("data/universe.json", {"hub": HUB, "owner": "gogoymh", "constellations": [{"id": "C", "name": "C"}], **self.data})
+        code, out = run("ask")
+        self.assertEqual((code, len(self.seen(run))), (0, 6), out)
+        with open(os.path.join(run.root.dir, "data", "asked.json"), encoding="utf-8") as f:
+            self.assertEqual(sorted(r["lang"] for r in json.load(f)["picture"]["runs"]), ["en", "ko"], "runs of the old goal do not count")
+
+    def published(self):
+        with open(os.path.join(REPO, "data", "asked.json"), encoding="utf-8") as f:
+            return json.load(f)
+
+    def rows(self, page="README.md"):
+        with open(os.path.join(self.judged, page), encoding="utf-8") as f:
+            return re.search(r"universe:jobs:start.*?universe:jobs:end", f.read(), re.S).group()
+
+    def test_table_shows_only_what_an_agent_did_twice(self):
+        with open(os.path.join(REPO, "data", "universe.json"), encoding="utf-8") as f:
+            asks = {r["id"]: r["ask"] for r in json.load(f)["recipes"] if r.get("ask")}
+        code, out = self.judge()
+        self.assertEqual(code, 0, out)
+        table, asked = self.rows(), self.published()
+        shown = [n for n, ask in asks.items() if ask["en"] in table]
+        self.assertEqual(len(shown), 10)
+        for name in shown:
+            last = asked[name]["runs"][-2:]
+            self.assertTrue(len(last) == 2 and all(r["ok"] and r["tools"] for r in last), name)
+            self.assertIn("ko", [r["lang"] for r in asked[name]["runs"][-3:]], name)
+            self.assertIn(asks[name]["ko"], self.rows("README.ko.md"))
+        # One failure at the end, one run only, or two in the same language: it is off the table, and the pages still agree.
+        name = shown[0]
+
+        def fail(asked):
+            asked[name]["runs"][-1].update(ok=False, why="its answer does not say 42")
+
+        def once(asked):
+            asked[name]["runs"] = asked[name]["runs"][-1:]
+
+        def english(asked):
+            for r in asked[name]["runs"]:
+                r.update(lang="en")
+        for change in (fail, once, english):
+            code, out = self.judge(change_asked=change)
+            self.assertEqual(code, 0, out)
+            self.assertNotIn(asks[name]["en"], self.rows(), change.__name__)
+        # Put back by hand, it is noticed.
+        code, out = self.judge(change_asked=fail, build=False)
+        self.assertEqual(code, 1, out)
+        self.assertIn("which no agent did twice in a row", out)
+
+    def test_a_changed_ask_or_goal_has_to_run_again(self):
+        name = next(iter(self.published()))
+
+        def ask(data):
+            self.recipe(data, name)["ask"]["ko"] += " 고마워."
+
+        def goal(data):
+            self.recipe(data, name)["goal"]["says"] = [*self.recipe(data, name)["goal"].get("says", []), "done"]
+
+        def server(data):
+            self.recipe(data, "goa" if "goa" in self.recipe(data, name)["try"]["after"] else self.recipe(data, name)["try"]["after"][0])["try"]["run"].append("true")
+        for change in (ask, goal, server):
+            code, out = self.judge(change)
+            self.assertEqual(code, 1, f"{change.__name__}: {out}")
+            self.assertRegex(out, rf"(?m)universe\.py ask {name}$")
+        for change in (lambda asked: asked.pop(name), lambda asked: asked[name].update(ran="0" * 64), lambda asked: asked[name].update(model=""),
+                       lambda asked: asked[name]["runs"][-1].update(tools=[]), lambda asked: asked[name].update(date="2099-01-01")):
+            code, out = self.judge(change_asked=change)
+            self.assertEqual(code, 1, out)
+            self.assertIn("asked.json", out)
+
+    def test_a_goal_has_to_check_something(self):
+        name = next(iter(self.published()))
+
+        def goal(value):
+            return lambda data: self.recipe(data, name).update(goal=value)
+
+        def tool(data):
+            self.recipe(data, name)["ask"]["en"] += " Use save_canvas."
+
+        def fill(data):
+            r = next(r for r in data["recipes"] if r.get("fill"))
+            r["fill"] = r["fill"][:2]
+        for change, why in ((goal({}), "nothing of the result is checked"), (goal({"files": [{"kind": "exe"}]}), "no file of kind"),
+                            (goal({"files": [{"kind": "png", "color": 3}]}), "no 'color' of a file"),
+                            (goal({"state": [{"tool": "agentic_status", "take": ".*"}]}), "not every answer fits"), (tool, "names the tool save_canvas"),
+                            (fill, "three different values")):
+            code, out = self.judge(change)
+            self.assertEqual(code, 1, out)
+            self.assertIn(why, out)
+
+    def test_files_are_looked_into(self):
+        """Small files made by hand, each next to a broken or empty one of its kind."""
+        look = universe_module().LOOKS
+
+        def track(*events):
+            data = b"".join(events) + b"\0\xff\x2f\0"
+            return b"MTrk" + len(data).to_bytes(4, "big") + data
+        head = b"MThd\0\0\0\6\0\1\0\2\1\xe0"
+        on, off = b"\0\x90\x3c\x40", b"\x60\x3c\0"  # running status, and a note-on without force ends the note
+        self.assertEqual(look["mid"](head + track(on, off) + track(b"\0\x91\x3c\x40"), {"parts": 2}), "")
+        self.assertIn("1 part", look["mid"](head + track(on, off), {"parts": 2}))
+        self.assertEqual(look["mid"](head + track(on, off), {"notes": ["C4"]}), "")
+        self.assertIn("plays C4", look["mid"](head + track(on, off), {"notes": ["D4"]}))
+        self.assertIn("no note", look["mid"](head + track(b"\0\x90\x3c\0"), {}))
+        self.assertIn("broken", look["mid"](head + b"MTrk\0\0\0\x09\0\x90", {}))
+
+        def wav(samples):
+            return b"RIFF\0\0\0\0WAVEfmt \x10\0\0\0\1\0\1\0\x44\xac\0\0\x88\x58\1\0\2\0\x10\0data" + (2 * len(samples)).to_bytes(4, "little") \
+                + b"".join(s.to_bytes(2, "little", signed=True) for s in samples)
+        self.assertEqual(look["wav"](wav([0, 9000, 0, -9000] * 100), {}), "")
+        self.assertIn("silent", look["wav"](wav([0, 1, 0, -1] * 100), {}))
+
+        def gif(*frames):
+            return b"GIF89a\1\0\1\0\x80\0\0\0\0\0\xff\xff\xff" + b"".join(b"\x21\xf9\4\0\x0a\0\0\0\x2c\0\0\0\0\1\0\1\0\0\2\2" + f + b"\0" for f in frames) + b";"
+        self.assertEqual(look["gif"](gif(b"\x44\1", b"\x4c\1"), {}), "")
+        self.assertIn("1 frame", look["gif"](gif(b"\x44\1"), {}))
+        self.assertIn("does not move", look["gif"](gif(b"\x44\1", b"\x44\1"), {}))
+        svg = '<svg xmlns="http://www.w3.org/2000/svg"><rect width="9" height="9"/>%s</svg>'
+        self.assertEqual(look["svg"]((svg % "<text>Grand <tspan>Opening</tspan></text>").encode(), {"holds": ["Grand Opening"]}), "")
+        self.assertIn("blank", look["svg"]((svg % "").encode(), {}))
+        self.assertIn("blank", look["svg"]((svg % "<text> </text>").encode(), {}))
+        self.assertEqual(look["svg"](b'<svg xmlns="http://www.w3.org/2000/svg"><text>Orbit</text></svg>', {"holds": ["Orbit"]}), "", "a word needs no background")
+        self.assertIn("does not say", look["svg"]((svg % "<text>Closed</text>").encode(), {"holds": ["Grand Opening"]}))
 
 
 # --- YUN-81: plan and doctor ---------------------------------------------------------------------
