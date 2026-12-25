@@ -125,6 +125,15 @@ class Root:
         shutil.rmtree(self.dir, ignore_errors=True)
 
 
+# The interpreter itself. /usr/bin/python3 of macOS looks for Xcode at every start, as it cannot keep a cache in the sandbox:
+# on a busy computer that alone takes seconds, and a stand-in would run into the time limit a test is about.
+PYTHON = os.path.realpath(sys.executable)
+
+
+def stand_in(text, base):
+    return text.replace("#!PYTHON", f"#!{PYTHON}").replace("$BASE", base)
+
+
 class Case(unittest.TestCase):
     def root(self, *args, **kwargs):
         root = Root(*args, **kwargs)
@@ -230,7 +239,7 @@ class AskTests(Case):
     judge, recipe = PassTests.judge, staticmethod(PassTests.recipe)
 
     # The hub keeps what it is told below the home its settings name, as the real daemon does, whatever HOME is.
-    HUB = r"""#!/usr/bin/python3 -I
+    HUB = r"""#!PYTHON -I
 import json, os, struct, sys, zlib
 home = os.environ["HOME"] + "/.agentic-mcp"
 cache = os.environ["HOME"] + "/.npm/_npx/abc"
@@ -267,7 +276,7 @@ for line in sys.stdin:
     print(json.dumps({"jsonrpc": "2.0", "id": m["id"], "result": r}), flush=True)
 """
     # An agent that does as $BASE/mode says, and notes how it was started.
-    AGENT = r"""#!/usr/bin/python3 -I
+    AGENT = r"""#!PYTHON -I
 import json, os, subprocess, sys
 mode, said = open("$BASE/mode").read(), sys.stdin.read()
 args = sys.argv[1:]
@@ -329,7 +338,7 @@ tell(type="result", subtype="success", is_error=mode == "limit", api_error_statu
             f.write(mode)
         for name, text in (("git", f"#!/bin/sh\nprintf '{HEAD}\\tHEAD\\n'\n"), ("npx", self.HUB), ("claude", self.AGENT)):
             with open(os.path.join(tools, name), "w") as f:
-                f.write(text.replace("$BASE", base))
+                f.write(stand_in(text, base))
             os.chmod(os.path.join(tools, name), 0o755)
         x = {"en": "x", "ko": "x"}
         hub = service("meta-agentic-mcp", command="npx meta-agentic-mcp init", **{"try": {"needs": ["npx"], "run": ["npx meta-agentic-mcp init --dry-run"]}})
@@ -906,7 +915,7 @@ class TryTests(Case):
                 f.write(text)
         for tool, text in more.items():
             with open(os.path.join(tools, tool), "w") as f:
-                f.write(text.replace("$BASE", base))
+                f.write(stand_in(text, base))
             os.chmod(os.path.join(tools, tool), 0o755)
         members = []
         for n, (name, how) in enumerate(items.items()):
@@ -1070,13 +1079,13 @@ class TryTests(Case):
                 self.assertEqual(f.read(), text)
 
     def test_try_reports_results_in_data_order(self):
-        code, out = self.attempt({"first": {"run": ["n=0; until [ -e done ]; do n=$((n+1)); [ $n -gt 100 ] && exit 1; sleep 0.1; done; sleep 0.5"]},
+        code, out = self.attempt({"first": {"run": ["n=0; until [ -e done ]; do n=$((n+1)); [ $n -gt 300 ] && exit 1; sleep 0.1; done; sleep 0.5"]},
                                   "second": {"run": ["touch done"]}, "third": {"after": ["second"], "run": ["true"]}}, "--no-record")
         self.assertEqual(code, 0, out)
         self.assertEqual(re.findall(r"try (\w+): ok", out), ["first", "second", "third"])
 
     # An MCP server that says once, as the hub does, that a tool did not answer in time; or that a call is wrong.
-    SLOW_HUB = """#!/usr/bin/python3 -I
+    SLOW_HUB = """#!PYTHON -I
 import json, os, sys
 for line in sys.stdin:
     m = json.loads(line)
@@ -1097,7 +1106,7 @@ for line in sys.stdin:
             "hub": {"run": ["echo line >> hub-lines"], "mcp": "slowhub slow", "calls": [{"tool": "echo", "expect": "fine"}]},
             "behind": {"after": ["hub"], "run": ["[ $(wc -l < hub-lines) -eq 1 ]"]},  # a line that ended well does not run again
             "stuck": {"run": ["if [ -e stuck-once ]; then [ -e other-done ]; else touch stuck-once; sleep 60; fi"]},
-            "other": {"run": ["sleep 1; touch other-done"]}}, tools={"slowhub": self.SLOW_HUB}, YUNIVERSE_TRY_LIMIT="6")
+            "other": {"run": ["sleep 1; touch other-done"]}}, tools={"slowhub": self.SLOW_HUB}, YUNIVERSE_TRY_LIMIT="20")
         self.assertEqual(code, 0, out)
         self.assertIn("try: 4 ok, 0 failed, 0 skipped", out)
         for name in ("hub", "stuck"):
@@ -1125,7 +1134,7 @@ for line in sys.stdin:
     def test_try_runs_independent_items_together(self):
         def meet(mine, other):  # passes only while the other one runs too
             return (f"touch {mine}; n=0; until [ -e {other} ]; do n=$((n+1)); "
-                    f"[ $n -gt 40 ] && echo {mine}-was-alone && exit 1; sleep 0.1; done")
+                    f"[ $n -gt 300 ] && echo {mine}-was-alone && exit 1; sleep 0.1; done")
         code, out = self.attempt({"one": {"run": [meet("one", "two")]}, "two": {"run": [meet("two", "one")]},
                                   "last": {"after": ["one", "two"], "run": ["[ -e one ] && [ -e two ]"]}})
         self.assertEqual(code, 0, out)
@@ -1142,7 +1151,7 @@ for line in sys.stdin:
 
 
     # An MCP server that lists the tools it finds in the file it is given.
-    LISTING = """#!/usr/bin/python3 -I
+    LISTING = """#!PYTHON -I
 import json, sys
 for line in sys.stdin:
     m = json.loads(line)
@@ -1419,7 +1428,7 @@ class FindTests(Case):
 
     def test_descriptions_are_kept_as_plain_text(self):
         # A server wrote them: no markup and no address is kept, over every page of the list.
-        server = """#!/usr/bin/python3 -I
+        server = """#!PYTHON -I
 import json, sys
 pages = {None: ([{"name": "one", "description": "Draws <b>a[31m</b> [line](https://evil.example/x) `now`. More words.",
                   "inputSchema": {"required": ["x", "bad name"]}}, {"name": "bad name"}], "2"), "2": ([{"name": "two", "description": "w " * 400}], None)}
