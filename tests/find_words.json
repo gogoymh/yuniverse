@@ -135,5 +135,41 @@
   {"query": "포스터 만들기", "requests": ["night-market-poster"]},
   {"query": "review changes before merging", "requests": ["review-before-merge"]},
   {"query": "공 튀는 애니메이션", "requests": ["bouncing-ball"]}
+ ],
+ "absent_unseen": [
+  {"query": "print a boarding pass"},
+  {"query": "call my mother"},
+  {"query": "fix a flat tire"},
+  {"query": "find a restaurant nearby"},
+  {"query": "unlock my front door"},
+  {"query": "환율 계산"},
+  {"query": "알람 맞추기"},
+  {"query": "길찾기 지도"},
+  {"query": "운동 루틴 추천"},
+  {"query": "세탁기 고장 수리"}
+ ],
+ "services_unseen": [
+  {"query": "categorize pictures on my phone", "services": ["fewshot-ai-photo-sorter"]},
+  {"query": "앨범 자동 정리", "services": ["fewshot-ai-photo-sorter"]},
+  {"query": "practice a foreign language", "services": ["sentence-monster"]},
+  {"query": "외국어 배우기", "services": ["sentence-monster"]},
+  {"query": "coauthor a latex manuscript", "services": ["scholar-monster"]},
+  {"query": "온톨로지 규칙 증명", "services": ["meta-ontology-lean"]},
+  {"query": "build an ontology from my files", "services": ["ontology-anything"]},
+  {"query": "고객 영업 관리", "services": ["preconquer"]},
+  {"query": "kanban board for agents", "services": ["preconquer"]},
+  {"query": "여러 MCP 서버를 한곳에 모으기", "services": ["meta-agentic-mcp"]}
+ ],
+ "requests_unseen": [
+  {"query": "cancel a trip and bring it back", "requests": ["cancel-and-restore"]},
+  {"query": "여행지를 바꾸면 틀어지는 일정", "requests": ["what-if-the-city-changes"]},
+  {"query": "second version of a piano motif", "requests": ["second-take"]},
+  {"query": "참고 곡과 템포 비교", "requests": ["match-a-reference"]},
+  {"query": "a file got a new column", "requests": ["new-column-in-a-file"]},
+  {"query": "총매출 정의를 바꿔 보기", "requests": ["try-a-new-metric"]},
+  {"query": "clinic opening hours conflict", "requests": ["settle-conflict"]},
+  {"query": "노을 진 하늘과 초승달", "requests": ["night-market-poster"]},
+  {"query": "plan a business trip and preview it", "requests": ["review-before-merge"]},
+  {"query": "crop a poster to a square", "requests": ["poster-to-square"]}
  ]
 }
