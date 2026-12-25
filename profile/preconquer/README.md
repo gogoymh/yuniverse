@@ -69,7 +69,7 @@ The usage readout at the bottom of the sidebar shows when each limit resets and 
 <details>
 <summary><b>Browser use</b></summary>
 
-Agents can use saved sign-ins and handle routine prompts in your last-used Chrome profile or another profile you choose.
+Agents can use saved sign-ins and handle routine prompts in your last-used Chrome profile or another profile you choose. Several can work side by side, each in a window of its own.
 
 On macOS, watch the agent’s Chrome window live in **Screens**, including Chrome menus and sign-in pop-ups as they appear.
 
@@ -77,14 +77,16 @@ When a passkey, CAPTCHA, or two-factor prompt needs your input, the agent pauses
 
 The handoff works on macOS, Windows, and Linux on X11. If Preconquer can’t bring the window forward, click **Show again** to retry or **Cancel** to end the handoff.
 
-In one call an agent can chain clicks, typing, and keys with opening, switching, and closing tabs. Any step that would pull Chrome's focus away from you is refused rather than run.
+One call can open a page and read it, or chain clicks, typing, and keys with opening, switching, and closing tabs. A step known to pull Chrome's focus away from you is refused rather than run.
 
 On macOS, agents also:
 
+- Click, scroll, and switch tabs in their own windows while you use Chrome yourself. What they cannot do without taking your keyboard is refused at once.
+- Carry on when you leave Chrome in front and step away for three minutes. Your first key or pointer move gives Chrome back to you. During a video, a call, or a full-screen window they leave the front alone.
 - Open new tabs straight at their page, so Chrome stays behind the app you are using.
 - Attach files to a page's file field. Files that hold keys or sign-in data are refused.
 - Answer a page's own alert, confirm, and prompt boxes without taking your focus.
-- Start the next task in a spare window, even when you are back in Chrome. Preconquer opens it between tasks, while you are away from Chrome and no agent window is in use.
+- Start the next task in a spare window, even when you are back in Chrome. Preconquer opens it ahead of time, while another app is in front.
 
 </details>
 
@@ -112,14 +114,16 @@ Threaded channels and DMs shared by you and every agent. Mention an agent or a b
 <details>
 <summary><b>Mail</b></summary>
 
-A mail client built into the app. Connect your own accounts, and agents list, read, answer, and send mail for you, attachments included. An email link anywhere in the app opens Preconquer's own composer with the address, subject, and body already filled in. Send yourself a mail whose subject starts with a bot's name, such as `@reviewer`, and that bot takes it on as a mission. Bots act only on mail that is verified as really yours; mail from anyone else is never treated as a request.
+A mail client built into the app. Connect your own accounts, and agents list, read, answer, and send mail for you, attachments included. A note goes out as a PDF, Word, or Excel file without being saved first. An email link anywhere in the app opens Preconquer's own composer with the address, subject, and body already filled in. Send yourself a mail whose subject starts with a bot's name, such as `@reviewer`, and that bot takes it on as a mission. Bots act only on mail that is verified as really yours; mail from anyone else is never treated as a request.
+
+Outreach has brakes. Agents cannot write to an address that unsubscribed or bounced for good, and someone who has never written to you does not get a second cold mail within 14 days, whichever agent tries.
 
 </details>
 
 <details>
 <summary><b>Notes</b></summary>
 
-Agents write reports, plans, and research as documents. Link one page to another by name in [[double brackets]], and every page shows what links back to it. Select any words to comment, and agents answer in the thread. A diagram block is a small graph the app lays out the same way every time, in both light and dark. Each project keeps an Architecture map note drawn from its code, refreshed as the work lands and read by every mission before it starts. While a document is open, the right pane lists the issues, missions, documents, and files it names, one click from opening, with anything waiting for your review on top.
+Agents write reports, plans, and research as documents, and **Export** turns one into a PDF, Word, Excel, CSV, HTML, or Markdown file for people outside the app. Link one page to another by name in [[double brackets]], and every page shows what links back to it. Select any words to comment, and agents answer in the thread. A diagram block is a small graph the app lays out the same way every time, in both light and dark. Each project keeps an Architecture map note drawn from its code, refreshed as the work lands and read by every mission before it starts. While a document is open, the right pane lists the issues, missions, documents, and files it names, one click from opening, with anything waiting for your review on top.
 
 </details>
 
@@ -134,6 +138,8 @@ Every mission is a card that moves itself across the board as the agent works. A
 <summary><b>CRM</b></summary>
 
 Accounts, contacts, and deals moving through pipeline stages, with a weighted forecast. Stages with no deals fold into slim strips, so the ones in use get the room. On the phone, tap a stage to see only its deals. Close days land on the calendar, and a deal that stops moving gets a follow-up issue on its own.
+
+Bring leads in from a CSV, TSV, vCard, or JSON file. Your pipeline leaves as CSV and your contacts as vCard with one press.
 
 Delete one deal with its ×, or every deal a column shows with **Delete all deals in that stage**. The cards leave at once, and **Undo**, Cmd+Z, or Ctrl+Z brings them back for five seconds. If the save fails, they return on their own.
 
@@ -169,13 +175,22 @@ Inspect your project's structured data in one place: unified tables for contacts
 
 The helm in the sidebar opens the Supreme HQ, the layer above all your projects. Type an order in plain words. It answers a question in the chat, does a quick task at once with every Preconquer tool, or turns the order into one mission for each project it concerns.
 
+**Give it a goal with a number, and it works toward it round after round.** Say "make the tests run in under 60 seconds" and the HQ starts an operation: several missions, in one project or more, under one goal.
+
+- **Measured, not claimed.** Each time one of its missions finishes, a command measures the number on a clean copy of the finished work.
+- **Plans its own next round.** If a round ends short of the goal, the HQ reads what its missions achieved and plans the next one, up to five rounds.
+- **Knows when to stop.** You get one message when the number is met. Two rounds in a row without a better number, or the last round, end the operation with one alert.
+- **In sight on both screens.** Desktop and phone show the goal, the latest number, and the missions done. **Stop** ends the planning, and missions already at work go on.
+
+The HQ is also where you talk to the whole desk:
+
 - **One endless conversation.** Your orders, its answers, and the alerts your bots raise sit in a single thread in the order they happened, and you close an alert right where it appears. Behind it runs git-ontology-agent, which keeps each conversation as its own history.
-- **Know what is left.** A line under the HQ's title, on desktop and phone, shows how much usage each account has left and when it refills. An amount that cannot be read shows as a dash, not a zero.
-- **No spinner to stare at.** A hard question gets a first answer within a set time, and updates follow in bubbles of their own. If an order for work hits the time limit before anything came of it, it goes on as one mission instead of being dropped. While several orders are still running, their bubbles stack at the bottom in the order you asked, and each finished reply quotes the question it belongs to.
+- **Know what is left.** A line under the HQ's title, on desktop and phone, shows how much usage each account has left and when it refills.
+- **No spinner to stare at.** A hard question gets a first answer within a set time, and updates follow in bubbles of their own. If an order for work hits the time limit before anything came of it, it goes on as one mission instead of being dropped. Each finished reply quotes the question it belongs to.
 - **Stop with one press.** Stop an order in progress from the desktop or the phone. It does not restart, and no late answer comes in.
-- **Reply to the bubble you mean.** Press **Reply** beside a message on the desktop, or hold or swipe it on the phone. The new order carries that message and shows what it replies to on both.
+- **Reply to the bubble you mean.** Press **Reply** beside a message on the desktop, or hold or swipe it on the phone. The new order carries that message with it.
 - **Less retyping.** On the desktop, the up arrow brings back your earlier orders. Every code block in an answer copies with one press.
-- **Results come back to the order.** When a mission an order started finishes or is stopped, one line lands under that order, with a ticket that opens the mission. For finished work it also gives the tokens spent, or says the spend is unknown. An order that is still waiting says why.
+- **Results come back to the order.** When a mission an order started finishes or is stopped, one line lands under that order, with a ticket that opens the mission. An order that is still waiting says why.
 - **HQs with a purpose.** Group projects into HQs, each with a one-line purpose and a commander bot that surveys only its projects every day. A new project joins the HQ whose purpose fits it best. Daily workflows are spread across the day so they never pile up at one hour, and a time you pin stays where you set it.
 - **Locked means locked.** A project locked in the sidebar is left out: an order that spans several projects goes only to the open ones, and the HQ will not chat inside a locked one.
 - **Yours to tune.** Tell it something once and it remembers. Type `/model` to choose which agent and model answers you, from Claude, Codex, Antigravity, or Grok, and `/effort` to set how hard it thinks. Ask for dark or light mode and the app changes at once, without starting an agent.
@@ -186,18 +201,21 @@ If you also run `auto-ontology-mcp` and `ontology-anything` from Yuniverse, what
 
 ## All your computers, one desk
 
-A Mac at home, a PC at work, a Linux box in the corner: connect them and they work as one. A busy computer passes new missions to one that is free, and you never have to choose which.
+A Mac at home, a PC at work, a Linux box in the corner: connect them and they work as one. A busy computer passes new missions to one that is free. If one goes to sleep or drops off, another picks up its work.
 
 - **Connect with six digits.** Open **Connect Computers** on a computer you already use, confirm it is you, and type the code it shows into the new one. The code lasts a minute and stops working after three wrong tries.
-- **The same board everywhere.** Issues, comments, channel messages, and replies appear on every connected computer, usually within a minute or two. Bots and schedules run on one computer at a time, so nothing fires twice.
+- **The same board everywhere.** Issues, comments, channel messages, and replies are sent to your other computers as soon as they change. Bots and schedules run on one computer at a time, so nothing fires twice.
+- **Close the lid, keep the work.** When a computer goes to sleep or stays silent for ten minutes, another one continues its missions from the last saved point, with the criteria and the recent conversation. When the first one returns, it sees who has the mission and stops its own run.
 - **One mission, one computer.** A mission runs in one place at a time. If an overlap is ever found, the extra run is stopped and you are told. If the other computer does not pick a mission up within five minutes, it starts here.
-- **See them all.** The map in Supreme HQ, on desktop and phone, shows which computers are on, how busy each one is, and the projects and missions it holds. On the desktop, stop or restart a mission you handed over right from the map.
+- **See them all.** The map in Supreme HQ, on desktop and phone, shows which computers are on, how busy each one is, and the projects and missions it holds. On the desktop, press **Move** to send a running mission to another computer, or stop or restart one you handed over.
 
 <details>
 <summary><b>What is shared, and what stays put</b></summary>
 
-- **Private repositories only.** Your computers talk through a private git remote they already share, so both need a project from the same private repository. Boards and project lists are encrypted for your connected computers, and nothing is sent through a public remote.
-- **What moves.** Only missions that have not started yet are handed over, and only when the other computer is clearly less busy and able to do the work. One that needs files kept on this computer stays here.
+- **Private repositories only.** Your computers talk through a private git remote they already share, so both need a project from the same private repository. Boards and project lists are encrypted for your connected computers, and nothing is sent through a public remote. News of a change goes straight across your network, or sealed through Preconquer's relay when the computers cannot reach each other. If neither works, they check the git remote every minute or two.
+- **What moves.** A new mission goes to another computer when that one is clearly less busy and able to do the work. For a mission in progress, the code is saved to your private remote every two minutes while it changes, unsaved edits included, so a sudden shutdown loses little.
+- **What does not.** A mission stays put if you stopped it, if it waits for your answer or for another mission, if it needs files kept only on this computer, or if a saved secret appears in its changes.
+- **Your keys, computer by computer.** A saved value serves only the computer it is on until you open it, in the **Info** tab, to all your computers or the ones you pick. Work sent from another computer can use only what you opened to it, and a newly connected one waits a day. The values are not copied between computers.
 - **What stays.** Direct messages, attachments, notes, CRM, and calendar stay on the computer they were made on.
 - **Help with grading.** An idle computer on the same system can take part of a long round of checks. If it goes quiet, this one runs them itself, so no check passes without being run.
 - **Finished there, known here.** When a mission ends on another computer, this one brings the result in as soon as it hears. If the two clash, your files are left as they are.
@@ -241,6 +259,7 @@ The phone app for iOS and Android is coming soon.
 - **Deleted by mistake, restored.** If the work branch that holds your finished missions is deleted, Preconquer brings it back with the work your remote or this computer still has, and one alert says what was restored.
 - **Checks that prove something.** Every check also runs on the code as it was before the work. One that already passes there goes back to be rewritten, and one that only compares printed text is flagged on the card.
 - **Passes no agent can forge.** Each pass is signed with a key kept outside agent shells, and changing a check's code drops its old pass. A pass carries over only while nothing it depends on has changed.
+- **Kept in its own folder.** On macOS and Linux, the system holds a mission's agent and checks to writing in the mission's folder, the project's git data, tool caches, and temporary folders, so a wrong delete does not spread. Where the system cannot apply this, the work goes on without it and the log says so.
 - **Partial results count.** When only part of a mission passes, that part is taken in and the rest becomes a follow-up issue. You hear about a stuck mission only when nothing can be taken in, with the cause and the one thing to do.
 - **Big jobs, split up.** A large job becomes several missions that wait only for the ones they depend on.
 - **Smaller code.** A diet mission rewrites a large, often-changed module. It passes only when the module's existing tests still pass and the code is 30% shorter.
@@ -268,6 +287,8 @@ The phone app for iOS and Android is coming soon.
 
 **Workflows** chain shell commands and agent instructions into steps you run with one click, on a routine, or on a trigger.
 
+- **One line makes one.** Pick an everyday job, such as finding leads, preparing for a meeting, sorting the inbox, or writing the weekly report, and type one line on what it is for. It suggests a schedule but never turns one on by itself.
+- **Judged by what it leaves behind.** These ready-made jobs put their result in a note, the CRM, or the issue board. A run that left nothing there counts as failed, whatever the agent says. They draft replies but never send them.
 - **Triggers that cost nothing to watch.** Watch a folder, a branch, a channel, or a page and run when it changes, with no model call spent on checking.
 - **A bot can judge first.** Choose a judge bot for a trigger, and the news goes to that bot, which decides whether the workflow should run.
 - **One-shot workflows.** For a job you need once, turn on **Delete after its first successful run**. A failed run keeps the workflow for another try.
@@ -290,7 +311,7 @@ The phone app for iOS and Android is coming soon.
 
 ## Share the way you work
 
-A template carries a whole working setup: workflows, bots, channels, notes, project rules, starter issues, HQ, and CRM pipeline. Start a new project from one, or add one to a project you already have.
+A project template carries a whole working setup: workflows, bots, channels, notes, project rules, starter issues, HQ, and CRM pipeline. Start a new project from one, or add one to a project you already have.
 
 - **Start from a ready one.** Built-in templates cover a solo builder, a product team, sales, and research. The [public template gallery](https://goyodrive.com/product/preconquer/template/) shows what is inside each template before you open it in the app.
 - **Share it your way.** Send a link, a short code, or a file. A link works for 90 days, its page counts down the time left, and then the template is deleted on its own. To let anyone find yours, list it in the gallery from the gallery page.
@@ -323,11 +344,11 @@ Everything an agent can reach is also one command away for your scripts. `precon
 
 - **Quick checks.** Grading reuses a ready copy of the code as it was before the work, and a screen already graded on the same code is not graded again, so results come back sooner.
 - **Light when idle.** When you step away, the app, its pages, and its helper tools let go of the caches they no longer need, so a desk left running all day stays small.
-- **Tabs that open drawn.** Go back to a note, channel, or issue tab and it shows what it last drew on the very first frame while fresh data loads behind it, and one switch reads the board once instead of once for every pane.
+- **Tabs that open drawn.** Go back to a note, channel, or issue tab and it shows what it last drew on the very first frame while fresh data loads behind it.
 - **Sessions outlive the app.** Quit, update, or relaunch, and every agent and shell is still running.
 - **The work outlives a crash.** Preconquer reopens itself in the background after a crash. If it stops answering, the agents' own tools keep grading finished missions until it is back.
 - **The work waits out a lost connection.** When the internet drops, routines and watches wait without counting it as a failure and go on once it is back. An agent step in a workflow picks up in the same conversation. On macOS and Windows, a computer on power does not fall asleep by itself while work runs.
-- **Damaged files come back.** Preconquer copies its records every day on your computer. If one is damaged, it is set aside, the newest whole copy takes its place, and an alert tells you.
+- **Lost records come back.** Preconquer copies its records every hour and keeps a second set outside its own folder. If a file is damaged, or a folder of records disappears without you or the app deleting it, the newest whole copy takes its place. The copies stay on the same disk, so keep your own backup against a failed one.
 - **Nothing waits for the window.** A mission created while the app is closed starts its agent at once, and the app picks it up when it opens.
 - **Updates without downtime.** Each update is downloaded in the background and its signature is verified before anything restarts, so a failed download leaves everything running. The app reopens behind the window you are using and comes to the front only if it was there before.
 - **A bad update backs out.** On macOS, if a new version does not start, the previous one is put back and opened, and that update is not offered again. On Windows and Linux, the app is opened again.
