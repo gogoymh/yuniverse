@@ -38,7 +38,7 @@
     "command": "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
     "ran": "4fdeb82ea8a0c2d69eccb0311b274e5fea712e3314ef3f8aced3cca44c922e4d",
     "commits": {
-      "git-ontology-agent": "f120f39173df70a812b2884e08360c08a43da349"
+      "git-ontology-agent": "8e2f9803cfbf5c91354cb89703c452e9fc573248"
     },
     "date": "2026-12-26"
   },
@@ -99,7 +99,7 @@
     "ran": "49e5c65cd649095169c205e40485669a8fcf816a3d94183e3184e602bcdeef1e",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "git-ontology-agent": "f120f39173df70a812b2884e08360c08a43da349"
+      "git-ontology-agent": "8e2f9803cfbf5c91354cb89703c452e9fc573248"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
@@ -267,7 +267,7 @@
     "ran": "cab720c10fe4bb13a31371b8ebe6341f5a72d5f7bd51361954e422bd889dff28",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "git-ontology-agent": "f120f39173df70a812b2884e08360c08a43da349"
+      "git-ontology-agent": "8e2f9803cfbf5c91354cb89703c452e9fc573248"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
@@ -317,7 +317,7 @@
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
       "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924",
-      "git-ontology-agent": "f120f39173df70a812b2884e08360c08a43da349"
+      "git-ontology-agent": "8e2f9803cfbf5c91354cb89703c452e9fc573248"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
@@ -368,7 +368,7 @@
     "ran": "8918ec5e19ca295f13d18790dbe670c52e142f6b27c7a47309fcaf7b49408f63",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "git-ontology-agent": "f120f39173df70a812b2884e08360c08a43da349"
+      "git-ontology-agent": "8e2f9803cfbf5c91354cb89703c452e9fc573248"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
@@ -516,7 +516,7 @@
     "ran": "7a12a5124a8d0ed9c0bb05c96f7b0b9797ae3c6207a0d4791fc482d72556e6b9",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "git-ontology-agent": "f120f39173df70a812b2884e08360c08a43da349"
+      "git-ontology-agent": "8e2f9803cfbf5c91354cb89703c452e9fc573248"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
@@ -528,7 +528,7 @@
     "ran": "2e52397f8c2abd769735e7dc2cda7e099704b9cd17defe86b991f9f390018082",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "git-ontology-agent": "f120f39173df70a812b2884e08360c08a43da349"
+      "git-ontology-agent": "8e2f9803cfbf5c91354cb89703c452e9fc573248"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
