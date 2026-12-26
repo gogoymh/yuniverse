@@ -3137,6 +3137,7 @@ def find_command(data, query, as_json=False):
 # --- try ----------------------------------------------------------------------------------------
 
 LIMIT = int(os.environ.get("YUNIVERSE_TRY_LIMIT") or 3600)  # generous: a busy Mac builds Rust and Lean slowly
+HEAD_LIMIT = 300  # seconds GitHub has to name a commit; not LIMIT, which is for the commands of an item
 PREFIX = "yuniverse-try-"  # how every throwaway folder of `try` and `ask` is called
 TOGETHER = 4  # how many items run at once
 SANDBOX = "/usr/bin/sandbox-exec"
@@ -3639,7 +3640,7 @@ class Bench:
         process = self.start(["git", "ls-remote", url, "HEAD"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                              stderr=subprocess.PIPE, text=True, errors="replace")
         try:
-            out, err = process.communicate(timeout=min(LIMIT, 300))
+            out, err = process.communicate(timeout=HEAD_LIMIT)
         finally:
             self.end(process)
             process.wait()

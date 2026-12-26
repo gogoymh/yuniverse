@@ -1430,8 +1430,9 @@ for line in sys.stdin:
             self.assertRegex(out, rf"try {name}: ok \(second try")
         for name in ("behind", "other"):
             self.assertRegex(out, rf"try {name}: ok \((?!second)")
-        # Out of time twice is a failure.
-        code, out = self.attempt({"never": {"run": ["echo x >> $HOME/tries; sleep 60"]}}, YUNIVERSE_TRY_LIMIT="1")
+        # Out of time twice is a failure. A git that needs longer than that to answer, as on a busy computer, is not.
+        code, out = self.attempt({"never": {"run": ["echo x >> $HOME/tries; sleep 60"]}}, YUNIVERSE_TRY_LIMIT="1",
+                                 tools={"git": f"#!/bin/sh\nsleep 2\nprintf '{HEAD}\\tHEAD\\n'\n"})
         self.assertEqual(code, 1, out)
         self.assertRegex(out, r"try never: FAIL .*not finished within 1 s")
 
