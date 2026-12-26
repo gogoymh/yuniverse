@@ -88,6 +88,85 @@
      }
     }
    ]
+  },
+  "codex": {
+   "ran": "ae47218b92880905fba9f91d4c22b2028500ec3288f690e71fbd9e4449774f26",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "value": "a cat",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.batch",
+      "drawing.fill",
+      "drawing.new_canvas",
+      "drawing.save_canvas"
+     ],
+     "seconds": 76
+    },
+    {
+     "lang": "ko",
+     "value": "고양이",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.batch",
+      "drawing.new_canvas",
+      "drawing.save_canvas",
+      "drawing.stroke",
+      "drawing.view_canvas"
+     ],
+     "seconds": 126
+    },
+    {
+     "lang": "en",
+     "value": "a red sailboat at sunset",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.batch",
+      "drawing.draw_gradient",
+      "drawing.fill",
+      "drawing.new_canvas",
+      "drawing.save_canvas"
+     ],
+     "seconds": 140
+    },
+    {
+     "lang": "en",
+     "value": "a bicycle leaning against a tree",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.batch",
+      "drawing.new_canvas",
+      "drawing.save_canvas",
+      "drawing.select_brush",
+      "drawing.select_color"
+     ],
+     "seconds": 166
+    },
+    {
+     "lang": "en",
+     "value": "a child with an umbrella in the rain",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.batch",
+      "drawing.get_pixel",
+      "drawing.new_canvas",
+      "drawing.save_canvas",
+      "drawing.select_brush",
+      "drawing.select_color",
+      "drawing.stroke"
+     ],
+     "seconds": 135
+    }
+   ]
   }
  },
  "logo-for-anyone": {
@@ -152,6 +231,64 @@
       "logo-for-anyone-claude-1.svg": "314569a4cb04bff22387bc3972df2f475ce7c131b30b9940cad245a20cbe39a8",
       "logo-for-anyone-claude-2.svg": "aed2efb10178afe5a6011b1ce2cb4a6437de3c2a00245c278249831491661a8e"
      }
+    }
+   ]
+  },
+  "codex": {
+   "ran": "80c7529f33752f0f50cd2f9dfaacbb786a90a26856329f03a1e12792a82aacfb",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "value": "a bakery called Morning Loaf",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.add_layer",
+      "drawing.batch",
+      "drawing.new_canvas",
+      "drawing.save_svg",
+      "drawing.select_color",
+      "drawing.stroke"
+     ],
+     "seconds": 134
+    },
+    {
+     "lang": "ko",
+     "value": "아침빵이라는 빵집",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.add_layer",
+      "drawing.draw_text",
+      "drawing.new_canvas",
+      "drawing.save_svg",
+      "drawing.select_brush",
+      "drawing.select_color",
+      "drawing.stroke",
+      "drawing.view_canvas"
+     ],
+     "seconds": 91
+    },
+    {
+     "lang": "en",
+     "value": "a running club called Night Owls",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.add_layer",
+      "drawing.batch",
+      "drawing.list_layers",
+      "drawing.new_canvas",
+      "drawing.save_svg",
+      "drawing.set_layer",
+      "drawing.stroke",
+      "drawing.undo",
+      "drawing.view_canvas"
+     ],
+     "seconds": 124
     }
    ]
   }
@@ -252,6 +389,84 @@
      }
     }
    ]
+  },
+  "codex": {
+   "ran": "3e82580e58305dafd93a07218297bf6d287e78deffcbdb0185a0e9ae2233e47f",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "value": "a rocket taking off",
+     "ok": true,
+     "tools": [
+      "agentic_ask",
+      "agentic_status",
+      "drawing.batch",
+      "drawing.save_animation",
+      "drawing.view_canvas"
+     ],
+     "seconds": 110
+    },
+    {
+     "lang": "ko",
+     "value": "로켓이 날아오르는 모습",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.batch",
+      "drawing.get_pixel",
+      "drawing.new_animation",
+      "drawing.save_animation",
+      "drawing.select_frame"
+     ],
+     "seconds": 137
+    },
+    {
+     "lang": "en",
+     "value": "a blinking lighthouse at night",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.batch",
+      "drawing.draw_gradient",
+      "drawing.draw_light",
+      "drawing.new_animation",
+      "drawing.save_animation",
+      "drawing.select_frame"
+     ],
+     "seconds": 123
+    },
+    {
+     "lang": "en",
+     "value": "a fish swimming",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.batch",
+      "drawing.new_animation",
+      "drawing.save_animation"
+     ],
+     "seconds": 130
+    },
+    {
+     "lang": "en",
+     "value": "a flickering candle",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.batch",
+      "drawing.draw_gradient",
+      "drawing.draw_light",
+      "drawing.fill",
+      "drawing.new_animation",
+      "drawing.save_animation",
+      "drawing.view_canvas"
+     ],
+     "seconds": 110
+    }
+   ]
   }
  },
  "birthday-card": {
@@ -315,6 +530,65 @@
      "files": {
       "birthday-card-claude-2.svg": "7b1b166a8061304da9816059f2a180afdfccfc8a6a459610de0941c6cd218e44"
      }
+    }
+   ]
+  },
+  "codex": {
+   "ran": "4fb8323c451a87ec8026c1fde8a67fbe177c8705453762fab58e408eca059546",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "value": "Mina",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.add_layer",
+      "drawing.batch",
+      "drawing.draw_text",
+      "drawing.list_layers",
+      "drawing.new_canvas",
+      "drawing.save_svg",
+      "drawing.select_layer",
+      "drawing.stroke",
+      "drawing.transform_layer",
+      "drawing.view_canvas"
+     ],
+     "seconds": 87
+    },
+    {
+     "lang": "ko",
+     "value": "민아",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.add_layer",
+      "drawing.batch",
+      "drawing.draw_text",
+      "drawing.new_canvas",
+      "drawing.save_svg",
+      "drawing.select_color",
+      "drawing.view_canvas"
+     ],
+     "seconds": 38
+    },
+    {
+     "lang": "en",
+     "value": "Grandpa Joe",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.add_layer",
+      "drawing.batch",
+      "drawing.list_layers",
+      "drawing.new_canvas",
+      "drawing.save_svg",
+      "drawing.stroke",
+      "drawing.view_canvas"
+     ],
+     "seconds": 106
     }
    ]
   }
@@ -381,6 +655,63 @@
      "seconds": 161
     }
    ]
+  },
+  "codex": {
+   "ran": "949d3201d42e45e7fbadd6968d5e2b73b6e5e91ec1902c6fcdcd8a6872344b02",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "value": "jazz",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "composing.export_deliverables",
+      "composing.notes_edit",
+      "composing.preset_list",
+      "composing.project_create",
+      "composing.project_get_summary",
+      "composing.project_update_timeline",
+      "composing.track_manage"
+     ],
+     "seconds": 133
+    },
+    {
+     "lang": "ko",
+     "value": "재즈",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "composing.export_deliverables",
+      "composing.notes_edit",
+      "composing.preset_list",
+      "composing.project_create",
+      "composing.project_get_summary",
+      "composing.project_update_timeline",
+      "composing.track_manage"
+     ],
+     "seconds": 155
+    },
+    {
+     "lang": "en",
+     "value": "lo-fi hip-hop",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "composing.compose_drum_groove",
+      "composing.export_deliverables",
+      "composing.notes_edit",
+      "composing.preset_list",
+      "composing.project_create",
+      "composing.project_get_summary",
+      "composing.project_update_timeline",
+      "composing.track_manage"
+     ],
+     "seconds": 178
+    }
+   ]
   }
  },
  "ringtone": {
@@ -442,6 +773,65 @@
      "seconds": 71
     }
    ]
+  },
+  "codex": {
+   "ran": "d603a2573127d70db85a80288c2b67a16ad3e72e8503ec867164fd6a2155bbf7",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "value": "cheerful",
+     "ok": true,
+     "tools": [
+      "agentic_ask",
+      "agentic_status",
+      "composing.export_deliverables",
+      "composing.notes_edit",
+      "composing.preset_list",
+      "composing.project_create",
+      "composing.project_get_summary",
+      "composing.project_update_timeline",
+      "composing.render_and_listen",
+      "composing.track_manage"
+     ],
+     "seconds": 120
+    },
+    {
+     "lang": "ko",
+     "value": "경쾌한",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "composing.export_deliverables",
+      "composing.notes_edit",
+      "composing.preset_list",
+      "composing.project_create",
+      "composing.project_get_summary",
+      "composing.project_update_timeline",
+      "composing.track_manage"
+     ],
+     "seconds": 101
+    },
+    {
+     "lang": "en",
+     "value": "8-bit",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "composing.export_deliverables",
+      "composing.notes_edit",
+      "composing.preset_list",
+      "composing.project_create",
+      "composing.project_get_summary",
+      "composing.project_update_timeline",
+      "composing.synth_tune_patch",
+      "composing.track_manage"
+     ],
+     "seconds": 107
+    }
+   ]
   }
  },
  "ask-my-table": {
@@ -483,6 +873,48 @@
       "knowledge.run_sql"
      ],
      "seconds": 88
+    }
+   ]
+  },
+  "codex": {
+   "ran": "a6f36ac32421c43718be46782273aa838c6a25d1fa57a9a9c17b3c6ddb71b3d0",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "value": "which month had the most revenue, and how much?",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "knowledge.add_datasource",
+      "knowledge.run_sql"
+     ],
+     "seconds": 94
+    },
+    {
+     "lang": "ko",
+     "value": "어느 달 매출이 얼마로 가장 컸어?",
+     "ok": false,
+     "tools": [
+      "agentic_status",
+      "knowledge.check_readiness"
+     ],
+     "seconds": 95,
+     "why": "its answer does not say November or 11월; its answer does not say 860"
+    },
+    {
+     "lang": "en",
+     "value": "how many units of Green tea did we sell in all?",
+     "ok": true,
+     "tools": [
+      "agentic_ask",
+      "agentic_status",
+      "knowledge.add_datasource",
+      "knowledge.run_sql"
+     ],
+     "seconds": 111
     }
    ]
   }
@@ -530,6 +962,52 @@
      "seconds": 31
     }
    ]
+  },
+  "codex": {
+   "ran": "ab0029355c8cfb98bcb66889f0d5ea2107459f93be7539c205d57efc258711d4",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "value": "which plan trained the most minutes in all, and how many?",
+     "ok": true,
+     "tools": [
+      "agentic_ask",
+      "agentic_status",
+      "knowledge.add_datasource",
+      "knowledge.check_readiness",
+      "knowledge.describe_table",
+      "knowledge.run_sql"
+     ],
+     "seconds": 190
+    },
+    {
+     "lang": "ko",
+     "value": "누가 모두 합쳐 몇 분으로 가장 오래 운동했어?",
+     "ok": true,
+     "tools": [
+      "agentic_ask",
+      "agentic_status",
+      "knowledge.add_datasource",
+      "knowledge.run_sql"
+     ],
+     "seconds": 224
+    },
+    {
+     "lang": "en",
+     "value": "how many minutes did members on the Basic plan train in all?",
+     "ok": true,
+     "tools": [
+      "agentic_ask",
+      "agentic_status",
+      "knowledge.add_datasource",
+      "knowledge.run_sql"
+     ],
+     "seconds": 232
+    }
+   ]
   }
  },
  "remember-anything": {
@@ -574,6 +1052,47 @@
      "seconds": 241
     }
    ]
+  },
+  "codex": {
+   "ran": "aa8c13d8308064c7a853ed2f2454d4665031cb307b276f231afd4eb89ef25bc7",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "value": "the office printer is called Gutenberg",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "knowledge.save_passages",
+      "knowledge.search_text"
+     ],
+     "seconds": 225
+    },
+    {
+     "lang": "ko",
+     "value": "회의실 이름은 은하수다",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "knowledge.save_passages",
+      "knowledge.search_text"
+     ],
+     "seconds": 187
+    },
+    {
+     "lang": "en",
+     "value": "backups run every Sunday at 03:00",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "knowledge.save_passages",
+      "knowledge.search_text"
+     ],
+     "seconds": 181
+    }
+   ]
   }
  },
  "decision-and-why": {
@@ -615,6 +1134,48 @@
       "knowledge.search_text"
      ],
      "seconds": 58
+    }
+   ]
+  },
+  "codex": {
+   "ran": "652992d01b2d351f6e89f0d5364a71d90f8d8c481867e91fc27d6630adf137c3",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "value": "we use SQLite because it needs no server",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "knowledge.save_passages",
+      "knowledge.search_text"
+     ],
+     "seconds": 174
+    },
+    {
+     "lang": "ko",
+     "value": "정기 회의는 화요일에 한다, 월요일에는 휴가가 많기 때문이다",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "knowledge.save_passages",
+      "knowledge.search_text"
+     ],
+     "seconds": 182
+    },
+    {
+     "lang": "en",
+     "value": "we ship on Thursdays because support is closed on weekends",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "knowledge.save_passages",
+      "knowledge.search",
+      "knowledge.search_text"
+     ],
+     "seconds": 193
     }
    ]
   }
@@ -667,6 +1228,58 @@
       "drawing.stroke"
      ],
      "seconds": 29
+    }
+   ]
+  },
+  "codex": {
+   "ran": "855f89c5864d0cc603f45ddd20997c76d81e7f6e792d6c2ff54486a253347e11",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "value": "Grand Opening",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.draw_text",
+      "drawing.new_canvas",
+      "drawing.save_svg",
+      "drawing.select_color",
+      "drawing.stroke",
+      "drawing.view_canvas"
+     ],
+     "seconds": 98
+    },
+    {
+     "lang": "ko",
+     "value": "봄맞이 할인",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.draw_text",
+      "drawing.new_canvas",
+      "drawing.save_svg",
+      "drawing.select_brush",
+      "drawing.select_color",
+      "drawing.stroke",
+      "drawing.view_canvas"
+     ],
+     "seconds": 95
+    },
+    {
+     "lang": "en",
+     "value": "Lost Cat: Mochi",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.batch",
+      "drawing.new_canvas",
+      "drawing.save_svg",
+      "drawing.view_canvas"
+     ],
+     "seconds": 124
     }
    ]
   }
@@ -733,6 +1346,62 @@
      }
     }
    ]
+  },
+  "codex": {
+   "ran": "848cf8aebfa66303e126db1d71fc1ba079960c0f510f05638ab710a6faaa12ed",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "value": "a return: Request, Inspect, Refund",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.draw_text",
+      "drawing.new_canvas",
+      "drawing.save_svg",
+      "drawing.select_brush",
+      "drawing.select_color",
+      "drawing.stroke",
+      "drawing.view_canvas"
+     ],
+     "seconds": 92
+    },
+    {
+     "lang": "ko",
+     "value": "주문 처리: 접수, 포장, 배송",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.draw_text",
+      "drawing.new_canvas",
+      "drawing.save_svg",
+      "drawing.select_brush",
+      "drawing.select_color",
+      "drawing.stroke"
+     ],
+     "seconds": 95
+    },
+    {
+     "lang": "en",
+     "value": "a morning: Wake up, Shower, Breakfast",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.draw_text",
+      "drawing.new_canvas",
+      "drawing.save_svg",
+      "drawing.select_brush",
+      "drawing.select_color",
+      "drawing.stroke",
+      "drawing.undo",
+      "drawing.view_canvas"
+     ],
+     "seconds": 96
+    }
+   ]
   }
  },
  "sticker": {
@@ -796,6 +1465,57 @@
      }
     }
    ]
+  },
+  "codex": {
+   "ran": "0571e09531f8588ac3c95490c812c020a126d33e39d0685968a647865206a145",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "value": "a frog",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.batch",
+      "drawing.get_pixel"
+     ],
+     "seconds": 96
+    },
+    {
+     "lang": "ko",
+     "value": "토끼",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.batch",
+      "drawing.get_pixel",
+      "drawing.new_canvas",
+      "drawing.save_canvas",
+      "drawing.select_brush",
+      "drawing.select_color",
+      "drawing.stroke",
+      "drawing.view_canvas"
+     ],
+     "seconds": 78
+    },
+    {
+     "lang": "en",
+     "value": "a smiling avocado",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.batch",
+      "drawing.fill",
+      "drawing.get_pixel",
+      "drawing.new_canvas",
+      "drawing.save_canvas",
+      "drawing.view_canvas"
+     ],
+     "seconds": 68
+    }
+   ]
   }
  },
  "workshop-for-any-number": {
@@ -841,6 +1561,50 @@
       "goa.goa_history"
      ],
      "seconds": 18
+    }
+   ]
+  },
+  "codex": {
+   "ran": "43ec1f6dbbfd1770d8fbdee173265233d3fe25bd8a2dcd0246b6b90560706d8b",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "value": "25",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "goa.goa_ask",
+      "goa.goa_diff",
+      "goa.goa_history"
+     ],
+     "seconds": 58
+    },
+    {
+     "lang": "ko",
+     "value": "30",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "goa.goa_ask",
+      "goa.goa_diff",
+      "goa.goa_history"
+     ],
+     "seconds": 25
+    },
+    {
+     "lang": "en",
+     "value": "60",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "goa.goa_ask",
+      "goa.goa_diff",
+      "goa.goa_history"
+     ],
+     "seconds": 141
     }
    ]
   }
@@ -905,6 +1669,62 @@
      "seconds": 258
     }
    ]
+  },
+  "codex": {
+   "ran": "b2a999d2c63be4d2c8082394a3a4750836692607ed0484416eb84c95694eb271",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "value": "calm",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "composing.export_deliverables",
+      "composing.notes_edit",
+      "composing.preset_list",
+      "composing.project_create",
+      "composing.project_get_summary",
+      "composing.project_update_timeline",
+      "composing.track_manage"
+     ],
+     "seconds": 205
+    },
+    {
+     "lang": "ko",
+     "value": "잔잔한",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "composing.compose_chord_progression",
+      "composing.export_deliverables",
+      "composing.preset_list",
+      "composing.project_create",
+      "composing.project_get_summary",
+      "composing.project_update_timeline",
+      "composing.track_manage"
+     ],
+     "seconds": 206
+    },
+    {
+     "lang": "en",
+     "value": "mysterious",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "composing.export_deliverables",
+      "composing.notes_edit",
+      "composing.preset_list",
+      "composing.project_create",
+      "composing.project_get_summary",
+      "composing.project_update_timeline",
+      "composing.track_manage"
+     ],
+     "seconds": 200
+    }
+   ]
   }
  },
  "chords-to-loop": {
@@ -963,6 +1783,65 @@
      "seconds": 100
     }
    ]
+  },
+  "codex": {
+   "ran": "c7da1f45d475c5f773a49bc86830d51ed53ab37a3bcc6e7dfc5d99e4cfafe320",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "value": "E, A, B",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "composing.export_deliverables",
+      "composing.notes_edit",
+      "composing.preset_list",
+      "composing.project_create",
+      "composing.project_get_summary",
+      "composing.project_update_timeline",
+      "composing.render_and_listen",
+      "composing.track_manage"
+     ],
+     "seconds": 98
+    },
+    {
+     "lang": "ko",
+     "value": "Am, F",
+     "ok": true,
+     "tools": [
+      "agentic_ask",
+      "agentic_status",
+      "composing.compose_chord_progression",
+      "composing.export_deliverables",
+      "composing.preset_list",
+      "composing.project_create",
+      "composing.project_get_summary",
+      "composing.project_update_timeline",
+      "composing.track_manage"
+     ],
+     "seconds": 110
+    },
+    {
+     "lang": "en",
+     "value": "Gm, Eb",
+     "ok": true,
+     "tools": [
+      "agentic_ask",
+      "agentic_status",
+      "composing.compose_arpeggio",
+      "composing.export_deliverables",
+      "composing.preset_list",
+      "composing.project_create",
+      "composing.project_get_summary",
+      "composing.project_update_timeline",
+      "composing.track_manage"
+     ],
+     "seconds": 126
+    }
+   ]
   }
  },
  "concept-to-drawing": {
@@ -1009,6 +1888,43 @@
      }
     }
    ]
+  },
+  "codex": {
+   "ran": "98a7d07e9d6f91c4e7afccc263084174f047ce11e97bd3c710cd38f8c3ca5f32",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.draw_text",
+      "drawing.new_canvas",
+      "drawing.save_svg",
+      "drawing.undo",
+      "drawing.view_canvas",
+      "knowledge.save_concept",
+      "knowledge.search_ontology"
+     ],
+     "seconds": 65
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_ask",
+      "agentic_status",
+      "drawing.draw_text",
+      "drawing.new_canvas",
+      "drawing.save_svg",
+      "knowledge.save_concept",
+      "knowledge.search_ontology"
+     ],
+     "seconds": 121
+    }
+   ]
   }
  },
  "knowledge-to-goa": {
@@ -1042,6 +1958,36 @@
      "seconds": 189
     }
    ]
+  },
+  "codex": {
+   "ran": "7fc0866dd7515a792d9257e490f19f96db7edf49bc1189894a1a38d54c7dd6b0",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "goa.goa_state",
+      "knowledge.save_concept",
+      "knowledge.search"
+     ],
+     "seconds": 47
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "goa.goa_state",
+      "knowledge.save_concept",
+      "knowledge.search"
+     ],
+     "seconds": 141
+    }
+   ]
   }
  },
  "concept-to-music": {
@@ -1072,6 +2018,36 @@
       "knowledge.search_text"
      ],
      "seconds": 108
+    }
+   ]
+  },
+  "codex": {
+   "ran": "f3f90e174d15aaf84ff599225d1e2c24165ae28b55f828879c269713b822f7b3",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "composing.preset_list",
+      "knowledge.save_concept",
+      "knowledge.search"
+     ],
+     "seconds": 103
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "composing.preset_list",
+      "knowledge.save_concept",
+      "knowledge.search_ontology"
+     ],
+     "seconds": 125
     }
    ]
   }
@@ -1112,6 +2088,43 @@
       "knowledge.run_sql"
      ],
      "seconds": 205
+    }
+   ]
+  },
+  "codex": {
+   "ran": "cadb92e597fd0cfd5f3d36ce0e745dc6374370bd2cfb020ae6cdfdfc95c53fd0",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "knowledge.add_records",
+      "knowledge.define_entity",
+      "knowledge.get_source",
+      "knowledge.list_conflicts",
+      "knowledge.read_fact",
+      "knowledge.resolve_conflict"
+     ],
+     "seconds": 197
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "knowledge.add_records",
+      "knowledge.define_entity",
+      "knowledge.get_source",
+      "knowledge.list_conflicts",
+      "knowledge.read_fact",
+      "knowledge.resolve_conflict",
+      "knowledge.run_sql"
+     ],
+     "seconds": 178
     }
    ]
   }
@@ -1170,6 +2183,60 @@
      "seconds": 197
     }
    ]
+  },
+  "codex": {
+   "ran": "8845bf0fdc8cc8e26d912234e0f441cc91cc7ad4e80dcecb52f4a0f8a6be5f40",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_ask",
+      "agentic_status",
+      "composing.compose_arpeggio",
+      "composing.compose_drum_groove",
+      "composing.export_deliverables",
+      "composing.project_create",
+      "composing.project_get_summary",
+      "composing.project_update_timeline",
+      "composing.render_and_listen",
+      "composing.track_manage",
+      "drawing.draw_text",
+      "drawing.new_animation",
+      "drawing.save_animation",
+      "drawing.select_frame",
+      "knowledge.save_passages",
+      "knowledge.search_text"
+     ],
+     "seconds": 178
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_ask",
+      "agentic_status",
+      "composing.compose_arpeggio",
+      "composing.compose_drum_groove",
+      "composing.export_deliverables",
+      "composing.preset_list",
+      "composing.project_create",
+      "composing.project_get_summary",
+      "composing.project_update_timeline",
+      "composing.track_manage",
+      "drawing.draw_text",
+      "drawing.new_animation",
+      "drawing.save_animation",
+      "drawing.select_frame",
+      "knowledge.save_passages",
+      "knowledge.search_text"
+     ],
+     "seconds": 181
+    }
+   ]
   }
  },
  "review-before-merge": {
@@ -1204,6 +2271,39 @@
      "seconds": 43
     }
    ]
+  },
+  "codex": {
+   "ran": "ad7921aa32e5cbc10e9c52412e35cecc069dd67296d98d98d8c31886b1a5368a",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "goa.goa_ask",
+      "goa.goa_audit",
+      "goa.goa_diff",
+      "goa.goa_preview_merge",
+      "goa.goa_state"
+     ],
+     "seconds": 40
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "goa.goa_ask",
+      "goa.goa_audit",
+      "goa.goa_preview_merge",
+      "goa.goa_state"
+     ],
+     "seconds": 46
+    }
+   ]
   }
  },
  "two-files-one-answer": {
@@ -1235,6 +2335,37 @@
       "knowledge.run_sql"
      ],
      "seconds": 98
+    }
+   ]
+  },
+  "codex": {
+   "ran": "3c16c0045776c5712cb00480022e95698327a9bbb8818d9220808641093dd31b",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "knowledge.add_datasource",
+      "knowledge.check_answer",
+      "knowledge.run_sql"
+     ],
+     "seconds": 45
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "knowledge.add_datasource",
+      "knowledge.check_answer",
+      "knowledge.list_relationships",
+      "knowledge.run_sql"
+     ],
+     "seconds": 79
     }
    ]
   }
@@ -1284,6 +2415,44 @@
      "seconds": 126
     }
    ]
+  },
+  "codex": {
+   "ran": "f333bfd13f5b14ab1dc5c40198fccbc5efc5f2ce4e88b1e04aa00f0c881c3e86",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.batch",
+      "drawing.new_animation",
+      "drawing.save_animation",
+      "drawing.save_frames",
+      "drawing.save_timelapse",
+      "drawing.save_video",
+      "drawing.view_canvas"
+     ],
+     "seconds": 52
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.batch",
+      "drawing.get_pixel",
+      "drawing.new_animation",
+      "drawing.save_animation",
+      "drawing.save_frames",
+      "drawing.save_timelapse",
+      "drawing.save_video"
+     ],
+     "seconds": 84
+    }
+   ]
   }
  },
  "try-a-new-metric": {
@@ -1321,6 +2490,47 @@
      "seconds": 182
     }
    ]
+  },
+  "codex": {
+   "ran": "703f739b828a0aa5b64cdbfdf731f90346c7c1663c4a6bb54e053caf323a2ce9",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "knowledge.analyze_impact",
+      "knowledge.describe_table",
+      "knowledge.export_ontology",
+      "knowledge.get_term",
+      "knowledge.list_relationships",
+      "knowledge.list_terms",
+      "knowledge.register_report",
+      "knowledge.run_sql",
+      "knowledge.save_sql_attribute",
+      "knowledge.stage_changes"
+     ],
+     "seconds": 41
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "knowledge.analyze_impact",
+      "knowledge.export_ontology",
+      "knowledge.get_modeling_worklist",
+      "knowledge.get_term",
+      "knowledge.register_report",
+      "knowledge.save_sql_attribute",
+      "knowledge.stage_changes"
+     ],
+     "seconds": 148
+    }
+   ]
   }
  },
  "new-column-in-a-file": {
@@ -1349,6 +2559,35 @@
       "knowledge.scan_datasource"
      ],
      "seconds": 16
+    }
+   ]
+  },
+  "codex": {
+   "ran": "330fcbab18490e0e785c38ec4dbe562f59f5b7500a8dc87db6203cd6052386a8",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "knowledge.analyze_impact",
+      "knowledge.describe_table",
+      "knowledge.scan_datasource"
+     ],
+     "seconds": 21
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "knowledge.analyze_impact",
+      "knowledge.scan_datasource"
+     ],
+     "seconds": 20
     }
    ]
   }
@@ -1386,6 +2625,45 @@
      "seconds": 140
     }
    ]
+  },
+  "codex": {
+   "ran": "d448ca510d19d01ce2bc43e3d19f42c0943b97b68ed56caeb0cb0667aa0d4201",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "knowledge.add_records",
+      "knowledge.audit_rules",
+      "knowledge.define_entity",
+      "knowledge.edit_records",
+      "knowledge.list_conflicts"
+     ],
+     "seconds": 129
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_ask",
+      "agentic_status",
+      "knowledge.add_records",
+      "knowledge.audit_rules",
+      "knowledge.define_entity",
+      "knowledge.edit_records",
+      "knowledge.export_ontology",
+      "knowledge.ingest_ontology_anything",
+      "knowledge.list_conflicts",
+      "knowledge.run_sql",
+      "knowledge.save_glossary"
+     ],
+     "seconds": 166
+    }
+   ]
   }
  },
  "night-market-poster": {
@@ -1420,6 +2698,42 @@
       "drawing.view_canvas"
      ],
      "seconds": 96
+    }
+   ]
+  },
+  "codex": {
+   "ran": "87482a01ac849b734e964ac203cad86e4d548c2e39108718540b947afdd51dc8",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.batch",
+      "drawing.new_canvas",
+      "drawing.save_canvas",
+      "drawing.view_canvas"
+     ],
+     "seconds": 134
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.batch",
+      "drawing.draw_gradient",
+      "drawing.draw_text",
+      "drawing.new_canvas",
+      "drawing.save_canvas",
+      "drawing.stroke",
+      "drawing.undo",
+      "drawing.view_canvas"
+     ],
+     "seconds": 105
     }
    ]
   }
@@ -1460,6 +2774,43 @@
       "drawing.view_canvas"
      ],
      "seconds": 77
+    }
+   ]
+  },
+  "codex": {
+   "ran": "03f7e3f80dd5af930c9e891f45ff963379ce27a6de5defd62020d277f56b6b92",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.adjust_layer",
+      "drawing.get_pixel",
+      "drawing.load_image",
+      "drawing.save_canvas",
+      "drawing.transform_canvas",
+      "drawing.undo"
+     ],
+     "seconds": 56
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.adjust_layer",
+      "drawing.list_layers",
+      "drawing.load_image",
+      "drawing.new_canvas",
+      "drawing.save_canvas",
+      "drawing.transform_canvas",
+      "drawing.view_canvas"
+     ],
+     "seconds": 49
     }
    ]
   }
@@ -1512,6 +2863,52 @@
      "seconds": 137
     }
    ]
+  },
+  "codex": {
+   "ran": "cac80c600724d8e7b8151492280722f697c335f5607ff42e4d2f96ee68c08b6e",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "composing.export_deliverables",
+      "composing.notes_edit",
+      "composing.preset_list",
+      "composing.project_create",
+      "composing.project_get_summary",
+      "composing.project_update_timeline",
+      "composing.render_and_listen",
+      "composing.synth_tune_patch",
+      "composing.track_manage",
+      "composing.track_set_automation"
+     ],
+     "seconds": 131
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "composing.compose_motif_variation",
+      "composing.export_deliverables",
+      "composing.notes_edit",
+      "composing.preset_list",
+      "composing.project_create",
+      "composing.project_update_timeline",
+      "composing.reference_register_and_analyze",
+      "composing.render_and_listen",
+      "composing.synth_tune_patch",
+      "composing.track_humanize",
+      "composing.track_manage",
+      "composing.track_set_automation"
+     ],
+     "seconds": 154
+    }
+   ]
   }
  },
  "match-a-reference": {
@@ -1542,6 +2939,37 @@
       "composing.reference_register_and_analyze"
      ],
      "seconds": 20
+    }
+   ]
+  },
+  "codex": {
+   "ran": "e1cd5ede1e44c896e3cc8805e928f097fd22f19c5181228b52f2818c8214d67b",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_ask",
+      "agentic_status",
+      "composing.project_get_summary",
+      "composing.reference_register_and_analyze"
+     ],
+     "seconds": 39
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_ask",
+      "agentic_status",
+      "composing.project_get_summary",
+      "composing.reference_list",
+      "composing.reference_register_and_analyze"
+     ],
+     "seconds": 63
     }
    ]
   }
@@ -1583,6 +3011,41 @@
      "seconds": 48
     }
    ]
+  },
+  "codex": {
+   "ran": "12f9f8b77191df5e5c151c0a896365b825ff13fec28894695caef937ea2b060b",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "goa.goa_ask",
+      "goa.goa_diff",
+      "goa.goa_preview_merge",
+      "goa.goa_restore",
+      "goa.goa_state",
+      "goa.goa_stop"
+     ],
+     "seconds": 28
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "goa.goa_ask",
+      "goa.goa_preview_merge",
+      "goa.goa_restore",
+      "goa.goa_state",
+      "goa.goa_stop"
+     ],
+     "seconds": 27
+    }
+   ]
   }
  },
  "what-if-the-city-changes": {
@@ -1617,6 +3080,44 @@
      "seconds": 27
     }
    ]
+  },
+  "codex": {
+   "ran": "b579f9f56d5d6619b40ee0681b7ed9083cfd19c810c9a3a1a9b148b4e5668782",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "goa.goa_audit",
+      "goa.goa_diff",
+      "goa.goa_history",
+      "goa.goa_impact",
+      "goa.goa_safety_audit",
+      "goa.goa_simulate",
+      "goa.goa_state",
+      "goa.goa_trace"
+     ],
+     "seconds": 73
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "goa.goa_history",
+      "goa.goa_impact",
+      "goa.goa_safety_audit",
+      "goa.goa_simulate",
+      "goa.goa_state",
+      "goa.goa_trace"
+     ],
+     "seconds": 29
+    }
+   ]
   }
  },
  "attach-a-server": {
@@ -1643,6 +3144,32 @@
       "agentic_status"
      ],
      "seconds": 20
+    }
+   ]
+  },
+  "codex": {
+   "ran": "d2da368cb7092081d98253eb78d48d7def5063bd28719e278178659ab72cee50",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_manage",
+      "agentic_status"
+     ],
+     "seconds": 22
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_manage",
+      "agentic_status"
+     ],
+     "seconds": 25
     }
    ]
   }
@@ -1675,6 +3202,36 @@
       "vault.search_text"
      ],
      "seconds": 57
+    }
+   ]
+  },
+  "codex": {
+   "ran": "aea89ba93a4385fb93e21a3ce9fa50fe36d20c0f58f9d2d0e4e1e1d23a3e077a",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_ask",
+      "agentic_status",
+      "vault.export_wiki",
+      "vault.search_text"
+     ],
+     "seconds": 41
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "vault.export_wiki",
+      "vault.index_vault",
+      "vault.search_text"
+     ],
+     "seconds": 48
     }
    ]
   }
@@ -1718,6 +3275,44 @@
      "seconds": 122
     }
    ]
+  },
+  "codex": {
+   "ran": "af30eceaa20f0c58cf6e583aea12ee17ba59bebb678772e354f1d75b96b3ccf7",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.batch",
+      "drawing.draw_light",
+      "drawing.draw_scatter",
+      "drawing.draw_texture",
+      "drawing.new_canvas",
+      "drawing.save_canvas",
+      "drawing.view_canvas"
+     ],
+     "seconds": 153
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.batch",
+      "drawing.draw_light",
+      "drawing.draw_scatter",
+      "drawing.draw_texture",
+      "drawing.new_canvas",
+      "drawing.save_canvas",
+      "drawing.view_canvas"
+     ],
+     "seconds": 99
+    }
+   ]
   }
  },
  "waving-character": {
@@ -1757,6 +3352,44 @@
       "drawing.view_canvas"
      ],
      "seconds": 94
+    }
+   ]
+  },
+  "codex": {
+   "ran": "bed947708b915750f2d542b7d25d532f33077de52e78898f984d95d82c29b367",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.batch",
+      "drawing.fill",
+      "drawing.new_animation",
+      "drawing.save_animation",
+      "drawing.select_frame",
+      "drawing.set_pose_guide",
+      "drawing.view_canvas"
+     ],
+     "seconds": 47
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "drawing.batch",
+      "drawing.new_animation",
+      "drawing.save_animation",
+      "drawing.select_frame",
+      "drawing.set_pose_guide",
+      "drawing.undo",
+      "drawing.view_canvas"
+     ],
+     "seconds": 72
     }
    ]
   }
@@ -1802,6 +3435,44 @@
      "seconds": 54
     }
    ]
+  },
+  "codex": {
+   "ran": "e09e3273d3ca9dcad9c9e12519e2db6ddbb8fe485f247836b1b192562a41aff0",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "composing.export_deliverables",
+      "composing.notes_edit",
+      "composing.preset_list",
+      "composing.project_create",
+      "composing.project_get_summary",
+      "composing.project_update_timeline",
+      "composing.track_manage"
+     ],
+     "seconds": 189
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "composing.export_deliverables",
+      "composing.notes_edit",
+      "composing.preset_list",
+      "composing.project_create",
+      "composing.project_get_summary",
+      "composing.project_update_timeline",
+      "composing.track_manage"
+     ],
+     "seconds": 214
+    }
+   ]
   }
  },
  "teach-my-words": {
@@ -1837,6 +3508,38 @@
       "knowledge.update_term"
      ],
      "seconds": 23
+    }
+   ]
+  },
+  "codex": {
+   "ran": "c154207ddb2cb028b99701415c0bafaa68fce808ad3e5eb528a0d6ff3e755976",
+   "agent": "Codex 0.180.0",
+   "model": "gpt-6.2-sol",
+   "date": "2026-12-26",
+   "runs": [
+    {
+     "lang": "en",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "knowledge.describe_table",
+      "knowledge.get_modeling_worklist",
+      "knowledge.get_term",
+      "knowledge.suggest_sql_attributes",
+      "knowledge.update_term"
+     ],
+     "seconds": 22
+    },
+    {
+     "lang": "ko",
+     "ok": true,
+     "tools": [
+      "agentic_status",
+      "knowledge.get_modeling_worklist",
+      "knowledge.get_term",
+      "knowledge.update_term"
+     ],
+     "seconds": 93
     }
    ]
   }

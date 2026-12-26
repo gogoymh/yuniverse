@@ -217,20 +217,20 @@ npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path
 
 <!-- universe:jobs:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
-줄마다 적힌 에이전트(Claude Code (claude-sonnet-5-6))가 `meta-agentic-mcp`를 거쳐 그 부탁을 두 번 이상 연달아 해냈고, 그중 한 번 이상은 한국어로 부탁했습니다. 결과는 스크립트로 확인했습니다. {중괄호} 안의 말은 원하는 내용으로 바꿔 쓰세요.
+줄마다 적힌 에이전트(Claude Code (claude-sonnet-5-6), Codex (gpt-6.2-sol))가 `meta-agentic-mcp`를 거쳐 그 부탁을 두 번 이상 연달아 해냈고, 그중 한 번 이상은 한국어로 부탁했습니다. 결과는 스크립트로 확인했습니다. {중괄호} 안의 말은 원하는 내용으로 바꿔 쓰세요.
 
 | 에이전트에게 부탁할 말 | 쓰는 도구 | 해낸 에이전트 | 마지막 실행일 |
 | --- | --- | --- | --- |
-| 내 MCP 허브의 drawing 서버로 {고양이} 그림을 그려서 PNG로 저장해 줘. | drawing-mcp | Claude Code | 2026-12-26 |
-| 내 MCP 허브의 drawing 서버로 {아침빵이라는 빵집}의 정사각형 로고를 만들어 줘. 이름은 따로 레이어에 넣고, 이름이 텍스트로 남는 벡터 SVG로 저장한 다음 그 파일은 고치지 마. | drawing-mcp | Claude Code | 2026-12-26 |
-| 내 MCP 허브의 drawing 서버로 {로켓이 날아오르는 모습}을 네 프레임 이상의 애니메이션으로 만들어 GIF로 저장해 줘. | drawing-mcp | Claude Code | 2026-12-26 |
-| 내 MCP 허브의 drawing 서버로 {민아}에게 줄 생일 카드를 만들어 줘. 촛불을 켠 케이크를 그리고 생일 축하 문구는 따로 레이어에 넣어서, 글자가 텍스트로 남는 벡터 SVG로 저장한 다음 그 파일은 고치지 마. | drawing-mcp | Claude Code | 2026-12-26 |
-| 내 MCP 허브의 composing 서버로 악기를 두 개 이상 써서 짧은 {재즈} 곡을 만들고 WAV와 MIDI로 저장해 줘. | composing-mcp | Claude Code | 2026-12-25 |
-| 내 MCP 허브의 composing 서버로 {경쾌한} 벨소리를 8초 정도로 만들어 줘. 멜로디는 알아듣기 쉽게 하고 WAV와 MIDI로 저장해 줘. | composing-mcp | Claude Code | 2026-12-26 |
+| 내 MCP 허브의 drawing 서버로 {고양이} 그림을 그려서 PNG로 저장해 줘. | drawing-mcp | Claude Code, Codex | 2026-12-26 |
+| 내 MCP 허브의 drawing 서버로 {아침빵이라는 빵집}의 정사각형 로고를 만들어 줘. 이름은 따로 레이어에 넣고, 이름이 텍스트로 남는 벡터 SVG로 저장한 다음 그 파일은 고치지 마. | drawing-mcp | Claude Code, Codex | 2026-12-26 |
+| 내 MCP 허브의 drawing 서버로 {로켓이 날아오르는 모습}을 네 프레임 이상의 애니메이션으로 만들어 GIF로 저장해 줘. | drawing-mcp | Claude Code, Codex | 2026-12-26 |
+| 내 MCP 허브의 drawing 서버로 {민아}에게 줄 생일 카드를 만들어 줘. 촛불을 켠 케이크를 그리고 생일 축하 문구는 따로 레이어에 넣어서, 글자가 텍스트로 남는 벡터 SVG로 저장한 다음 그 파일은 고치지 마. | drawing-mcp | Claude Code, Codex | 2026-12-26 |
+| 내 MCP 허브의 composing 서버로 악기를 두 개 이상 써서 짧은 {재즈} 곡을 만들고 WAV와 MIDI로 저장해 줘. | composing-mcp | Claude Code, Codex | 2026-12-25 |
+| 내 MCP 허브의 composing 서버로 {경쾌한} 벨소리를 8초 정도로 만들어 줘. 멜로디는 알아듣기 쉽게 하고 WAV와 MIDI로 저장해 줘. | composing-mcp | Claude Code, Codex | 2026-12-26 |
 | 내 MCP 허브의 knowledge 서버에 sales.csv를 데이터 소스로 불러와서 이 질문에 답해 줘. {어느 달 매출이 얼마로 가장 컸어?} | auto-ontology-mcp | Claude Code | 2026-12-25 |
-| 내 MCP 허브의 knowledge 서버로 members.csv와 visits.csv를 데이터 소스 하나로 불러와 합친 다음 이 질문에 답해 줘. {누가 모두 합쳐 몇 분으로 가장 오래 운동했어?} | auto-ontology-mcp | Claude Code | 2026-12-26 |
-| 내 MCP 허브의 knowledge 서버에 출처를 team wiki로 해서 이 내용을 기억해 줘: {회의실 이름은 은하수다}. 그다음 다시 검색해서 출처와 함께 읽어 줘. | auto-ontology-mcp | Claude Code | 2026-12-25 |
-| 내 MCP 허브의 knowledge 서버에 출처를 decision log로 해서 이 결정과 이유를 기록해 줘: {정기 회의는 화요일에 한다, 월요일에는 휴가가 많기 때문이다}. 그다음 다시 찾아서 무엇을 왜 정했는지 알려 줘. | auto-ontology-mcp | Claude Code | 2026-12-26 |
+| 내 MCP 허브의 knowledge 서버로 members.csv와 visits.csv를 데이터 소스 하나로 불러와 합친 다음 이 질문에 답해 줘. {누가 모두 합쳐 몇 분으로 가장 오래 운동했어?} | auto-ontology-mcp | Claude Code, Codex | 2026-12-26 |
+| 내 MCP 허브의 knowledge 서버에 출처를 team wiki로 해서 이 내용을 기억해 줘: {회의실 이름은 은하수다}. 그다음 다시 검색해서 출처와 함께 읽어 줘. | auto-ontology-mcp | Claude Code, Codex | 2026-12-25 |
+| 내 MCP 허브의 knowledge 서버에 출처를 decision log로 해서 이 결정과 이유를 기록해 줘: {정기 회의는 화요일에 한다, 월요일에는 휴가가 많기 때문이다}. 그다음 다시 찾아서 무엇을 왜 정했는지 알려 줘. | auto-ontology-mcp | Claude Code, Codex | 2026-12-26 |
 
 이음마다 따로 확인한 경로는 73개입니다. 경로 전체를 한 번에 실행한 것은 아니며, `python3 scripts/universe.py jobs`나 [llms.txt](llms.txt)에서 볼 수 있습니다.
 

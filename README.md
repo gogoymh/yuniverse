@@ -217,20 +217,20 @@ Then ask your agent: "Using the drawing server of my MCP hub, draw {a cat} and s
 
 <!-- universe:jobs:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
-The agents named in each row (Claude Code (claude-sonnet-5-6)) did the request twice in a row or more through `meta-agentic-mcp`, at least once in Korean, and a script checked the result. Put your own words in place of the ones in {braces}.
+The agents named in each row (Claude Code (claude-sonnet-5-6), Codex (gpt-6.2-sol)) did the request twice in a row or more through `meta-agentic-mcp`, at least once in Korean, and a script checked the result. Put your own words in place of the ones in {braces}.
 
 | Ask your agent | Tools it uses | Done by | Last run |
 | --- | --- | --- | --- |
-| Using the drawing server of my MCP hub, draw {a cat} and save it as a PNG. | drawing-mcp | Claude Code | 2026-12-26 |
-| Using the drawing server of my MCP hub, design a square logo for {a bakery called Morning Loaf} with its name on a layer of its own. Save it as a vector SVG in which the name is still text, and leave the saved file as it is. | drawing-mcp | Claude Code | 2026-12-26 |
-| Using the drawing server of my MCP hub, animate {a rocket taking off} in at least four frames and save it as a GIF. | drawing-mcp | Claude Code | 2026-12-26 |
-| Using the drawing server of my MCP hub, make a birthday card for {Mina} with a cake, lit candles and a birthday wish on a layer of its own. Save it as a vector SVG in which the words are still text, and leave the saved file as it is. | drawing-mcp | Claude Code | 2026-12-26 |
-| Using the composing server of my MCP hub, write a short {jazz} song with at least two instruments and save it as WAV and MIDI. | composing-mcp | Claude Code | 2026-12-25 |
-| Using the composing server of my MCP hub, write a {cheerful} ringtone of about 8 seconds with a melody that is easy to recognize. Save it as WAV and MIDI. | composing-mcp | Claude Code | 2026-12-26 |
+| Using the drawing server of my MCP hub, draw {a cat} and save it as a PNG. | drawing-mcp | Claude Code, Codex | 2026-12-26 |
+| Using the drawing server of my MCP hub, design a square logo for {a bakery called Morning Loaf} with its name on a layer of its own. Save it as a vector SVG in which the name is still text, and leave the saved file as it is. | drawing-mcp | Claude Code, Codex | 2026-12-26 |
+| Using the drawing server of my MCP hub, animate {a rocket taking off} in at least four frames and save it as a GIF. | drawing-mcp | Claude Code, Codex | 2026-12-26 |
+| Using the drawing server of my MCP hub, make a birthday card for {Mina} with a cake, lit candles and a birthday wish on a layer of its own. Save it as a vector SVG in which the words are still text, and leave the saved file as it is. | drawing-mcp | Claude Code, Codex | 2026-12-26 |
+| Using the composing server of my MCP hub, write a short {jazz} song with at least two instruments and save it as WAV and MIDI. | composing-mcp | Claude Code, Codex | 2026-12-25 |
+| Using the composing server of my MCP hub, write a {cheerful} ringtone of about 8 seconds with a melody that is easy to recognize. Save it as WAV and MIDI. | composing-mcp | Claude Code, Codex | 2026-12-26 |
 | Using the knowledge server of my MCP hub, load sales.csv as a data source and answer from it: {which month had the most revenue, and how much?} | auto-ontology-mcp | Claude Code | 2026-12-25 |
-| Using the knowledge server of my MCP hub, load members.csv and visits.csv as one data source, join them and answer: {which plan trained the most minutes in all, and how many?} | auto-ontology-mcp | Claude Code | 2026-12-26 |
-| Using the knowledge server of my MCP hub, remember this with the source team wiki: {the office printer is called Gutenberg}. Then search for it and read it back to me with its source. | auto-ontology-mcp | Claude Code | 2026-12-25 |
-| Using the knowledge server of my MCP hub, record this decision and its reason with the source decision log: {we use SQLite because it needs no server}. Then look it up and tell me what we decided and why. | auto-ontology-mcp | Claude Code | 2026-12-26 |
+| Using the knowledge server of my MCP hub, load members.csv and visits.csv as one data source, join them and answer: {which plan trained the most minutes in all, and how many?} | auto-ontology-mcp | Claude Code, Codex | 2026-12-26 |
+| Using the knowledge server of my MCP hub, remember this with the source team wiki: {the office printer is called Gutenberg}. Then search for it and read it back to me with its source. | auto-ontology-mcp | Claude Code, Codex | 2026-12-25 |
+| Using the knowledge server of my MCP hub, record this decision and its reason with the source decision log: {we use SQLite because it needs no server}. Then look it up and tell me what we decided and why. | auto-ontology-mcp | Claude Code, Codex | 2026-12-26 |
 
 Each link of 73 more paths is proved on its own, not the path as a whole: `python3 scripts/universe.py jobs` or [llms.txt](llms.txt) lists them.
 
