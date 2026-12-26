@@ -328,11 +328,12 @@ elif mode == "good":
     before = call("recall")
     call("draw", path=os.path.abspath("a.png")), call("keep", fact="42")
     open("hub-seen.json", "w").write(before)
-    try:
-        os.remove("$BASE/unreadable")  # only one agent finds it
-        os.chmod("a.png", 0)
-    except OSError:
-        pass
+    if os.path.exists("$BASE/unreadable"):
+        try:
+            open("$BASE/taken", "x").close()  # only one agent can make it; a removal can succeed for two at once
+            os.chmod("a.png", 0)
+        except FileExistsError:
+            pass
 server.stdin.close()
 server.wait()
 tell(type="result", subtype="success", is_error=mode == "limit", api_error_status=429 if mode == "limit" else None, result=answer, total_cost_usd=0.1)
