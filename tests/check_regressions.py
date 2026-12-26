@@ -598,7 +598,8 @@ tell("turn.completed", usage={})
 
     def test_table_shows_only_what_an_agent_did_twice(self):
         with open(os.path.join(REPO, "data", "universe.json"), encoding="utf-8") as f:
-            asks = {r["id"]: r["ask"] for r in json.load(f)["recipes"] if r.get("ask")}
+            recipes = [r for r in json.load(f)["recipes"] if r.get("ask")]
+        asks, fills = ({r["id"]: r["ask"] for r in recipes}, {r["id"]: len(r.get("fill", [])) for r in recipes})
         code, out = self.judge()
         self.assertEqual(code, 0, out)
         table, asked = self.rows(), self.published()
@@ -607,10 +608,10 @@ tell("turn.completed", usage={})
         for name in shown:
             last = asked[name]["runs"][-2:]
             self.assertTrue(len(last) == 2 and all(r["ok"] and r["tools"] for r in last), name)
-            self.assertIn("ko", [r["lang"] for r in asked[name]["runs"][-3:]], name)
+            self.assertIn("ko", [r["lang"] for r in asked[name]["runs"][-(fills[name] or 2):]], name)
             self.assertIn(asks[name]["ko"], self.rows("README.ko.md"))
         # One failure at the end, one run only, or two in the same language: it is off the table, and the pages still agree.
-        name = shown[0]
+        name = next(n for n in shown if not any(r.get("files") for r in asked[n]["runs"]))  # a picture would miss its run
 
         def fail(asked):
             asked[name]["claude"]["runs"][-1].update(ok=False, why="its answer does not say 42")

@@ -1622,7 +1622,7 @@ def render(data, page, text):
 
 
 def build(data):
-    problems = data_problems(data) or made_problems(data)
+    problems = data_problems(data)
     new = {LLMS: llms(data), CATALOG: catalog_json(data)} if not problems else {}
     for page in PAGES if not problems else []:
         try:
