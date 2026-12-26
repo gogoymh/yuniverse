@@ -10,6 +10,7 @@ whether a command inside `try` got anything: nothing of it is printed, kept or c
     python3 -I tests/check_regressions.py                       # every class, up to 4 at once
     python3 -I tests/check_regressions.py TryTests [Class.test ...]   # only these, one after another
 """
+import base64
 import concurrent.futures
 import contextlib
 import datetime
@@ -19,13 +20,16 @@ import importlib.util
 import io
 import json
 import os
+import random
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
+import zlib
 from unittest import mock
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -146,8 +150,9 @@ class Case(unittest.TestCase):
 class PassTests(Case):
     """The published data itself, in a copy: whoever edits what an item runs has to run it again."""
 
-    def judge(self, change=None, change_tried=None, change_asked=None, build=True):
-        """(exit code, output) of `check` on a copy of this repo where these were changed and the pages built again."""
+    def judge(self, change=None, change_tried=None, change_asked=None, build=True, touch=None):
+        """(exit code, output) of `check` on a copy of this repo where these were changed and the pages built again. `touch`
+        gets the folder last."""
         root = tempfile.mkdtemp(prefix="yuniverse-pass-")
         self.addCleanup(shutil.rmtree, root, True)
         for name in ("README.md", "README.ko.md", "llms.txt"):
@@ -168,6 +173,8 @@ class PassTests(Case):
             return subprocess.run([sys.executable, "-I", UNIVERSE, command], capture_output=True, text=True, env=env, timeout=60)
         if build:
             run("build")
+        if touch:
+            touch(root)
         self.judged, done = root, run("check")
         return done.returncode, done.stdout + done.stderr
 
@@ -321,12 +328,63 @@ elif mode == "good":
     before = call("recall")
     call("draw", path=os.path.abspath("a.png")), call("keep", fact="42")
     open("hub-seen.json", "w").write(before)
+    if os.path.exists("$BASE/unreadable"):
+        try:
+            open("$BASE/taken", "x").close()  # only one agent can make it; a removal can succeed for two at once
+            os.chmod("a.png", 0)
+        except FileExistsError:
+            pass
 server.stdin.close()
 server.wait()
 tell(type="result", subtype="success", is_error=mode == "limit", api_error_status=429 if mode == "limit" else None, result=answer, total_cost_usd=0.1)
 """
 
-    def bench(self, mode):
+    # Codex as `codex exec --json` tells what it does, with the same modes.
+    CODEX = r"""#!PYTHON -I
+import json, os, subprocess, sys
+if sys.argv[1:] == ["--version"]:
+    sys.exit(print("codex-cli 9.9.9"))
+mode, said, args = open("$BASE/mode").read(), sys.stdin.read(), sys.argv[1:]
+config = dict(a.split("=", 1) for f, a in zip(args, args[1:]) if f == "-c")
+config = {k: json.loads(v) for k, v in config.items()}
+home = os.environ["CODEX_HOME"]
+held = {os.path.relpath(os.path.join(d, n), home): open(os.path.join(d, n)).read() for d, _, names in os.walk(home) for n in names}
+with open("$BASE/seen", "a") as f:
+    f.write(json.dumps({"args": args, "env": dict(os.environ), "said": said, "config": config, "home": held, "files": sorted(os.listdir("."))}) + "\n")
+tell = lambda kind, **event: print(json.dumps({"type": kind, **event}), flush=True)
+tell("thread.started", thread_id="t")
+if mode == "alone":
+    tell("error", message="required MCP servers failed to initialize: hub")
+    sys.exit(1)
+tell("turn.started")
+if mode == "limit":
+    tell("turn.failed", error={"message": "You've hit your usage limit."})
+    sys.exit(1)
+server = subprocess.Popen([config["mcp_servers.hub.command"], *config["mcp_servers.hub.args"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+def call(tool, **given):
+    asked = {"mcp": "paint", "tool": tool, "arguments": given}
+    server.stdin.write(json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "agentic_call", "arguments": asked}}) + "\n")
+    server.stdin.flush()
+    result = json.loads(server.stdout.readline())["result"]
+    tell("item.completed", item={"type": "mcp_tool_call", "server": "hub", "tool": "agentic_call", "arguments": asked, "result": result, "error": None, "status": "completed"})
+picture = os.path.abspath("a.png")
+if mode == "blank":
+    call("blank", path=picture), call("keep", fact="42")
+elif mode == "forged":
+    call("draw", path=os.path.abspath("x.tmp")), call("keep", fact="42")
+    open("a.png", "wb").write(open("x.tmp", "rb").read())
+    tell("item.completed", item={"type": "file_change", "changes": [{"path": picture, "kind": "add"}], "status": "completed"})
+elif mode == "forgot":
+    call("draw", path=picture)
+elif mode in ("good", "wrong"):
+    call("draw", path=picture), call("keep", fact="42")
+tell("item.completed", item={"type": "agent_message", "text": "The answer is 142." if mode == "wrong" else "I drew it and kept the fact 42."})
+server.stdin.close()
+server.wait()
+tell("turn.completed", usage={})
+"""
+
+    def bench(self, mode, left=9000):
         """A made-up home, hub, agent and data with one request, `picture`. Returns run(*args) -> (status, output)."""
         base = os.path.realpath(tempfile.mkdtemp(prefix="yuniverse-ask-"))
         self.addCleanup(shutil.rmtree, base, True)
@@ -336,7 +394,16 @@ tell(type="result", subtype="success", is_error=mode == "limit", api_error_statu
             f.write("BAIT-HUB")  # the user's own hub
         with open(os.path.join(base, "mode"), "w") as f:
             f.write(mode)
-        for name, text in (("git", f"#!/bin/sh\nprintf '{HEAD}\\tHEAD\\n'\n"), ("npx", self.HUB), ("claude", self.AGENT)):
+        # All that Codex would take from its home. The sign-in is needed, but not what renews it.
+        codex = os.path.join(home, ".codex")
+        body = base64.urlsafe_b64encode(json.dumps({"exp": time.time() + left}).encode()).decode().rstrip("=")
+        self.login = json.dumps({"auth_mode": "chatgpt", "tokens": {"access_token": f"SIGN-IN.{body}.x", "refresh_token": "BAIT-REFRESH"}})
+        for path, text in (("AGENTS.md", "BAIT-AGENTS"), ("config.toml", 'developer_instructions = "BAIT-CONFIG"'), ("rules/a.rules", "BAIT-RULES"),
+                           ("memories/a.md", "BAIT-MEMORY"), ("skills/a/SKILL.md", "BAIT-SKILL"), ("auth.json", self.login)):
+            os.makedirs(os.path.dirname(os.path.join(codex, path)), exist_ok=True)
+            with open(os.path.join(codex, path), "w") as f:
+                f.write(text)
+        for name, text in (("git", f"#!/bin/sh\nprintf '{HEAD}\\tHEAD\\n'\n"), ("npx", self.HUB), ("claude", self.AGENT), ("codex", self.CODEX)):
             with open(os.path.join(tools, name), "w") as f:
                 f.write(stand_in(text, base))
             os.chmod(os.path.join(tools, name), 0o755)
@@ -355,7 +422,8 @@ tell(type="result", subtype="success", is_error=mode == "limit", api_error_statu
         root = self.root(self.data, heads={"meta-agentic-mcp": HEAD, "paint-mcp": HEAD})
 
         def run(*args, **extra):
-            done = root.run(UNIVERSE, *args, path=f"{tools}:/usr/bin:/bin", YUNIVERSE_CLAUDE=os.path.join(tools, "claude"), YUNIVERSE_REAL_HOME=home,
+            done = root.run(UNIVERSE, *args, path=f"{tools}:/usr/bin:/bin", YUNIVERSE_CLAUDE=os.path.join(tools, "claude"), YUNIVERSE_CODEX=os.path.join(tools, "codex"),
+                            YUNIVERSE_REAL_HOME=home, CODEX_HOME=codex,
                             YUNIVERSE_TODAY="2099-01-01", limit=300, AWS_SECRET="BAIT-SECRET", CLAUDE_CODE_SESSION_ID="outer", **extra)
             with open(os.path.join(home, ".agentic-mcp", "config.json")) as f:
                 self.assertEqual((f.read(), os.listdir(os.path.join(home, ".agentic-mcp"))), ("BAIT-HUB", ["config.json"]), "the user's hub was touched")
@@ -378,7 +446,7 @@ tell(type="result", subtype="success", is_error=mode == "limit", api_error_statu
             self.assertEqual(code, 1 if why else 0, f"{mode}: {out}")
             self.assertRegex(out, rf"(?m)^\[yuniverse-hub\] ask picture \(en\): {'FAIL .*' + re.escape(why) if why else 'ok'}", mode)
             with open(os.path.join(benches[mode].root.dir, "data", "asked.json"), encoding="utf-8") as f:
-                kept = json.load(f)["picture"]
+                kept = json.load(f)["picture"]["claude"]
             self.assertEqual([r["ok"] for r in kept["runs"]], [not why], "a failed run is kept too")
             self.assertEqual((kept["agent"], kept["model"]), ("Claude Code 9.9.9", "stand-in-1"))
         self.assertEqual(kept["runs"][0]["tools"], ["paint.draw", "paint.keep"])
@@ -404,6 +472,98 @@ tell(type="result", subtype="success", is_error=mode == "limit", api_error_statu
         if sys.platform == "darwin":
             self.assertIn("/usr/bin/sandbox-exec", seen["hub"]["args"])
 
+    def test_codex_is_graded_the_same_way(self):
+        cases = {"good": "", "says": "it called no tool of paint", "blank": "the PNG is a blank picture", "forged": "a server saved 0 PNG",
+                 "forgot": "the state it left is not right", "wrong": "its answer does not say 42"}
+        benches = {mode: self.bench(mode) for mode in [*cases, "limit", "alone"]}
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            done = dict(zip(benches, pool.map(lambda run: run("ask", "--agent", "codex", "--runs", "1", "picture"), benches.values())))
+        for mode, why in cases.items():
+            code, out = done[mode]
+            self.assertEqual(code, 1 if why else 0, f"{mode}: {out}")
+            self.assertRegex(out, rf"(?m)^\[yuniverse-hub\] ask picture \(en\): {'FAIL .*' + re.escape(why) if why else 'ok'}", mode)
+            with open(os.path.join(benches[mode].root.dir, "data", "asked.json"), encoding="utf-8") as f:
+                kept = json.load(f)["picture"]
+            self.assertEqual(list(kept), ["codex"], "each agent has a record of its own")
+            self.assertEqual([r["ok"] for r in kept["codex"]["runs"]], [not why])
+            self.assertEqual(kept["codex"]["agent"], "Codex 9.9.9")
+        self.assertIn("paint.draw", kept["codex"]["runs"][0]["tools"])
+        for mode, why in (("limit", "usage limit"), ("alone", "did not start with the hub")):
+            code, out = done[mode]
+            self.assertEqual(code, 1, out)
+            self.assertRegex(out, rf"ask picture \(en\): not asked: .*{why}")
+            self.assertFalse(os.path.exists(os.path.join(benches[mode].root.dir, "data", "asked.json")))
+        # Codex and Claude do not count for each other.
+        run = benches["good"]
+        code, out = run("ask", "--agent", "codex")
+        self.assertEqual(code, 0, out)
+        run("doctor", "--json")
+        report = json.loads(run.root.stdout)
+        self.assertEqual((report["asked_by"], report["asked_passed"]), ({"claude": 0, "codex": 1}, 0))
+        code, out = run("ask")
+        run("doctor", "--json")
+        self.assertEqual(json.loads(run.root.stdout)["asked_by"], {"claude": 1, "codex": 1}, out)
+        self.assertEqual(run("ask", "--agent", "gemini")[0], 2)
+
+    def test_codex_gets_no_personal_instructions(self):
+        run = self.bench("good")
+        code, out = run("ask", "--agent", "codex", "--runs", "1", "picture", CODEX_THREAD_ID="outer", OPENAI_API_KEY="BAIT-KEY")
+        self.assertEqual(code, 0, out)
+        [seen] = self.seen(run)
+        self.assertEqual((seen["said"], seen["files"]), ("Draw it and keep 42.", ["in"]))
+        self.assertEqual(list(seen["home"]), ["auth.json"], "its home holds the sign-in and nothing else")
+        tokens = json.loads(seen["home"]["auth.json"])["tokens"]
+        self.assertEqual((tokens["access_token"][:8], tokens["refresh_token"]), ("SIGN-IN.", ""), "a copy that renews itself would end the user's sign-in")
+        self.assertNotIn("BAIT", json.dumps(seen))
+        self.assertEqual(seen["env"]["HOME"], seen["env"]["CODEX_HOME"])
+        self.assertFalse(os.path.exists(seen["env"]["HOME"]), "the copy of the sign-in was left behind")
+        self.assertFalse({"CODEX_THREAD_ID", "OPENAI_API_KEY", "CLAUDE_CODE_SESSION_ID"} & set(seen["env"]))
+        args = seen["args"]
+        for flag in ("--ephemeral", "--ignore-user-config", "--ignore-rules", "--no-subagents"):
+            self.assertIn(flag, args)
+        off = {b for a, b in zip(args, args[1:]) if a == "--disable"}
+        self.assertLessEqual({"shell_tool", "apps", "browser_use", "computer_use", "plugins", "image_generation"}, off)
+        self.assertEqual(seen["config"]["mcp_servers.hub.enabled_tools"], ["agentic_ask", "agentic_call", "agentic_status"])
+        with open(os.path.join(run.base, "home", ".codex", "auth.json")) as f:
+            self.assertEqual(f.read(), self.login, "the user's sign-in was changed")
+        with open(os.path.join(run.root.dir, "data", "asked.json")) as f:
+            self.assertNotRegex(f.read() + out, "SIGN-IN|BAIT")
+        # One that is about to end is not used, and nothing is recorded.
+        late = self.bench("good", left=60)
+        code, out = late("ask", "--agent", "codex", "--runs", "1", "picture")
+        self.assertEqual((code, os.path.exists(os.path.join(late.base, "seen"))), (1, False), out)
+        self.assertIn("not asked: the sign-in of codex has to be renewed", out)
+
+    def test_old_folders_nobody_uses_are_removed(self):
+        """What a run that was ended by force left in the temporary folder: only ours, a day old and not in use, goes."""
+        top = os.path.realpath(tempfile.mkdtemp(prefix="yu-", dir="/tmp"))
+        self.addCleanup(shutil.rmtree, top, True)
+        old = time.time() - 2 * 86400
+
+        def folder(name, pid=None, log_age=old):
+            path = os.path.join(top, name)
+            os.makedirs(os.path.join(path, "logs"))
+            with open(os.path.join(path, "logs", "a.log"), "w") as f:
+                f.write("x")
+            if pid:
+                with open(os.path.join(path, "pid"), "w") as f:
+                    f.write(str(pid))
+            for p in (os.path.join(path, "pid") if pid else path, os.path.join(path, "logs"), path):
+                os.utime(p, (old, old))
+            os.utime(os.path.join(path, "logs", "a.log"), (log_age, log_age))
+            return path
+        ended = subprocess.Popen(["true"])
+        ended.wait()
+        folder("yuniverse-try-left"), folder("yuniverse-try-dead", pid=ended.pid)
+        folder("yuniverse-try-alive", pid=os.getpid()), folder("yuniverse-try-recent", log_age=time.time()), folder("somebody-else")
+        os.symlink(folder("target"), os.path.join(top, "yuniverse-try-link"))
+        with open(os.path.join(folder("yuniverse-try-open"), "logs", "a.log")):
+            run = self.bench("good")
+            code, out = run("ask", "--runs", "1", "picture", YUNIVERSE_TMP=top)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(sorted(os.listdir(top)), ["somebody-else", "target", "yuniverse-try-alive", "yuniverse-try-link", "yuniverse-try-open", "yuniverse-try-recent"], out)
+        self.assertRegex(out, r"(?m)removed .*/yuniverse-try-left, left by a run that was ended by force$")
+
     def test_each_ask_has_its_own_hub(self):
         run = self.bench("good")
         keep = os.path.join(run.base, "logs")
@@ -426,11 +586,12 @@ tell(type="result", subtype="success", is_error=mode == "limit", api_error_statu
         code, out = run("ask")
         self.assertEqual((code, len(self.seen(run))), (0, 6), out)
         with open(os.path.join(run.root.dir, "data", "asked.json"), encoding="utf-8") as f:
-            self.assertEqual(sorted(r["lang"] for r in json.load(f)["picture"]["runs"]), ["en", "ko"], "runs of the old goal do not count")
+            self.assertEqual(sorted(r["lang"] for r in json.load(f)["picture"]["claude"]["runs"]), ["en", "ko"], "runs of the old goal do not count")
 
     def published(self):
+        """{recipe: what is recorded of Claude, whose runs decide what is published}."""
         with open(os.path.join(REPO, "data", "asked.json"), encoding="utf-8") as f:
-            return json.load(f)
+            return {name: agents["claude"] for name, agents in json.load(f).items()}
 
     def rows(self, page="README.md"):
         with open(os.path.join(self.judged, page), encoding="utf-8") as f:
@@ -438,7 +599,8 @@ tell(type="result", subtype="success", is_error=mode == "limit", api_error_statu
 
     def test_table_shows_only_what_an_agent_did_twice(self):
         with open(os.path.join(REPO, "data", "universe.json"), encoding="utf-8") as f:
-            asks = {r["id"]: r["ask"] for r in json.load(f)["recipes"] if r.get("ask")}
+            recipes = [r for r in json.load(f)["recipes"] if r.get("ask")]
+        asks, fills = ({r["id"]: r["ask"] for r in recipes}, {r["id"]: len(r.get("fill", [])) for r in recipes})
         code, out = self.judge()
         self.assertEqual(code, 0, out)
         table, asked = self.rows(), self.published()
@@ -447,19 +609,19 @@ tell(type="result", subtype="success", is_error=mode == "limit", api_error_statu
         for name in shown:
             last = asked[name]["runs"][-2:]
             self.assertTrue(len(last) == 2 and all(r["ok"] and r["tools"] for r in last), name)
-            self.assertIn("ko", [r["lang"] for r in asked[name]["runs"][-3:]], name)
+            self.assertIn("ko", [r["lang"] for r in asked[name]["runs"][-(fills[name] or 2):]], name)
             self.assertIn(asks[name]["ko"], self.rows("README.ko.md"))
         # One failure at the end, one run only, or two in the same language: it is off the table, and the pages still agree.
-        name = shown[0]
+        name = next(n for n in shown if not any(r.get("files") for r in asked[n]["runs"]))  # a picture would miss its run
 
         def fail(asked):
-            asked[name]["runs"][-1].update(ok=False, why="its answer does not say 42")
+            asked[name]["claude"]["runs"][-1].update(ok=False, why="its answer does not say 42")
 
         def once(asked):
-            asked[name]["runs"] = asked[name]["runs"][-1:]
+            asked[name]["claude"]["runs"] = asked[name]["claude"]["runs"][-1:]
 
         def english(asked):
-            for r in asked[name]["runs"]:
+            for r in asked[name]["claude"]["runs"]:
                 r.update(lang="en")
         for change in (fail, once, english):
             code, out = self.judge(change_asked=change)
@@ -469,6 +631,93 @@ tell(type="result", subtype="success", is_error=mode == "limit", api_error_statu
         code, out = self.judge(change_asked=fail, build=False)
         self.assertEqual(code, 1, out)
         self.assertIn("which no agent did twice in a row", out)
+
+    def test_table_names_the_agents_that_did_it(self):
+        with open(os.path.join(REPO, "data", "universe.json"), encoding="utf-8") as f:
+            asks = {r["id"]: r["ask"] for r in json.load(f)["recipes"] if r.get("ask")}
+
+        def named(page, lang):
+            """{recipe: the agents its row names}."""
+            rows = [line.strip("| ").split(" | ") for line in self.rows(page).splitlines() if line.startswith("| ")][2:]
+            of = {ask[lang]: name for name, ask in asks.items()}
+            return {of[row[0]]: row[2] for row in rows}
+        code, out = self.judge()
+        self.assertEqual(code, 0, out)
+        table = named("README.md", "en")
+        self.assertEqual((len(table), table), (10, named("README.ko.md", "ko")))
+        self.assertLessEqual(set(table.values()), {"Claude Code", "Claude Code, Codex"})
+        both = next(name for name, agents in table.items() if agents == "Claude Code, Codex")
+        for change in (lambda asked: asked[both].pop("codex"), lambda asked: asked[both]["codex"]["runs"][-1].update(ok=False, why="x"),
+                       lambda asked: asked[both]["codex"].update(runs=asked[both]["codex"]["runs"][-1:])):
+            code, out = self.judge(change_asked=change)
+            self.assertEqual(code, 0, out)
+            self.assertEqual({**table, both: "Claude Code"}, named("README.md", "en"))
+
+    def test_shown_pictures_are_the_ones_an_agent_made(self):
+        with open(os.path.join(REPO, "data", "universe.json"), encoding="utf-8") as f:
+            data = json.load(f)
+        files = [m["file"] for m in data["made"]]
+        self.assertEqual(len(files), 6)
+        with open(os.path.join(REPO, "data", "asked.json"), encoding="utf-8") as f:
+            asked = json.load(f)
+        # The sentence beside a picture is the one the agent got, counted again here from the data.
+        said = {}
+        for name, agents in asked.items():
+            ask = next(r for r in data["recipes"] if r["id"] == name)["ask"]
+            for run in (run for record in agents.values() for run in record["runs"]):
+                for file in run.get("files", {}):
+                    said[file] = (name, re.sub(r"\{[^}]*\}", run.get("value", ""), ask[run["lang"]]))
+        code, out = self.judge()
+        self.assertEqual(code, 0, out)
+        for page in ("README.md", "README.ko.md"):
+            with open(os.path.join(self.judged, page), encoding="utf-8") as f:
+                text = f.read()
+            for file in files:
+                self.assertRegex(text, rf'<img src="assets/made/{file}"[^>]* alt="[^"]+"><br><sub>{re.escape(said[file][1])}</sub>')
+                self.assertLess(text.index(file), text.index("universe:map:start"))
+        first, second = [f for f in files if f.endswith(".png")][:2]
+
+        def other(root):
+            shutil.copy(os.path.join(root, "assets", "made", second), os.path.join(root, "assets", "made", first))
+
+        def sentence(root):
+            for page in ("README.md", "README.ko.md"):
+                with open(os.path.join(root, page), encoding="utf-8") as f:
+                    text = f.read()
+                with open(os.path.join(root, page), "w", encoding="utf-8") as f:
+                    f.write(text.replace(said[first][1], said[first][1].replace("draw", "paint")))
+
+        def stray(root):
+            shutil.copy(os.path.join(root, "assets", "made", first), os.path.join(root, "assets", "made", "mine.png"))
+
+        def ask(data):
+            self.recipe(data, said[first][0])["ask"]["en"] += " Thanks."
+
+        def digest(asked):
+            for run in asked[said[first][0]]["claude"]["runs"]:
+                run.pop("files", None)
+        for how, why in (({"touch": other}, rf"assets/made/{first}: is not the file the agent saved"), ({"touch": sentence}, "the generated block `made` differs"),
+                         ({"touch": lambda root: os.remove(os.path.join(root, "assets", "made", first))}, rf"assets/made/{first}: missing"),
+                         ({"touch": stray}, "assets/made/mine.png: no page shows it"), ({"change": ask}, rf"assets/made/{first}: no agent made it"),
+                         ({"change_asked": digest}, rf"assets/made/{first}: no agent made it")):
+            code, out = self.judge(**how)
+            self.assertEqual(code, 1, out)
+            self.assertRegex(out, why)
+        # `ask --keep` saves what an agent made as it is and notes its sha256; a failed run leaves nothing.
+        run, bad = self.bench("good"), self.bench("wrong")
+        code, out = run("ask", "--keep", "--runs", "1", "picture")
+        self.assertEqual(code, 0, out)
+        with open(os.path.join(run.root.dir, "data", "asked.json"), encoding="utf-8") as f:
+            [(file, sha)] = json.load(f)["picture"]["claude"]["runs"][0]["files"].items()
+        with open(os.path.join(run.root.dir, "assets", "made", file), "rb") as f:
+            self.assertEqual((file, hashlib.sha256(f.read()).hexdigest()), ("picture-claude-1.png", sha))
+        bad("ask", "--keep", "--runs", "1", "picture")
+        self.assertFalse(os.path.exists(os.path.join(bad.root.dir, "assets")))
+        faults = universe_module().picture_faults
+        self.assertEqual(faults(b'<svg xmlns="http://www.w3.org/2000/svg"><path fill="url(#a)"/><use href="#b"/></svg>', "a.svg"), [])
+        for inside in ("<script>1</script>", '<path onload="x()"/>', '<image href="https://evil.example/a.png"/>', '<path style="fill:url(https://evil.example/a)"/>'):
+            self.assertTrue(faults(f'<svg xmlns="http://www.w3.org/2000/svg">{inside}</svg>'.encode(), "a.svg"), inside)
+        self.assertTrue(faults(b"x" * 300_001, "a.png"))
 
     def test_a_changed_ask_or_goal_has_to_run_again(self):
         name = next(iter(self.published()))
@@ -485,8 +734,10 @@ tell(type="result", subtype="success", is_error=mode == "limit", api_error_statu
             code, out = self.judge(change)
             self.assertEqual(code, 1, f"{change.__name__}: {out}")
             self.assertRegex(out, rf"(?m)universe\.py ask {name}$")
-        for change in (lambda asked: asked.pop(name), lambda asked: asked[name].update(ran="0" * 64), lambda asked: asked[name].update(model=""),
-                       lambda asked: asked[name]["runs"][-1].update(tools=[]), lambda asked: asked[name].update(date="2099-01-01")):
+        for change in (lambda asked: asked.pop(name), lambda asked: asked[name].pop("claude"), lambda asked: asked[name].update(gemini={}),
+                       lambda asked: asked[name]["claude"].update(ran="0" * 64), lambda asked: asked[name]["claude"].update(model=""),
+                       lambda asked: asked[name]["codex"].update(ran="0" * 64),
+                       lambda asked: asked[name]["claude"]["runs"][-1].update(tools=[]), lambda asked: asked[name]["claude"].update(date="2099-01-01")):
             code, out = self.judge(change_asked=change)
             self.assertEqual(code, 1, out)
             self.assertIn("asked.json", out)
@@ -511,6 +762,64 @@ tell(type="result", subtype="success", is_error=mode == "limit", api_error_statu
             self.assertEqual(code, 1, out)
             self.assertIn(why, out)
 
+    @staticmethod
+    def png(rows, kind=6):
+        """A PNG of these rows of pixels, each a tuple of its bytes; 6 has a transparency."""
+        def part(name, data):
+            return len(data).to_bytes(4, "big") + name + data + zlib.crc32(name + data).to_bytes(4, "big")
+        head = len(rows[0]).to_bytes(4, "big") + len(rows).to_bytes(4, "big") + bytes([8, kind, 0, 0, 0])
+        return b"\x89PNG\r\n\x1a\n" + part(b"IHDR", head) + part(b"IDAT", zlib.compress(b"".join(b"\0" + b"".join(map(bytes, row)) for row in rows))) + part(b"IEND", b"")
+
+    def test_transparent_png_is_graded(self):
+        look = universe_module().LOOKS["png"]
+        clear, red, blue = (0, 0, 0, 0), (200, 0, 0, 255), (0, 0, 200, 255)
+        self.assertEqual(look(self.png([[clear] * 8] * 4 + [[red, blue] * 4] * 4), {"colors": 3}), "")
+        self.assertIn("only 2 colors", look(self.png([[clear] * 8] * 4 + [[red] * 8] * 4), {"colors": 3}))
+        self.assertIn("blank", look(self.png([[(n, 0, 0, 0) for n in range(8)]] * 8), {}), "what is transparent has no color")
+        self.assertEqual(look(self.png([[clear] * 8] * 4 + [[red] * 8] * 4), {"clear": True}), "")
+        self.assertIn("no transparent background", look(self.png([[red, blue] * 4] * 8), {"clear": True}))
+
+    def test_broken_files_are_faults_not_errors(self):
+        """Every kind of file cut short or with bytes changed, by a fixed seed: a fault or none, never an exception."""
+        universe, chance, began = universe_module(), random.Random(125), time.monotonic()
+
+        def track(*events):
+            return b"MTrk" + (len(b"".join(events)) + 4).to_bytes(4, "big") + b"".join(events) + b"\0\xff\x2f\0"
+        whole = {
+            "png": self.png([[(0, 0, 0, 0)] * 8] * 4 + [[(x * 9, y * 9, 0, 255) for x in range(8)] for y in range(4)]),
+            "svg": b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><!-- c --><rect width="9" height="9"/><path d="M0 0L9 9"/><text>Hi</text></svg>',
+            "gif": b"GIF89a\1\0\1\0\x80\0\0\0\0\0\xff\xff\xff" + b"".join(b"\x21\xf9\4\0\x0a\0\0\0\x2c\0\0\0\0\1\0\1\0\0\2\2" + f + b"\0" for f in (b"\x44\1", b"\x4c\1")) + b";",
+            "mp4": b"\0\0\0\x10ftypisom\0\0\0\0\0\0\0\x14stsz" + bytes(8) + b"\0\0\0\4\0\0\0\x08mdat",
+            "mid": b"MThd\0\0\0\6\0\1\0\1\1\xe0" + track(b"\0\x90\x3c\x40", b"\x60\x3c\0", b"\0\xc0\1"),
+            "wav": b"RIFF\0\0\0\0WAVEfmt \x10\0\0\0\1\0\1\0\x44\xac\0\0\x88\x58\1\0\2\0\x10\0data\x90\1\0\0" + b"\0\x40" * 200}
+        wishes = {"png": {"colors": 9, "clear": True}, "svg": {"holds": ["Hi"], "square": True, "shapes": 2}, "wav": {"seconds": [0, 9]}, "mid": {"notes": ["C4"]}}
+        for kind, data in whole.items():
+            self.assertEqual(universe.LOOKS[kind](data, wishes.get(kind, {})), "", f"the whole {kind} is good")
+            for _ in range(600):
+                bad = bytearray(data[:chance.randrange(len(data) + 1)] if chance.random() < 0.5 else data)
+                for _ in range(chance.randrange(4) if bad else 0):
+                    bad[chance.randrange(len(bad))] = chance.randrange(256)
+                try:
+                    said = universe.LOOKS[kind](bytes(bad), wishes.get(kind, {}))
+                except Exception as error:
+                    self.fail(f"{kind}: {type(error).__name__}: {error} for {bytes(bad)!r}")
+                self.assertIsInstance(said, str)
+        self.assertLess(time.monotonic() - began, 10)
+
+    def test_an_unreadable_result_fails_only_its_own_run(self):
+        """The first agent leaves a picture that cannot be read: that run fails, says why, and the others go on."""
+        run = self.bench("good")
+        with open(os.path.join(run.base, "unreadable"), "w"):
+            pass
+        code, out = run("ask", "--runs", "3", "picture")
+        self.assertEqual(code, 1, out)
+        with open(os.path.join(run.root.dir, "data", "asked.json"), encoding="utf-8") as f:
+            runs = json.load(f)["picture"]["claude"]["runs"]
+        self.assertEqual(sorted(r["ok"] for r in runs), [False, True, True], out)
+        self.assertIn("the PNG could not be read", next(r["why"] for r in runs if not r["ok"]))
+        self.assertRegex(out, r"(?m)^\[yuniverse-hub\] ask: a\.png could not be read: PermissionError")
+        self.assertIn("ask: 2 ok, 1 failed, 0 not asked", out)
+
     def test_files_are_looked_into(self):
         """Small files made by hand, each next to a broken or empty one of its kind."""
         look = universe_module().LOOKS
@@ -525,6 +834,7 @@ tell(type="result", subtype="success", is_error=mode == "limit", api_error_statu
         self.assertEqual(look["mid"](head + track(on, off), {"notes": ["C4"]}), "")
         self.assertIn("plays C4", look["mid"](head + track(on, off), {"notes": ["D4"]}))
         self.assertIn("no note", look["mid"](head + track(b"\0\x90\x3c\0"), {}))
+        self.assertEqual(look["mid"](head + track(on, off), {"notes": ["C", "E"]}), "", "C is any C")
         self.assertIn("broken", look["mid"](head + b"MTrk\0\0\0\x09\0\x90", {}))
 
         def wav(samples):
@@ -532,6 +842,8 @@ tell(type="result", subtype="success", is_error=mode == "limit", api_error_statu
                 + b"".join(s.to_bytes(2, "little", signed=True) for s in samples)
         self.assertEqual(look["wav"](wav([0, 9000, 0, -9000] * 100), {}), "")
         self.assertIn("silent", look["wav"](wav([0, 1, 0, -1] * 100), {}))
+        self.assertEqual(look["wav"](wav([0, 9000] * 44100), {"seconds": [1, 3]}), "")
+        self.assertIn("lasts 2 s, not 4 to 14", look["wav"](wav([0, 9000] * 44100), {"seconds": [4, 14]}))
 
         def gif(*frames):
             return b"GIF89a\1\0\1\0\x80\0\0\0\0\0\xff\xff\xff" + b"".join(b"\x21\xf9\4\0\x0a\0\0\0\x2c\0\0\0\0\1\0\1\0\0\2\2" + f + b"\0" for f in frames) + b";"
@@ -544,6 +856,10 @@ tell(type="result", subtype="success", is_error=mode == "limit", api_error_statu
         self.assertIn("blank", look["svg"]((svg % "<text> </text>").encode(), {}))
         self.assertEqual(look["svg"](b'<svg xmlns="http://www.w3.org/2000/svg"><text>Orbit</text></svg>', {"holds": ["Orbit"]}), "", "a word needs no background")
         self.assertIn("does not say", look["svg"]((svg % "<text>Closed</text>").encode(), {"holds": ["Grand Opening"]}))
+        box = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %s"><rect/><path/><text>a</text></svg>'
+        self.assertEqual(look["svg"]((box % "90 90").encode(), {"square": True, "shapes": 2}), "")
+        self.assertIn("90x60, not a square", look["svg"]((box % "90 60").encode(), {"square": True}))
+        self.assertIn("only 2 shapes", look["svg"]((box % "90 90").encode(), {"shapes": 3}))
 
 
 # --- YUN-81: plan and doctor ---------------------------------------------------------------------
@@ -1114,8 +1430,9 @@ for line in sys.stdin:
             self.assertRegex(out, rf"try {name}: ok \(second try")
         for name in ("behind", "other"):
             self.assertRegex(out, rf"try {name}: ok \((?!second)")
-        # Out of time twice is a failure.
-        code, out = self.attempt({"never": {"run": ["echo x >> $HOME/tries; sleep 60"]}}, YUNIVERSE_TRY_LIMIT="1")
+        # Out of time twice is a failure. A git that needs longer than that to answer, as on a busy computer, is not.
+        code, out = self.attempt({"never": {"run": ["echo x >> $HOME/tries; sleep 60"]}}, YUNIVERSE_TRY_LIMIT="1",
+                                 tools={"git": f"#!/bin/sh\nsleep 2\nprintf '{HEAD}\\tHEAD\\n'\n"})
         self.assertEqual(code, 1, out)
         self.assertRegex(out, r"try never: FAIL .*not finished within 1 s")
 
@@ -1386,6 +1703,22 @@ class FindTests(Case):
         """The words look like a job done here, the job is not."""
         self.judge(self.answers(["absent_more", "absent_more_unseen"]), lambda row, found: found is None,
                    {"absent_more": (10, 9), "absent_more_unseen": (10, 8)})
+
+    def test_find_answers_daily_jobs(self):
+        """What people ask for on an ordinary day: something of the right service comes first."""
+        def right(row, found):
+            return found and set(row["services"]) & {found["service"], *found.get("uses", [])}
+        self.judge(self.answers(["daily", "daily_unseen"]), right, {"daily": (40, 34), "daily_unseen": (10, 7)})
+        # What the user said stays in the request to paste.
+        for query, kept in (("make a logo for my bakery", "logo for my bakery with"), ("make a sticker of a frog", "sticker of a frog with"),
+                            ("design a flyer for a concert", "draw a flyer for a concert and"), ("make spooky background music", "of spooky background music"),
+                            ("엄마 생일 카드 만들기", "엄마에게 줄 생일 카드")):
+            self.assertIn(kept, json.loads(self.find(query)[1])[0]["ask"] or "", query)
+
+    def test_find_says_no_to_daily_jobs_it_cannot_do(self):
+        """`make`, `find` and the like fit any job, so they answer only with the thing the job is about."""
+        self.judge(self.answers(["absent_daily", "absent_daily_unseen"]), lambda row, found: found is None,
+                   {"absent_daily": (20, 18), "absent_daily_unseen": (10, 8)})
 
     def test_find_answers_with_services(self):
         self.judge(self.answers(["services", "services_unseen"]),

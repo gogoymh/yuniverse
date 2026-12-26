@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="grad-1" gradientUnits="userSpaceOnUse" x1="84" y1="28" x2="84" y2="372"><stop offset="0%" stop-color="#2b3a72"/><stop offset="100%" stop-color="#2b3a72"/></linearGradient>
+    <linearGradient id="grad-2" gradientUnits="userSpaceOnUse" x1="28" y1="170" x2="28" y2="182"><stop offset="0%" stop-color="#e8692c"/><stop offset="100%" stop-color="#e8692c"/></linearGradient>
+    <linearGradient id="grad-3" gradientUnits="userSpaceOnUse" x1="48" y1="204" x2="48" y2="216"><stop offset="0%" stop-color="#e8692c"/><stop offset="100%" stop-color="#e8692c"/></linearGradient>
+    <linearGradient id="grad-4" gradientUnits="userSpaceOnUse" x1="68" y1="238" x2="68" y2="250"><stop offset="0%" stop-color="#e8692c"/><stop offset="100%" stop-color="#e8692c"/></linearGradient>
+    <linearGradient id="grad-5" gradientUnits="userSpaceOnUse" x1="128" y1="70" x2="128" y2="362"><stop offset="0%" stop-color="#f4b942"/><stop offset="100%" stop-color="#f4b942"/></linearGradient>
+    <linearGradient id="grad-6" gradientUnits="userSpaceOnUse" x1="140" y1="146.01" x2="140" y2="263.99"><stop offset="0%" stop-color="#fff4d6"/><stop offset="100%" stop-color="#fff4d6"/></linearGradient>
+    <linearGradient id="grad-7" gradientUnits="userSpaceOnUse" x1="254" y1="146.01" x2="254" y2="263.99"><stop offset="0%" stop-color="#fff4d6"/><stop offset="100%" stop-color="#fff4d6"/></linearGradient>
+    <linearGradient id="grad-8" gradientUnits="userSpaceOnUse" x1="175.02" y1="178" x2="175.02" y2="238"><stop offset="0%" stop-color="#111a3b"/><stop offset="100%" stop-color="#111a3b"/></linearGradient>
+    <linearGradient id="grad-9" gradientUnits="userSpaceOnUse" x1="277.02" y1="178" x2="277.02" y2="238"><stop offset="0%" stop-color="#111a3b"/><stop offset="100%" stop-color="#111a3b"/></linearGradient>
+    <linearGradient id="grad-10" gradientUnits="userSpaceOnUse" x1="207.05" y1="188.01" x2="207.05" y2="205.99"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#ffffff"/></linearGradient>
+    <linearGradient id="grad-11" gradientUnits="userSpaceOnUse" x1="309.05" y1="188.01" x2="309.05" y2="205.99"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#ffffff"/></linearGradient>
+    <linearGradient id="grad-12" gradientUnits="userSpaceOnUse" x1="232" y1="246" x2="232" y2="294"><stop offset="0%" stop-color="#e8692c"/><stop offset="100%" stop-color="#e8692c"/></linearGradient>
+    <linearGradient id="grad-13" gradientUnits="userSpaceOnUse" x1="204" y1="304" x2="204" y2="340"><stop offset="0%" stop-color="#111a3b"/><stop offset="100%" stop-color="#111a3b"/></linearGradient>
+  </defs>
+  <g id="layer-0-background" data-layer="Background"><rect x="0" y="0" width="512" height="512" fill="#111a3b"/></g>
+  <g id="layer-1-moon" data-layer="Moon"><ellipse cx="256" cy="200" rx="172" ry="172" fill="url(#grad-1)"/><polygon points="28,170 104,170 104,182 28,182" fill="url(#grad-2)"/><polygon points="48,204 112,204 112,216 48,216" fill="url(#grad-3)"/><polygon points="68,238 118,238 118,250 68,250" fill="url(#grad-4)"/></g>
+  <g id="layer-2-owl" data-layer="Owl"><polygon points="136,70 212,118 256,126 300,118 376,70 378,180 384,234 366,296 322,340 256,362 190,340 146,296 128,234 134,180" fill="url(#grad-5)"/><ellipse cx="199" cy="205" rx="59" ry="59" fill="url(#grad-6)"/><ellipse cx="313" cy="205" rx="59" ry="59" fill="url(#grad-7)"/><ellipse cx="205" cy="208" rx="30" ry="30" fill="url(#grad-8)"/><ellipse cx="307" cy="208" rx="30" ry="30" fill="url(#grad-9)"/><ellipse cx="216" cy="197" rx="9" ry="9" fill="url(#grad-10)"/><ellipse cx="318" cy="197" rx="9" ry="9" fill="url(#grad-11)"/><polygon points="232,246 280,246 256,294" fill="url(#grad-12)"/><polygon points="204,304 256,326 308,304 308,317 256,340 204,317" fill="url(#grad-13)"/></g>
+  <g id="layer-3-name" data-layer="Name"><text x="256" y="438" font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, &quot;Noto Sans&quot;, sans-serif" font-size="56" font-weight="500" text-anchor="middle" direction="auto" dominant-baseline="hanging" fill="#fff4d6"><tspan x="256" y="438" dominant-baseline="hanging">NIGHT OWLS</tspan></text></g>
+</svg>

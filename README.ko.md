@@ -23,6 +23,25 @@
 
 각 프로젝트를 따로 떨어진 도구로 두지 않고, **지식·언어 학습 → 온톨로지 구조화 → 안전한 에이전트 협업·제어 → 시각 창작 및 산출물 생성**으로 이어지는 하나의 순환 세계관으로 연결합니다.
 
+<!-- universe:made:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
+
+Claude Code (claude-sonnet-5-6)에 그림 아래 문장 하나씩만 주고 [drawing-mcp](https://github.com/gogoymh/drawing-mcp)로 그리게 한 결과입니다. 여러 번 실행한 것 중에서 골랐고, 저장된 파일을 고치지 않고 그대로 실었습니다.
+
+<table>
+<tr>
+<td align="center" valign="top" width="33%"><img src="assets/made/logo-for-anyone-claude-1.svg" width="260" alt="노란 부엉이와 Night Owls라는 이름이 있는 남색 정사각형 로고"><br><sub>Using the drawing server of my MCP hub, design a square logo for a running club called Night Owls with its name on a layer of its own. Save it as a vector SVG in which the name is still text, and leave the saved file as it is.</sub></td>
+<td align="center" valign="top" width="33%"><img src="assets/made/sticker-claude-1.png" width="260" alt="흰 테두리를 두른 초록 개구리 스티커"><br><sub>Using the drawing server of my MCP hub, make a sticker of a frog with a white outline on a transparent background. Save it as a PNG.</sub></td>
+<td align="center" valign="top" width="33%"><img src="assets/made/draw-anything-claude-2.png" width="260" alt="나무에 기대어 둔 빨간 자전거"><br><sub>Using the drawing server of my MCP hub, draw a bicycle leaning against a tree and save it as a PNG.</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%"><img src="assets/made/animate-anything-claude-5.gif" width="260" alt="모래 바닥 위를 헤엄치는 주황색 물고기"><br><sub>Using the drawing server of my MCP hub, animate a fish swimming in at least four frames and save it as a GIF.</sub></td>
+<td align="center" valign="top" width="33%"><img src="assets/made/animate-anything-claude-4.gif" width="260" alt="불꽃이 흔들리는 흰 양초"><br><sub>Using the drawing server of my MCP hub, animate a flickering candle in at least four frames and save it as a GIF.</sub></td>
+<td align="center" valign="top" width="33%"><img src="assets/made/birthday-card-claude-2.svg" width="260" alt="2단 케이크와 초 네 개를 그린 Grandpa Joe의 생일 카드"><br><sub>Using the drawing server of my MCP hub, make a birthday card for Grandpa Joe with a cake, lit candles and a birthday wish on a layer of its own. Save it as a vector SVG in which the words are still text, and leave the saved file as it is.</sub></td>
+</tr>
+</table>
+
+<!-- universe:made:end -->
+
 ---
 
 ## 세계관 지도 (Universe Map)
@@ -198,24 +217,24 @@ npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path
 
 <!-- universe:jobs:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
 
-아래 부탁은 모두 Claude Code (claude-sonnet-5-6)가 `meta-agentic-mcp`를 거쳐 두 번 이상 연달아 해냈고, 그중 한 번 이상은 한국어로 부탁했습니다. 결과는 스크립트로 확인했습니다. {중괄호} 안의 말은 원하는 내용으로 바꿔 쓰세요.
+줄마다 적힌 에이전트(Claude Code (claude-sonnet-5-6), Codex (gpt-6.2-sol))가 `meta-agentic-mcp`를 거쳐 그 부탁을 두 번 이상 연달아 해냈고, 그중 한 번 이상은 한국어로 부탁했습니다. 결과는 스크립트로 확인했습니다. {중괄호} 안의 말은 원하는 내용으로 바꿔 쓰세요.
 
-| 에이전트에게 부탁할 말 | 쓰는 도구 | 마지막 실행일 |
-| --- | --- | --- |
-| 내 MCP 허브의 drawing 서버로 {고양이} 그림을 그려서 PNG로 저장해 줘. | drawing-mcp | 2026-12-25 |
-| 내 MCP 허브의 drawing 서버로 {로켓이 날아오르는 모습}을 네 프레임 이상의 애니메이션으로 만들어 GIF로 저장해 줘. | drawing-mcp | 2026-12-25 |
-| 내 MCP 허브의 composing 서버로 악기를 두 개 이상 써서 짧은 {재즈} 곡을 만들고 WAV와 MIDI로 저장해 줘. | composing-mcp | 2026-12-25 |
-| 내 MCP 허브의 knowledge 서버에 sales.csv를 데이터 소스로 불러와서 이 질문에 답해 줘. {어느 달 매출이 얼마로 가장 컸어?} | auto-ontology-mcp | 2026-12-25 |
-| 내 MCP 허브의 knowledge 서버에 출처를 team wiki로 해서 이 내용을 기억해 줘: {회의실 이름은 은하수다}. 그다음 다시 검색해서 출처와 함께 읽어 줘. | auto-ontology-mcp | 2026-12-25 |
-| 내 MCP 허브의 drawing 서버로 {봄맞이 할인}이라고 크게 쓴 포스터를 만들어 줘. 테두리와 장식 하나를 넣고, 글자가 텍스트로 남는 벡터 SVG로 저장해 줘. | drawing-mcp | 2026-12-25 |
-| 내 MCP 허브의 goa 서버에 참석 인원 {30}명짜리 워크숍을 준비해 달라고 해 줘. 총액이 얼마인지 알려 주고 마지막 병합으로 무엇이 바뀌었는지 보여 줘. | git-ontology-agent | 2026-12-25 |
-| 내 MCP 허브의 knowledge 서버에 Orbit(한 천체가 다른 천체 둘레를 도는 길)이라는 개념을 저장하고 다시 검색해 줘. 그다음 그 이름을 drawing 서버로 그려서 SVG로 저장해 줘. | auto-ontology-mcp, drawing-mcp | 2026-12-25 |
-| 내 MCP 허브의 knowledge 서버에 Merge Gate(병합하기 전에 브랜치의 모든 검사를 돌린다)라는 의사결정 규칙을 저장하고 다시 검색해 줘. 그다음 goa 서버가 지금 어느 브랜치에 있고 열려 있는 요청이 있는지 알려 줘. | auto-ontology-mcp, git-ontology-agent | 2026-12-25 |
-| 내 MCP 허브의 knowledge 서버에 Nocturne(느린 반주 위의 조용한 선율)이라는 음악 모티프를 저장하고 다시 검색해 줘. 그다음 composing 서버의 악기 프리셋 목록을 보여 줘. | auto-ontology-mcp, composing-mcp | 2026-12-25 |
+| 에이전트에게 부탁할 말 | 쓰는 도구 | 해낸 에이전트 | 마지막 실행일 |
+| --- | --- | --- | --- |
+| 내 MCP 허브의 drawing 서버로 {고양이} 그림을 그려서 PNG로 저장해 줘. | drawing-mcp | Claude Code, Codex | 2026-12-26 |
+| 내 MCP 허브의 drawing 서버로 {아침빵이라는 빵집}의 정사각형 로고를 만들어 줘. 이름은 따로 레이어에 넣고, 이름이 텍스트로 남는 벡터 SVG로 저장한 다음 그 파일은 고치지 마. | drawing-mcp | Claude Code, Codex | 2026-12-26 |
+| 내 MCP 허브의 drawing 서버로 {로켓이 날아오르는 모습}을 네 프레임 이상의 애니메이션으로 만들어 GIF로 저장해 줘. | drawing-mcp | Claude Code, Codex | 2026-12-26 |
+| 내 MCP 허브의 drawing 서버로 {민아}에게 줄 생일 카드를 만들어 줘. 촛불을 켠 케이크를 그리고 생일 축하 문구는 따로 레이어에 넣어서, 글자가 텍스트로 남는 벡터 SVG로 저장한 다음 그 파일은 고치지 마. | drawing-mcp | Claude Code, Codex | 2026-12-26 |
+| 내 MCP 허브의 composing 서버로 악기를 두 개 이상 써서 짧은 {재즈} 곡을 만들고 WAV와 MIDI로 저장해 줘. | composing-mcp | Claude Code, Codex | 2026-12-25 |
+| 내 MCP 허브의 composing 서버로 {경쾌한} 벨소리를 8초 정도로 만들어 줘. 멜로디는 알아듣기 쉽게 하고 WAV와 MIDI로 저장해 줘. | composing-mcp | Claude Code, Codex | 2026-12-26 |
+| 내 MCP 허브의 knowledge 서버에 sales.csv를 데이터 소스로 불러와서 이 질문에 답해 줘. {어느 달 매출이 얼마로 가장 컸어?} | auto-ontology-mcp | Claude Code | 2026-12-25 |
+| 내 MCP 허브의 knowledge 서버로 members.csv와 visits.csv를 데이터 소스 하나로 불러와 합친 다음 이 질문에 답해 줘. {누가 모두 합쳐 몇 분으로 가장 오래 운동했어?} | auto-ontology-mcp | Claude Code, Codex | 2026-12-26 |
+| 내 MCP 허브의 knowledge 서버에 출처를 team wiki로 해서 이 내용을 기억해 줘: {회의실 이름은 은하수다}. 그다음 다시 검색해서 출처와 함께 읽어 줘. | auto-ontology-mcp | Claude Code, Codex | 2026-12-25 |
+| 내 MCP 허브의 knowledge 서버에 출처를 decision log로 해서 이 결정과 이유를 기록해 줘: {정기 회의는 화요일에 한다, 월요일에는 휴가가 많기 때문이다}. 그다음 다시 찾아서 무엇을 왜 정했는지 알려 줘. | auto-ontology-mcp | Claude Code, Codex | 2026-12-26 |
 
 이음마다 따로 확인한 경로는 73개입니다. 경로 전체를 한 번에 실행한 것은 아니며, `python3 scripts/universe.py jobs`나 [llms.txt](llms.txt)에서 볼 수 있습니다.
 
-에이전트가 같은 방식으로 해낸 부탁이 20개 더 있습니다. 할 일을 `python3 scripts/universe.py find 병합 미리`처럼 적으면 붙여 넣을 부탁 문장과 서비스, 도구 140개 중 맞는 것을 찾아 주고, 할 수 있는 것이 없으면 없다고 답합니다.
+에이전트가 같은 방식으로 해낸 부탁이 29개 더 있습니다. 할 일을 `python3 scripts/universe.py find 병합 미리`처럼 적으면 붙여 넣을 부탁 문장과 서비스, 도구 140개 중 맞는 것을 찾아 주고, 할 수 있는 것이 없으면 없다고 답합니다.
 
 <!-- universe:jobs:end -->
 

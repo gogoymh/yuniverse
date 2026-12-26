@@ -32,11 +32,12 @@ Usage:
                               # them with the whole network, which the downloads need. Without either, as on Windows or
                               # where AppArmor denies bwrap its namespace, nothing runs and try fails, unless you say
                               # --unsafe: then the commands can reach your files
-  scripts/universe.py ask [--no-record] [--runs N] [name ...]
-                              # give the published requests to a real agent (Claude Code, signed in as you) and look at
-                              # what it made. It uses your Claude plan, about 0.05 to 0.40 dollars a run, so nothing else
-                              # starts it: not check, audit or a routine. A request that an agent did as it is now is not
-                              # asked again, unless --runs says how often
+  scripts/universe.py ask [--agent claude|codex] [--no-record | --keep] [--runs N] [name ...]
+                              # give the published requests to a real agent (Claude Code or Codex, signed in as you) and
+                              # look at what it made. It uses your plan, with Claude about 0.05 to 0.40 dollars a run, so
+                              # nothing else starts it: not check, audit or a routine. A request that the agent did as it is
+                              # now is not asked again, unless --runs says how often. --keep saves the pictures of the runs
+                              # that were ok in assets/made
 
 To add or change a service, edit data/universe.json and run build. Text outside the
 `<!-- universe:<block>:start ... -->` / `<!-- universe:<block>:end -->` markers is written by hand and kept.
@@ -72,7 +73,8 @@ Change or remove any of that and `check` names the `try` line to run again; a pa
 last call of a recipe needs an `expect` or a `take`. `packages` holds the version npx really ran, read from its cache: the
 npm package of the hub can be older than the newest commit of its repo, which `commits` holds. Each repo's commit is read
 once before and once after. An item whose repo changed meanwhile is not recorded and has to run again (exit 1).
-`/path/to/` stands for the work folder. Rust is built without optimizing, which only makes the build faster. --no-record leaves both files alone; a failure drops the old pass.
+`/path/to/` stands for the work folder. A run that was ended by force leaves its folder: the next one
+removes those of ours that nothing changed for a day and no process uses. Rust is built without optimizing, which only makes the build faster. --no-record leaves both files alone; a failure drops the old pass.
 `try` warns `contract: ...` when a server no longer lists a tool of data/tools.json, or changed its description or its
 arguments, and fails an item whose server hides invisible characters in what it says of a tool.
 
@@ -80,7 +82,8 @@ A request (`ask`) is published when an agent did it. Beside it a recipe has:
   goal     what has to be there afterwards. No model judges it, and what the agent says it did counts for nothing:
              uses   servers of the hub, or server.tool, that must have worked for it (default: those of `services`)
              files  files a server saved, not the agent itself: kind (png, svg, gif, mp4, mid, wav, md), and if it matters
-                    name, many, colors, square, frames, parts, notes, holds. A blank picture, a still GIF or a silent WAV is none
+                    name, many, colors, square, clear (a transparent background), shapes, frames, parts, notes, seconds (least and
+                    most), holds. A blank picture, a still GIF or a silent WAV is none
              state  calls to the same hub after the agent has left, each with `expect` or `take`, as in `calls`
              says   what its answer has to hold: a text, or a list of which one is enough
   given    files that lie in the agent's work folder: {path: text}
@@ -89,10 +92,15 @@ A request (`ask`) is published when an agent did it. Beside it a recipe has:
 the requests in `after` already done there by their `calls`. The hub and its servers run in the isolation of `try`; without
 one nothing is asked. The agent gets the text alone and the hub's tools, and may read and write files in its work folder: no
 shell, web, other agents or schedules, and `agentic_manage` only where `uses` names it. It has 5 minutes and one dollar.
-data/asked.json keeps every run of a request as it is now, failed ones too. It counts as done when the last runs, one in each
+Codex gets the same, and its result is judged by the same code. Its home is an empty folder with a copy of your sign-in that
+cannot renew itself, so your AGENTS.md, config.toml, rules, memories and skills stay out, and so does its image generator.
+data/asked.json keeps every run of a request as it is now, by agent, failed ones too. It counts as done when the last runs, one in each
 language or one with each `fill`, were all ok. `ran` is the sha256 of the request, its goal, fill, given and what sets up
 its servers: change any of that and `check` names the `ask` line to run again. A run in which the agent could not work (not
-signed in, a usage limit) is not recorded. A recipe without a goal, as one that needs a shell, is not in the table.
+signed in, a usage limit) is not recorded. A recipe without a goal, as one that needs a shell, is not in the table. What is
+published goes by Claude's runs; the table names Codex beside it where Codex did it by the same measure.
+`made` lists the pictures at the top of the hub READMEs, `file` in assets/made and `alt`. Each is the very file an agent saved:
+`ask --keep` notes its sha256 with the run, and `check` fails when a file, or the request it came from, is another one.
 
 What passes with --no-record is noted in yuniverse-verified.json in the .git folder, which all worktrees share, and what
 fails is taken out. Only `audit` reads it: it fails when a published item last passed, by either record, more than 14
@@ -105,8 +113,8 @@ Either way audit prints `suggest: <text>`, the sentence of the current README mo
 
 Optional fields: find (English and Korean words `find` knows a service or a request by: only what its README or product page says it does),
 does (the jobs `find` takes from a service whatever they are about: `act`, its verbs, `to`, the things they go with when not
-anything will do, `ask`, the request that does it, `takes`, whether its blank gets the whole object or the style before the
-noun, and `new` for a verb that, with "the" or "my", is about a thing that is there already),
+anything will do, `with`, words of which one has to be there too, `ask`, the request that does it, `takes`, whether its blank
+gets the whole object, the style before the noun or what it is for, and `new` for a verb that, with "the" or "my", is about a thing that is there already),
 catalog_order and preconquer_order (smaller first, none last), homepage, formerly
 (old names that must not come back), workflows (the hub workflows that must name the service), url of a private
 service (its website, never its repo), app_store (https://apps.apple.com/app/<slug>/id<number>, no country code), and
@@ -115,9 +123,10 @@ Environment: YUNIVERSE_GH (gh binary), YUNIVERSE_ROOT (repo folder), YUNIVERSE_T
 run), YUNIVERSE_NPM and YUNIVERSE_PYPI (registry addresses), YUNIVERSE_TODAY (the day `audit` counts from, YYYY-MM-DD),
 YUNIVERSE_STATE (the repo watch state file, default data/repo-state.json), YUNIVERSE_APP_STORE (the App Store lookup
 address, default https://itunes.apple.com), YUNIVERSE_REAL_HOME (the home folder `try` keeps commands out of),
-YUNIVERSE_PLATFORM (the system `try` picks its isolation for, default this one; for tests), YUNIVERSE_CLAUDE (the claude
-binary), YUNIVERSE_ASK_LIMIT (seconds an agent has) and YUNIVERSE_ASK_LOGS (a folder that keeps what each agent did).
+YUNIVERSE_PLATFORM (the system `try` picks its isolation for, default this one; for tests), YUNIVERSE_CLAUDE and
+YUNIVERSE_CODEX (their binaries), YUNIVERSE_TMP (where the throwaway folders go, default /tmp), YUNIVERSE_ASK_LIMIT (seconds an agent has) and YUNIVERSE_ASK_LOGS (a folder that keeps what each agent did).
 """
+import base64
 import collections
 import concurrent.futures
 import contextlib
@@ -190,6 +199,9 @@ SEP = " \u00b7 "  # between the links of one cell, as the map nodes already join
 LAST = 10**6
 STALE_DAYS = 14  # two weekly runs missed
 JOBS_SHOWN = 10  # requests a page lists; `find` has the others
+MADE = "assets/made"  # pictures agents made, exactly as they saved them
+MADE_EACH, MADE_ALL = 300_000, 1_000_000  # bytes
+MADE_ROW = 3  # pictures side by side
 LLMS_LIMIT = 15000  # characters of llms.txt, so that an agent reads it whole
 PENDING_DAYS = 3  # how long a README change may wait for the daily repo watch before audit fails on it
 TEXT = {
@@ -204,9 +216,11 @@ TEXT = {
                   "Replace `/path/to` with the folder you cloned into.",
         "ask": "Then ask your agent: \"{ask}\"",
         "not_run": "not run yet",
-        "jobs": "| Ask your agent | Tools it uses | Last run |",
-        "jobs_intro": "{agents} did each request below twice in a row or more through `meta-agentic-mcp`, at least once in Korean, and a script checked the "
-                      "result. Put your own words in place of the ones in {{braces}}.",
+        "made": "{agents} made these through [drawing-mcp](https://github.com/gogoymh/drawing-mcp), each from the one sentence under it. They are "
+                "as it saved them, picked by hand from several runs.",
+        "jobs": "| Ask your agent | Tools it uses | Done by | Last run |",
+        "jobs_intro": "The agents named in each row ({agents}) did the request twice in a row or more through `meta-agentic-mcp`, at least once in Korean, "
+                      "and a script checked the result. Put your own words in place of the ones in {{braces}}.",
         "jobs_none": "No agent has done a request at the latest commit of every tool it uses.",
         "jobs_paths": "Each link of {n} more paths is proved on its own, not the path as a whole: `python3 scripts/universe.py jobs` or [llms.txt](llms.txt) lists them.",
         "jobs_find": "Find a request, a service or one of {n} tools for a job: `python3 scripts/universe.py find preview merge`.",
@@ -227,8 +241,10 @@ TEXT = {
                   "`/path/to`는 레포를 클론한 폴더로 바꿔 주세요.",
         "ask": "이제 에이전트에게 이렇게 부탁해 보세요. \"{ask}\"",
         "not_run": "아직 실행으로 확인하지 않음",
-        "jobs": "| 에이전트에게 부탁할 말 | 쓰는 도구 | 마지막 실행일 |",
-        "jobs_intro": "아래 부탁은 모두 {agents}가 `meta-agentic-mcp`를 거쳐 두 번 이상 연달아 해냈고, 그중 한 번 이상은 한국어로 부탁했습니다. 결과는 스크립트로 "
+        "made": "{agents}에 그림 아래 문장 하나씩만 주고 [drawing-mcp](https://github.com/gogoymh/drawing-mcp)로 그리게 한 결과입니다. "
+                "여러 번 실행한 것 중에서 골랐고, 저장된 파일을 고치지 않고 그대로 실었습니다.",
+        "jobs": "| 에이전트에게 부탁할 말 | 쓰는 도구 | 해낸 에이전트 | 마지막 실행일 |",
+        "jobs_intro": "줄마다 적힌 에이전트({agents})가 `meta-agentic-mcp`를 거쳐 그 부탁을 두 번 이상 연달아 해냈고, 그중 한 번 이상은 한국어로 부탁했습니다. 결과는 스크립트로 "
                       "확인했습니다. {{중괄호}} 안의 말은 원하는 내용으로 바꿔 쓰세요.",
         "jobs_none": "쓰는 도구가 모두 최신 커밋일 때 에이전트가 해낸 부탁이 아직 없습니다.",
         "jobs_paths": "이음마다 따로 확인한 경로는 {n}개입니다. 경로 전체를 한 번에 실행한 것은 아니며, `python3 scripts/universe.py jobs`나 [llms.txt](llms.txt)에서 볼 수 있습니다.",
@@ -571,9 +587,11 @@ def jobs_block(data, lang):
     """The requests that ran end to end as a table, and one line on the proved paths (all of them are in llms.txt)."""
     text, heads = TEXT[lang], repo_heads()
     ran = run_jobs(data, heads)
-    agents = ", ".join(dedup(f"{asked()[r['id']]['agent'].rsplit(' ', 1)[0]} ({asked()[r['id']]['model']})" for r in ran))
-    lines = [text["jobs_intro"].format(agents=agents), "", table(text["jobs"], [(r["ask"][lang], job_tools(r), asked()[r["id"]]["date"])
-                                                                                for r in ran[:JOBS_SHOWN]])] if ran else [text["jobs_none"]]
+    models = dedup(f"{record_of(r['id'], a)['agent'].rsplit(' ', 1)[0]} ({record_of(r['id'], a)['model']})"
+                   for a in ASK_MODELS for r in ran[:JOBS_SHOWN] if agent_did(data, r["id"], a))
+    lines = [text["jobs_intro"].format(agents=", ".join(models)), "",
+             table(text["jobs"], [(r["ask"][lang], job_tools(r), ", ".join(who_did(data, r["id"])), record_of(r["id"])["date"])
+                                  for r in ran[:JOBS_SHOWN]])] if ran else [text["jobs_none"]]
     lines += ["", text["jobs_paths"].format(n=len(job_paths(data)))]
     if known_tools():
         more = len(ran) - JOBS_SHOWN
@@ -581,6 +599,22 @@ def jobs_block(data, lang):
     if moved_repos(data, heads):
         lines += ["", moved_line(data, lang, heads)]
     return "\n".join(lines)
+
+
+def made_block(data, lang):
+    """The pictures of `made`, each with the very sentence it was made from, whatever the language of the page."""
+    cells, agents = [], []
+    for picture in data["made"]:
+        found = made_run(data, picture["file"])
+        if found:  # else `check` says so
+            recipe, agent, run, _ = found
+            record = record_of(recipe["id"], agent)
+            agents.append(f"{record['agent'].rsplit(' ', 1)[0]} ({record['model']})")
+            cells.append(f'<td align="center" valign="top" width="{100 // MADE_ROW}%"><img src="{MADE}/{picture["file"]}" width="260" '
+                         f'alt="{html.escape(picture["alt"][lang])}"><br><sub>{html.escape(said_to(recipe, run), quote=False)}</sub></td>')
+    rows = [cells[at:at + MADE_ROW] for at in range(0, len(cells), MADE_ROW)]
+    return "\n".join([TEXT[lang]["made"].format(agents=", ".join(dedup(agents))), "", "<table>",
+                      *(line for row in rows for line in ("<tr>", *row, "</tr>")), "</table>"])
 
 
 def jobs_command(data, current_only):
@@ -1147,6 +1181,7 @@ def doctor_data(data):
         "tools_listed": listed_count(),
         "asked_passed": sum(agent_did(data, r["id"]) for r in asked_recipes(data)),
         "asked_open": sum(agent_did(data, r["id"]) for r in asked_recipes(data) if r.get("fill")),
+        "asked_by": {agent: sum(agent_did(data, r["id"], agent) for r in asked_recipes(data)) for agent in ASK_MODELS},
     }
 
 
@@ -1168,7 +1203,8 @@ def doctor_command(data, as_json=False):
     lines.append(f"Runnable jobs: {report['runnable_jobs']}/{report['total_jobs']}")
     lines.append(f"Runnable current jobs: {report['runnable_current_jobs']}/{report['total_current_jobs']}")
     lines.append(f"Tools called for real: {report['tools_called']}/{report['tools_listed']}")
-    lines.append(f"Requests an agent did: {report['asked_passed']}/{len(asked_recipes(data))} ({report['asked_open']} to fill in with your own words)")
+    lines.append(f"Requests an agent did: {report['asked_passed']}/{len(asked_recipes(data))} ({report['asked_open']} to fill in with your own words); "
+                 + ", ".join(f"{agent} did {n}" for agent, n in report["asked_by"].items()))
     if report["missing_runtimes"]:
         lines.append("Install priority:")
         for item in report["missing_runtimes"]:
@@ -1478,7 +1514,8 @@ def blocks(data, page):
     services = data["services"]
     if page in HUBS:
         lang = HUBS[page]
-        return {"map": universe_map(data, lang), "trilogy": trilogy_loop(data, lang), "tasks": tasks(data, lang), "recipes": recipes(data, lang),
+        made = {"made": made_block(data, lang)} if data.get("made") else {}
+        return {**made, "map": universe_map(data, lang), "trilogy": trilogy_loop(data, lang), "tasks": tasks(data, lang), "recipes": recipes(data, lang),
                 "count": count(data, lang), "catalog": catalog(data, lang), "jobs": jobs_block(data, lang), "flows": flows(data, lang)}
     if page == PROFILE:
         public = [s for s in services if s["visibility"] == "public"] + data.get("projects", [])
@@ -1540,7 +1577,7 @@ def llms(data, shown=JOBS_SHOWN):
     older = [path for path in job_paths(data) if path not in set(current)]
     out += ["", "## Jobs you can run now", "", "### Requests an agent did twice in a row or more", ""]
     ran = run_jobs(data, heads)
-    out += [f"- {r['ask']['en']} ({job_tools(r)}; {asked()[r['id']]['date']})" for r in ran[:shown]] or ["None."]
+    out += [f"- {r['ask']['en']} ({job_tools(r)}; {record_of(r['id'])['date']})" for r in ran[:shown]] or ["None."]
     if len(ran) > shown:
         out += ["", f"{len(ran) - shown} more were done the same way; `find` prints one with each tool it finds."]
     out += ["", "### Paths whose links are each proved, not run as a whole", "",
@@ -2261,7 +2298,7 @@ def check(data):
                          if m.group() not in text]
 
     # Nothing is published that was not run, and no quote is made up.
-    problems += tried_problems(data) + tools_problems(data) + asked_problems(data)
+    problems += tried_problems(data) + tools_problems(data) + asked_problems(data) + made_problems(data)
     for i in items(data):
         record = tried().get(i["id"])
         if (i["shown"] or record) and not passed(data, i["id"]):
@@ -2617,9 +2654,11 @@ ENGLISH = {
     "wrong": "breaks|conflict", "contradictory": "conflict|disagree", "contradiction": "conflict", "disagree": "conflict", "earlier": "cancelled|previous|history",
     "restore": "restore|reopen", "lookup": "retrieve|search", "affect": "impact|touches", "affects": "impact|touches", "break": "impact|invalidated",
     "bring": "restore|reopen", "abort": "cancel", "stop": "cancel|stop", "remove": "delete|remove", "make": "create|generate", "change": "update|change",
-    "lately": "recent|newest", "recently": "recent|newest"}
+    "said": "source|provenance", "lately": "recent|newest", "recently": "recent|newest"}
 SMALL_WORDS = {"a", "an", "and", "as", "at", "by", "for", "from", "i", "in", "into", "is", "it", "my", "of", "on", "or", "the", "to", "with",
-               "does", "do", "how", "this", "that", "me", "what", "which", "up", "once", "\ub54c"}
+               "does", "do", "did", "how", "this", "that", "me", "we", "who", "what", "which", "when", "where", "why", "up", "once",
+               "\ub54c"}  # who asks and when, not what the job is about
+TIMES = re.compile(r"\b(?:(?:last|this) (?:week|month|year)|today|yesterday)\b", re.I)  # says when, not what the job is about
 
 
 COVERS = 0.6  # the part of what a query is about, by rarity, that an answer has to have more than
@@ -2936,6 +2975,40 @@ def is_thing(noun, things):
     return any(noun == t or (noun[:-1] == t and noun[-1] in PARTICLES) if HANGUL.search(t) else stem(noun) == stem(t) for t in things)
 
 
+def same_thing(noun, word):
+    """True when a word of an answer is the noun a request is about, in Korean with at most a particle on either."""
+    return is_thing(noun, [word]) or is_thing(word, [noun])
+
+
+def makes(entry, noun):
+    """True when an answer says of itself that it is about this thing: in its name or first sentence, or in the words it is
+    known by. `make a presentation` is no job of a tool only because it makes something."""
+    if entry["kind"] == "tool":
+        known = [*words(entry["tool"]["name"]), *words(entry["tool"]["about"])]
+    else:
+        item = entry["recipe"] if entry["kind"] == "request" else entry["service"]
+        known = words(" ".join([entry["id"], *(item.get("find") or {}).values(), *(item.get("task") or {}).values()]))
+    ways = [[noun]] + [way for way in meanings(noun)[1:] if not HANGUL.match(noun) or any(same_thing(noun, k) for k in KOREAN)]
+    return any(all(any(same_thing(w, k) for k in known) for w in way) for way in ways)
+
+
+def filling(how, recipe, thing, noun):
+    """What of an object goes into the blank of a request: all of it (`takes` object), the style before the noun (a jazz
+    song: jazz), or whom or what it is for (a logo for my bakery: my bakery). What the request says by itself is left out."""
+    if not how.get("takes") or not thing:
+        return ""
+    if how["takes"] == "object":
+        return "" if thing[0].lower() in POINTERS else " ".join(thing)
+    at = next((i for i, w in enumerate(thing) if is_thing(re.sub(r"[^\w-]", "", w).lower(), [noun])), len(thing) - 1)
+    if how["takes"] == "for":
+        place = next((i for i, w in enumerate(thing[at + 1:], at + 1) if w.lower() in ("for", "of", "about")), None)
+        if place is not None:
+            after = thing[place + 1:]
+            return "" if not after or after[0].lower() in POINTERS else " ".join(after)
+    template = {w for text in ((recipe or {}).get("ask") or {}).values() for w in words(BLANK.sub(" ", text))}
+    return " ".join(w for w in thing[:at] if w.lower() not in ARTICLES | POINTERS | template)
+
+
 def open_jobs(data, query):
     """[(service, how, what to put in the blank of its request)] of the services that do what a request says, whatever it is
     about: the data has the verbs of each and, where not anything will do, the things they go with."""
@@ -2950,13 +3023,13 @@ def open_jobs(data, query):
                 continue
             if things and not is_thing(noun, things):
                 continue
+            kind = [w for text in (how.get("with") or {}).values() for w in text.split()]  # a birthday card, not any card
+            if kind and not any(is_thing(w.lower(), kind) for w in thing):
+                continue
             if how.get("new") and thing[0].lower() in THERE:  # paint the fence: not a picture of one
                 continue
-            words_in = thing
-            if how.get("takes") == "style":  # a jazz song: jazz
-                words_in = [w for w in thing[:next((i for i, w in enumerate(thing) if w.lower() == noun), len(thing) - 1)] if w.lower() not in ARTICLES]
-            fits = how.get("takes") and words_in and words_in[0].lower() not in POINTERS
-            out.append((s, how, " ".join(words_in) if fits else ""))
+            recipe = next((r for r in data.get("recipes", []) if r["id"] == how.get("ask")), None)
+            out.append((s, how, filling(how, recipe, thing, noun)))
             break
     return out
 
@@ -2982,8 +3055,8 @@ def find_all(data, query):
     """The requests, services and tools that answer the words of a query, best first, each with its score. A rare word
     counts for more than a common one. Nothing is found when a word that says what the job is about is known nowhere, and
     an answer that has only a small part of those words, by their rarity, is left out."""
-    asked = [(meanings(q), is_broad(q)) for q in dedup(words(" ".join(query)))]
-    entries, fits = find_entries(data), open_jobs(data, query)
+    asked = [(meanings(q), is_broad(q)) for q in dedup(words(TIMES.sub(" ", " ".join(query))))]
+    entries, fits, built = find_entries(data), open_jobs(data, query), phrase(query, korean_acts(data))
 
     def hit(entry, way):
         return max(weight * alike(way, w) for weight, ws in entry["fields"] for w in ["", *ws])
@@ -2995,7 +3068,11 @@ def find_all(data, query):
     topic = [0 if broad else r for r, (_, broad) in zip(rare, asked)]
     rare = [t or r * FAINT for t, r in zip(topic, rare)]
     found = []
+    # A verb that fits any job says nothing by itself, so what it is done to has to be something the answer is about.
+    vague = bool(built and built[0] and built[2] and is_broad(built[0]) and not fits)
     for e, h in zip(entries, hits):
+        if vague and not makes(e, built[2]):
+            continue
         if sum(t * min(1, SMALL_PRINT + x / 4) for t, x in zip(topic, h) if x) <= COVERS * sum(topic):
             continue
         score = sum(x * r for x, r in zip(h, rare)) * sum(1 for x in h if x) / len(asked)
@@ -3011,7 +3088,8 @@ def find_all(data, query):
     able = {s["id"] for s, _, _ in fits}
     if able and not (out and able & served_by(out[0][0])):  # the words are here and there, the job is of another service
         return open_answers(data, fits, entries)
-    return out
+    said = {how["ask"]: value for _, how, value in reversed(fits) if how.get("ask")}  # the user's words, whichever way it was found
+    return [({**e, "value": said[e["id"]]} if e["kind"] == "request" and said.get(e["id"]) else e, score) for e, score in out]
 
 
 def find_command(data, query, as_json=False):
@@ -3026,7 +3104,7 @@ def find_command(data, query, as_json=False):
             r = e["recipe"]
             ask = BLANK.sub(lambda m: e.get("value") or m.group(1), r["ask"][lang])
             one.update(recipe=r["id"], ask=ask, uses=[s for s in r["services"] if s != HUB] or [HUB], date=tried()[r["id"]].get("date"),
-                       agent=asked()[r["id"]]["agent"] if agent_did(data, r["id"]) else None)
+                       agent=" and ".join(record_of(r["id"], a)["agent"] for a in ASK_MODELS if agent_did(data, r["id"], a)) or None)
         else:
             s = e["service"]
             start = s.get("start") or {}
@@ -3044,7 +3122,7 @@ def find_command(data, query, as_json=False):
     for o in [] if as_json else out:
         if o["kind"] == "request":
             sys.stdout.write(f"Ask your agent: {o['ask']}\n  Uses {', '.join(o['uses'])}. "
-                             + (f"{o['agent']} did it twice in a row or more.\n" if o["agent"] else f"Its tool calls ran from start to end on {o['date']}.\n"))
+                             + (f"{o['agent']} did it, twice in a row or more.\n" if o["agent"] else f"Its tool calls ran from start to end on {o['date']}.\n"))
             continue
         needs = f" (needs {', '.join(o['needs'])})" if o["needs"] else ""
         note = f" ({o['note']})" if o["note"] else ""
@@ -3059,6 +3137,8 @@ def find_command(data, query, as_json=False):
 # --- try ----------------------------------------------------------------------------------------
 
 LIMIT = int(os.environ.get("YUNIVERSE_TRY_LIMIT") or 3600)  # generous: a busy Mac builds Rust and Lean slowly
+HEAD_LIMIT = 300  # seconds GitHub has to name a commit; not LIMIT, which is for the commands of an item
+PREFIX = "yuniverse-try-"  # how every throwaway folder of `try` and `ask` is called
 TOGETHER = 4  # how many items run at once
 SANDBOX = "/usr/bin/sandbox-exec"
 HOME_TOOLS = (".rustup", ".elan", ".cargo/bin", ".local/bin", ".local/share/uv")  # what stays readable of the real home
@@ -3210,13 +3290,73 @@ def unescaped(text):
         return text
 
 
+def temp_folder():
+    """Where the throwaway folders go; None is where Python puts them."""
+    return os.environ.get("YUNIVERSE_TMP") or ("/tmp" if os.access("/tmp", os.W_OK) else None)
+
+
+def sweep():
+    """Remove the throwaway folders that a `try` or `ask` ended by force left behind: only our own, by name and owner, that
+    nothing changed for a day and no process uses. When this computer does not tell what is in use, they all stay."""
+    if not pwd:  # Windows has neither owners nor lsof
+        return
+    top = os.path.realpath(temp_folder() or tempfile.gettempdir())
+
+    def changed(folder):
+        inside = [folder, *(e.path for e in os.scandir(folder)), *(e.path for sub in ("logs", "work") if os.path.isdir(os.path.join(folder, sub))
+                                                                   for e in os.scandir(os.path.join(folder, sub)))]
+        return max(os.lstat(p).st_mtime for p in inside)
+    old = []
+    for entry in os.scandir(top):
+        try:
+            if entry.name.startswith(PREFIX) and entry.is_dir(follow_symlinks=False) and entry.stat(follow_symlinks=False).st_uid == os.getuid() \
+                    and changed(entry.path) < time.time() - 86400:
+                old.append(entry.path)
+        except OSError:
+            continue
+    if not old:
+        return
+    try:
+        lsof = shutil.which("lsof") or "/usr/sbin/lsof"
+        opened = subprocess.run([lsof, "-n", "-P", "-w", "-u", str(os.getuid()), "-Fn"], capture_output=True, text=True, errors="replace", timeout=60).stdout
+        running = subprocess.run(["ps", "-axww", "-o", "command="], capture_output=True, text=True, errors="replace", timeout=60).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        opened = running = ""
+    if not opened.strip() or not running.strip():
+        log(f"warning: cannot tell whether {len(old)} old work folder(s) in {top} are in use, so they stay")
+        return
+
+    def owner_lives(folder):
+        try:
+            with open(os.path.join(folder, "pid")) as f:
+                os.kill(int(f.read()), 0)
+            return True
+        except (OSError, ValueError):
+            return False
+
+    def writable(remove, path, _):
+        try:
+            os.chmod(os.path.dirname(path), 0o700)
+            remove(path)
+        except OSError:
+            pass
+    for folder in old:
+        if os.path.basename(folder) in opened or os.path.basename(folder) in running or owner_lives(folder):
+            log(f"{folder} is old but in use, so it stays")
+            continue
+        shutil.rmtree(folder, onerror=writable)
+        log(f"removed {folder}, left by a run that was ended by force" if not os.path.exists(folder) else f"warning: {folder} could not be removed")
+
+
 class Bench:
     """One throwaway folder with its own HOME, where commands run without the user's variables and files.
     `guard` is what isolation() found: sandbox-exec or bwrap, or "" when the user said --unsafe."""
 
     def __init__(self, guard):
         # Short on purpose: the hub's socket lives under HOME, and a socket path may only be about 100 characters.
-        self.root = os.path.realpath(tempfile.mkdtemp(prefix="yuniverse-try-", dir="/tmp" if os.access("/tmp", os.W_OK) else None))
+        self.root = os.path.realpath(tempfile.mkdtemp(prefix=PREFIX, dir=temp_folder()))
+        with open(os.path.join(self.root, "pid"), "w") as f:
+            f.write(str(os.getpid()))  # whose folder it is, for sweep()
         self.home, self.work, self.logs = (os.path.join(self.root, n) for n in ("home", "work", "logs"))
         self.lock, self.live, self.stopped = threading.Lock(), set(), False
         self.finished = collections.Counter()  # how many lines of an item ended well, so that a second try goes on from there
@@ -3500,7 +3640,7 @@ class Bench:
         process = self.start(["git", "ls-remote", url, "HEAD"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                              stderr=subprocess.PIPE, text=True, errors="replace")
         try:
-            out, err = process.communicate(timeout=min(LIMIT, 300))
+            out, err = process.communicate(timeout=HEAD_LIMIT)
         finally:
             self.end(process)
             process.wait()
@@ -3702,6 +3842,7 @@ def try_all(data, names, quick, record, unsafe=False):
 
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # so that the folder goes away then too
     began = time.monotonic()
+    sweep()
     with Bench(guard) as bench, concurrent.futures.ThreadPoolExecutor(TOGETHER) as pool:
         # What most other items wait for goes first, so that the longest chain does not start last.
         waiting, running, late = sorted(order, key=lambda n: -len(behind(n))), {}, []
@@ -3768,12 +3909,15 @@ def try_all(data, names, quick, record, unsafe=False):
 
 ASK_LIMIT = int(os.environ.get("YUNIVERSE_ASK_LIMIT") or 300)  # seconds one request may take an agent
 ASK_BUDGET = "1"  # US dollars one request may cost at most
-ASK_MODEL = "sonnet"
+ASK_MODELS = {"claude": "sonnet", "codex": "gpt-6.2-sol"}  # the agents `ask` knows; a request is published when the first did it
+CODEX_OFF = ("shell_tool", "apps", "browser_use", "computer_use", "plugins", "image_generation", "goals")  # it has the hub and its work folder
+CODEX_ENV = re.compile(r"PATH|TMPDIR|LANG|LC_\w+|CODEX_API_KEY|\w+_proxy", re.I)
 AGENT_TOOLS = ("Read", "Write", "Edit", "Glob", "Grep")  # kept to its work folder by --restricted: no shell, web, agents or schedules
 AGENT_ENV = re.compile(r"HOME|USER|LOGNAME|SHELL|PATH|TMPDIR|LANG|LC_\w+|CLAUDE_CONFIG_DIR|CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_\w+|\w+_proxy", re.I)
 SHARED_HOME = (".cache", ".cargo", ".elan", ".local", ".npm", ".npm-global", ".rustup", "Library")  # programs and caches, no state
 HUB_LIVE = shutil.ignore_patterns("daemon.*", "http.token", "logs", "backups", "memory.json")  # what one running hub owns
-WISHES = ("kind", "name", "many", "colors", "square", "frames", "parts", "notes", "holds")  # of a file in a goal
+WISHES = ("kind", "name", "many", "colors", "square", "clear", "shapes", "frames", "parts", "notes", "seconds", "holds")  # of a file in a goal
+MOST_PIXELS = 1 << 28  # bytes of an unpacked picture that is still looked into
 BLANK = re.compile(r"\{([^{}]*)\}")  # in a request: words the reader puts their own in place of
 
 
@@ -3808,7 +3952,7 @@ def ask_print(data, recipe):
 
 @functools.lru_cache(maxsize=None)
 def asked():
-    """The recorded runs by recipe; empty when there is no readable object record."""
+    """The recorded runs by recipe and agent; empty when there is no readable object record."""
     try:
         parsed = json.loads(read(ASKED))
     except (OSError, ValueError):
@@ -3816,22 +3960,34 @@ def asked():
     return parsed if isinstance(parsed, dict) else {}
 
 
-JUDGED = [None, {}]  # as PUBLISHED: the data asked about last and {recipe: did an agent do it}
+JUDGED = [None, {}]  # as PUBLISHED: the data asked about last and {(recipe, agent): did it do it}
 
 
-def agent_did(data, name):
-    """True when an agent did this request, as it is now, each way it is given, the last times it was asked."""
+def record_of(name, agent="claude"):
+    """What is recorded of one agent and one request, or {}."""
+    entry = asked().get(name)
+    record = entry.get(agent) if isinstance(entry, dict) else None
+    return record if isinstance(record, dict) else {}
+
+
+def agent_did(data, name, agent="claude"):
+    """True when this agent did this request, as it is now, each way it is given, the last times it was asked."""
     if JUDGED[0] is not data:
         JUDGED[:] = data, {}
-    if name not in JUDGED[1]:
-        recipe, record = next((r for r in asked_recipes(data) if r["id"] == name), None), asked().get(name)
-        good = bool(recipe) and isinstance(record, dict) and record.get("ran") == ask_print(data, recipe)
+    if (name, agent) not in JUDGED[1]:
+        recipe, record = next((r for r in asked_recipes(data) if r["id"] == name), None), record_of(name, agent)
+        good = bool(recipe) and record.get("ran") == ask_print(data, recipe)
         if good:
             ways = [given_as(w) for w in variants(recipe)]
             last = record.get("runs", [])[-len(ways):]
             good = all(r.get("ok") is True and r.get("tools") for r in last) and {given_as(r) for r in last} == set(ways)
-        JUDGED[1][name] = good
-    return JUDGED[1][name]
+        JUDGED[1][name, agent] = good
+    return JUDGED[1][name, agent]
+
+
+def who_did(data, name):
+    """The names of the agents that did a request: Claude Code, Codex."""
+    return [record_of(name, agent)["agent"].rsplit(" ", 1)[0] for agent in ASK_MODELS if agent_did(data, name, agent)]
 
 
 def goal_problems(recipe):
@@ -3872,23 +4028,85 @@ def asked_problems(data):
         return [f"{ASKED}: must be a JSON object"]
     out = [f"{ASKED}: {n} has no recipe with an ask and a goal; remove it" for n in parsed if n not in recipes]
     for name, recipe in recipes.items():
-        entry = parsed.get(name)
-        if not isinstance(entry, dict):
-            out.append(f"{ASKED}: no agent was given {name} yet; run {ASK} {name}")
+        entry = parsed.get(name) if isinstance(parsed.get(name), dict) else {}
+        out += [f"{ASKED}: {name} was done by {a!r}, an agent `ask` does not know; remove it" for a in entry if a not in ASK_MODELS]
+        for agent in ASK_MODELS:
+            record, again = entry.get(agent), f"run {ASK} {'' if agent == 'claude' else f'--agent {agent} '}{name}"
+            if not isinstance(record, dict):
+                if agent == "claude" or agent in entry:  # what the others did is told beside it, not needed
+                    out.append(f"{ASKED}: no agent was given {name} yet; {again}")
+                continue
+            if record.get("ran") != ask_print(data, recipe):
+                out.append(f"{ASKED}: what {name} asks, how its result is judged or what it runs on is not what the agent had; {again}")
+            runs, date = record.get("runs"), str(record.get("date"))
+            good = isinstance(runs, list) and runs and all(
+                isinstance(r, dict) and isinstance(r.get("ok"), bool) and isinstance(r.get("tools"), list) and (r["tools"] or not r["ok"])
+                and isinstance(r.get("seconds"), (int, float)) for r in runs)
+            if not good or not all(isinstance(record.get(k), str) and record[k] for k in ("agent", "model")):
+                out.append(f"{ASKED}: {name} does not say which agent and model ran, and for each run whether it was ok, its tools and seconds; {again}")
+            try:
+                if not re.fullmatch(r"\d{4}-\d\d-\d\d", date) or datetime.date.fromisoformat(date) > today():
+                    raise ValueError
+            except ValueError:
+                out.append(f"{ASKED}: {name} has the date {date!r}, which is no day up to today")
+    return out
+
+
+def made_run(data, file):
+    """(recipe, agent, run, sha256) of the run that made a picture of assets/made as `ask --keep` recorded it, or None. It has
+    to be a run that was ok, of the request as it is now."""
+    for recipe in asked_recipes(data):
+        for agent in ASK_MODELS:
+            record = record_of(recipe["id"], agent)
+            for run in record.get("runs") or [] if record.get("ran") == ask_print(data, recipe) else []:
+                if run.get("ok") is True and file in (run.get("files") or {}):
+                    return recipe, agent, run, run["files"][file]
+    return None
+
+
+def said_to(recipe, run):
+    """The sentence an agent got in this run."""
+    return next(w["text"] for w in variants(recipe) if given_as(w) == given_as(run))
+
+
+def picture_faults(raw, name):
+    """Why a picture is not for a public page, as a list."""
+    out = [f"{len(raw) // 1000} KB, more than {MADE_EACH // 1000}"] if len(raw) > MADE_EACH else []
+    if name.endswith(".svg"):
+        text = raw.decode("utf-8", "replace")
+        bad = BAD_SVG.search(text) or re.search(r"""\b(?:href|src)\s*=\s*["']\s*(?!#|data:image/)|url\(\s*["']?\s*(?!#)""", text, re.I)
+        out += [f"it holds {bad.group().strip()!r}, and an SVG here has no script, event handler or outside address"] if bad else []
+    return out
+
+
+def made_problems(data):
+    """Every picture on the hub pages is, byte for byte, what an agent saved for the sentence beside it."""
+    out, listed, total = [], [m.get("file") for m in data.get("made", [])], 0
+    folder = os.path.join(ROOT, MADE)
+    there = sorted(n for n in os.listdir(folder) if not n.startswith(".")) if os.path.isdir(folder) else []
+    out += [f"{MADE}/{n}: no page shows it; name it in `made` of {DATA} or remove it" for n in there if n not in listed]
+    out += [f"{DATA}: `made` names {n} twice" for n, many in collections.Counter(listed).items() if many > 1]
+    for picture in data.get("made", []):
+        name, alt = str(picture.get("file")), picture.get("alt")
+        if not re.fullmatch(r"[a-z0-9-]+\.(?:png|gif|svg)", name):
+            out.append(f"{DATA}: `made` names {name!r}, which `ask --keep` did not write")
             continue
-        if entry.get("ran") != ask_print(data, recipe):
-            out.append(f"{ASKED}: what {name} asks, how its result is judged or what it runs on is not what the agent had; run {ASK} {name}")
-        runs, date = entry.get("runs"), str(entry.get("date"))
-        good = isinstance(runs, list) and runs and all(
-            isinstance(r, dict) and isinstance(r.get("ok"), bool) and isinstance(r.get("tools"), list) and (r["tools"] or not r["ok"])
-            and isinstance(r.get("seconds"), (int, float)) for r in runs)
-        if not good or not all(isinstance(entry.get(k), str) and entry[k] for k in ("agent", "model")):
-            out.append(f"{ASKED}: {name} does not say which agent and model ran, and for each run whether it was ok, its tools and seconds; run {ASK} {name}")
-        try:
-            if not re.fullmatch(r"\d{4}-\d\d-\d\d", date) or datetime.date.fromisoformat(date) > today():
-                raise ValueError
-        except ValueError:
-            out.append(f"{ASKED}: {name} has the date {date!r}, which is no day up to today")
+        if not isinstance(alt, dict) or not all(isinstance(alt.get(lang), str) and alt[lang].strip() for lang in LANGS):
+            out.append(f"{DATA}: the picture {name} needs `alt` in en and ko, what can be seen on it")
+        if name not in there:
+            out.append(f"{MADE}/{name}: missing; restore it, or show another one that `ask --keep` saves")
+            continue
+        with open(os.path.join(folder, name), "rb") as f:
+            raw = f.read()
+        total += len(raw)
+        out += [f"{MADE}/{name}: {fault}" for fault in picture_faults(raw, name)]
+        found = made_run(data, name)
+        if not found:
+            out.append(f"{MADE}/{name}: no agent made it for a request as it is now; make one with {ASK} --keep --runs N <name>, or restore the request")
+        elif hashlib.sha256(raw).hexdigest() != found[3]:
+            out.append(f"{MADE}/{name}: is not the file the agent saved, by its sha256 in {ASKED}; restore it")
+    if total > MADE_ALL:
+        out.append(f"{MADE}: {total // 1000} KB in all, more than {MADE_ALL // 1000}")
     return out
 
 
@@ -3914,15 +4132,20 @@ def png_look(data, wish):
     wide = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(head[9])
     if head[8] != 8 or head[12] or not wide:
         return "is a PNG of a kind that is not read here"
+    line = width * wide
+    if not 0 < height * (line + 1) <= MOST_PIXELS:
+        return "is a PNG of a size that is not read here"
     try:
-        raw = zlib.decompress(packed)
+        raw = zlib.decompressobj().decompress(packed, height * (line + 1))
     except zlib.error:
         return "is a broken PNG"
-    seen, before, line = set(), bytearray(width * wide), width * wide
+    if len(raw) < height * (line + 1):
+        return "is a broken PNG"
+    if wish.get("clear") and (wide not in (2, 4) or raw[wide]):
+        return "has no transparent background"  # its first corner, which no filter changes
+    seen, before = set(), bytearray(line)
     for y in range(height):
         how, row = raw[y * (line + 1)], bytearray(raw[y * (line + 1) + 1:(y + 1) * (line + 1)])
-        if len(row) != line:
-            return "is a broken PNG"
         for x in range(line if how else 0):
             left, up = row[x - wide] if x >= wide else 0, before[x]
             if how == 4:
@@ -3932,9 +4155,8 @@ def png_look(data, wish):
             else:
                 add = {1: left, 2: up, 3: (left + up) // 2}.get(how, 0)
             row[x] = (row[x] + add) & 255
-        seen |= {bytes(row[x:x + wide]) for x in range(0, line, wide)}
-        if wide in (2, 4):  # what is transparent has no color
-            seen = {p if p[-1] else b"" for p in seen}
+        colors = {bytes(row[x:x + wide]) for x in range(0, line, wide)}
+        seen |= {p if p[-1] else b"" for p in colors} if wide in (2, 4) else colors  # what is transparent has no color
         if len(seen) >= wish.get("colors", 2):
             return ""
         before = row
@@ -3942,7 +4164,8 @@ def png_look(data, wish):
 
 
 def svg_look(data, wish):
-    """An SVG has to draw more than one flat background and, when the goal says so, hold these words."""
+    """An SVG has to draw more than one flat background and, when the goal says so, hold these words, be a square or have
+    this many shapes beside its text (three boxes and two arrows are five)."""
     try:
         top = xml.etree.ElementTree.fromstring(data)
     except (xml.etree.ElementTree.ParseError, ValueError):
@@ -3953,6 +4176,13 @@ def svg_look(data, wish):
     drawn = [e for kind, e in kinds if kind in ("path", "circle", "ellipse", "line", "polyline", "polygon", "image") or kind == "text" and "".join(e.itertext()).strip()]
     if not drawn and sum(kind == "rect" for kind, _ in kinds) < 2:  # one rectangle is a background
         return "is a blank picture"
+    if wish.get("square"):
+        box = re.findall(r"[\d.]+", top.get("viewBox") or "")[-2:] or [re.sub(r"px$", "", top.get(k) or "") for k in ("width", "height")]
+        if len(set(box)) != 1 or not box[0]:
+            return f"is {'x'.join(box)}, not a square"
+    shapes = sum(kind == "rect" or e in drawn and kind != "text" for kind, e in kinds)
+    if shapes < wish.get("shapes", 0):
+        return f"has only {shapes} shapes"
     words = re.sub(r"\s+", "", "".join(top.itertext())).lower()
     missing = [w for w in wish.get("holds", []) if re.sub(r"\s+", "", w).lower() not in words]
     return f"does not say {missing[0]!r}" if missing else ""
@@ -4020,21 +4250,24 @@ def midi_look(data, wish):
             at = end
     except IndexError:
         return "is a broken MIDI file"
-    if parts and wish.get("notes") and not played <= set(wish["notes"]):
-        return f"plays {', '.join(sorted(played - set(wish['notes'])))}, which it may not"
+    foreign = {n for n in played if not {n, n.rstrip("-0123456789")} & set(wish.get("notes") or [n])}  # C4 is that one, C is any C
+    if parts and foreign:
+        return f"plays {', '.join(sorted(foreign))}, which it may not"
     return "plays no note" if not parts else f"has {len(parts)} part(s), not {wish['parts']}" if len(parts) < wish.get("parts", 1) else ""
 
 
 def wav_look(data, wish):
-    """A WAV has to be heard: some samples are louder than a hundredth of the most there can be."""
+    """A WAV has to be heard: some samples are louder than a hundredth of the most there can be. `seconds` is how short and
+    how long it may be."""
     if data[:4] != b"RIFF" or data[8:12] != b"WAVE":
         return "is no WAV"
-    at, kind, bits = 12, 1, 16
+    at, kind, bits, rate = 12, 1, 16, 0  # rate: bytes a second
     while at + 8 <= len(data):
         name, size = data[at:at + 4], int.from_bytes(data[at + 4:at + 8], "little")
         if name == b"fmt ":
             kind, bits = int.from_bytes(data[at + 8:at + 10], "little"), int.from_bytes(data[at + 22:at + 24], "little")
             kind = int.from_bytes(data[at + 32:at + 34], "little") if kind == 0xFFFE else kind
+            rate = int.from_bytes(data[at + 16:at + 20], "little")
         elif name == b"data":
             sound = data[at + 8:at + 8 + size]
             if kind == 3 and bits == 32:
@@ -4044,6 +4277,9 @@ def wav_look(data, wish):
                 loud = sum(1 for b in sound[step - 1::step] if 1 < b < 254)
             else:
                 return "is a WAV of a kind that is not read here"
+            least, most = wish.get("seconds", (0, math.inf))
+            if "seconds" in wish and not (rate and least <= len(sound) / rate <= most):
+                return f"lasts {len(sound) / rate:.0f} s, not {least} to {most}" if rate else "is a broken WAV"
             return "" if loud > 100 else "is silent"
         at += 8 + size + size % 2
     return "is a broken WAV"
@@ -4058,6 +4294,17 @@ def text_look(data, wish):
 LOOKS = {"png": png_look, "svg": svg_look, "gif": gif_look, "mp4": mp4_look, "mid": midi_look, "wav": wav_look, "md": text_look}
 
 
+def fault_of(path, kind, wish):
+    """What is wrong with a file, or "". Agents and servers write anything, so a file that no function here can read is a
+    fault of that file alone, and the log says why."""
+    try:
+        with open(path, "rb") as f:
+            return LOOKS[kind](f.read(), wish)
+    except Exception as why:
+        log(f"ask: {os.path.basename(path)} could not be read: {type(why).__name__}: {str(why)[:200]}")
+        return "could not be read"
+
+
 def files_in(folder):
     """{path: (time, size)} of the real files below a folder."""
     out = {}
@@ -4069,16 +4316,18 @@ def files_in(folder):
     return out
 
 
-def file_faults(wishes, made):
-    """What is missing of the files a goal wants, among the files that were made meanwhile."""
+def file_faults(wishes, made, passed_by=None):
+    """What is missing of the files a goal wants, among the files that were made meanwhile. Those that are as they should
+    be are added to `passed_by`."""
     out = []
     for wish in wishes:
         kind, faults, good = wish["kind"], [], 0
         for path in sorted(made):
             if not path.lower().endswith((".mid", ".midi") if kind == "mid" else f".{kind}") or not fnmatch.fnmatch(os.path.basename(path), wish.get("name", "*")):
                 continue
-            with open(path, "rb") as f:
-                fault = LOOKS[kind](f.read(), wish)
+            fault = fault_of(path, kind, wish)
+            if not fault and passed_by is not None and path not in passed_by:
+                passed_by.append(path)
             good += not fault
             faults += [fault] if fault else []
         if good < wish.get("many", 1):
@@ -4130,13 +4379,141 @@ def agent_events(text):
     return out
 
 
-def agent_faults(bench, name, goal, services, did, before):
-    """Why the result of a request does not count, as a list; empty when an agent did it. No model has a say in this."""
+def codex_events(text):
+    """The same as agent_events, of the stream of `codex exec --json`."""
+    out = {"hub": False, "agent": "", "model": "", "calls": [], "wrote": set(), "answer": "", "ended": None}
+    for line in text.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(event, dict):
+            continue
+        item, kind = event.get("item") if isinstance(event.get("item"), dict) else {}, event.get("type")
+        out["hub"] = out["hub"] or kind == "turn.started"  # the hub is `required`: without it no turn starts
+        if kind == "item.completed" and item.get("type") == "agent_message":
+            out["answer"] = str(item.get("text") or "")
+        elif kind == "item.completed" and item.get("type") == "file_change" and item.get("status") != "failed":
+            out["wrote"] |= {os.path.realpath(str(c.get("path"))) for c in item.get("changes") or [] if isinstance(c, dict)}
+        elif kind == "item.completed" and item.get("type") == "mcp_tool_call" and item.get("server") == "hub":
+            given, result = (item.get(k) if isinstance(item.get(k), dict) else {} for k in ("arguments", "result"))
+            worked = item.get("status") == "completed" and not item.get("error") and not (result.get("isError") or result.get("is_error"))
+            if item.get("tool") != "agentic_call":
+                out["calls"].append((str(item.get("tool")), worked))
+            elif TOOL_NAME.fullmatch(f"{given.get('mcp')}") and TOOL_NAME.fullmatch(f"{given.get('tool')}"):
+                out["calls"].append((f"{given['mcp']}.{given['tool']}", worked))
+        elif kind == "turn.completed":
+            out["ended"] = {"subtype": "success", "is_error": False}
+        elif kind == "turn.failed":  # a usage limit, a sign-in or the network, which say nothing of the request
+            why = str((event.get("error") or {}).get("message") if isinstance(event.get("error"), dict) else event.get("error"))
+            out["ended"] = {"subtype": "error_context", "is_error": True} if "context window" in why else \
+                {"subtype": "error", "is_error": True, "api_error_status": cleaned(why)[:160]}
+    return out
+
+
+def claude_command(bench, hub, manage, _):
+    """(command, environment) that give a request to Claude Code, signed in as the user."""
+    settings = os.path.join(bench.root, "hub.json")
+    with open(os.open(settings, os.O_WRONLY | os.O_CREAT, 0o600), "w", encoding="utf-8") as f:
+        json.dump({"mcpServers": {"hub": hub}}, f)
+    closed = [] if manage else ["mcp__hub__agentic_manage"]
+    allowed = [f"mcp__hub__{t}" for t in ("agentic_ask", "agentic_call", "agentic_status", *(["agentic_manage"] if manage else []))]
+    command = [program_of("claude"), "-p", "--model", ASK_MODELS["claude"], "--output-format", "stream-json", "--verbose",
+               "--strict-mcp-config", "--mcp-config", settings, "--setting-sources", "", "--no-session-persistence", "--restricted",
+               "--permission-mode", "dontAsk", "--max-budget-usd", ASK_BUDGET, "--tools", ",".join(AGENT_TOOLS),
+               "--allowedTools", ",".join([*AGENT_TOOLS, *allowed]), *(["--disallowedTools", ",".join(closed)] if closed else [])]
+    return command, {**{k: v for k, v in os.environ.items() if AGENT_ENV.fullmatch(k)}, "MCP_TIMEOUT": "120000", "MCP_TOOL_TIMEOUT": str(PATIENT_MS)}
+
+
+def codex_command(bench, hub, manage, home):
+    """(command, environment) that give a request to Codex. `home` is its CODEX_HOME and HOME: a folder with a sign-in and
+    nothing else, so that the instructions, settings, rules, memories and skills of the user stay out."""
+    tools = ["agentic_ask", "agentic_call", "agentic_status", *(["agentic_manage"] if manage else [])]
+    settings = {"approval_policy": "never", "mcp_servers.hub.command": hub["command"], "mcp_servers.hub.args": hub["args"],
+                "mcp_servers.hub.enabled_tools": tools, "mcp_servers.hub.default_tools_approval_mode": "approve", "mcp_servers.hub.required": True,
+                "mcp_servers.hub.startup_timeout_sec": 120, "mcp_servers.hub.tool_timeout_sec": ASK_LIMIT - 20 if ASK_LIMIT > 40 else ASK_LIMIT}
+    command = [program_of("codex"), "exec", "--json", "--ephemeral", "--ignore-user-config", "--ignore-rules", "--skip-git-repo-check",
+               "-s", "workspace-write", "-m", ASK_MODELS["codex"], "--no-subagents", "--web-search", "disabled",
+               *(part for feature in CODEX_OFF for part in ("--disable", feature)),
+               *(part for k, v in settings.items() for part in ("-c", f"{k}={json.dumps(v, ensure_ascii=False)}")), "-"]
+    return command, {**{k: v for k, v in os.environ.items() if CODEX_ENV.fullmatch(k)}, "HOME": home, "CODEX_HOME": home}
+
+
+AGENTS = {"claude": (claude_command, agent_events), "codex": (codex_command, codex_events)}
+
+
+def program_of(agent):
+    return os.environ.get(f"YUNIVERSE_{agent.upper()}") or agent
+
+
+@contextlib.contextmanager
+def agent_home(agent):
+    """The home folder an agent gets, or None where flags alone keep the user's settings out. Codex reads AGENTS.md of its
+    home whatever its flags say, so it gets an empty one with a copy of the sign-in. The copy cannot renew itself: a renewal
+    would end the sign-in the user has. No other program sees it, as the sandbox keeps the hub out of this folder."""
+    if agent != "codex":
+        yield None
+        return
+    source = os.path.join(os.environ.get("CODEX_HOME") or os.path.join(real_homes()[0], ".codex"), "auth.json")
+    try:
+        with open(source, encoding="utf-8") as f:
+            login = json.load(f)
+        tokens = login.get("tokens")
+        if tokens:
+            tokens["refresh_token"] = ""
+            body = tokens["access_token"].split(".")[1]
+            left = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))["exp"] - time.time()
+            if left < ASK_LIMIT + 60:
+                raise Unasked("the sign-in of codex has to be renewed: start `codex` once, then ask again")
+    except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError) as why:  # never what the file holds
+        if not os.environ.get("CODEX_API_KEY"):
+            raise Unasked(f"the sign-in of codex cannot be read ({type(why).__name__}); see that `codex login` keeps it in a file")
+        login = None
+    home = tempfile.mkdtemp(prefix=PREFIX, dir=temp_folder())
+    try:
+        if login is not None:
+            with open(os.open(os.path.join(home, "auth.json"), os.O_WRONLY | os.O_CREAT, 0o600), "w", encoding="utf-8") as f:
+                json.dump(login, f)
+        yield os.path.realpath(home)
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+
+
+def keep_pictures(name, agent, paths):
+    """Copy the pictures of a run that was ok to assets/made, as they are: {file name: sha256}. One that is not for a public
+    page is left out, and the log says why."""
+    out, folder = {}, os.path.join(ROOT, MADE)
+    for path in paths:
+        kind = path.lower().rsplit(".", 1)[-1]
+        if kind not in ("png", "gif", "svg"):
+            continue
+        with open(path, "rb") as f:
+            raw = f.read()
+        faults = picture_faults(raw, f"x.{kind}")
+        if faults:
+            log(f"ask {name}: {os.path.basename(path)} is not kept: {'; '.join(faults)}")
+            continue
+        os.makedirs(folder, exist_ok=True)
+        number = 1
+        while True:
+            try:
+                with open(os.path.join(folder, f"{name}-{agent}-{number}.{kind}"), "xb") as f:
+                    f.write(raw)
+                break
+            except FileExistsError:
+                number += 1
+        out[f"{name}-{agent}-{number}.{kind}"] = hashlib.sha256(raw).hexdigest()
+    return out
+
+
+def agent_faults(bench, name, goal, services, did, before, good):
+    """Why the result of a request does not count, as a list; empty when an agent did it. No model has a say in this. The
+    files that are as they should be are added to `good`."""
     worked = dedup(tool for tool, ok in did["calls"] if ok)
     out = [f"it called no tool of {want}" for want in goal.get("uses") or services
            if not any(tool == want or tool.startswith(f"{want}.") for tool in worked)]
     made = {p for p, stamp in files_in(bench.work).items() if before.get(p) != stamp and os.path.realpath(p) not in did["wrote"]}
-    out += file_faults(goal.get("files", []), made)
+    out += file_faults(goal.get("files", []), made, good)
     out += [f"its answer does not say {' or '.join([wish] if isinstance(wish, str) else wish)}" for wish in goal.get("says", []) if not says(did["answer"], wish)]
     if goal.get("state") and not out:  # the hub it used is still there: ask it, not the agent
         try:
@@ -4148,20 +4525,16 @@ def agent_faults(bench, name, goal, services, did, before):
     return out
 
 
-def ask_agent(bench, name, way, services, manage):
-    """Give an agent one request in a folder of its own: (the run as it is recorded, agent, model). Raises Unasked."""
-    began = time.monotonic()
-    settings = os.path.join(bench.root, "hub.json")
+def ask_agent(bench, name, way, services, manage, agent, keep):
+    """Give an agent one request in a folder of its own: (the run as it is recorded, agent, model, dollars). Raises Unasked."""
     hub = {"command": "/usr/bin/env", "args": ["-i", *(f"{k}={v}" for k, v in bench.env.items()), *bench.guard, *HUB_SERVE.split()]}
-    with open(os.open(settings, os.O_WRONLY | os.O_CREAT, 0o600), "w", encoding="utf-8") as f:
-        json.dump({"mcpServers": {"hub": hub}}, f)
-    closed = [] if manage else ["mcp__hub__agentic_manage"]
-    allowed = [f"mcp__hub__{t}" for t in ("agentic_ask", "agentic_call", "agentic_status", *(["agentic_manage"] if manage else []))]
-    command = [os.environ.get("YUNIVERSE_CLAUDE") or "claude", "-p", "--model", ASK_MODEL, "--output-format", "stream-json", "--verbose",
-               "--strict-mcp-config", "--mcp-config", settings, "--setting-sources", "", "--no-session-persistence", "--restricted",
-               "--permission-mode", "dontAsk", "--max-budget-usd", ASK_BUDGET, "--tools", ",".join(AGENT_TOOLS),
-               "--allowedTools", ",".join([*AGENT_TOOLS, *allowed]), *(["--disallowedTools", ",".join(closed)] if closed else [])]
-    env = {**{k: v for k, v in os.environ.items() if AGENT_ENV.fullmatch(k)}, "MCP_TIMEOUT": "120000", "MCP_TOOL_TIMEOUT": str(PATIENT_MS)}
+    with agent_home(agent) as home:
+        command, env = AGENTS[agent][0](bench, hub, manage, home)
+        return watch_agent(bench, name, way, services, agent, keep, command, env)
+
+
+def watch_agent(bench, name, way, services, agent, keep, command, env):
+    began, good = time.monotonic(), []
     before, stream, late = files_in(bench.work), os.path.join(bench.logs, "agent.jsonl"), False
     with open(stream, "wb") as out, open(os.path.join(bench.logs, "agent.err"), "wb") as err:
         with bench.lock:
@@ -4170,7 +4543,7 @@ def ask_agent(bench, name, way, services, manage):
             try:
                 process = subprocess.Popen(command, cwd=bench.work, env=env, stdin=subprocess.PIPE, stdout=out, stderr=err, start_new_session=True)
             except OSError as why:
-                raise Unasked(f"claude does not start ({why.strerror})")
+                raise Unasked(f"{agent} does not start ({why.strerror})")
             bench.live.add(process.pid)
         try:
             process.communicate(way["text"].encode(), timeout=ASK_LIMIT)
@@ -4180,28 +4553,30 @@ def ask_agent(bench, name, way, services, manage):
             bench.end(process)
             process.wait()
     with open(stream, encoding="utf-8", errors="replace") as f:
-        did = agent_events(f.read())
+        did = AGENTS[agent][1](f.read())
     end = did["ended"] or {}
     if bench.stopped:
         raise Unasked("ask was stopped")
     if not did["hub"]:
-        raise Unasked("the agent did not start with the hub; see that `claude` is signed in")
+        raise Unasked(f"the agent did not start with the hub; see that `{agent}` is signed in")
     if end.get("api_error_status") or (end.get("is_error") and not did["calls"] and not str(end.get("subtype", "")).startswith("error_max")):
         raise Unasked(f"the agent could not work (status {end.get('api_error_status') or end.get('subtype')})")
     faults = [f"not done within {ASK_LIMIT} s"] if late else ["it reached its budget"] if end.get("subtype") == "error_max_budget_usd" else \
-        ["it ended with an error"] if end.get("is_error") or not end else agent_faults(bench, name, way["goal"], services, did, before)
+        ["it ended with an error"] if end.get("is_error") or not end else agent_faults(bench, name, way["goal"], services, did, before, good)
     run = {"lang": way["lang"], **({"value": way["value"]} if "value" in way else {}), "ok": not faults,
            "tools": sorted({tool for tool, ok in did["calls"] if ok}), "seconds": round(time.monotonic() - began), **({"why": "; ".join(faults)} if faults else {})}
-    return run, did["agent"], did["model"], end.get("total_cost_usd") or 0
+    kept = keep_pictures(name, agent, good) if keep and not faults else {}
+    return {**run, **({"files": kept} if kept else {})}, did["agent"], did["model"] or ASK_MODELS[agent], end.get("total_cost_usd") or 0
 
 
-def note_asked(data, name, run, agent, model):
+def note_asked(data, name, by, run, agent, model):
     """Add a run to data/asked.json at once, whatever came of it. What was asked in other words before is dropped."""
     asked.cache_clear()
     recipes = {r["id"]: r for r in asked_recipes(data)}
-    ran, had = ask_print(data, recipes[name]), asked().get(name) or {}
-    new = {**asked(), name: {"ran": ran, "agent": agent, "model": model, "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
-                             "runs": [*(had.get("runs", []) if had.get("ran") == ran else []), run]}}
+    ran, had = ask_print(data, recipes[name]), record_of(name, by)
+    mine = {**(asked().get(name) or {}), by: {"ran": ran, "agent": agent, "model": model, "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
+                                              "runs": [*(had.get("runs", []) if had.get("ran") == ran else []), run]}}
+    new = {**asked(), name: {a: mine[a] for a in ASK_MODELS if a in mine}}
     path = os.path.join(ROOT, ASKED)
     with open(f"{path}.new", "w", encoding="utf-8") as f:
         json.dump({n: new[n] for n in recipes if n in new}, f, ensure_ascii=False, indent=1)
@@ -4211,7 +4586,17 @@ def note_asked(data, name, run, agent, model):
     JUDGED[0] = None
 
 
-def ask_all(data, names, runs, record):
+def version_of(agent):
+    """What an agent calls itself, for a stream that does not say it: Codex 0.180.0."""
+    try:
+        said = subprocess.run([program_of(agent), "--version"], stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace", timeout=60).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        said = ""
+    found = VERSION.search(said)
+    return f"{agent.capitalize()} {found.group() if found else '(unknown)'}"
+
+
+def ask_all(data, names, runs, record, agent="claude", keep=False):
     """Give requests to an agent and look at what it made. `runs` is how many times each, by default once each way it can be
     given, and then only when the agent has not done it as it is now."""
     recipes, everything = {r["id"]: r for r in asked_recipes(data)}, {i["id"]: i for i in items(data)}
@@ -4219,10 +4604,10 @@ def ask_all(data, names, runs, record):
     if unknown:
         log(f"ask: no request with a goal called {', '.join(unknown)}; there is {', '.join(recipes)}")
         return 2
-    wanted = [n for n in recipes if n in (names or recipes) and (runs or not agent_did(data, n))]
+    wanted = [n for n in recipes if n in (names or recipes) and (runs or not agent_did(data, n, agent))]
     for name in names:
         if name not in wanted:
-            log(f"ask {name}: an agent did it as it is now; --runs asks again")
+            log(f"ask {name}: {agent} did it as it is now; --runs asks again")
     if not wanted:
         log("ask: nothing to ask")
         return 0
@@ -4230,9 +4615,10 @@ def ask_all(data, names, runs, record):
     if not guard:
         log(f"ask: FAIL {why}, so nothing would keep the servers out of your files; nothing was asked")
         return 1
-    if not shutil.which(os.environ.get("YUNIVERSE_CLAUDE") or "claude"):
-        log("ask: FAIL claude is not on PATH; nothing was asked")
+    if not shutil.which(program_of(agent)):
+        log(f"ask: FAIL {agent} is not on PATH; nothing was asked")
         return 1
+    version = version_of(agent)
     # What the servers need is set up once; what an earlier request leaves behind is made anew for each agent.
     setup, story = [], {}
 
@@ -4252,11 +4638,12 @@ def ask_all(data, names, runs, record):
     hub_name = {service: name for name, service in reversed(hub_names(data).items())}
     jobs, results, broken = [], {}, []
     for name in wanted:
-        ways, had = variants(recipes[name]), asked().get(name) or {}
+        ways, had = variants(recipes[name]), record_of(name, agent)
         last = had.get("runs", []) if had.get("ran") == ask_print(data, recipes[name]) else []
         spot = next((i + 1 for i, w in enumerate(ways) if last and given_as(w) == given_as(last[-1])), 0)
         jobs += [(name, k, ways[(spot + k) % len(ways)]) for k in range(runs or len(ways))]
     began, cost = time.monotonic(), 0
+    sweep()
     with Bench(guard) as bench, concurrent.futures.ThreadPoolExecutor(max(len(setup), TOGETHER)) as many, \
             concurrent.futures.ThreadPoolExecutor(TOGETHER) as few:
         slots, hub_lock, ready = threading.Semaphore(TOGETHER), threading.Lock(), {}
@@ -4285,13 +4672,13 @@ def ask_all(data, names, runs, record):
                         f.write(text)
                 uses = way["goal"].get("uses", [])
                 return ask_agent(twin, name, {**way, "text": bench.fill(way["text"])}, [hub_name.get(s, s) for s in recipe["services"] if s != HUB],
-                                 any(u.startswith("agentic_manage") for u in uses))
+                                 any(u.startswith("agentic_manage") for u in uses), agent, keep)
             finally:
                 twin.end_strays()
-                keep = os.environ.get("YUNIVERSE_ASK_LOGS")
-                if keep:
-                    shutil.copytree(twin.logs, os.path.join(keep, f"{name}-{number:02d}"), dirs_exist_ok=True)
-                    shutil.copytree(twin.work, os.path.join(keep, f"{name}-{number:02d}", "work"), dirs_exist_ok=True, symlinks=True)
+                logs = os.environ.get("YUNIVERSE_ASK_LOGS")
+                if logs:
+                    shutil.copytree(twin.logs, os.path.join(logs, f"{name}-{number:02d}"), dirs_exist_ok=True)
+                    shutil.copytree(twin.work, os.path.join(logs, f"{name}-{number:02d}", "work"), dirs_exist_ok=True, symlinks=True)
         try:
             for name in setup:
                 ready[name] = many.submit(prepare, name)
@@ -4300,27 +4687,27 @@ def ask_all(data, names, runs, record):
             bench.end_strays()  # its hub is only copied from here on
             log(f"ask: {len(setup)} servers and connections ready ({time.monotonic() - began:.0f} s); {len(jobs)} request(s) to an agent, up to {TOGETHER} at once")
             running = {few.submit(give, n, name, way): (n, name, way) for n, (name, _, way) in enumerate(jobs)}
-            kept = collections.defaultdict(dict)  # {name: {job: its run}} not recorded yet: a run waits for those before it
+            done = collections.defaultdict(dict)  # {name: {job: its run}} not recorded yet: a run waits for those before it
             for job in concurrent.futures.as_completed(running):
                 n, name, way = running[job]
                 said = f"ask {name} ({way.get('value', way['lang'])})"
                 try:
-                    run, agent, model, dollars = job.result()
-                except (Unasked, Failed) as why:
+                    run, called, model, dollars = job.result()
+                except Exception as why:  # whatever goes wrong with one request, the others go on
                     broken.append(name)
-                    log(f"{said}: not asked: {why}")
-                    run, agent, model, dollars = None, "", "", 0
-                kept[name][n] = (run, agent, model)
+                    log(f"{said}: not asked: {why if isinstance(why, (Unasked, Failed)) else f'{type(why).__name__}: {why}'}")
+                    run, called, model, dollars = None, "", "", 0
+                done[name][n] = (run, called or version, model)
                 for m in [m for m, job in enumerate(jobs) if job[0] == name]:
-                    if m not in kept[name]:
+                    if m not in done[name]:
                         break
-                    if kept[name][m] and kept[name][m][0] and record:
-                        note_asked(data, name, *kept[name][m])
-                    kept[name][m] = None
+                    if done[name][m] and done[name][m][0] and record:
+                        note_asked(data, name, agent, *done[name][m])
+                    done[name][m] = None
                 if not run:
                     continue
                 results[n], cost = run, cost + dollars
-                log(f"{said}: {'ok' if run['ok'] else 'FAIL ' + run['why']} ({len(run['tools'])} tools, {run['seconds']} s, ${dollars:.2f})")
+                log(f"{said}: {'ok' if run['ok'] else 'FAIL ' + run['why']} ({len(run['tools'])} tools, {run['seconds']} s{f', ${dollars:.2f}' if dollars else ''})")
         except (Failed, Skipped, Moved) as why:
             log(f"ask: FAIL the servers could not be set up, so nothing was asked: {why}")
             return 1
@@ -4383,6 +4770,12 @@ def main(argv):
             at = rest.index("--runs")
             runs = int(rest[at + 1]) if len(rest) > at + 1 and re.fullmatch(r"[1-9]\d?", rest[at + 1]) else 0
             rest = rest[:at] + (rest[at + 2:] if runs else ["--runs"])
+        agent = "claude"
+        if command == "ask" and "--agent" in rest:
+            at = rest.index("--agent")
+            known = len(rest) > at + 1 and rest[at + 1] in ASK_MODELS
+            agent = rest[at + 1] if known else agent
+            rest = rest[:at] + (rest[at + 2:] if known else ["--agent"])
         flags = {a for a in rest if a.startswith("-")}
         names = [a for a in rest if a not in flags]
         allowed = {
@@ -4390,12 +4783,12 @@ def main(argv):
             "check": set(),
             "audit": set(),
             "try": {"--quick", "--no-record", "--unsafe"},
-            "ask": {"--no-record"},
+            "ask": {"--no-record", "--keep"},
             "jobs": {"--current"},
             "doctor": {"--json"},
             "find": {"--json"},
         }
-        if command not in allowed or flags - allowed[command] or (names and command not in ("try", "ask", "find")) or (command == "find" and not names):
+        if command not in allowed or flags - allowed[command] or {"--no-record", "--keep"} <= flags or (names and command not in ("try", "ask", "find")) or (command == "find" and not names):
             print(__doc__.strip(), file=sys.stderr)
             return 2
     try:
@@ -4438,7 +4831,7 @@ def main(argv):
             problems = data_problems(data)
             for p in problems:
                 log(p)
-            return 1 if problems else ask_all(data, names, runs, "--no-record" not in flags)
+            return 1 if problems else ask_all(data, names, runs, "--no-record" not in flags, agent, "--keep" in flags)
         problems = check(data) if command == "check" else audit(data)
     except KeyError as error:
         log(f"{DATA}: an entry has no {error} field; add it")

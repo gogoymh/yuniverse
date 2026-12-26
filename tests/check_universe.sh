@@ -38,7 +38,7 @@ copy() { # fresh copy of the repo in $1
 day = os.environ["YUNIVERSE_TODAY"]
 for p in sys.argv[1:]:
     t = json.load(open(p, encoding="utf-8"))
-    for r in t.values(): r["date"] = min(r.get("date") or day, day)
+    for r in (r for e in t.values() for r in ([e] if "date" in e or p.endswith("tried.json") else e.values())): r["date"] = min(r.get("date") or day, day)
     json.dump(t, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=2)' "$1/data/tried.json" "$1/data/asked.json"
   # The jobs table shows those days. Whether the pages of the repo itself are current is what `check` says there.
   python3 -I "$1/scripts/universe.py" build 2>/dev/null
@@ -86,7 +86,8 @@ data = json.load(open(root + "/data/universe.json", encoding="utf-8"))
 asked = json.load(open(root + "/data/asked.json", encoding="utf-8"))
 for r in data["recipes"]:
     if r["id"] in names:
-        asked[r["id"]]["ran"] = universe.ask_print(data, r)
+        for record in asked[r["id"]].values():
+            record["ran"] = universe.ask_print(data, r)
 json.dump(asked, open(root + "/data/asked.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 PY
 }
@@ -838,7 +839,7 @@ read = lambda p: open(p, encoding="utf-8").read()
 llms, data, tried = read(root + "/llms.txt"), json.loads(read(root + "/data/universe.json")), json.loads(read(root + "/data/tried.json"))
 heads = {n: r["sha"] for n, r in json.loads(read(root + "/data/repo-state.json"))["repos"].items()}
 asked = json.loads(read(root + "/data/asked.json"))
-did = lambda r: all(run["ok"] for run in asked.get(r["id"], {}).get("runs", [{"ok": False}])[-(len(r.get("fill", [])) or 2):])  # an agent, each way
+did = lambda r: all(run["ok"] for run in asked.get(r["id"], {}).get("claude", {}).get("runs", [{"ok": False}])[-(len(r.get("fill", [])) or 2):])  # an agent, each way
 now = re.search(r"^## Jobs you can run now$(.*?)^## ", llms, re.M | re.S).group(1)
 assert re.findall(r"^- (\S+(?: -> \S+)+)$", now, re.M) == read(current).split("\n")[:-1], "current paths"
 assert all(f"- {path}\n" in llms for path in read(every).split("\n")[:-1]), "a proved path is missing"
@@ -849,7 +850,7 @@ for page, lang in (("README.md", "en"), ("README.ko.md", "ko")):
     for r in sorted((r for r in data["recipes"] if r.get("ask") and did(r)), key=lambda r: "fill" not in r):  # those to fill in first
         record = tried.get(r["id"]) or {}
         if record.get("command") == r["ask"]["en"] and all(heads.get(n) == sha for n, sha in record["commits"].items()):
-            fresh.append((r["ask"][lang], asked[r["id"]]["date"]))
+            fresh.append((r["ask"][lang], asked[r["id"]]["claude"]["date"]))
     rows = [x.strip("| ").split(" | ") for x in block.splitlines() if x.startswith("| ")][2:]
     assert [(row[0], row[-1]) for row in rows] == fresh[:10], (page, rows)  # the first ten, in the order of the data
     assert (f"did {len(fresh) - 10} more the same way" in block or f"부탁이 {len(fresh) - 10}개 더" in block) == (len(fresh) > 10), page

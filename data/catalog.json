@@ -206,7 +206,7 @@
         "passed": true,
         "command": "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
         "commits": {
-          "git-ontology-agent": "4730e78c916838d2b2253a6754f5b9a93a85f119"
+          "git-ontology-agent": "f120f39173df70a812b2884e08360c08a43da349"
         }
       }
     },
@@ -666,6 +666,26 @@
       "current": true
     },
     {
+      "id": "logo-for-anyone",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "drawing-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Using the drawing server of my MCP hub, design a square logo for {a bakery called Morning Loaf} with its name on a layer of its own. Save it as a vector SVG in which the name is still text, and leave the saved file as it is.",
+        "ko": "내 MCP 허브의 drawing 서버로 {아침빵이라는 빵집}의 정사각형 로고를 만들어 줘. 이름은 따로 레이어에 넣고, 이름이 텍스트로 남는 벡터 SVG로 저장한 다음 그 파일은 고치지 마."
+      },
+      "needs": [
+        "git",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
       "id": "animate-anything",
       "shown": true,
       "services": [
@@ -676,6 +696,26 @@
       "ask": {
         "en": "Using the drawing server of my MCP hub, animate {a rocket taking off} in at least four frames and save it as a GIF.",
         "ko": "내 MCP 허브의 drawing 서버로 {로켓이 날아오르는 모습}을 네 프레임 이상의 애니메이션으로 만들어 GIF로 저장해 줘."
+      },
+      "needs": [
+        "git",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "birthday-card",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "drawing-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Using the drawing server of my MCP hub, make a birthday card for {Mina} with a cake, lit candles and a birthday wish on a layer of its own. Save it as a vector SVG in which the words are still text, and leave the saved file as it is.",
+        "ko": "내 MCP 허브의 drawing 서버로 {민아}에게 줄 생일 카드를 만들어 줘. 촛불을 켠 케이크를 그리고 생일 축하 문구는 따로 레이어에 넣어서, 글자가 텍스트로 남는 벡터 SVG로 저장한 다음 그 파일은 고치지 마."
       },
       "needs": [
         "git",
@@ -707,6 +747,27 @@
       "current": true
     },
     {
+      "id": "ringtone",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "composing-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Using the composing server of my MCP hub, write a {cheerful} ringtone of about 8 seconds with a melody that is easy to recognize. Save it as WAV and MIDI.",
+        "ko": "내 MCP 허브의 composing 서버로 {경쾌한} 벨소리를 8초 정도로 만들어 줘. 멜로디는 알아듣기 쉽게 하고 WAV와 MIDI로 저장해 줘."
+      },
+      "needs": [
+        "git",
+        "uv",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
       "id": "ask-my-table",
       "shown": true,
       "services": [
@@ -717,6 +778,28 @@
       "ask": {
         "en": "Using the knowledge server of my MCP hub, load sales.csv as a data source and answer from it: {which month had the most revenue, and how much?}",
         "ko": "내 MCP 허브의 knowledge 서버에 sales.csv를 데이터 소스로 불러와서 이 질문에 답해 줘. {어느 달 매출이 얼마로 가장 컸어?}"
+      },
+      "needs": [
+        "git",
+        "uvx",
+        "claude",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "join-two-tables",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Using the knowledge server of my MCP hub, load members.csv and visits.csv as one data source, join them and answer: {which plan trained the most minutes in all, and how many?}",
+        "ko": "내 MCP 허브의 knowledge 서버로 members.csv와 visits.csv를 데이터 소스 하나로 불러와 합친 다음 이 질문에 답해 줘. {누가 모두 합쳐 몇 분으로 가장 오래 운동했어?}"
       },
       "needs": [
         "git",
@@ -751,6 +834,28 @@
       "current": true
     },
     {
+      "id": "decision-and-why",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Using the knowledge server of my MCP hub, record this decision and its reason with the source decision log: {we use SQLite because it needs no server}. Then look it up and tell me what we decided and why.",
+        "ko": "내 MCP 허브의 knowledge 서버에 출처를 decision log로 해서 이 결정과 이유를 기록해 줘: {정기 회의는 화요일에 한다, 월요일에는 휴가가 많기 때문이다}. 그다음 다시 찾아서 무엇을 왜 정했는지 알려 줘."
+      },
+      "needs": [
+        "git",
+        "uvx",
+        "claude",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
       "id": "poster-with-my-words",
       "shown": true,
       "services": [
@@ -761,6 +866,46 @@
       "ask": {
         "en": "Using the drawing server of my MCP hub, design a poster that says {Grand Opening} in large letters, with a border and one decoration. Save it as a vector SVG in which the words are still text.",
         "ko": "내 MCP 허브의 drawing 서버로 {봄맞이 할인}이라고 크게 쓴 포스터를 만들어 줘. 테두리와 장식 하나를 넣고, 글자가 텍스트로 남는 벡터 SVG로 저장해 줘."
+      },
+      "needs": [
+        "git",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "flowchart",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "drawing-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Using the drawing server of my MCP hub, draw a flowchart of {a return: Request, Inspect, Refund} with a labeled box for each step and arrows between them. Save it as a vector SVG in which the labels are still text, and leave the saved file as it is.",
+        "ko": "내 MCP 허브의 drawing 서버로 {주문 처리: 접수, 포장, 배송} 순서도를 그려 줘. 단계마다 이름을 적은 상자를 두고 화살표로 이어서, 글자가 텍스트로 남는 벡터 SVG로 저장한 다음 그 파일은 고치지 마."
+      },
+      "needs": [
+        "git",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "sticker",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "drawing-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Using the drawing server of my MCP hub, make a sticker of {a frog} with a white outline on a transparent background. Save it as a PNG.",
+        "ko": "내 MCP 허브의 drawing 서버로 {토끼} 스티커를 만들어 줘. 흰 테두리를 두르고 배경은 투명하게 해서 PNG로 저장해 줘."
       },
       "needs": [
         "git",
@@ -792,6 +937,48 @@
       "current": true
     },
     {
+      "id": "background-music",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "composing-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Using the composing server of my MCP hub, write about 30 seconds of {calm} background music for a video. Save it as WAV.",
+        "ko": "내 MCP 허브의 composing 서버로 영상에 깔 {잔잔한} 배경음악을 30초 정도 만들어 WAV로 저장해 줘."
+      },
+      "needs": [
+        "git",
+        "uv",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
+      "id": "chords-to-loop",
+      "shown": true,
+      "services": [
+        "meta-agentic-mcp",
+        "composing-mcp"
+      ],
+      "command": null,
+      "ask": {
+        "en": "Using the composing server of my MCP hub, turn the chords {E, A, B} into a short piano loop that plays only the notes of these chords. Save it as WAV and MIDI.",
+        "ko": "내 MCP 허브의 composing 서버로 {Am, F} 코드를 짧은 피아노 루프로 만들어 줘. 이 코드에 있는 음만 쓰고 WAV와 MIDI로 저장해 줘."
+      },
+      "needs": [
+        "git",
+        "uv",
+        "node",
+        "npx"
+      ],
+      "passed": true,
+      "current": true
+    },
+    {
       "id": "concept-to-drawing",
       "shown": true,
       "services": [
@@ -801,8 +988,8 @@
       ],
       "command": null,
       "ask": {
-        "en": "Using my MCP hub, save the concept Orbit (the path one body takes around another) with the knowledge server and search for it. Then draw its name with the drawing server and save it as an SVG.",
-        "ko": "내 MCP 허브의 knowledge 서버에 Orbit(한 천체가 다른 천체 둘레를 도는 길)이라는 개념을 저장하고 다시 검색해 줘. 그다음 그 이름을 drawing 서버로 그려서 SVG로 저장해 줘."
+        "en": "Using my MCP hub, save the concept Orbit (the path one body takes around another) with the knowledge server and search for it. Then draw its name with the drawing server and save it as an SVG in this folder.",
+        "ko": "내 MCP 허브의 knowledge 서버에 Orbit(한 천체가 다른 천체 둘레를 도는 길)이라는 개념을 저장하고 다시 검색해 줘. 그다음 그 이름을 drawing 서버로 그려서 이 폴더에 SVG로 저장해 줘."
       },
       "needs": [
         "git",

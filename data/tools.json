@@ -22,7 +22,7 @@
      "description": "af27780c2a5e",
      "arguments": "aea9be3ddf4e"
     },
-    "words": "arguments cwd exact fastest name path when"
+    "words": "arguments cwd exact fastest name path"
    },
    {
     "name": "agentic_manage",
@@ -72,7 +72,7 @@
      "description": "4d60aca3312d",
      "arguments": "0659008e2f1d"
     },
-    "words": "are columns connection connections credentials description driver error existing fails filter invent its modeled modify name never optionally pii preserving reusing saved scan schema schemas strictly supplies tables target terms unreachable updates use user when while"
+    "words": "are columns connection connections credentials description driver error existing fails filter invent its modeled modify name never optionally pii preserving reusing saved scan schema schemas strictly supplies tables target terms unreachable updates use user while"
    },
    {
     "name": "scan_datasource",
@@ -279,7 +279,7 @@
      "description": "f47f4b5e8c44",
      "arguments": "6ad8d4fd1231"
     },
-    "words": "after again are become between call changed counts deleted dry edits exclude export files first ids keep limit links mentions moved notes ones pages path read reasons relations removed returns run skipped skips their trash unchanged unresolved unsafe warnings when wikilinks"
+    "words": "after again are become between call changed counts deleted dry edits exclude export files first ids keep limit links mentions moved notes ones pages path read reasons relations removed returns run skipped skips their trash unchanged unresolved unsafe warnings wikilinks"
    },
    {
     "name": "search_text",
@@ -291,7 +291,7 @@
      "description": "0ccb8b288e37",
      "arguments": "16cb2aa89a5d"
     },
-    "words": "any authorized back disputed embeddings example extra falls fts fuses inside installed kinds korean limit links matching obsidian particles passage prose query quotes ranked returns rrf searching semantic snippets source sql stored strips use via warnings when word"
+    "words": "any authorized back disputed embeddings example extra falls fts fuses inside installed kinds korean limit links matching obsidian particles passage prose query quotes ranked returns rrf searching semantic snippets source sql stored strips use via warnings word"
    },
    {
     "name": "get_source",
@@ -345,7 +345,7 @@
      "description": "bdbd39853f3b",
      "arguments": "0a69c141d2eb"
     },
-    "words": "are attribute blends datasource discovery embeddings exact example examples hits installed kinds limit local merges names primary query ranked record source sources table tables tags term tool unknown unmodeled use value values verified when"
+    "words": "are attribute blends datasource discovery embeddings exact example examples hits installed kinds limit local merges names primary query ranked record source sources table tables tags term tool unknown unmodeled use value values verified"
    },
    {
     "name": "get_term",
@@ -382,7 +382,7 @@
      "description": "4b35b1402ab0",
      "arguments": "c60face1f1f7"
     },
-    "words": "alternative attributes billing caveats checking city connects datasource delivery false found full joins multi one pairwise parent query returns roles shared source specific target term them use when"
+    "words": "alternative attributes billing caveats checking city connects datasource delivery false found full joins multi one pairwise parent query returns roles shared source specific target term them use"
    },
    {
     "name": "check_answerable",
@@ -394,7 +394,7 @@
      "description": "158fbd66506f",
      "arguments": "91179f88dae9"
     },
-    "words": "coverage cross datasource entities hints join key metrics next not overall source sources span steps substitute tags uncovered verdict when"
+    "words": "coverage cross datasource entities hints join key metrics next not overall source sources span steps substitute tags uncovered verdict"
    },
    {
     "name": "get_query_context",
@@ -418,7 +418,7 @@
      "description": "72ed7dfaf5b8",
      "arguments": "f80a6c5ce9f7"
     },
-    "words": "close contains counts datasource limit matches matching nothing omitted returns row spelling suggestions top when"
+    "words": "close contains counts datasource limit matches matching nothing omitted returns row spelling suggestions top"
    },
    {
     "name": "validate_sql",
@@ -501,7 +501,7 @@
      "description": "65d0d40b952e",
      "arguments": "d739d173f829"
     },
-    "words": "before checked column columns datasource expect few its key letting mappings max min name own place reconcile records register rel rows same saved schema updates values when write"
+    "words": "before checked column columns datasource expect few its key letting mappings max min name own place reconcile records register rel rows same saved schema updates values write"
    },
    {
     "name": "stage_changes",
@@ -556,7 +556,7 @@
      "description": "9874ba242162",
      "arguments": "1e49261d71ee"
     },
-    "words": "affect answer changed did kind limit revision use"
+    "words": "affect answer changed kind limit revision use"
    },
    {
     "name": "audit_rules",
@@ -580,7 +580,7 @@
      "description": "56b16da59fce",
      "arguments": "64b96e03bb56"
     },
-    "words": "admin both claim did grades higher ingest mismatch not note returns was when who"
+    "words": "admin both claim grades higher ingest mismatch not note returns was"
    },
    {
     "name": "ingest_ontology_anything",
@@ -592,7 +592,7 @@
      "description": "3ccd9e6c8ca1",
      "arguments": "56c3490f0154"
     },
-    "words": "audit could current deduplicated document facts held keys linked match not note ones payload record retracted returns rule same sending stored superseded vault warnings was when"
+    "words": "audit could current deduplicated document facts held keys linked match not note ones payload record retracted returns rule same sending stored superseded vault warnings was"
    },
    {
     "name": "apply_lean_mappings",
@@ -604,7 +604,7 @@
      "description": "1500a50c9156",
      "arguments": "7c0a0fd9c9e0"
     },
-    "words": "about any applying before can conflicts containment count data datasource derived diagnostics fact hashes join lists live mapping mismatches present registering report result returns review skipped source verification warns when you"
+    "words": "about any applying before can conflicts containment count data datasource derived diagnostics fact hashes join lists live mapping mismatches present registering report result returns review skipped source verification warns you"
    },
    {
     "name": "search",
@@ -633,7 +633,7 @@
   ]
  },
  "git-ontology-agent": {
-  "commit": "4730e78c916838d2b2253a6754f5b9a93a85f119",
+  "commit": "f120f39173df70a812b2884e08360c08a43da349",
   "tools": [
    {
     "name": "goa_ask",
@@ -1043,7 +1043,7 @@
      "description": "eb8c59c62ea5",
      "arguments": "e2d6b45e21dd"
     },
-    "words": "aliased all anti canvas cleanly close color drawn edges expand gaps hand ink its layer lineart lines may meet not opacity out outline pass quite reference reply sample spilled touching true tuck under underneath warns was when without"
+    "words": "aliased all anti canvas cleanly close color drawn edges expand gaps hand ink its layer lineart lines may meet not opacity out outline pass quite reference reply sample spilled touching true tuck under underneath warns was without"
    },
    {
     "name": "erase",
