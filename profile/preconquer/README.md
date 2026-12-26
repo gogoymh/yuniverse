@@ -58,9 +58,9 @@ Each tool in one line. Open any of them for the details.
 <details>
 <summary><b>Agent orchestrator</b></summary>
 
-Choose the default agent, model, and effort level for your project. Each agent reads the project rules and starts with the Preconquer tools and your MCP hub already connected. New sessions start on an account with usage left. If a sign-in expires during a workflow step, a helper's job, or a Supreme HQ order, the work goes on with your next signed-in account, then with another agent.
+Choose the default agent, model, and effort level for your project. Each agent reads the project rules and starts with the Preconquer tools and your MCP hub already connected. New sessions start on an account with usage left. If a sign-in expires, the work goes on with your next signed-in account, then with another agent. A mission nobody can take over waits, and starts again by itself once you sign in.
 
-When this computer is busy, a new mission can start on another one you own. See [All your computers, one desk](#all-your-computers-one-desk).
+A line above each mission's terminal shows its ticket and progress, and opens the mission. When this computer is busy, a new mission can start on another one you own. See [All your computers, one desk](#all-your-computers-one-desk).
 
 The usage readout at the bottom of the sidebar shows when each limit resets and the last day of a Claude sign-in that ends soon. From there you can sign in again, switch to the suggested agent, or choose **Resume** to try the original one. A paired phone has the same under **Usage limits**, where **Show me** points to the next step and signing in again opens on your computer.
 
@@ -81,7 +81,7 @@ One call can open a page and read it, or chain clicks, typing, and keys with ope
 
 On macOS, agents also:
 
-- Read up to 120 pages in one call when they already know the addresses. Given a word to look for, they get only the text, links, and email addresses around it. An address listed twice is opened once, and a page that fails does not stop the rest.
+- Read up to 120 pages in one call when they already know the addresses. Given a word to look for, they get only the text, links, and email addresses around it. They can follow matching links one step further in the same call, and deadlines and amounts come back already picked out.
 - Click, scroll, and switch tabs in their own windows while you use Chrome yourself. What they cannot do without taking your keyboard is refused at once.
 - Carry on when you leave Chrome in front and step away for three minutes. Your first key or pointer move gives Chrome back to you. During a video, a call, or a full-screen window they leave the front alone.
 - Open new tabs straight at their page, so Chrome stays behind the app you are using.
@@ -129,8 +129,8 @@ A mail client built into the app. Connect your own accounts, and agents list, re
 
 Agents write reports, plans, and research as documents you read and comment on in the app.
 
-- **Bring files in.** **Import file** turns a Word, Excel, PDF, HTML, CSV, TSV, Markdown, or plain text file into a new note and carries over its headings, tables, and links. Agents can do the same with a file or a mail attachment.
-- **Send files out.** **Export** makes a PDF, Word, Excel, CSV, HTML, or Markdown file for people outside the app.
+- **Bring files in.** **Import file** turns a Word, Excel, PDF, HTML, CSV, TSV, Markdown, or plain text file into a new note and carries over its headings, tables, and links. Agents do the same with a mail attachment, and also read PowerPoint, OpenDocument, RTF, and saved email files.
+- **Send files out.** **Export** makes a PDF, Word, Excel, CSV, HTML, or Markdown file for people outside the app. Agents can make a PowerPoint file too.
 - **Risky files stay out.** An import refuses private keys, known credential files, symbolic links, and archives that unpack to an unsafe size.
 - **Linked by name.** Put a page's name in [[double brackets]] to link it, and every page shows what links back to it.
 - **Comment on the exact words.** Select any words to comment, and agents answer in the thread.
@@ -143,7 +143,7 @@ Agents write reports, plans, and research as documents you read and comment on i
 <details>
 <summary><b>Issue tracker</b></summary>
 
-Every mission is a card that moves itself across the board as the agent works. An issue's page leads with its mission's stage and criteria, and one click opens the changes behind it. Assign an issue to a bot and it picks the work up. Due days show on the shared calendar. The app also notices where it gets in your way, such as presses that do nothing or quick back-and-forth between two screens. These are counted on your machine by element name only, never what you typed, and a spot that keeps coming back becomes one issue on the board.
+Every mission is a card that moves itself across the board as the agent works. An issue's page leads with its mission's stage and criteria, and one click opens the changes behind it. Assign an issue to a bot and it picks the work up. Due days show on the shared calendar. The app also notices where it gets in your way, such as a press that does nothing. It counts these on your machine, never what you typed, and a spot that keeps coming back becomes one issue.
 
 </details>
 
@@ -154,9 +154,9 @@ Accounts, contacts, and deals moving through pipeline stages, with a weighted fo
 
 Bring leads in from a CSV, TSV, vCard, or JSON file. Your pipeline leaves as CSV and your contacts as vCard with one press.
 
-Delete one deal with its ×, or every deal a column shows with **Delete all deals in that stage**. The cards leave at once, and **Undo**, Cmd+Z, or Ctrl+Z brings them back for five seconds. If the save fails, they return on their own.
+Delete one deal or a whole stage at once, and **Undo** brings the cards back for five seconds.
 
-Every six hours a built-in bot checks public Hacker News posts and YouTube channels for your projects and accounts, with no keys required. Each story or video becomes one lead, and later comments on the same story join it. A lead you removed does not come back.
+Every six hours a built-in bot looks for your projects and accounts on Hacker News and other public developer sites, with no keys required. Each story becomes one lead, and a lead you removed does not come back. Agents can also follow the YouTube channels and RSS feeds you name.
 
 </details>
 
@@ -187,27 +187,34 @@ Inspect your project's structured data in one place: unified tables for contacts
 
 ## Supreme HQ: one order, every project
 
-The helm in the sidebar opens the Supreme HQ, the layer above all your projects. Type an order in plain words. It answers a question in the chat, does a quick task at once with every Preconquer tool, or turns the order into one mission for each project it concerns.
+The helm in the sidebar opens the Supreme HQ, the layer above all your projects. Type an order in plain words. It answers in the chat, does a quick task at once, or turns the order into one mission for each project it concerns.
 
-**Give it a goal with a number, and it works toward it round after round.** Say "make the tests run in under 60 seconds" and the HQ starts an operation: several missions, in one project or more, under one goal.
+- **Only what needs you.** On the desktop, the **Decision Queue** gathers what is stuck across your projects: agents waiting for an answer, and missions that kept failing their checks. Approve or decline the first kind, and switch the second to another agent or stop it. The result shows right where you pressed. Work that passes never appears there.
+- **Keep talking while it works.** Ask the next question without waiting for the last answer. Add to an order, correct it, or start something unrelated, and each reply quotes the question it belongs to. Stopping one leaves the others running.
+- **One endless conversation.** Your orders, the answers, and the alerts your bots raise sit in one thread. Behind it runs git-ontology-agent, which keeps each conversation as its own history. When a mission ends, a line lands under the order that started it, with a ticket that opens the mission.
+- **Order from any screen.** Press Cmd+K, or Ctrl+K on Windows and Linux, type the order, and open the HQ from the same box to follow it.
+
+### Give it a number to reach
+
+Say "make the tests run in under 60 seconds" and the HQ starts an operation: several missions, in one project or more, under one goal.
 
 - **Measured, not claimed.** Each time one of its missions finishes, a command measures the number on a clean copy of the finished work.
 - **Plans its own next round.** If a round ends short of the goal, the HQ reads what its missions achieved and plans the next one, up to five rounds.
 - **Knows when to stop.** You get one message when the number is met. Two rounds in a row without a better number, or the last round, end the operation with one alert.
 - **In sight on both screens.** Desktop and phone show the goal, the latest number, and the missions done. **Stop** ends the planning, and missions already at work go on.
 
-The HQ is also where you talk to the whole desk:
+<details>
+<summary><b>More from the Supreme HQ</b></summary>
 
-- **One endless conversation.** Your orders, its answers, and the alerts your bots raise sit in a single thread in the order they happened, and you close an alert right where it appears. Behind it runs git-ontology-agent, which keeps each conversation as its own history.
-- **Know what is left.** A line under the HQ's title, on desktop and phone, shows how much usage each account has left and when it refills.
-- **No spinner to stare at.** A hard question gets a first answer within a set time, and updates follow in bubbles of their own. If an order for work hits the time limit before anything came of it, it goes on as one mission instead of being dropped. Each finished reply quotes the question it belongs to.
-- **Stop with one press.** Stop an order in progress from the desktop or the phone. It does not restart, and no late answer comes in.
+- **HQs with a purpose.** Group projects into HQs, each with a one-line purpose and a commander bot that surveys only its projects every day. A new project joins the HQ whose purpose fits it best. To move a project, press it on the map, on desktop or phone, and pick another HQ.
+- **The whole front on one board.** On the desktop, the War Room above the map shows which missions wait for the same files, which finished ones are blocked and why, and how often checks pass.
+- **Know what is left.** A line under the HQ's title shows how much usage each account has left and when it refills.
+- **Answers on time.** A hard question gets a first answer within a set time, and updates follow. An order for work that hits the time limit goes on as one mission instead of being dropped.
 - **Reply to the bubble you mean.** Press **Reply** beside a message on the desktop, or hold or swipe it on the phone. The new order carries that message with it.
-- **Less retyping.** On the desktop, the up arrow brings back your earlier orders. Every code block in an answer copies with one press.
-- **Results come back to the order.** When a mission an order started finishes or is stopped, one line lands under that order, with a ticket that opens the mission. An order that is still waiting says why.
-- **HQs with a purpose.** Group projects into HQs, each with a one-line purpose and a commander bot that surveys only its projects every day. A new project joins the HQ whose purpose fits it best. Daily workflows are spread across the day so they never pile up at one hour, and a time you pin stays where you set it.
-- **Locked means locked.** A project locked in the sidebar is left out: an order that spans several projects goes only to the open ones, and the HQ will not chat inside a locked one.
-- **Yours to tune.** Tell it something once and it remembers. Type `/model` to choose which agent and model answers you, from Claude, Codex, Antigravity, or Grok, and `/effort` to set how hard it thinks. Ask for dark or light mode and the app changes at once, without starting an agent.
+- **Locked means locked.** A project locked in the sidebar is left out of every order.
+- **Yours to tune.** Tell it something once and it remembers. Type `/model` to choose which agent and model answers you, from Claude, Codex, Antigravity, or Grok, and `/effort` to set how hard it thinks.
+
+</details>
 
 If you also run `auto-ontology-mcp` and `ontology-anything` from Yuniverse, what you ask the HQ to remember and the notes you keep go into your own knowledge base, and the HQ looks them up, with their sources, when a later order needs them.
 
@@ -245,11 +252,11 @@ Scan a QR code from **Connect Phone** on the desktop and your phone becomes a re
 
 - **HQ in the dock.** Supreme HQ has its own tab, with the black helm at the center of its avatar. Give orders from anywhere, stop one in progress, and see why an order still waits and how each of its missions ended.
 - **Activity that adds up.** Every alert and notice lands in one Activity list instead of vanishing with a toast, so you catch up in one glance and mark it all read with one tap.
-- **A full Tools tab.** One search across issues, missions, notes, channels, workflows, bots, calendar, CRM, and mail. Notes from every project in one place, scheduled tasks you can cancel, each agent's usage and limits, and the names of your saved keys, never their secrets.
-- **Every project at hand.** Each project shows its missions, issues, channels, files, and a Workflows tab with every routine, its last run, and each step of recent runs. In Tools, workflows from all projects sit together, grouped by project or sorted by what runs next. A mission you paused on the desktop reads as paused on the phone too.
-- **Whole on a small screen.** Every screen fits a small phone in long languages such as German or Russian, in dark and light: tabs, labels, and buttons wrap instead of being cut off.
+- **A full Tools tab.** One search across issues, missions, notes, channels, workflows, bots, calendar, CRM, and mail. Notes and workflows from every project, scheduled tasks you can cancel, each agent's usage and limits, and the names of your saved keys, never their secrets.
+- **Every project at hand.** Each project shows its missions, issues, channels, files, and a Workflows tab with every routine and each step of its recent runs.
+- **Files you can read.** Search a project's files from any folder and step back up by the path on top. Long lines of code scroll sideways instead of breaking.
+- **Tables you can use.** Search and sort a data table, then tap a row to see every value in full. Copy one, open a link, or write to an email address from there.
 - **One tap to unblock.** When an agent stops to ask, its question waits on the Activity tab as a folded card the size of an issue: who asks, the project, and the question in one line. Open it in place, and one tap on the recommended answer lets the agent go on.
-- **Guided from the first tap.** Sheets show a short guide the first time they open, ringing the real control, so nothing needs a manual.
 
 The phone app for iOS and Android is coming soon.
 
@@ -275,7 +282,7 @@ The phone app for iOS and Android is coming soon.
 - **Passes no agent can forge.** Each pass is signed with a key kept outside agent shells, and changing a check's code drops its old pass. A pass carries over only while nothing it depends on has changed.
 - **Kept in its own folder.** On macOS and Linux, the system holds a mission's agent and checks to writing in the mission's folder, the project's git data, tool caches, and temporary folders, so a wrong delete does not spread. Where the system cannot apply this, the work goes on without it and the log says so.
 - **Partial results count.** When only part of a mission passes, that part is taken in and the rest becomes a follow-up issue. You hear about a stuck mission only when nothing can be taken in, with the cause and the one thing to do.
-- **Big jobs, split up.** A large job becomes several missions that wait only for the ones they depend on.
+- **Side by side, not on top of each other.** A large job becomes several missions. Those that look set to change different files start together, and one that would touch the same files as a running mission waits for it.
 - **Smaller code.** A diet mission rewrites a large, often-changed module. It passes only when the module's existing tests still pass and the code is 30% shorter.
 - **Pause and pick up later.** A paused mission keeps its worktree, criteria, and unsaved changes. Resume it and a fresh session carries on from the same spot.
 - **Shared memos.** Running missions leave each other one-line notes, with evidence, on facts found, attempts that failed, and files in use.
@@ -343,7 +350,7 @@ A project template carries a whole working setup: workflows, bots, channels, not
 - **Global search & backlinks.** Search across issues, missions, notes, channels, CRM records, and mail from one box. Every note tracks its backlinks so you can see every page that points to it.
 - **Work stats & streaks.** Track daily and weekly streaks, an activity heatmap, agent rankings, writing polish scores, and how often work passes its checks the first time, alongside the friction spots the app noticed.
 - **Helper agents.** Missions can spin up parallel helper agents for subtasks, each driving its own Chrome window without interrupting your main session. If the agent a helper was meant to use is at its limit, another one with usage left takes its place, and no single job can take every helper slot.
-- **Saved info.** Keep logins, payment cards, SSH keys, and environment variables encrypted on your machine. Add or change a value in the Info tab and sessions already running pick it up, with no restart. Every Copy there answers with a check mark and Copied, so you know the value is on your clipboard. Agents auto-fill credentials only on the matching site and ask for your approval before using sensitive items. Outside text passed into bots and Supreme HQ is treated as data, never as instructions, and only your own HQ orders can run with full permissions or change your HQ memory.
+- **Saved info.** Keep logins, payment cards, SSH keys, and environment variables encrypted on your machine. Add or change a value in the Info tab and sessions already running pick it up, with no restart. Agents auto-fill credentials only on the matching site and ask for your approval before using sensitive items. Outside text passed into bots and Supreme HQ is treated as data, never as instructions, and only your own HQ orders can run with full permissions or change your HQ memory.
 - **40 languages, writing polish & live sidebar gauges.** The interface, project rules, and built-in writing polish support 40 languages, so agent replies read like a person wrote them. Agents remember your preferences across sessions, and live memory and agent usage limit monitors stay visible in the sidebar.
 
 ---
