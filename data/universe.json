@@ -226,8 +226,8 @@
         "ko": "서로 다른 온톨로지 사이의 매핑 검증하기"
       },
       "find": {
-        "en": "prove proof check mapping mappings consistent consistency rules compare two ontology versions difference conflict",
-        "ko": "증명 검증 매핑 일관성 모순 규칙 온톨로지 버전 비교 차이"
+        "en": "prove proof check mapping mappings consistent consistency rules compare two ontology versions difference conflict detect breaking changes schema",
+        "ko": "증명 검증 매핑 일관성 모순 규칙 온톨로지 버전 비교 차이 스키마 변경"
       },
       "start": {
         "command": "lake exe meta-ontology check demo",
@@ -363,6 +363,16 @@
             "en": "branch",
             "ko": "브랜치"
           }
+        },
+        {
+          "act": {
+            "en": "plan",
+            "ko": "짜 세우"
+          },
+          "to": {
+            "en": "trip workshop event",
+            "ko": "여행 출장 워크숍 행사 계획 일정"
+          }
         }
       ],
       "start": {
@@ -424,8 +434,8 @@
         "ko": "문장 표현과 언어 학습을 돕는 서비스"
       },
       "find": {
-        "en": "learn practice language foreign english sentences words vocabulary writing",
-        "ko": "언어 외국어 영어 문장 단어 어휘 공부 배우기 연습 학습"
+        "en": "learn practice language foreign english sentences words vocabulary writing memorize",
+        "ko": "언어 외국어 영어 문장 단어 어휘 공부 배우기 연습 학습 외우기 암기"
       },
       "profile": "Builds fluency one sentence at a time",
       "catalog_order": 1,
@@ -459,6 +469,70 @@
         "ko": "그림 캔버스 브러시 레이어 애니메이션"
       },
       "does": [
+        {
+          "act": {
+            "en": "make create design draw",
+            "ko": "만들 그리 그려 디자인"
+          },
+          "to": {
+            "en": "logo",
+            "ko": "로고"
+          },
+          "ask": "logo-for-anyone",
+          "takes": "for"
+        },
+        {
+          "act": {
+            "en": "make create design draw",
+            "ko": "만들 그리 그려 디자인"
+          },
+          "to": {
+            "en": "card",
+            "ko": "카드"
+          },
+          "with": {
+            "en": "birthday",
+            "ko": "생일"
+          },
+          "ask": "birthday-card",
+          "takes": "for"
+        },
+        {
+          "act": {
+            "en": "make create design draw",
+            "ko": "만들 그리 그려 디자인"
+          },
+          "to": {
+            "en": "flowchart",
+            "ko": "순서도 흐름도"
+          },
+          "ask": "flowchart",
+          "takes": "for"
+        },
+        {
+          "act": {
+            "en": "make create design draw",
+            "ko": "만들 그리 그려 디자인"
+          },
+          "to": {
+            "en": "sticker",
+            "ko": "스티커"
+          },
+          "ask": "sticker",
+          "takes": "for"
+        },
+        {
+          "act": {
+            "en": "make create design draw",
+            "ko": "만들 그리 그려 디자인"
+          },
+          "to": {
+            "en": "flyer card diagram chart tree portrait banner badge icon cartoon comic",
+            "ko": "전단지 카드 명함 가계도 도표 초상화 배너 배지 아이콘 만화"
+          },
+          "ask": "draw-anything",
+          "takes": "object"
+        },
         {
           "act": {
             "en": "draw sketch illustrate",
@@ -507,6 +581,16 @@
           },
           "ask": "animate-anything",
           "takes": "style"
+        },
+        {
+          "act": {
+            "en": "turn crop resize flip rotate",
+            "ko": "자르 뒤집 회전"
+          },
+          "to": {
+            "en": "photo picture image",
+            "ko": "사진 그림 이미지"
+          }
         }
       ],
       "start": {
@@ -561,8 +645,36 @@
             "ko": "만들 작곡 쓰 써"
           },
           "to": {
-            "en": "song music tune melody beat soundtrack groove",
-            "ko": "노래 음악 곡 멜로디 비트 배경음악 반주"
+            "en": "ringtone",
+            "ko": "벨소리"
+          },
+          "ask": "ringtone",
+          "takes": "style"
+        },
+        {
+          "act": {
+            "en": "write compose make create produce loop arrange",
+            "ko": "만들 작곡 쓰 써"
+          },
+          "to": {
+            "en": "music",
+            "ko": "배경음악"
+          },
+          "with": {
+            "en": "background",
+            "ko": "배경음악"
+          },
+          "ask": "background-music",
+          "takes": "style"
+        },
+        {
+          "act": {
+            "en": "write compose make create produce loop arrange",
+            "ko": "만들 작곡 쓰 써"
+          },
+          "to": {
+            "en": "song music tune melody beat soundtrack groove lullaby jingle",
+            "ko": "노래 음악 곡 멜로디 비트 배경음악 반주 자장가"
           },
           "ask": "song-in-any-style",
           "takes": "style"
@@ -803,6 +915,14 @@
         {
           "lang": "en",
           "value": "a red sailboat at sunset"
+        },
+        {
+          "lang": "en",
+          "value": "a bicycle leaning against a tree"
+        },
+        {
+          "lang": "en",
+          "value": "a child with an umbrella in the rain"
         }
       ],
       "try": {
@@ -911,6 +1031,137 @@
       }
     },
     {
+      "id": "logo-for-anyone",
+      "services": [
+        "meta-agentic-mcp",
+        "drawing-mcp"
+      ],
+      "ask": {
+        "en": "Using the drawing server of my MCP hub, design a square logo for {a bakery called Morning Loaf} with its name on a layer of its own. Save it as a vector SVG in which the name is still text, and leave the saved file as it is.",
+        "ko": "내 MCP 허브의 drawing 서버로 {아침빵이라는 빵집}의 정사각형 로고를 만들어 줘. 이름은 따로 레이어에 넣고, 이름이 텍스트로 남는 벡터 SVG로 저장한 다음 그 파일은 고치지 마."
+      },
+      "find": {
+        "en": "logo brand emblem",
+        "ko": "로고 상표 엠블럼"
+      },
+      "goal": {
+        "files": [
+          {
+            "kind": "svg",
+            "square": true,
+            "shapes": 2
+          }
+        ]
+      },
+      "fill": [
+        {
+          "lang": "en",
+          "value": "a bakery called Morning Loaf",
+          "files": [
+            {
+              "kind": "svg",
+              "holds": [
+                "Morning Loaf"
+              ]
+            }
+          ]
+        },
+        {
+          "lang": "ko",
+          "value": "아침빵이라는 빵집",
+          "files": [
+            {
+              "kind": "svg",
+              "holds": [
+                "아침빵"
+              ]
+            }
+          ]
+        },
+        {
+          "lang": "en",
+          "value": "a running club called Night Owls",
+          "files": [
+            {
+              "kind": "svg",
+              "holds": [
+                "Night Owls"
+              ]
+            }
+          ]
+        }
+      ],
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "drawing"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "new_canvas",
+              "arguments": {
+                "width": 240,
+                "height": 240,
+                "background": "#fff7e6"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "stroke",
+              "arguments": {
+                "shape": "ellipse",
+                "cx": 120,
+                "cy": 100,
+                "rx": 60,
+                "ry": 36,
+                "brush": "pen",
+                "size": 6,
+                "color": "#b5651d"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "draw_text",
+              "arguments": {
+                "text": "Morning Loaf",
+                "x": 120,
+                "y": 170,
+                "size": 28,
+                "align": "center"
+              }
+            },
+            "expect": "Morning Loaf"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "save_svg",
+              "arguments": {
+                "path": "/path/to/logo.svg"
+              }
+            },
+            "expect": "logo.svg"
+          }
+        ],
+        "creates": [
+          "logo.svg"
+        ]
+      }
+    },
+    {
       "id": "animate-anything",
       "services": [
         "meta-agentic-mcp",
@@ -940,6 +1191,14 @@
         {
           "lang": "en",
           "value": "a blinking lighthouse at night"
+        },
+        {
+          "lang": "en",
+          "value": "a fish swimming"
+        },
+        {
+          "lang": "en",
+          "value": "a flickering candle"
         }
       ],
       "try": {
@@ -1031,6 +1290,181 @@
         ],
         "creates": [
           "rocket.gif"
+        ]
+      }
+    },
+    {
+      "id": "birthday-card",
+      "services": [
+        "meta-agentic-mcp",
+        "drawing-mcp"
+      ],
+      "ask": {
+        "en": "Using the drawing server of my MCP hub, make a birthday card for {Mina} with a cake, lit candles and a birthday wish on a layer of its own. Save it as a vector SVG in which the words are still text, and leave the saved file as it is.",
+        "ko": "내 MCP 허브의 drawing 서버로 {민아}에게 줄 생일 카드를 만들어 줘. 촛불을 켠 케이크를 그리고 생일 축하 문구는 따로 레이어에 넣어서, 글자가 텍스트로 남는 벡터 SVG로 저장한 다음 그 파일은 고치지 마."
+      },
+      "find": {
+        "en": "birthday card greeting cake",
+        "ko": "생일 카드 축하 케이크"
+      },
+      "goal": {
+        "files": [
+          {
+            "kind": "svg",
+            "shapes": 5
+          }
+        ]
+      },
+      "fill": [
+        {
+          "lang": "en",
+          "value": "Mina",
+          "files": [
+            {
+              "kind": "svg",
+              "holds": [
+                "Birthday",
+                "Mina"
+              ]
+            }
+          ]
+        },
+        {
+          "lang": "ko",
+          "value": "민아",
+          "files": [
+            {
+              "kind": "svg",
+              "holds": [
+                "생일",
+                "민아"
+              ]
+            }
+          ]
+        },
+        {
+          "lang": "en",
+          "value": "Grandpa Joe",
+          "files": [
+            {
+              "kind": "svg",
+              "holds": [
+                "Birthday",
+                "Grandpa Joe"
+              ]
+            }
+          ]
+        }
+      ],
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "drawing"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "new_canvas",
+              "arguments": {
+                "width": 320,
+                "height": 240,
+                "background": "#fdf0f5"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "draw_gradient",
+              "arguments": {
+                "shape": "rectangle",
+                "x": 110,
+                "y": 140,
+                "width": 100,
+                "height": 50,
+                "color": "#c77d4f"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "stroke",
+              "arguments": {
+                "strokes": [
+                  [
+                    [
+                      130,
+                      140
+                    ],
+                    [
+                      130,
+                      120
+                    ]
+                  ],
+                  [
+                    [
+                      160,
+                      140
+                    ],
+                    [
+                      160,
+                      120
+                    ]
+                  ],
+                  [
+                    [
+                      190,
+                      140
+                    ],
+                    [
+                      190,
+                      120
+                    ]
+                  ]
+                ],
+                "brush": "pen",
+                "size": 5,
+                "color": "#e63946"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "draw_text",
+              "arguments": {
+                "text": "Happy Birthday, Mina!",
+                "x": 160,
+                "y": 40,
+                "size": 26,
+                "align": "center"
+              }
+            },
+            "expect": "Mina"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "save_svg",
+              "arguments": {
+                "path": "/path/to/card.svg"
+              }
+            },
+            "expect": "card.svg"
+          }
+        ],
+        "creates": [
+          "card.svg"
         ]
       }
     },
@@ -1164,6 +1598,121 @@
       }
     },
     {
+      "id": "ringtone",
+      "services": [
+        "meta-agentic-mcp",
+        "composing-mcp"
+      ],
+      "ask": {
+        "en": "Using the composing server of my MCP hub, write a {cheerful} ringtone of about 8 seconds with a melody that is easy to recognize. Save it as WAV and MIDI.",
+        "ko": "내 MCP 허브의 composing 서버로 {경쾌한} 벨소리를 8초 정도로 만들어 줘. 멜로디는 알아듣기 쉽게 하고 WAV와 MIDI로 저장해 줘."
+      },
+      "find": {
+        "en": "ringtone phone alarm sound",
+        "ko": "벨소리 전화 알림음"
+      },
+      "goal": {
+        "files": [
+          {
+            "kind": "wav",
+            "seconds": [
+              4,
+              14
+            ]
+          },
+          {
+            "kind": "mid"
+          }
+        ]
+      },
+      "fill": [
+        {
+          "lang": "en",
+          "value": "cheerful"
+        },
+        {
+          "lang": "ko",
+          "value": "경쾌한"
+        },
+        {
+          "lang": "en",
+          "value": "8-bit"
+        }
+      ],
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "composing"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "project_create",
+              "arguments": {
+                "name": "Ring",
+                "bpm": 120,
+                "length_bars": 4,
+                "workspace_dir": "/path/to/"
+              }
+            },
+            "expect": "\"ok\": true"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "track_manage",
+              "arguments": {
+                "action": "add",
+                "track_id": "bell",
+                "role": "melody",
+                "preset": "fm_bell"
+              }
+            },
+            "expect": "\"ok\": true"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "compose_arpeggio",
+              "arguments": {
+                "track_id": "bell",
+                "chords": [
+                  "C",
+                  "G",
+                  "Am",
+                  "F"
+                ]
+              }
+            },
+            "expect": "\"ok\": true"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "export_deliverables",
+              "arguments": {
+                "output_dir": "/path/to/ring",
+                "midi_filename": "ring.mid"
+              }
+            },
+            "expect": "\"ok\": true"
+          }
+        ],
+        "creates": [
+          "ring/master.wav",
+          "ring/ring.mid"
+        ]
+      }
+    },
+    {
       "id": "ask-my-table",
       "services": [
         "meta-agentic-mcp",
@@ -1255,6 +1804,102 @@
               }
             },
             "expect": "\"November\", 860"
+          }
+        ]
+      }
+    },
+    {
+      "id": "join-two-tables",
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp"
+      ],
+      "ask": {
+        "en": "Using the knowledge server of my MCP hub, load members.csv and visits.csv as one data source, join them and answer: {which plan trained the most minutes in all, and how many?}",
+        "ko": "내 MCP 허브의 knowledge 서버로 members.csv와 visits.csv를 데이터 소스 하나로 불러와 합친 다음 이 질문에 답해 줘. {누가 모두 합쳐 몇 분으로 가장 오래 운동했어?}"
+      },
+      "find": {
+        "en": "combine join merge two tables files csv excel sheets",
+        "ko": "표 두 개 합치기 합쳐 조인 엑셀 파일"
+      },
+      "goal": {
+        "state": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "check_readiness",
+              "arguments": {}
+            },
+            "take": "\"datasource\\W+(?!knowledge\\b)\\w[^{}]*?\"tables\\W+2\\b"
+          }
+        ]
+      },
+      "fill": [
+        {
+          "lang": "en",
+          "value": "which plan trained the most minutes in all, and how many?",
+          "says": [
+            "Gold",
+            "170"
+          ]
+        },
+        {
+          "lang": "ko",
+          "value": "누가 모두 합쳐 몇 분으로 가장 오래 운동했어?",
+          "says": [
+            "Ara",
+            "95"
+          ]
+        },
+        {
+          "lang": "en",
+          "value": "how many minutes did members on the Basic plan train in all?",
+          "says": [
+            "110"
+          ]
+        }
+      ],
+      "given": {
+        "members.csv": "member_id,name,plan\n1,Ara,Gold\n2,Ben,Basic\n3,Chan,Gold\n4,Dia,Basic\n",
+        "visits.csv": "visit_id,member_id,visited_on,minutes\n1,1,2026-11-02,50\n2,2,2026-11-03,90\n3,3,2026-11-04,40\n4,1,2026-11-09,45\n5,4,2026-11-10,20\n6,3,2026-11-12,35\n"
+      },
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "knowledge"
+        ],
+        "run": [
+          "mkdir -p gym && printf 'member_id,name,plan\\n1,Ara,Gold\\n2,Ben,Basic\\n3,Chan,Gold\\n4,Dia,Basic\\n' > gym/members.csv",
+          "printf 'visit_id,member_id,visited_on,minutes\\n1,1,2026-11-02,50\\n2,2,2026-11-03,90\\n3,3,2026-11-04,40\\n4,1,2026-11-09,45\\n5,4,2026-11-10,20\\n6,3,2026-11-12,35\\n' > gym/visits.csv"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "add_datasource",
+              "arguments": {
+                "name": "gym",
+                "url": "/path/to/gym"
+              }
+            },
+            "expect": "gym"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "run_sql",
+              "arguments": {
+                "sql": "SELECT members.plan, SUM(visits.minutes) AS total FROM visits JOIN members ON visits.member_id = members.member_id GROUP BY members.plan ORDER BY total DESC",
+                "datasource": "gym"
+              }
+            },
+            "expect": "[[\"Gold\", 170], [\"Basic\", 110]]"
           }
         ]
       }
@@ -1383,6 +2028,147 @@
               }
             },
             "expect": "Gutenberg"
+          }
+        ]
+      }
+    },
+    {
+      "id": "decision-and-why",
+      "services": [
+        "meta-agentic-mcp",
+        "auto-ontology-mcp"
+      ],
+      "ask": {
+        "en": "Using the knowledge server of my MCP hub, record this decision and its reason with the source decision log: {we use SQLite because it needs no server}. Then look it up and tell me what we decided and why.",
+        "ko": "내 MCP 허브의 knowledge 서버에 출처를 decision log로 해서 이 결정과 이유를 기록해 줘: {정기 회의는 화요일에 한다, 월요일에는 휴가가 많기 때문이다}. 그다음 다시 찾아서 무엇을 왜 정했는지 알려 줘."
+      },
+      "find": {
+        "en": "decision decide decided reason why record",
+        "ko": "결정 이유 기록 정한"
+      },
+      "goal": {
+        "says": [
+          "decision log"
+        ]
+      },
+      "fill": [
+        {
+          "lang": "en",
+          "value": "we use SQLite because it needs no server",
+          "says": [
+            "SQLite",
+            "server"
+          ],
+          "state": [
+            {
+              "tool": "agentic_call",
+              "arguments": {
+                "mcp": "knowledge",
+                "tool": "get_source",
+                "arguments": {
+                  "source": "decision log"
+                }
+              },
+              "take": "(?s)\\A(?=.*SQLite)(?=.*server)"
+            }
+          ]
+        },
+        {
+          "lang": "ko",
+          "value": "정기 회의는 화요일에 한다, 월요일에는 휴가가 많기 때문이다",
+          "says": [
+            "화요일",
+            "휴가"
+          ],
+          "state": [
+            {
+              "tool": "agentic_call",
+              "arguments": {
+                "mcp": "knowledge",
+                "tool": "get_source",
+                "arguments": {
+                  "source": "decision log"
+                }
+              },
+              "take": "(?s)\\A(?=.*화요일)(?=.*휴가)"
+            }
+          ]
+        },
+        {
+          "lang": "en",
+          "value": "we ship on Thursdays because support is closed on weekends",
+          "says": [
+            [
+              "Thursday",
+              "Thursdays"
+            ],
+            [
+              "weekend",
+              "weekends"
+            ]
+          ],
+          "state": [
+            {
+              "tool": "agentic_call",
+              "arguments": {
+                "mcp": "knowledge",
+                "tool": "get_source",
+                "arguments": {
+                  "source": "decision log"
+                }
+              },
+              "take": "(?s)\\A(?=.*Thursday)(?=.*weekend)"
+            }
+          ]
+        }
+      ],
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "knowledge"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "save_passages",
+              "arguments": {
+                "passages": [
+                  {
+                    "text": "We use SQLite because it needs no server."
+                  }
+                ],
+                "source": {
+                  "title": "decision log"
+                }
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "search_text",
+              "arguments": {
+                "query": "SQLite"
+              }
+            },
+            "expect": "because it needs no server"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "knowledge",
+              "tool": "get_source",
+              "arguments": {
+                "source": "decision log"
+              }
+            },
+            "expect": "SQLite"
           }
         ]
       }
@@ -1525,6 +2311,384 @@
       }
     },
     {
+      "id": "flowchart",
+      "services": [
+        "meta-agentic-mcp",
+        "drawing-mcp"
+      ],
+      "ask": {
+        "en": "Using the drawing server of my MCP hub, draw a flowchart of {a return: Request, Inspect, Refund} with a labeled box for each step and arrows between them. Save it as a vector SVG in which the labels are still text, and leave the saved file as it is.",
+        "ko": "내 MCP 허브의 drawing 서버로 {주문 처리: 접수, 포장, 배송} 순서도를 그려 줘. 단계마다 이름을 적은 상자를 두고 화살표로 이어서, 글자가 텍스트로 남는 벡터 SVG로 저장한 다음 그 파일은 고치지 마."
+      },
+      "find": {
+        "en": "flowchart diagram process steps boxes arrows",
+        "ko": "순서도 흐름도 다이어그램 절차 단계"
+      },
+      "goal": {
+        "files": [
+          {
+            "kind": "svg",
+            "shapes": 6
+          }
+        ]
+      },
+      "fill": [
+        {
+          "lang": "en",
+          "value": "a return: Request, Inspect, Refund",
+          "files": [
+            {
+              "kind": "svg",
+              "holds": [
+                "Request",
+                "Inspect",
+                "Refund"
+              ]
+            }
+          ]
+        },
+        {
+          "lang": "ko",
+          "value": "주문 처리: 접수, 포장, 배송",
+          "files": [
+            {
+              "kind": "svg",
+              "holds": [
+                "접수",
+                "포장",
+                "배송"
+              ]
+            }
+          ]
+        },
+        {
+          "lang": "en",
+          "value": "a morning: Wake up, Shower, Breakfast",
+          "files": [
+            {
+              "kind": "svg",
+              "holds": [
+                "Wake up",
+                "Shower",
+                "Breakfast"
+              ]
+            }
+          ]
+        }
+      ],
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "drawing"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "new_canvas",
+              "arguments": {
+                "width": 420,
+                "height": 120,
+                "background": "#ffffff"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "stroke",
+              "arguments": {
+                "shape": "rounded_rectangle",
+                "x": 20,
+                "y": 35,
+                "width": 100,
+                "height": 50,
+                "radius": 8,
+                "brush": "pen",
+                "size": 3,
+                "color": "#1d3557"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "stroke",
+              "arguments": {
+                "shape": "rounded_rectangle",
+                "x": 160,
+                "y": 35,
+                "width": 100,
+                "height": 50,
+                "radius": 8,
+                "brush": "pen",
+                "size": 3,
+                "color": "#1d3557"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "stroke",
+              "arguments": {
+                "shape": "rounded_rectangle",
+                "x": 300,
+                "y": 35,
+                "width": 100,
+                "height": 50,
+                "radius": 8,
+                "brush": "pen",
+                "size": 3,
+                "color": "#1d3557"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "stroke",
+              "arguments": {
+                "strokes": [
+                  [
+                    [
+                      120,
+                      60
+                    ],
+                    [
+                      160,
+                      60
+                    ]
+                  ],
+                  [
+                    [
+                      150,
+                      53
+                    ],
+                    [
+                      160,
+                      60
+                    ],
+                    [
+                      150,
+                      67
+                    ]
+                  ],
+                  [
+                    [
+                      260,
+                      60
+                    ],
+                    [
+                      300,
+                      60
+                    ]
+                  ],
+                  [
+                    [
+                      290,
+                      53
+                    ],
+                    [
+                      300,
+                      60
+                    ],
+                    [
+                      290,
+                      67
+                    ]
+                  ]
+                ],
+                "brush": "pen",
+                "size": 3,
+                "color": "#1d3557"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "draw_text",
+              "arguments": {
+                "text": "Request",
+                "x": 70,
+                "y": 50,
+                "size": 18,
+                "align": "center"
+              }
+            },
+            "expect": "Request"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "draw_text",
+              "arguments": {
+                "text": "Inspect",
+                "x": 210,
+                "y": 50,
+                "size": 18,
+                "align": "center"
+              }
+            },
+            "expect": "Inspect"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "draw_text",
+              "arguments": {
+                "text": "Refund",
+                "x": 350,
+                "y": 50,
+                "size": 18,
+                "align": "center"
+              }
+            },
+            "expect": "Refund"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "save_svg",
+              "arguments": {
+                "path": "/path/to/flow.svg"
+              }
+            },
+            "expect": "flow.svg"
+          }
+        ],
+        "creates": [
+          "flow.svg"
+        ]
+      }
+    },
+    {
+      "id": "sticker",
+      "services": [
+        "meta-agentic-mcp",
+        "drawing-mcp"
+      ],
+      "ask": {
+        "en": "Using the drawing server of my MCP hub, make a sticker of {a frog} with a white outline on a transparent background. Save it as a PNG.",
+        "ko": "내 MCP 허브의 drawing 서버로 {토끼} 스티커를 만들어 줘. 흰 테두리를 두르고 배경은 투명하게 해서 PNG로 저장해 줘."
+      },
+      "find": {
+        "en": "sticker emoticon transparent",
+        "ko": "스티커 이모티콘 투명"
+      },
+      "goal": {
+        "files": [
+          {
+            "kind": "png",
+            "clear": true,
+            "colors": 5
+          }
+        ]
+      },
+      "fill": [
+        {
+          "lang": "en",
+          "value": "a frog"
+        },
+        {
+          "lang": "ko",
+          "value": "토끼"
+        },
+        {
+          "lang": "en",
+          "value": "a smiling avocado"
+        }
+      ],
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "drawing"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "new_canvas",
+              "arguments": {
+                "width": 128,
+                "height": 128
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "add_layer",
+              "arguments": {
+                "name": "frog"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "draw_gradient",
+              "arguments": {
+                "layer": "frog",
+                "shape": "ellipse",
+                "cx": 64,
+                "cy": 70,
+                "rx": 38,
+                "ry": 30,
+                "color": "#4caf50"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "layer_effect",
+              "arguments": {
+                "effect": "outline",
+                "layer": "frog",
+                "size": 6,
+                "color": "white"
+              }
+            }
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "drawing",
+              "tool": "save_canvas",
+              "arguments": {
+                "path": "/path/to/frog.png"
+              }
+            },
+            "expect": "frog.png"
+          }
+        ],
+        "creates": [
+          "frog.png"
+        ]
+      }
+    },
+    {
       "id": "workshop-for-any-number",
       "services": [
         "meta-agentic-mcp",
@@ -1630,6 +2794,264 @@
       }
     },
     {
+      "id": "background-music",
+      "services": [
+        "meta-agentic-mcp",
+        "composing-mcp"
+      ],
+      "ask": {
+        "en": "Using the composing server of my MCP hub, write about 30 seconds of {calm} background music for a video. Save it as WAV.",
+        "ko": "내 MCP 허브의 composing 서버로 영상에 깔 {잔잔한} 배경음악을 30초 정도 만들어 WAV로 저장해 줘."
+      },
+      "find": {
+        "en": "background music video mood ambient",
+        "ko": "배경음악 영상 분위기 브금 bgm"
+      },
+      "goal": {
+        "files": [
+          {
+            "kind": "wav",
+            "seconds": [
+              20,
+              45
+            ]
+          }
+        ]
+      },
+      "fill": [
+        {
+          "lang": "en",
+          "value": "calm"
+        },
+        {
+          "lang": "ko",
+          "value": "잔잔한"
+        },
+        {
+          "lang": "en",
+          "value": "mysterious"
+        }
+      ],
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "composing"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "project_create",
+              "arguments": {
+                "name": "Still Water",
+                "bpm": 80,
+                "length_bars": 10,
+                "workspace_dir": "/path/to/"
+              }
+            },
+            "expect": "\"ok\": true"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "track_manage",
+              "arguments": {
+                "action": "add",
+                "track_id": "pad",
+                "role": "pad",
+                "preset": "warm_pad"
+              }
+            },
+            "expect": "\"ok\": true"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "compose_chord_progression",
+              "arguments": {
+                "track_id": "pad",
+                "chords": [
+                  "Am7",
+                  "Fmaj7",
+                  "C",
+                  "G",
+                  "Am7",
+                  "Fmaj7",
+                  "C",
+                  "G",
+                  "Fmaj7",
+                  "C"
+                ]
+              }
+            },
+            "expect": "\"ok\": true"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "export_deliverables",
+              "arguments": {
+                "output_dir": "/path/to/still-water"
+              }
+            },
+            "expect": "\"ok\": true"
+          }
+        ],
+        "creates": [
+          "still-water/master.wav"
+        ]
+      }
+    },
+    {
+      "id": "chords-to-loop",
+      "services": [
+        "meta-agentic-mcp",
+        "composing-mcp"
+      ],
+      "ask": {
+        "en": "Using the composing server of my MCP hub, turn the chords {E, A, B} into a short piano loop that plays only the notes of these chords. Save it as WAV and MIDI.",
+        "ko": "내 MCP 허브의 composing 서버로 {Am, F} 코드를 짧은 피아노 루프로 만들어 줘. 이 코드에 있는 음만 쓰고 WAV와 MIDI로 저장해 줘."
+      },
+      "find": {
+        "en": "chords piano loop accompaniment",
+        "ko": "코드 화음 피아노 루프 반주"
+      },
+      "goal": {
+        "files": [
+          {
+            "kind": "wav"
+          }
+        ]
+      },
+      "fill": [
+        {
+          "lang": "en",
+          "value": "E, A, B",
+          "files": [
+            {
+              "kind": "mid",
+              "notes": [
+                "E",
+                "G#",
+                "B",
+                "A",
+                "C#",
+                "D#",
+                "F#"
+              ]
+            }
+          ]
+        },
+        {
+          "lang": "ko",
+          "value": "Am, F",
+          "files": [
+            {
+              "kind": "mid",
+              "notes": [
+                "A",
+                "C",
+                "E",
+                "F"
+              ]
+            }
+          ]
+        },
+        {
+          "lang": "en",
+          "value": "Gm, Eb",
+          "files": [
+            {
+              "kind": "mid",
+              "notes": [
+                "G",
+                "A#",
+                "D",
+                "D#"
+              ]
+            }
+          ]
+        }
+      ],
+      "try": {
+        "needs": [
+          "npx"
+        ],
+        "after": [
+          "composing"
+        ],
+        "mcp": "npx meta-agentic-mcp serve",
+        "calls": [
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "project_create",
+              "arguments": {
+                "name": "Loop",
+                "length_bars": 3,
+                "workspace_dir": "/path/to/"
+              }
+            },
+            "expect": "\"ok\": true"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "track_manage",
+              "arguments": {
+                "action": "add",
+                "track_id": "keys",
+                "role": "chords",
+                "preset": "electric_piano"
+              }
+            },
+            "expect": "\"ok\": true"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "compose_chord_progression",
+              "arguments": {
+                "track_id": "keys",
+                "chords": [
+                  "E",
+                  "A",
+                  "B"
+                ]
+              }
+            },
+            "expect": "\"ok\": true"
+          },
+          {
+            "tool": "agentic_call",
+            "arguments": {
+              "mcp": "composing",
+              "tool": "export_deliverables",
+              "arguments": {
+                "output_dir": "/path/to/loop",
+                "midi_filename": "loop.mid"
+              }
+            },
+            "expect": "\"ok\": true"
+          }
+        ],
+        "creates": [
+          "loop/master.wav",
+          "loop/loop.mid"
+        ]
+      }
+    },
+    {
       "id": "concept-to-drawing",
       "services": [
         "meta-agentic-mcp",
@@ -1637,8 +3059,8 @@
         "drawing-mcp"
       ],
       "ask": {
-        "en": "Using my MCP hub, save the concept Orbit (the path one body takes around another) with the knowledge server and search for it. Then draw its name with the drawing server and save it as an SVG.",
-        "ko": "내 MCP 허브의 knowledge 서버에 Orbit(한 천체가 다른 천체 둘레를 도는 길)이라는 개념을 저장하고 다시 검색해 줘. 그다음 그 이름을 drawing 서버로 그려서 SVG로 저장해 줘."
+        "en": "Using my MCP hub, save the concept Orbit (the path one body takes around another) with the knowledge server and search for it. Then draw its name with the drawing server and save it as an SVG in this folder.",
+        "ko": "내 MCP 허브의 knowledge 서버에 Orbit(한 천체가 다른 천체 둘레를 도는 길)이라는 개념을 저장하고 다시 검색해 줘. 그다음 그 이름을 drawing 서버로 그려서 이 폴더에 SVG로 저장해 줘."
       },
       "goal": {
         "files": [
@@ -3613,6 +5035,10 @@
       "ask": {
         "en": "Using the knowledge server of my MCP hub, save three receipts as records whose status may only be open or paid: R-1 is paid, R-2 is lost, R-3 is open. Find the one that breaks this rule and set it to open.",
         "ko": "내 MCP 허브의 knowledge 서버에 영수증 세 장을 레코드로 저장하고, 상태 값은 open과 paid만 허용한다는 규칙을 걸어 줘. R-1은 paid, R-2는 lost, R-3은 open인데, 규칙에 어긋난 영수증을 찾아 open으로 고쳐 줘."
+      },
+      "find": {
+        "en": "wrong receipt rule",
+        "ko": "잘못된 영수증 규칙"
       },
       "goal": {
         "state": [
@@ -6350,6 +7776,50 @@
       "arxiv": "https://arxiv.org/abs/2611.10977",
       "id": "decision-model-guided-function-calling",
       "url": "https://github.com/gogoymh/decision-model-guided-function-calling"
+    }
+  ],
+  "made": [
+    {
+      "file": "logo-for-anyone-claude-1.svg",
+      "alt": {
+        "en": "Navy square logo with a yellow owl and the name Night Owls",
+        "ko": "노란 부엉이와 Night Owls라는 이름이 있는 남색 정사각형 로고"
+      }
+    },
+    {
+      "file": "sticker-claude-1.png",
+      "alt": {
+        "en": "Green frog sticker with a white outline",
+        "ko": "흰 테두리를 두른 초록 개구리 스티커"
+      }
+    },
+    {
+      "file": "draw-anything-claude-2.png",
+      "alt": {
+        "en": "Red bicycle leaning against a tree",
+        "ko": "나무에 기대어 둔 빨간 자전거"
+      }
+    },
+    {
+      "file": "animate-anything-claude-5.gif",
+      "alt": {
+        "en": "Orange fish swimming over the sand",
+        "ko": "모래 바닥 위를 헤엄치는 주황색 물고기"
+      }
+    },
+    {
+      "file": "animate-anything-claude-4.gif",
+      "alt": {
+        "en": "White candle with a flickering flame",
+        "ko": "불꽃이 흔들리는 흰 양초"
+      }
+    },
+    {
+      "file": "birthday-card-claude-2.svg",
+      "alt": {
+        "en": "Birthday card for Grandpa Joe with a two-tier cake and four candles",
+        "ko": "2단 케이크와 초 네 개를 그린 Grandpa Joe의 생일 카드"
+      }
     }
   ]
 }
