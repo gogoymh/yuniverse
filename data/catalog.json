@@ -206,7 +206,7 @@
         "passed": true,
         "command": "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
         "commits": {
-          "git-ontology-agent": "baec1565a81f573244e76c29d8cd463cac384d4c"
+          "git-ontology-agent": "f120f39173df70a812b2884e08360c08a43da349"
         }
       }
     },
