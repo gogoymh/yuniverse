@@ -438,7 +438,7 @@ Preconquer is the **Command & Hub** of **[Yuniverse](https://github.com/gogoymh/
 | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Lets you query a knowledge base over MCP and warns when a SQL filter misses or reverses a condition such as “unfinished repairs.” |
 | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Extracts facts from files into your schema or one named from the ohi.dev catalog, reads tables without a model, and keeps each fact's source. |
 | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Checks ontology mappings against a baseline and proves in the Lean kernel that each rule it blames is needed. |
-| [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Tracks each request on a Git branch, previews a merge before it happens, and adds a new kind of task from one JSON file with no code. |
+| [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Tracks each request on a Git branch, tells changes from questions in one message, previews a merge before it happens, and adds a new kind of task from one JSON file with no code. |
 | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | MCP paint studio for AI agents with layers, brushes, symmetry, SVG export, and animation |
 | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis |
 

@@ -190,8 +190,8 @@
         "ko": "브랜치·병합 에이전트"
       },
       "role": {
-        "en": "Tracks each request on a Git branch, previews a merge before it happens, and adds a new kind of task from one JSON file with no code.",
-        "ko": "요청마다 Git 브랜치를 만들고, 병합하기 전에 결과를 미리 보여 주며, 코드 없이 JSON 파일 하나로 새 작업 유형을 더합니다."
+        "en": "Tracks each request on a Git branch, tells changes from questions in one message, previews a merge before it happens, and adds a new kind of task from one JSON file with no code.",
+        "ko": "요청마다 Git 브랜치를 만들고, 한 메시지에 섞인 변경과 질문을 구분하며, 병합하기 전에 결과를 미리 보여 주고, 코드 없이 JSON 파일 하나로 새 작업 유형을 더합니다."
       },
       "start": {
         "kind": "command",
@@ -206,7 +206,7 @@
         "passed": true,
         "command": "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
         "commits": {
-          "git-ontology-agent": "f120f39173df70a812b2884e08360c08a43da349"
+          "git-ontology-agent": "8e2f9803cfbf5c91354cb89703c452e9fc573248"
         }
       }
     },
