@@ -339,11 +339,11 @@
         "ko": "브랜치·병합 에이전트"
       },
       "role": {
-        "en": "Tracks each request on a Git branch, tells changes from questions in one message, previews a merge before it happens, and adds a new kind of task from one JSON file with no code.",
-        "ko": "요청마다 Git 브랜치를 만들고, 한 메시지에 섞인 변경과 질문을 구분하며, 병합하기 전에 결과를 미리 보여 주고, 코드 없이 JSON 파일 하나로 새 작업 유형을 더합니다."
+        "en": "Tracks each request on a Git branch, tells changes and what-ifs from questions on running or finished work however they are worded, previews a merge before it happens, and adds a new kind of task from one JSON file with no code.",
+        "ko": "요청마다 Git 브랜치를 만들고, 진행 중이거나 끝난 작업에서 표현이 달라도 변경과 가정, 질문을 구분해 답하며, 병합하기 전에 결과를 미리 보여 주고, 코드 없이 JSON 파일 하나로 새 작업 유형을 더합니다."
       },
-      "profile": "Tracks each request on a Git branch, tells changes from questions in one message, previews a merge before it happens, and adds a new kind of task from one JSON file with no code.",
-      "preconquer": "Tracks each request on a Git branch, tells changes from questions in one message, previews a merge before it happens, and adds a new kind of task from one JSON file with no code.",
+      "profile": "Tracks each request on a Git branch, tells changes and what-ifs from questions on running or finished work however they are worded, previews a merge before it happens, and adds a new kind of task from one JSON file with no code.",
+      "preconquer": "Tracks each request on a Git branch, tells changes and what-ifs from questions on running or finished work however they are worded, previews a merge before it happens, and adds a new kind of task from one JSON file with no code.",
       "preconquer_order": 5,
       "task": {
         "en": "Change or add requests while an agent works",
@@ -6146,7 +6146,7 @@
                 "branch": "${branch}"
               }
             },
-            "take": "\"old_value\": \"Busan\", \"new_value\": \"Daegu\"",
+            "take": "\"label\": \"Daegu trip plan\".*\"constraint\\.duration\".*\"old_status\": \"confirmed\", \"new_status\": \"invalid\"",
             "expect": "${branch}"
           },
           {
