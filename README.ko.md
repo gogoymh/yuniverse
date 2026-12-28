@@ -202,7 +202,7 @@ npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path
 | **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 직접 만든 스키마나 ohi.dev 카탈로그에서 이름으로 고른 스키마에 맞춰 파일에서 사실을 추출합니다. 표는 모델 없이 읽고, Ollama 같은 로컬 모델로도 돌아가며, 사실마다 출처를 보존합니다. | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
 | **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | 온톨로지 매핑을 이전 검사와 비교하고, 문제의 원인으로 지목한 규칙이 모두 필요한지 Lean 커널에서 증명합니다. | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
 | **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | MCP로 지식 베이스를 조회할 때 SQL 필터가 ‘미완료 수리’ 같은 조건을 빠뜨리거나 반대로 적용하면 알려 줍니다. | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
-| **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | 요청마다 Git 브랜치를 만들고, 진행 중이거나 끝난 작업에서 표현이 달라도 변경과 가정, 질문을 구분해 답하며, 병합하기 전에 결과를 미리 보여 주고, 코드 없이 JSON 파일 하나로 새 작업 유형을 더합니다. | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
+| **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | 작업 중인 에이전트에 새 요청을 Git 브랜치로 보낼 수 있고, 모델을 연결하면 Git이 없는 폴더에서도 내 변경을 유지하며 에이전트의 파일 수정을 미리 보거나 적용하거나 되돌릴 수 있습니다. | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
 | **Creative & Visual** | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | 레이어, 브러시, 대칭, SVG 내보내기, 애니메이션을 지원하는 AI 에이전트용 MCP 페인트 스튜디오 | [Public Repo ↗](https://github.com/gogoymh/drawing-mcp) |
 | **Creative & Visual** | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | 멀티트랙 작곡, 신시시스, DSP 믹싱, 하이브리드 청음 오디오 분석을 지원하는 자체 완결형 MCP 서버 ([샘플 듣기](https://gogoymh.github.io/composing-mcp/)) | [Public Repo ↗](https://github.com/gogoymh/composing-mcp) |
 | **Creative & Visual** | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | 퓨샷(Few-shot) AI 기반으로 사진과 시각 자료를 자동 분류하는 도구 | [Public Repo ↗](https://github.com/gogoymh/fewshot-ai-photo-sorter) · [App Store ↗](https://apps.apple.com/app/fewshot-ai-photo-sorter/id6824167683) |
@@ -292,7 +292,7 @@ flowchart LR
 - **오케스트레이션:** `preconquer`에서 여러 에이전트 세션을 한눈에 관리합니다.
 - **라우팅:** `meta-agentic-mcp`를 단일 진입점으로 삼아 4개 메타 툴, 무재시작 핫스왑, 시크릿 격리로 모든 하위 MCP를 연결합니다.
 - **컨텍스트 주입:** `auto-ontology-mcp`에서 프로젝트와 개인 지식 컨텍스트를 공급합니다.
-- **브랜치·병합 제어:** `git-ontology-agent`로 작업 중 요청을 브랜치 단위로 나누고 온톨로지 기준으로 병합합니다.
+- **브랜치·병합 제어:** `git-ontology-agent`로 작업 중인 에이전트에 요청을 보내고 온톨로지로 다시 할 일과 병합할 결과를 정합니다. 모델을 연결하면 적용 전에 파일 변경 내용을 보거나 적용 후 어떤 파일이 왜 바뀌었는지 물을 수 있습니다. GOA는 적용하지 않았거나 취소한 수정도 보관하므로 나중에 다시 확인할 수 있습니다.
 
 ### 3. 시각 데이터 분류·지식 구조화 → 창작·시각화
 

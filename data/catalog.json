@@ -190,8 +190,8 @@
         "ko": "브랜치·병합 에이전트"
       },
       "role": {
-        "en": "Tracks each request on a Git branch, tells changes and what-ifs from questions on running or finished work however they are worded, previews a merge before it happens, and adds a new kind of task from one JSON file with no code.",
-        "ko": "요청마다 Git 브랜치를 만들고, 진행 중이거나 끝난 작업에서 표현이 달라도 변경과 가정, 질문을 구분해 답하며, 병합하기 전에 결과를 미리 보여 주고, 코드 없이 JSON 파일 하나로 새 작업 유형을 더합니다."
+        "en": "Lets you steer an agent mid-task on Git branches and, with a model connected, preview, apply, or undo its file edits while keeping your own changes, even in folders without Git.",
+        "ko": "작업 중인 에이전트에 새 요청을 Git 브랜치로 보낼 수 있고, 모델을 연결하면 Git이 없는 폴더에서도 내 변경을 유지하며 에이전트의 파일 수정을 미리 보거나 적용하거나 되돌릴 수 있습니다."
       },
       "start": {
         "kind": "command",
@@ -206,7 +206,7 @@
         "passed": true,
         "command": "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
         "commits": {
-          "git-ontology-agent": "07fe760bd2d3260bb2e4528b910c3e167052c95e"
+          "git-ontology-agent": "4ec4f109afc0a144eb85065c251320a77c7b6c02"
         }
       }
     },

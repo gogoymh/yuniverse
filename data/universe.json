@@ -339,11 +339,11 @@
         "ko": "브랜치·병합 에이전트"
       },
       "role": {
-        "en": "Tracks each request on a Git branch, tells changes and what-ifs from questions on running or finished work however they are worded, previews a merge before it happens, and adds a new kind of task from one JSON file with no code.",
-        "ko": "요청마다 Git 브랜치를 만들고, 진행 중이거나 끝난 작업에서 표현이 달라도 변경과 가정, 질문을 구분해 답하며, 병합하기 전에 결과를 미리 보여 주고, 코드 없이 JSON 파일 하나로 새 작업 유형을 더합니다."
+        "en": "Lets you steer an agent mid-task on Git branches and, with a model connected, preview, apply, or undo its file edits while keeping your own changes, even in folders without Git.",
+        "ko": "작업 중인 에이전트에 새 요청을 Git 브랜치로 보낼 수 있고, 모델을 연결하면 Git이 없는 폴더에서도 내 변경을 유지하며 에이전트의 파일 수정을 미리 보거나 적용하거나 되돌릴 수 있습니다."
       },
-      "profile": "Tracks each request on a Git branch, tells changes and what-ifs from questions on running or finished work however they are worded, previews a merge before it happens, and adds a new kind of task from one JSON file with no code.",
-      "preconquer": "Tracks each request on a Git branch, tells changes and what-ifs from questions on running or finished work however they are worded, previews a merge before it happens, and adds a new kind of task from one JSON file with no code.",
+      "profile": "Lets you steer an agent mid-task on Git branches and, with a model connected, preview, apply, or undo its file edits while keeping your own changes, even in folders without Git.",
+      "preconquer": "Lets you steer an agent mid-task on Git branches and, with a model connected, preview, apply, or undo its file edits while keeping your own changes, even in folders without Git.",
       "preconquer_order": 5,
       "task": {
         "en": "Change or add requests while an agent works",
@@ -7680,8 +7680,8 @@
             "ko": "브랜치·병합 제어"
           },
           "text": {
-            "en": "Steer agents mid-task with `git-ontology-agent` so every request maps to a clean Git branch with ontology-guided merging.",
-            "ko": "`git-ontology-agent`로 작업 중 요청을 브랜치 단위로 나누고 온톨로지 기준으로 병합합니다."
+            "en": "Steer agents mid-task with `git-ontology-agent` and use the ontology to decide what to redo and merge. With a model connected, preview the file diff before applying it or ask what changed after it lands. GOA keeps unapplied or cancelled edits so you can return to them later.",
+            "ko": "`git-ontology-agent`로 작업 중인 에이전트에 요청을 보내고 온톨로지로 다시 할 일과 병합할 결과를 정합니다. 모델을 연결하면 적용 전에 파일 변경 내용을 보거나 적용 후 어떤 파일이 왜 바뀌었는지 물을 수 있습니다. GOA는 적용하지 않았거나 취소한 수정도 보관하므로 나중에 다시 확인할 수 있습니다."
           },
           "edges": [
             "preconquer <-> git-ontology-agent",
