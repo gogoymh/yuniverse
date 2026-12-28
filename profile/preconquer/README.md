@@ -117,6 +117,7 @@ Threaded channels and DMs shared by you and every agent. Mention an agent or a b
 
 A mail client built into the app. Connect your own accounts, and agents list, read, answer, and send mail for you, attachments included.
 
+- **Find older mail.** In Mail, choose a folder other than Drafts and enter at least two characters in **Search mail**. After you pause typing, Preconquer also searches the mail server and adds older matches to the list.
 - **Attachments go straight to work.** An agent turns an attached document into a note, or an attached invite into calendar events. A note goes out as a PDF, Word, or Excel file without being saved first.
 - **Email links open here.** Click one anywhere in the app and Preconquer's own composer opens with the address, subject, and body already filled in.
 - **Mail a bot to start a mission.** Send yourself a mail whose subject starts with a bot's name, such as `@reviewer`, and that bot takes it on. Bots act only on mail that is verified as really yours; mail from anyone else is never treated as a request.
@@ -181,8 +182,6 @@ One calendar for the whole app, as a week by the hour, a month, or a list of the
 Inspect your project's structured data in one place: unified tables for contacts and outreach, a visual map of how tables relate to one another, and fast search and sorting across rows. Column names stay in view as you scroll, and a double-click on any cell shows its full value, ready to copy or open. Powered by `auto-ontology-mcp`, it lets both you and your agents browse and verify structured records without writing queries by hand.
 
 </details>
-
-<img src="https://raw.githubusercontent.com/preconquer/preconquer/main/assets/demo.gif" width="100%" alt="A mission in the real app: one sentence, agents working in parallel, and the app running the checks">
 
 ---
 
@@ -266,6 +265,8 @@ The phone app for iOS and Android is coming soon.
 
 **Missions** start from one sentence and end with a verified result.
 
+<img src="https://raw.githubusercontent.com/preconquer/preconquer/main/assets/demo.gif" width="100%" alt="A mission in the real app: one sentence, agents working in parallel, and the app running the checks">
+
 - **Asked once, up front.** The app looks up what it can in saved info, memory, and notes, then asks you for the rest in one short message.
 - **Done is defined first.** Your sentence becomes numbered completion criteria, each paired with a check the app runs itself.
 - **Graded before you ask.** Checks start once the work goes quiet. A failure goes straight back to the agent, and a stuck mission is tried again once its cause clears.
@@ -308,6 +309,7 @@ The phone app for iOS and Android is coming soon.
 
 **Workflows** chain shell commands and agent instructions into steps you run with one click, on a routine, or on a trigger.
 
+- **See why a run failed.** On macOS, Windows, and Linux, the workflow session shows the output of a failed step. If you press **Run** there and the workflow cannot start, the error appears below the run controls.
 - **One line makes one.** Pick an everyday job, such as finding leads, preparing for a meeting, sorting the inbox, or writing the weekly report, and type one line on what it is for. It suggests a schedule but never turns one on by itself.
 - **Judged by what it leaves behind.** These ready-made jobs put their result in a note, the CRM, or the issue board. A run that left nothing there counts as failed, whatever the agent says. They draft replies but never send them.
 - **Triggers that cost nothing to watch.** Watch a folder, a branch, a channel, or a page and run when it changes, with no model call spent on checking.
