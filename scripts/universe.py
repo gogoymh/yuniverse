@@ -23,6 +23,9 @@ Usage:
                               # whether a recipe called it for real, and the shortest request that did. A verb a service
                               # is known by takes any object: `draw a cat` answers a request with a cat in its blank.
                               # Exit 1 and one line when nothing here does it
+  scripts/universe.py find --batch --json <request> ...
+                              # search 1 to 20 quoted requests independently and return JSON in input order.
+                              # Use -- before requests beginning with a hyphen. Invalid input exits 2.
   scripts/universe.py try [--quick] [--no-record] [--unsafe] [name ...]
                               # run the start commands and recipes for real, up to 4 at once, in a throwaway folder.
                               # On macOS sandbox-exec lets them write in that folder only, and keeps your home (but for
@@ -226,6 +229,12 @@ TEXT = {
         "jobs_find": "Find a request, a service or one of {n} tools for a job: `python3 scripts/universe.py find preview merge`.",
         "jobs_more": "An agent did {more} more the same way. Find a request to paste, a service or one of {n} tools for a job with "
                      "`python3 scripts/universe.py find preview merge`. It says so when nothing here does the job.",
+        "jobs_batch": "Search offline with `python3 scripts/universe.py find --batch --json 'draw a cat' '레이어를 합치기'`. "
+                      "Quote 1–20 nonblank requests of up to 500 characters each, with no line breaks or control characters. "
+                      "The JSON array keeps input order and duplicates. Each row has `query`, `status` (`found` or `no_match`) and `results`. "
+                      "A valid batch exits 0 even with misses. Invalid input exits 2 with empty stdout. "
+                      "Tool rows have `ask: null`. Request rows give an `ask` suggestion. The evidence describes earlier runs. "
+                      "The search only reads local records and does not run the requests or verify them against current HEAD.",
         "jobs_older": "Tried at an older commit, so not listed: ",
         "jobs_moved": "{repo} (tried `{tried}`, now `{head}`)",
         "jobs_no_head": "not recorded",
@@ -251,6 +260,12 @@ TEXT = {
         "jobs_find": "할 일을 `python3 scripts/universe.py find 병합 미리`처럼 적으면 맞는 요청과 서비스, 도구 {n}개 중 하나를 찾아 줍니다.",
         "jobs_more": "에이전트가 같은 방식으로 해낸 부탁이 {more}개 더 있습니다. 할 일을 `python3 scripts/universe.py find 병합 미리`처럼 적으면 "
                      "붙여 넣을 부탁 문장과 서비스, 도구 {n}개 중 맞는 것을 찾아 주고, 할 수 있는 것이 없으면 없다고 답합니다.",
+        "jobs_batch": "`python3 scripts/universe.py find --batch --json 'draw a cat' '레이어를 합치기'`로 오프라인에서 일괄 검색할 수 있습니다. "
+                      "요청을 하나씩 따옴표로 감싸 1~20개를 입력하세요. 요청당 최대 500자이며 빈 요청과 줄바꿈, 제어 문자는 허용하지 않습니다. "
+                      "JSON 배열은 입력 순서와 중복을 보존합니다. 각 항목에는 `query`, `status`(`found` 또는 `no_match`), `results`가 들어 있습니다. "
+                      "결과가 없는 요청이 있어도 종료 코드는 0입니다. 잘못된 입력은 표준 출력 없이 종료 코드 2를 반환합니다. "
+                      "도구 항목의 `ask`는 `null`이고 요청 항목의 `ask`는 제안입니다. 근거는 이전 실행의 기록입니다. "
+                      "검색은 로컬 기록만 읽으며 입력한 요청을 실행하거나 현재 HEAD에서 검증하지 않습니다.",
         "jobs_older": "예전 커밋에서 실행해 목록에서 뺀 도구: ",
         "jobs_moved": "{repo} (실행 `{tried}`, 현재 `{head}`)",
         "jobs_no_head": "기록 없음",
@@ -596,6 +611,7 @@ def jobs_block(data, lang):
     if known_tools():
         more = len(ran) - JOBS_SHOWN
         lines += ["", text["jobs_more"].format(more=more, n=listed_count()) if more > 0 else text["jobs_find"].format(n=listed_count())]
+        lines += ["", text["jobs_batch"]]
     if moved_repos(data, heads):
         lines += ["", moved_line(data, lang, heads)]
     return "\n".join(lines)
@@ -1566,6 +1582,7 @@ def llms(data, shown=JOBS_SHOWN):
     out += [f"- {s['task']['en']}: {link(s)}" for s in data["services"] if s.get("task")]
     if known_tools():
         out += ["", f"Find what does a job among these requests, services and {listed_count()} tools, inside a clone of the hub: `python3 scripts/universe.py find <words>`"]
+        out += ["", TEXT["en"]["jobs_batch"]]
     commands = recipe_parts(data, "en")[0]
     out += ["", "## Connect the tools through one hub", "", TEXT["en"]["before"].format(hub=hub_setup(data)), ""]
     out += [f"- `{c}`" for c in commands]
@@ -3092,9 +3109,8 @@ def find_all(data, query):
     return [({**e, "value": said[e["id"]]} if e["kind"] == "request" and said.get(e["id"]) else e, score) for e, score in out]
 
 
-def find_command(data, query, as_json=False):
+def find_results(data, query, in_hub, called=None):
     found = find_all(data, query)[:SHOWN]
-    in_hub, called = {service: name for name, service in reversed(hub_names(data).items())}, called_tools(data)
     lang = "ko" if re.search(r"[\u3131-\u318e\uac00-\ud7a3]", " ".join(query)) else "en"
     out = []
     for e, score in found:
@@ -3114,9 +3130,17 @@ def find_command(data, query, as_json=False):
                 one["about"] = re.sub(r"\s*\(?\[([^\]]*)\]\([^)]*\)\)?", "", s["role"][lang])
             else:
                 tool = e["tool"]
-                asks = [r["ask"][lang] for r in called.get((s["id"], tool["name"]), []) if r.get("ask")]
-                one.update(tool=tool["name"], about=tool["about"], needs=tool["needs"], ask=min(asks, key=len, default=None))
+                one.update(tool=tool["name"], about=tool["about"], needs=tool["needs"])
+                if called is not None:
+                    asks = [r["ask"][lang] for r in called.get((s["id"], tool["name"]), []) if r.get("ask")]
+                    one["ask"] = min(asks, key=len, default=None)
         out.append(one)
+    return out
+
+
+def find_command(data, query, as_json=False):
+    in_hub = {service: name for name, service in reversed(hub_names(data).items())}
+    out = find_results(data, query, in_hub, called_tools(data))
     if as_json:
         sys.stdout.write(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
     for o in [] if as_json else out:
@@ -3129,9 +3153,37 @@ def find_command(data, query, as_json=False):
         ask = f"  Ask your agent: {o['ask']}\n" if o["ask"] else ""
         what = "service" if o["kind"] == "service" else f"{o['tool']}{needs}  {'called for real' if o['called'] else 'listed, not called yet'}"
         sys.stdout.write(f"{o['service']}  {what}\n  {o['about']}\n{ask}  Start: {o['start']}{note}\n")
-    if not found:
+    if not out:
         log(f"find: nothing here does {' '.join(query)!r}" if known_tools() else f"find: {TOOLS} is missing; run {TRY}")
-    return 0 if found else 1
+    return 0 if out else 1
+
+
+def find_batch_command(data, queries):
+    in_hub = {service: name for name, service in reversed(hub_names(data).items())}
+    out = []
+    for query in queries:
+        results = find_results(data, [query], in_hub)
+        out.append({"query": query, "status": "found" if results else "no_match", "results": results})
+    sys.stdout.write(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
+    return 0
+
+
+def parse_find_batch_args(args):
+    end = args.index("--") if "--" in args else len(args)
+    flags = {arg for arg in args[:end] if arg.startswith("-")}
+    if flags != {"--batch", "--json"}:
+        log("find: --batch requires --json and accepts no other options")
+        return None
+    queries = [arg for arg in args[:end] if arg not in flags] + args[end + 1:]
+    if not 1 <= len(queries) <= 20:
+        log("find: --batch requires 1 to 20 requests")
+        return None
+    for index, query in enumerate(queries, 1):
+        has_control = any(unicodedata.category(c) in {"Cc", "Cf", "Cs", "Zl", "Zp"} for c in query)
+        if not query.strip() or len(query) > 500 or has_control:
+            log(f"find: request {index} must have 1 to 500 characters, contain non-whitespace text and have no line breaks or control characters")
+            return None
+    return queries
 
 
 # --- try ----------------------------------------------------------------------------------------
@@ -4757,7 +4809,12 @@ def parse_plan_args(rest):
 
 def main(argv):
     command, rest = (argv[1] if len(argv) > 1 else ""), argv[2:]
-    if command == "plan":
+    batch = command == "find" and "--batch" in rest
+    if batch:
+        names = parse_find_batch_args(rest)
+        if names is None:
+            return 2
+    elif command == "plan":
         parsed_plan = parse_plan_args(rest)
         if not parsed_plan:
             print(__doc__.strip(), file=sys.stderr)
@@ -4804,6 +4861,8 @@ def main(argv):
         if command == "doctor":
             return doctor_command(data, as_json="--json" in flags)
         if command == "find":
+            if batch:
+                return find_batch_command(data, names)
             return find_command(data, names, as_json="--json" in flags)
         if command == "plan":
             src, dst, service_id, plan_flags = parsed_plan

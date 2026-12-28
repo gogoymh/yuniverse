@@ -417,7 +417,7 @@ tell("turn.completed", usage={})
         self.data = {"services": members, "edges": [], "recipes": [
             {"id": "paint", "services": both, "command": add, "try": {"after": ["meta-agentic-mcp", "paint-mcp"], "run": [add]}},
             {"id": "picture", "services": both, "ask": {"en": "Draw it and keep 42.", "ko": "그리고 42를 기억해 줘."}, "given": {"in/note.txt": "hello"},
-             "goal": {"files": [{"kind": "png", "colors": 3}], "state": [call("recall", expect="42")], "says": ["42"]},
+             "goal": {"files": [{"kind": "png", "colors": 3}], "state": [call("recall", expect=r'\"facts\": [\"42\"]')], "says": ["42"]},
              "try": {"after": ["paint"], "mcp": "npx meta-agentic-mcp serve", "calls": [call("recall", expect="facts")]}}]}
         root = self.root(self.data, heads={"meta-agentic-mcp": HEAD, "paint-mcp": HEAD})
 
@@ -476,8 +476,10 @@ tell("turn.completed", usage={})
         cases = {"good": "", "says": "it called no tool of paint", "blank": "the PNG is a blank picture", "forged": "a server saved 0 PNG",
                  "forgot": "the state it left is not right", "wrong": "its answer does not say 42"}
         benches = {mode: self.bench(mode) for mode in [*cases, "limit", "alone"]}
-        with concurrent.futures.ThreadPoolExecutor(4) as pool:
-            done = dict(zip(benches, pool.map(lambda run: run("ask", "--agent", "codex", "--runs", "1", "picture"), benches.values())))
+        # Recall reports daemon paths too. A path containing 42 must not count as a saved fact.
+        with tempfile.TemporaryDirectory(prefix="yuniverse-42-") as run_dir, concurrent.futures.ThreadPoolExecutor(4) as pool:
+            done = dict(zip(benches, pool.map(
+                lambda run: run("ask", "--agent", "codex", "--runs", "1", "picture", YUNIVERSE_TMP=run_dir), benches.values())))
         for mode, why in cases.items():
             code, out = done[mode]
             self.assertEqual(code, 1 if why else 0, f"{mode}: {out}")
@@ -1593,6 +1595,75 @@ printf "$sha\\tHEAD\\n"
         family = "\U0001f468\u200d\U0001f469\u200d\U0001f467 \u2764\ufe0f\u200d\U0001f525"
         code, out = self.listing([tool(about=f"Draws {family}.\n\tThen stops.\r\n", field=family)])
         self.assertEqual(code, 0, out)
+
+
+class FindBatchTest(Case):
+    def run_find(self, *args, root=REPO):
+        return subprocess.run([sys.executable, "-I", UNIVERSE, "find", *args],
+                              env={**os.environ, "YUNIVERSE_ROOT": root}, capture_output=True,
+                              text=True, encoding="utf-8")
+
+    def test_batch_bilingual_capacity(self):
+        cases = [
+            ("rename layer", "tool", "set_layer"),
+            ("은행에서 내 통장 잔액 알려 줘", None, None),
+            ("draw a cat", "request", "draw-anything"),
+            ("레이어를 합치기", "tool", "merge_layers"),
+            ("고양이 그려 줘", "request", "draw-anything"),
+        ] * 4
+        run = self.run_find("--batch", "--json", *(query for query, _, _ in cases))
+        self.assertEqual(run.returncode, 0, run.stderr)
+        rows = json.loads(run.stdout)
+        self.assertEqual(len(rows), 20)
+        for row, (query, kind, name) in zip(rows, cases):
+            with self.subTest(query=query):
+                self.assertEqual(row["query"], query)
+                if kind is None:
+                    self.assertEqual(row, {"query": query, "status": "no_match", "results": []})
+                else:
+                    self.assertEqual(row["status"], "found")
+                    first = row["results"][0]
+                    self.assertEqual(first["kind"], kind)
+                    self.assertEqual(first["recipe" if kind == "request" else "tool"], name)
+        self.assertEqual(rows, rows[:5] * 4)
+
+    def test_batch_rejects_invalid_and_omits_unrelated_prompt(self):
+        query = "은행에서 내 통장 잔액 알려 줘"
+        run = self.run_find("--batch", "--json", query)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(run.stderr, "")
+        self.assertEqual(json.loads(run.stdout), [{"query": query, "status": "no_match", "results": []}])
+
+        max_query = "-" + "가" * 499
+        run = self.run_find("--batch", "--json", "rename layer", "draw a cat", "--", max_query)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        tool, request, maximum = json.loads(run.stdout)
+        self.assertEqual(maximum["query"], max_query)
+        self.assertEqual(tool["results"][0]["tool"], "set_layer")
+        self.assertTrue(tool["results"][0]["called"])
+        self.assertEqual(request["results"][0]["recipe"], "draw-anything")
+        self.assertEqual(request["results"][0]["ask"],
+                         "Using the drawing server of my MCP hub, draw a cat and save it as a PNG.")
+        for row in (tool, request):
+            for result in row["results"]:
+                if result["kind"] == "tool":
+                    self.assertIsNone(result["ask"])
+
+        invalid = [
+            ("--json",), ("rename layer",), ("--json", "--unknown", "rename layer"),
+            ("--json", *["rename layer"] * 21),
+            *(("--json", "rename layer", value) for value in
+              ("", "　 ", "가" * 501, "two\nlines", "two\rlines", "two\twords", "two\x1bwords",
+               "two\u0085lines", "two\u2028lines", "two\u2029lines", "two\u202ewords")),
+        ]
+        with tempfile.TemporaryDirectory() as empty_root:
+            for args in invalid:
+                with self.subTest(args=args):
+                    # There is no data to load here, so validation must happen first.
+                    bad = self.run_find("--batch", *args, root=empty_root)
+                    self.assertEqual(bad.returncode, 2, bad.stderr)
+                    self.assertEqual(bad.stdout, "")
+                    self.assertTrue(bad.stderr)
 
 
 # --- YUN-110: find names the tool for a job ------------------------------------------------------

@@ -236,6 +236,8 @@ Each link of 73 more paths is proved on its own, not the path as a whole: `pytho
 
 An agent did 29 more the same way. Find a request to paste, a service or one of 140 tools for a job with `python3 scripts/universe.py find preview merge`. It says so when nothing here does the job.
 
+Search offline with `python3 scripts/universe.py find --batch --json 'draw a cat' '레이어를 합치기'`. Quote 1–20 nonblank requests of up to 500 characters each, with no line breaks or control characters. The JSON array keeps input order and duplicates. Each row has `query`, `status` (`found` or `no_match`) and `results`. A valid batch exits 0 even with misses. Invalid input exits 2 with empty stdout. Tool rows have `ask: null`. Request rows give an `ask` suggestion. The evidence describes earlier runs. The search only reads local records and does not run the requests or verify them against current HEAD.
+
 <!-- universe:jobs:end -->
 
 ---

@@ -45,6 +45,8 @@ Each command was tried in an empty home folder before it was published, without 
 
 Find what does a job among these requests, services and 140 tools, inside a clone of the hub: `python3 scripts/universe.py find <words>`
 
+Search offline with `python3 scripts/universe.py find --batch --json 'draw a cat' '레이어를 합치기'`. Quote 1–20 nonblank requests of up to 500 characters each, with no line breaks or control characters. The JSON array keeps input order and duplicates. Each row has `query`, `status` (`found` or `no_match`) and `results`. A valid batch exits 0 even with misses. Invalid input exits 2 with empty stdout. Tool rows have `ask: null`. Request rows give an `ask` suggestion. The evidence describes earlier runs. The search only reads local records and does not run the requests or verify them against current HEAD.
+
 ## Connect the tools through one hub
 
 Run `npx meta-agentic-mcp init` once, set up each tool you want with its Quick start, then add it to the hub. Replace `/path/to` with the folder you cloned into.
@@ -71,11 +73,8 @@ Run `npx meta-agentic-mcp init` once, set up each tool you want with its Quick s
 - Using the composing server of my MCP hub, write a short {jazz} song with at least two instruments and save it as WAV and MIDI. (composing-mcp; 2026-12-25)
 - Using the composing server of my MCP hub, write a {cheerful} ringtone of about 8 seconds with a melody that is easy to recognize. Save it as WAV and MIDI. (composing-mcp; 2026-12-26)
 - Using the knowledge server of my MCP hub, load sales.csv as a data source and answer from it: {which month had the most revenue, and how much?} (auto-ontology-mcp; 2026-12-25)
-- Using the knowledge server of my MCP hub, load members.csv and visits.csv as one data source, join them and answer: {which plan trained the most minutes in all, and how many?} (auto-ontology-mcp; 2026-12-26)
-- Using the knowledge server of my MCP hub, remember this with the source team wiki: {the office printer is called Gutenberg}. Then search for it and read it back to me with its source. (auto-ontology-mcp; 2026-12-25)
-- Using the knowledge server of my MCP hub, record this decision and its reason with the source decision log: {we use SQLite because it needs no server}. Then look it up and tell me what we decided and why. (auto-ontology-mcp; 2026-12-26)
 
-29 more were done the same way; `find` prints one with each tool it finds.
+32 more were done the same way; `find` prints one with each tool it finds.
 
 ### Paths whose links are each proved, not run as a whole
 
