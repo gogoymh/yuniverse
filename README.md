@@ -23,25 +23,6 @@
 
 Rather than treating each project as an isolated utility, Yuniverse connects them into one coherent loop: **learn and gather knowledge → structure it as an ontology → orchestrate agents safely → create visual and practical outputs.**
 
-<!-- universe:made:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
-
-Claude Code (claude-sonnet-5-6) made these through [drawing-mcp](https://github.com/gogoymh/drawing-mcp), each from the one sentence under it. They are as it saved them, picked by hand from several runs.
-
-<table>
-<tr>
-<td align="center" valign="top" width="33%"><img src="assets/made/logo-for-anyone-claude-1.svg" width="260" alt="Navy square logo with a yellow owl and the name Night Owls"><br><sub>Using the drawing server of my MCP hub, design a square logo for a running club called Night Owls with its name on a layer of its own. Save it as a vector SVG in which the name is still text, and leave the saved file as it is.</sub></td>
-<td align="center" valign="top" width="33%"><img src="assets/made/sticker-claude-1.png" width="260" alt="Green frog sticker with a white outline"><br><sub>Using the drawing server of my MCP hub, make a sticker of a frog with a white outline on a transparent background. Save it as a PNG.</sub></td>
-<td align="center" valign="top" width="33%"><img src="assets/made/draw-anything-claude-2.png" width="260" alt="Red bicycle leaning against a tree"><br><sub>Using the drawing server of my MCP hub, draw a bicycle leaning against a tree and save it as a PNG.</sub></td>
-</tr>
-<tr>
-<td align="center" valign="top" width="33%"><img src="assets/made/animate-anything-claude-5.gif" width="260" alt="Orange fish swimming over the sand"><br><sub>Using the drawing server of my MCP hub, animate a fish swimming in at least four frames and save it as a GIF.</sub></td>
-<td align="center" valign="top" width="33%"><img src="assets/made/animate-anything-claude-4.gif" width="260" alt="White candle with a flickering flame"><br><sub>Using the drawing server of my MCP hub, animate a flickering candle in at least four frames and save it as a GIF.</sub></td>
-<td align="center" valign="top" width="33%"><img src="assets/made/birthday-card-claude-2.svg" width="260" alt="Birthday card for Grandpa Joe with a two-tier cake and four candles"><br><sub>Using the drawing server of my MCP hub, make a birthday card for Grandpa Joe with a cake, lit candles and a birthday wish on a layer of its own. Save it as a vector SVG in which the words are still text, and leave the saved file as it is.</sub></td>
-</tr>
-</table>
-
-<!-- universe:made:end -->
-
 ---
 
 ## Universe Map
@@ -177,7 +158,7 @@ npx meta-agentic-mcp add knowledge --command uvx --args "--from,git+https://gith
 npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path/to/goa-conversation,--llm,offline,--decision,local"
 ```
 
-Then ask your agent: "Using the drawing server of my MCP hub, draw {a cat} and save it as a PNG."
+Then ask your agent: "Using the `drawing` server of my MCP hub, draw {a cat} and save it as a PNG."
 
 </details>
 
@@ -221,10 +202,10 @@ The agents named in each row (Claude Code (claude-sonnet-5-6), Codex (gpt-6.2-so
 
 | Ask your agent | Tools it uses | Done by | Last run |
 | --- | --- | --- | --- |
-| Using the drawing server of my MCP hub, draw {a cat} and save it as a PNG. | drawing-mcp | Claude Code, Codex | 2026-12-26 |
-| Using the drawing server of my MCP hub, design a square logo for {a bakery called Morning Loaf} with its name on a layer of its own. Save it as a vector SVG in which the name is still text, and leave the saved file as it is. | drawing-mcp | Claude Code, Codex | 2026-12-26 |
-| Using the drawing server of my MCP hub, animate {a rocket taking off} in at least four frames and save it as a GIF. | drawing-mcp | Claude Code, Codex | 2026-12-26 |
-| Using the drawing server of my MCP hub, make a birthday card for {Mina} with a cake, lit candles and a birthday wish on a layer of its own. Save it as a vector SVG in which the words are still text, and leave the saved file as it is. | drawing-mcp | Claude Code, Codex | 2026-12-26 |
+| Using the `drawing` server of my MCP hub, draw {a cat} and save it as a PNG. | drawing-mcp | Claude Code, Codex | 2026-12-26 |
+| Using the `drawing` server of my MCP hub, design a square logo for {a bakery called Morning Loaf} with its name on a layer of its own. Save it as a vector SVG in which the name is still text, and leave the saved file as it is. | drawing-mcp | Claude Code, Codex | 2026-12-26 |
+| Using the `drawing` server of my MCP hub, animate {a rocket taking off} in at least four frames and save it as a GIF. | drawing-mcp | Claude Code, Codex | 2026-12-26 |
+| Using the `drawing` server of my MCP hub, make a birthday card for {Mina} with a cake, lit candles and a birthday wish on a layer of its own. Save it as a vector SVG in which the words are still text, and leave the saved file as it is. | drawing-mcp | Claude Code, Codex | 2026-12-26 |
 | Using the composing server of my MCP hub, write a short {jazz} song with at least two instruments and save it as WAV and MIDI. | composing-mcp | Claude Code, Codex | 2026-12-25 |
 | Using the composing server of my MCP hub, write a {cheerful} ringtone of about 8 seconds with a melody that is easy to recognize. Save it as WAV and MIDI. | composing-mcp | Claude Code, Codex | 2026-12-26 |
 | Using the knowledge server of my MCP hub, load sales.csv as a data source and answer from it: {which month had the most revenue, and how much?} | auto-ontology-mcp | Claude Code | 2026-12-25 |
