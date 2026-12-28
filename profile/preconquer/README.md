@@ -6,7 +6,9 @@
 
 **End to end workplace for AI Agents.**
 
-Run a fleet of AI agents on one desk. Say once what done means. Preconquer grades the work and sees it through, so you review less and decide less.
+Preconquer is a desktop workspace for running AI agents across projects. Give them work with clear completion criteria, follow it from the issue board, and let the app run the checks.
+
+[Download Preconquer for macOS, Windows, or Linux](https://goyodrive.com/product/preconquer/) · [See how work flows](#two-ways-to-use-preconquer)
 
 <p>
   <a href="https://goyodrive.com/product/preconquer/"><img src="https://img.shields.io/badge/Download-macOS_%C2%B7_Windows_%C2%B7_Linux-0F172A?style=flat-square&logo=google-chrome&logoColor=white" alt="Download Preconquer"></a>
@@ -22,6 +24,14 @@ Run a fleet of AI agents on one desk. Say once what done means. Preconquer grade
 </picture>
 
 </div>
+
+---
+
+## Two ways to use Preconquer
+
+**Resolve a customer request.** Open the email from a known CRM contact. Preconquer logs it on the contact and their open deal. Ask an agent to add the meeting invite to Calendar and create an issue linked to the email. Agree on the checks for the fix, then assign it as a mission. Preconquer runs the checks and returns failures to the agent. When the checks pass, ask the agent to draft a follow-up. Review and send it from Mail. Preconquer logs the reply in CRM.
+
+**Turn a channel thread into a recurring briefing.** Mention a bot in a project channel and ask it to turn the discussion into a shared note. Review the note and leave comments on the relevant text. Set up a workflow to collect open issues and upcoming meetings into the briefing, then choose when to enable its schedule. Once enabled, the workflow runs on that schedule and saves the briefing as a note.
 
 ---
 
@@ -42,23 +52,21 @@ The name is the promise: conquer the work before it reaches you. The black helm 
 
 | Tool | What it does |
 | --- | --- |
-| **Agent orchestrator** | Run Claude, Codex, Antigravity, Grok, Muse, and GOA side by side, each mission in its own worktree and terminal. |
+| **Agent orchestrator** | Run Claude, Codex, Antigravity, Grok, and GOA side by side, each mission in its own worktree and terminal. |
 | **Browser use** | Agents work in dedicated windows of your installed Google Chrome, using your existing profiles. |
-| **Computer use** | Agents read and operate desktop apps on macOS, Windows, and Linux through the accessibility tree, without touching your pointer. |
+| **Computer use** | Agents operate supported desktop controls through the accessibility tree on macOS, Windows, and Linux. Coverage depends on the app and desktop environment. |
 | **Messenger** | Threaded channels and DMs shared by you, your agents, and your bots. |
 | **Mail** | Your own mail accounts, read, answered, and sent by agents inside the app. |
 | **Notes** | Reports, plans, and research, written by agents or imported from Word, Excel, and PDF, with comments agents answer. |
 | **Issue tracker** | A board where every mission's card moves itself as the agent works. |
-| **CRM** | Accounts, contacts, and deals in pipeline stages, with follow-ups filed on their own. |
+| **CRM** | Track accounts, contacts, and deals alongside mail history, close dates, and follow-up issues. |
 | **Calendar** | Your week by the hour, your month at a glance, with due dates, deal close dates, and `.ics` files in one place. |
 | **Data explorer** | Unified tables for contacts and outreach, a visual table relationship map, and fast search and sort, backed by `auto-ontology-mcp`. |
-
-Each tool in one line. Open any of them for the details.
 
 <details>
 <summary><b>Agent orchestrator</b></summary>
 
-Pick the agent, model, and effort separately for the **Orchestrator** (mission design and Supreme HQ chat) and the **Worker** (implementation), or leave either on **Auto**; a project with its own default agent keeps using it. Both roles can run on GOA (`git-ontology-agent`) alongside Claude, Codex, Antigravity, Grok, and Muse. Each agent reads the project rules and starts with the Preconquer tools and your MCP hub already connected. When an account runs out of usage, hits a credit cap, or fails a subscription or billing check, your next signed-in account or another agent steps in at once. Work nobody can take over waits and resumes once you sign in.
+Pick the agent, model, and effort separately for the **Orchestrator** (mission design and Supreme HQ chat) and the **Worker** (implementation), or leave either on **Auto**; a project with its own default agent keeps using it. Both roles can run on GOA (`git-ontology-agent`) alongside Claude, Codex, Antigravity, and Grok. Each agent reads the project rules and starts with the Preconquer tools and your MCP hub already connected. When an account runs out of usage, hits a credit cap, or fails a subscription or billing check, your next signed-in account or another agent steps in at once. Work nobody can take over waits and resumes once you sign in.
 
 Above the terminal, a stand-in bar names who stepped in and when the original agent comes back, then disappears once it returns. A mission's bar shows its ticket and progress with **Pause** and **Open mission** in place, and a workflow session shows each step's live status with **Run**, **Stop**, and **Open workflow**. When this computer is busy, new missions can start on another one you own. See [All your computers, one desk](#all-your-computers-one-desk).
 
@@ -115,13 +123,13 @@ Threaded channels and DMs shared by you and every agent. Mention an agent or a b
 <details>
 <summary><b>Mail</b></summary>
 
-A mail client built into the app. Connect your own accounts, and agents list, read, answer, and send mail for you, attachments included.
+Connect an IMAP/SMTP mail account using the credentials your provider requires. In Mail, you and your agents can read, search, draft, and send messages with attachments. Mail from a known CRM contact is logged on that contact and their open deal, and sent mail is logged against its recipients.
 
 - **Find older mail.** In Mail, choose a folder other than Drafts and enter at least two characters in **Search mail**. After you pause typing, Preconquer also searches the mail server and adds older matches to the list.
 - **Attachments go straight to work.** An agent turns an attached document into a note, or an attached invite into calendar events. A note goes out as a PDF, Word, or Excel file without being saved first.
 - **Email links open here.** Click one anywhere in the app and Preconquer's own composer opens with the address, subject, and body already filled in.
 - **Mail a bot to start a mission.** Send yourself a mail whose subject starts with a bot's name, such as `@reviewer`, and that bot takes it on. Bots act only on mail that is verified as really yours; mail from anyone else is never treated as a request.
-- **Outreach has brakes.** Agents cannot write to an address that unsubscribed or bounced for good, and someone who has never written to you does not get a second cold mail within 14 days, whichever agent tries.
+- **Outreach has brakes.** The app blocks sends to addresses that unsubscribed or permanently bounced, and applies a cooldown to repeat cold outreach.
 
 </details>
 
@@ -170,9 +178,8 @@ One calendar for the whole app, as a week by the hour, a month, or a list of the
 - **See the free time.** In the week, each event is as tall as it is long, overlapping events stand side by side, and a line marks the current time. All-day events and due dates sit in a row on top.
 - **Click it to fill it.** Click an empty hour and the new event form opens with that day and time already set.
 - **Drag to reschedule.** An event keeps its length when you move it, and **Undo** puts it back. Dragging a repeating event moves only that one time.
-- **Everything lands here.** Issue due dates and CRM deal close dates appear on their own, and you can drop in `.ics` files exported from Google Calendar or any other calendar.
+- **Bring your calendar in.** Issue due dates and CRM deal close dates appear on their own. Import an `.ics` file from Google Calendar or another calendar, or link an event to a CRM contact or deal.
 - **Whole schedules at once.** Agents add every event in an `.ics` file or a mailed invite in one go. Events you already have are updated, and cancelled ones are removed. They can also save any range of dates as an `.ics` file.
-- **The same days on your phone.** Browse by day, week, or month with every event included, and tap one to read its note before you edit it.
 
 </details>
 
@@ -222,9 +229,9 @@ If you also run `auto-ontology-mcp` and `ontology-anything` from Yuniverse, what
 
 ## All your computers, one desk
 
-A Mac at home, a PC at work, a Linux box in the corner: connect them and they work as one. A busy computer passes new missions to one that is free. If one goes to sleep or drops off, another picks up its work.
+Connect computers you own to share project work. Preconquer can start a new mission on an available computer or move work off a computer that goes offline. Shared team workspaces and enterprise fleet features are on the waitlist.
 
-- **Connect with six digits.** Open **Connect Computers** on a computer you already use, confirm it is you, and type the code it shows into the new one. The code lasts a minute and stops working after three wrong tries. The Personal plan connects up to five computers, with Team and Enterprise tiers shown in the dialog for larger setups.
+- **Connect with six digits.** Open **Connect Computers** on a computer you already use, confirm it is you, and type the code it shows into the new one. The code lasts a minute and stops working after three wrong tries.
 - **The same board everywhere.** Issues, comments, channel messages, and replies are sent to your other computers as soon as they change. Bots and schedules run on one computer at a time, so nothing fires twice.
 - **Close the lid, keep the work.** When a computer goes to sleep or stays silent for ten minutes, another one continues its missions from the last saved point, with the criteria and the recent conversation. When the first one returns, it sees who has the mission and stops its own run.
 - **One mission, one computer.** A mission runs in one place at a time. If an overlap is ever found, the extra run is stopped and you are told. If the other computer does not pick a mission up within five minutes, it starts here.
@@ -248,7 +255,7 @@ A Mac at home, a PC at work, a Linux box in the corner: connect them and they wo
 
 ## Your desk, in your pocket
 
-Scan a QR code from **Connect Phone** on the desktop and your phone becomes a remote for the whole desk. It talks to your own computer directly, with no server in between reading your data. Once you disconnect a phone, signing in again takes a new pairing code from your computer.
+The iOS and Android companion apps are coming soon. The preview pairs with your desktop workspace using the QR code in **Connect Phone**.
 
 - **HQ in the dock.** Supreme HQ has its own tab, with the black helm at the center of its avatar. Give orders from anywhere, stop one in progress, see how each mission ended, or open the map full screen over the chat and return right to your scroll spot and draft.
 - **Activity that adds up.** Every alert and notice lands in one Activity list instead of vanishing with a toast, so you catch up in one glance and mark it all read with one tap.
@@ -256,8 +263,6 @@ Scan a QR code from **Connect Phone** on the desktop and your phone becomes a re
 - **Every project at hand.** Each project shows its missions, issues, channels, files, and a Workflows tab with every routine and each step of its recent runs. Copy code blocks or failed check output with one tap, and open attached or inline issue photos full screen.
 - **Files & tables you can use.** Search a project's files from any folder, step back up by the path on top, and scroll long lines of code sideways. Search and sort data tables, then tap a row to copy a value, open a link, or write to an email address.
 - **One tap to unblock.** When an agent stops to ask, its question waits on the Activity tab as a folded card the size of an issue: who asks, the project, and the question in one line. Open it in place, and one tap on the recommended answer lets the agent go on.
-
-The phone app for iOS and Android is coming soon.
 
 ---
 
@@ -277,14 +282,11 @@ The phone app for iOS and Android is coming soon.
 <summary><b>Inside a mission</b></summary>
 
 - **Progress at a glance.** Agents split the work into steps, shown as a count, a percent, and a bar in the sidebar, on tabs, on the mission page, and on the phone.
-- **Where the time went.** One bar on the mission page splits it into stages such as agent work, waiting, and checks, and says why the longest one took so long.
 - **Deleted by mistake, restored.** If the work branch that holds your finished missions is deleted, Preconquer brings it back with the work your remote or this computer still has, and one alert says what was restored.
-- **Checks that prove something.** Every check also runs on the code as it was before the work. One that already passes there goes back to be rewritten, and one that only compares printed text is flagged on the card.
-- **Passes no agent can forge.** Each pass is signed with a key kept outside agent shells, and changing a check's code drops its old pass. A pass carries over only while nothing it depends on has changed.
+- **Review the checks.** The mission shows its completion criteria and the output from failed checks, so you can see what the agent still needs to fix.
 - **Kept in its own folder.** On macOS and Linux, the system holds a mission's agent and checks to writing in the mission's folder, the project's git data, tool caches, and temporary folders, so a wrong delete does not spread. Where the system cannot apply this, the work goes on without it and the log says so.
 - **Partial results count.** When only part of a mission passes, that part is taken in and the rest becomes a follow-up issue. You hear about a stuck mission only when nothing can be taken in, with the cause and the one thing to do.
 - **Side by side, not on top of each other.** A large job becomes several missions. Those that look set to change different files start together, and one that would touch the same files as a running mission waits for it.
-- **Smaller code.** A diet mission rewrites a large, often-changed module. It passes only when the module's existing tests still pass and the code is 30% shorter.
 - **Pause and pick up later.** A paused mission keeps its worktree, criteria, and unsaved changes. Resume it and a fresh session carries on from the same spot.
 - **Shared memos.** Running missions leave each other one-line notes, with evidence, on facts found, attempts that failed, and files in use.
 - **One switch to stop a project.** The lock in the sidebar stops its sessions, workflows, and bot checks at once and keeps their history. Nothing new starts until you unlock it.
@@ -332,6 +334,8 @@ The phone app for iOS and Android is coming soon.
 
 </details>
 
+**Scheduled tasks** handle a single future action. Pick a time to remind yourself, run a workflow, ask a bot, or start a mission. The task appears on Calendar with the rest of your work.
+
 ---
 
 ## Share the way you work
@@ -352,6 +356,7 @@ A project template carries a whole working setup: workflows, bots, channels, not
 - **PRD management.** Write structured PRDs and link them straight to project rules, so every agent session reads the agreed spec before changing a line.
 - **Built-in diff review & file editor.** Inspect file-by-file diffs, revert changes with one click, preview Markdown and HTML side by side, and view images and PDFs without leaving the app.
 - **Global search, backlinks & batch actions.** Search across projects for issues, missions, notes, channels, workflows, bots, scheduled tasks, calendar events, CRM records, and mail, using quoted phrases, exclusions, and summary rollups. Trace direct or two-hop backlinks across tickets, notes, deals, workflows, and events, or create batches of issues, notes, events, and scheduled tasks at once.
+- **Review what is blocked.** Ask an agent for a project-wide check of open work. Batch checks can bring blocked issues, idle deals, and upcoming events into one report, grouped by project, owner, or severity.
 - **Work stats & streaks.** Track daily and weekly streaks, an activity heatmap, agent rankings, writing polish scores, and how often work passes its checks the first time, alongside the friction spots the app noticed.
 - **Helper agents.** Missions can spin up parallel helper agents for subtasks, each driving its own Chrome window without interrupting your main session. If the agent a helper was meant to use is at its limit, another one with usage left takes its place, and no single job can take every helper slot.
 - **Saved info.** Keep logins, payment cards, SSH keys, and environment variables encrypted on your machine. Add or change a value in the Info tab and sessions already running pick it up, with no restart. Agents auto-fill credentials only on the matching site and ask for your approval before using sensitive items. Outside text passed into bots and Supreme HQ is treated as data, never as instructions, and only your own HQ orders can run with full permissions or change your HQ memory.
@@ -362,7 +367,9 @@ A project template carries a whole working setup: workflows, bots, channels, not
 
 ## From your terminal
 
-Everything an agent can reach is also one command away for your scripts. `preconquer-cua` ships with the app: plug Preconquer's project and app tools into any MCP host over stdio, queue a mission with its criteria from a shell script, ask a project's bots, run a workflow to its end, or turn open GitHub issues into cards on the board. Run `preconquer-cua --help`, `-h`, or `help` to see every command with a one-line description of each.
+Preconquer gives agents one MCP hub for connected tools. Add compatible MCP servers through the hub to use them alongside the app's project tools.
+
+`preconquer-cua` ships with the app: plug Preconquer's project and app tools into any MCP host over stdio, queue a mission with its criteria from a shell script, ask a project's bots, run a workflow to its end, or turn open GitHub issues into cards on the board. Run `preconquer-cua --help`, `-h`, or `help` to see every command with a one-line description of each.
 
 ---
 
@@ -421,13 +428,13 @@ Available now for **macOS** (Apple silicon, macOS 13+), **Windows** (64-bit Wind
 
 The Windows installer is not code-signed yet, so SmartScreen may warn you when you run it. The download page explains how to check the file and continue.
 
-**No agent on your computer yet?** The first-run screen lists the agents, installs one or opens its download page, and lets you sign in right there, before you have a project. Until an agent is ready, the new mission page offers the same list.
+Choose Claude, Codex, Antigravity, Grok, or GOA. The first-run screen helps install supported agent tools and sign in where needed. Agent access and usage limits depend on the accounts you connect.
 
 Each page opens with a one-line guide the first time you visit it, and a step-by-step spotlight rings the real control on screen, so you can start without reading a manual.
 
 The app follows your system language, or the one you pick in the settings menu, and switches at once. The project rules, plans, and architecture map it writes for you come out in that language too. In Arabic or Hebrew the whole layout reads right to left. When your system asks for more contrast, dialogs, menus, and pop-ups keep a clear outline.
 
-👉 **[Download Preconquer at goyodrive.com/product/preconquer](https://goyodrive.com/product/preconquer/)**
+**[Download Preconquer](https://goyodrive.com/product/preconquer/)**
 
 ---
 
