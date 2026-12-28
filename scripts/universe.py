@@ -102,7 +102,7 @@ language or one with each `fill`, were all ok. `ran` is the sha256 of the reques
 its servers: change any of that and `check` names the `ask` line to run again. A run in which the agent could not work (not
 signed in, a usage limit) is not recorded. A recipe without a goal, as one that needs a shell, is not in the table. What is
 published goes by Claude's runs; the table names Codex beside it where Codex did it by the same measure.
-`made` lists the pictures at the top of the hub READMEs, `file` in assets/made and `alt`. Each is the very file an agent saved:
+`made` lists the archived pictures, `file` in assets/made and `alt`. Each is the very file an agent saved:
 `ask --keep` notes its sha256 with the run, and `check` fails when a file, or the request it came from, is another one.
 
 What passes with --no-record is noted in yuniverse-verified.json in the .git folder, which all worktrees share, and what
@@ -204,7 +204,6 @@ STALE_DAYS = 14  # two weekly runs missed
 JOBS_SHOWN = 10  # requests a page lists; `find` has the others
 MADE = "assets/made"  # pictures agents made, exactly as they saved them
 MADE_EACH, MADE_ALL = 300_000, 1_000_000  # bytes
-MADE_ROW = 3  # pictures side by side
 LLMS_LIMIT = 15000  # characters of llms.txt, so that an agent reads it whole
 PENDING_DAYS = 3  # how long a README change may wait for the daily repo watch before audit fails on it
 TEXT = {
@@ -219,8 +218,6 @@ TEXT = {
                   "Replace `/path/to` with the folder you cloned into.",
         "ask": "Then ask your agent: \"{ask}\"",
         "not_run": "not run yet",
-        "made": "{agents} made these through [drawing-mcp](https://github.com/gogoymh/drawing-mcp), each from the one sentence under it. They are "
-                "as it saved them, picked by hand from several runs.",
         "jobs": "| Ask your agent | Tools it uses | Done by | Last run |",
         "jobs_intro": "The agents named in each row ({agents}) did the request twice in a row or more through `meta-agentic-mcp`, at least once in Korean, "
                       "and a script checked the result. Put your own words in place of the ones in {{braces}}.",
@@ -250,8 +247,6 @@ TEXT = {
                   "`/path/to`는 레포를 클론한 폴더로 바꿔 주세요.",
         "ask": "이제 에이전트에게 이렇게 부탁해 보세요. \"{ask}\"",
         "not_run": "아직 실행으로 확인하지 않음",
-        "made": "{agents}에 그림 아래 문장 하나씩만 주고 [drawing-mcp](https://github.com/gogoymh/drawing-mcp)로 그리게 한 결과입니다. "
-                "여러 번 실행한 것 중에서 골랐고, 저장된 파일을 고치지 않고 그대로 실었습니다.",
         "jobs": "| 에이전트에게 부탁할 말 | 쓰는 도구 | 해낸 에이전트 | 마지막 실행일 |",
         "jobs_intro": "줄마다 적힌 에이전트({agents})가 `meta-agentic-mcp`를 거쳐 그 부탁을 두 번 이상 연달아 해냈고, 그중 한 번 이상은 한국어로 부탁했습니다. 결과는 스크립트로 "
                       "확인했습니다. {{중괄호}} 안의 말은 원하는 내용으로 바꿔 쓰세요.",
@@ -598,6 +593,11 @@ def moved_line(data, lang, heads):
         for repo, sha, head in moved_repos(data, heads))
 
 
+def markdown_ask(ask):
+    """Mark the drawing server name as code only in README examples."""
+    return ask.replace("the drawing server", "the `drawing` server")
+
+
 def jobs_block(data, lang):
     """The requests that ran end to end as a table, and one line on the proved paths (all of them are in llms.txt)."""
     text, heads = TEXT[lang], repo_heads()
@@ -605,7 +605,7 @@ def jobs_block(data, lang):
     models = dedup(f"{record_of(r['id'], a)['agent'].rsplit(' ', 1)[0]} ({record_of(r['id'], a)['model']})"
                    for a in ASK_MODELS for r in ran[:JOBS_SHOWN] if agent_did(data, r["id"], a))
     lines = [text["jobs_intro"].format(agents=", ".join(models)), "",
-             table(text["jobs"], [(r["ask"][lang], job_tools(r), ", ".join(who_did(data, r["id"])), record_of(r["id"])["date"])
+             table(text["jobs"], [(markdown_ask(r["ask"][lang]), job_tools(r), ", ".join(who_did(data, r["id"])), record_of(r["id"])["date"])
                                   for r in ran[:JOBS_SHOWN]])] if ran else [text["jobs_none"]]
     lines += ["", text["jobs_paths"].format(n=len(job_paths(data)))]
     if known_tools():
@@ -615,22 +615,6 @@ def jobs_block(data, lang):
     if moved_repos(data, heads):
         lines += ["", moved_line(data, lang, heads)]
     return "\n".join(lines)
-
-
-def made_block(data, lang):
-    """The pictures of `made`, each with the very sentence it was made from, whatever the language of the page."""
-    cells, agents = [], []
-    for picture in data["made"]:
-        found = made_run(data, picture["file"])
-        if found:  # else `check` says so
-            recipe, agent, run, _ = found
-            record = record_of(recipe["id"], agent)
-            agents.append(f"{record['agent'].rsplit(' ', 1)[0]} ({record['model']})")
-            cells.append(f'<td align="center" valign="top" width="{100 // MADE_ROW}%"><img src="{MADE}/{picture["file"]}" width="260" '
-                         f'alt="{html.escape(picture["alt"][lang])}"><br><sub>{html.escape(said_to(recipe, run), quote=False)}</sub></td>')
-    rows = [cells[at:at + MADE_ROW] for at in range(0, len(cells), MADE_ROW)]
-    return "\n".join([TEXT[lang]["made"].format(agents=", ".join(dedup(agents))), "", "<table>",
-                      *(line for row in rows for line in ("<tr>", *row, "</tr>")), "</table>"])
 
 
 def jobs_command(data, current_only):
@@ -1506,7 +1490,7 @@ def recipes(data, lang):
     names = ", ".join(f"<code>{r['id']}</code>" for r in data["recipes"] if r.get("shown", True) and r.get("command"))
     return "\n".join(["<details>", f"<summary>{text['recipes'].format(names=names)}</summary>", "",
                       text["before"].format(hub=hub_setup(data)), "", "```bash", *commands, "```", "",
-                      *(text["ask"].format(ask=a) for a in asks[:1]), "", "</details>"])
+                      *(text["ask"].format(ask=markdown_ask(a)) for a in asks[:1]), "", "</details>"])
 
 
 def in_catalog_order(data):
@@ -1530,8 +1514,7 @@ def blocks(data, page):
     services = data["services"]
     if page in HUBS:
         lang = HUBS[page]
-        made = {"made": made_block(data, lang)} if data.get("made") else {}
-        return {**made, "map": universe_map(data, lang), "trilogy": trilogy_loop(data, lang), "tasks": tasks(data, lang), "recipes": recipes(data, lang),
+        return {"map": universe_map(data, lang), "trilogy": trilogy_loop(data, lang), "tasks": tasks(data, lang), "recipes": recipes(data, lang),
                 "count": count(data, lang), "catalog": catalog(data, lang), "jobs": jobs_block(data, lang), "flows": flows(data, lang)}
     if page == PROFILE:
         public = [s for s in services if s["visibility"] == "public"] + data.get("projects", [])
@@ -2176,7 +2159,7 @@ def jobs_problems(data, texts):
         out.append(f"{LLMS}: current jobs include {path}, which is not proved or not tried at the heads in {STATE}")
     shown = {}
     for page in (p for p in HUBS if p in texts):
-        recipe_of = {r["ask"][HUBS[page]]: r["id"] for r in data.get("recipes", []) if r.get("ask")}
+        recipe_of = {markdown_ask(r["ask"][HUBS[page]]): r["id"] for r in data.get("recipes", []) if r.get("ask")}
         rows = jobs_on_page(texts[page]) or []
         shown[page] = [recipe_of.get(row) for row in rows]
         for row, recipe in zip(rows, shown[page]):
@@ -4116,11 +4099,6 @@ def made_run(data, file):
     return None
 
 
-def said_to(recipe, run):
-    """The sentence an agent got in this run."""
-    return next(w["text"] for w in variants(recipe) if given_as(w) == given_as(run))
-
-
 def picture_faults(raw, name):
     """Why a picture is not for a public page, as a list."""
     out = [f"{len(raw) // 1000} KB, more than {MADE_EACH // 1000}"] if len(raw) > MADE_EACH else []
@@ -4132,11 +4110,11 @@ def picture_faults(raw, name):
 
 
 def made_problems(data):
-    """Every picture on the hub pages is, byte for byte, what an agent saved for the sentence beside it."""
+    """Each archived picture must match the file saved by the agent."""
     out, listed, total = [], [m.get("file") for m in data.get("made", [])], 0
     folder = os.path.join(ROOT, MADE)
     there = sorted(n for n in os.listdir(folder) if not n.startswith(".")) if os.path.isdir(folder) else []
-    out += [f"{MADE}/{n}: no page shows it; name it in `made` of {DATA} or remove it" for n in there if n not in listed]
+    out += [f"{MADE}/{n}: not listed in `made` of {DATA}; register or remove it" for n in there if n not in listed]
     out += [f"{DATA}: `made` names {n} twice" for n, many in collections.Counter(listed).items() if many > 1]
     for picture in data.get("made", []):
         name, alt = str(picture.get("file")), picture.get("alt")
@@ -4146,7 +4124,7 @@ def made_problems(data):
         if not isinstance(alt, dict) or not all(isinstance(alt.get(lang), str) and alt[lang].strip() for lang in LANGS):
             out.append(f"{DATA}: the picture {name} needs `alt` in en and ko, what can be seen on it")
         if name not in there:
-            out.append(f"{MADE}/{name}: missing; restore it, or show another one that `ask --keep` saves")
+            out.append(f"{MADE}/{name}: missing; restore it, or register another one that `ask --keep` saves")
             continue
         with open(os.path.join(folder, name), "rb") as f:
             raw = f.read()

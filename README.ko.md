@@ -23,25 +23,6 @@
 
 각 프로젝트를 따로 떨어진 도구로 두지 않고, **지식·언어 학습 → 온톨로지 구조화 → 안전한 에이전트 협업·제어 → 시각 창작 및 산출물 생성**으로 이어지는 하나의 순환 세계관으로 연결합니다.
 
-<!-- universe:made:start | generated: edit data/universe.json, then run python3 scripts/universe.py build -->
-
-Claude Code (claude-sonnet-5-6)에 그림 아래 문장 하나씩만 주고 [drawing-mcp](https://github.com/gogoymh/drawing-mcp)로 그리게 한 결과입니다. 여러 번 실행한 것 중에서 골랐고, 저장된 파일을 고치지 않고 그대로 실었습니다.
-
-<table>
-<tr>
-<td align="center" valign="top" width="33%"><img src="assets/made/logo-for-anyone-claude-1.svg" width="260" alt="노란 부엉이와 Night Owls라는 이름이 있는 남색 정사각형 로고"><br><sub>Using the drawing server of my MCP hub, design a square logo for a running club called Night Owls with its name on a layer of its own. Save it as a vector SVG in which the name is still text, and leave the saved file as it is.</sub></td>
-<td align="center" valign="top" width="33%"><img src="assets/made/sticker-claude-1.png" width="260" alt="흰 테두리를 두른 초록 개구리 스티커"><br><sub>Using the drawing server of my MCP hub, make a sticker of a frog with a white outline on a transparent background. Save it as a PNG.</sub></td>
-<td align="center" valign="top" width="33%"><img src="assets/made/draw-anything-claude-2.png" width="260" alt="나무에 기대어 둔 빨간 자전거"><br><sub>Using the drawing server of my MCP hub, draw a bicycle leaning against a tree and save it as a PNG.</sub></td>
-</tr>
-<tr>
-<td align="center" valign="top" width="33%"><img src="assets/made/animate-anything-claude-5.gif" width="260" alt="모래 바닥 위를 헤엄치는 주황색 물고기"><br><sub>Using the drawing server of my MCP hub, animate a fish swimming in at least four frames and save it as a GIF.</sub></td>
-<td align="center" valign="top" width="33%"><img src="assets/made/animate-anything-claude-4.gif" width="260" alt="불꽃이 흔들리는 흰 양초"><br><sub>Using the drawing server of my MCP hub, animate a flickering candle in at least four frames and save it as a GIF.</sub></td>
-<td align="center" valign="top" width="33%"><img src="assets/made/birthday-card-claude-2.svg" width="260" alt="2단 케이크와 초 네 개를 그린 Grandpa Joe의 생일 카드"><br><sub>Using the drawing server of my MCP hub, make a birthday card for Grandpa Joe with a cake, lit candles and a birthday wish on a layer of its own. Save it as a vector SVG in which the words are still text, and leave the saved file as it is.</sub></td>
-</tr>
-</table>
-
-<!-- universe:made:end -->
-
 ---
 
 ## 세계관 지도 (Universe Map)

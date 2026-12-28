@@ -597,7 +597,7 @@ tell("turn.completed", usage={})
 
     def rows(self, page="README.md"):
         with open(os.path.join(self.judged, page), encoding="utf-8") as f:
-            return re.search(r"universe:jobs:start.*?universe:jobs:end", f.read(), re.S).group()
+            return re.search(r"universe:jobs:start.*?universe:jobs:end", f.read(), re.S).group().replace("`drawing`", "drawing")
 
     def test_table_shows_only_what_an_agent_did_twice(self):
         with open(os.path.join(REPO, "data", "universe.json"), encoding="utf-8") as f:
@@ -655,52 +655,43 @@ tell("turn.completed", usage={})
             self.assertEqual(code, 0, out)
             self.assertEqual({**table, both: "Claude Code"}, named("README.md", "en"))
 
-    def test_shown_pictures_are_the_ones_an_agent_made(self):
+    def test_hub_pages_omit_samples_but_link_to_drawing(self):
+        code, out = self.judge()
+        self.assertEqual(code, 0, out)
+        for page in ("README.md", "README.ko.md"):
+            with self.subTest(page=page), open(os.path.join(self.judged, page), encoding="utf-8") as f:
+                text = f.read()
+                for sample in ("universe:made:", "assets/made/", "each from the one sentence under it",
+                               "그림 아래 문장 하나씩만", "Using the drawing server of my MCP hub,"):
+                    self.assertFalse(sample in text, sample)
+                self.assertIn("https://github.com/gogoymh/drawing-mcp", text)
+
+    def test_saved_pictures_match_agent_runs(self):
         with open(os.path.join(REPO, "data", "universe.json"), encoding="utf-8") as f:
             data = json.load(f)
         files = [m["file"] for m in data["made"]]
         self.assertEqual(len(files), 6)
         with open(os.path.join(REPO, "data", "asked.json"), encoding="utf-8") as f:
             asked = json.load(f)
-        # The sentence beside a picture is the one the agent got, counted again here from the data.
-        said = {}
-        for name, agents in asked.items():
-            ask = next(r for r in data["recipes"] if r["id"] == name)["ask"]
-            for run in (run for record in agents.values() for run in record["runs"]):
-                for file in run.get("files", {}):
-                    said[file] = (name, re.sub(r"\{[^}]*\}", run.get("value", ""), ask[run["lang"]]))
-        code, out = self.judge()
-        self.assertEqual(code, 0, out)
-        for page in ("README.md", "README.ko.md"):
-            with open(os.path.join(self.judged, page), encoding="utf-8") as f:
-                text = f.read()
-            for file in files:
-                self.assertRegex(text, rf'<img src="assets/made/{file}"[^>]* alt="[^"]+"><br><sub>{re.escape(said[file][1])}</sub>')
-                self.assertLess(text.index(file), text.index("universe:map:start"))
+        sources = {file: name for name, agents in asked.items() for record in agents.values()
+                   for run in record["runs"] for file in run.get("files", {})}
         first, second = [f for f in files if f.endswith(".png")][:2]
 
         def other(root):
             shutil.copy(os.path.join(root, "assets", "made", second), os.path.join(root, "assets", "made", first))
 
-        def sentence(root):
-            for page in ("README.md", "README.ko.md"):
-                with open(os.path.join(root, page), encoding="utf-8") as f:
-                    text = f.read()
-                with open(os.path.join(root, page), "w", encoding="utf-8") as f:
-                    f.write(text.replace(said[first][1], said[first][1].replace("draw", "paint")))
-
         def stray(root):
             shutil.copy(os.path.join(root, "assets", "made", first), os.path.join(root, "assets", "made", "mine.png"))
 
         def ask(data):
-            self.recipe(data, said[first][0])["ask"]["en"] += " Thanks."
+            self.recipe(data, sources[first])["ask"]["en"] += " Thanks."
 
         def digest(asked):
-            for run in asked[said[first][0]]["claude"]["runs"]:
+            for run in asked[sources[first]]["claude"]["runs"]:
                 run.pop("files", None)
-        for how, why in (({"touch": other}, rf"assets/made/{first}: is not the file the agent saved"), ({"touch": sentence}, "the generated block `made` differs"),
+        for how, why in (({"touch": other}, rf"assets/made/{first}: is not the file the agent saved"),
                          ({"touch": lambda root: os.remove(os.path.join(root, "assets", "made", first))}, rf"assets/made/{first}: missing"),
-                         ({"touch": stray}, "assets/made/mine.png: no page shows it"), ({"change": ask}, rf"assets/made/{first}: no agent made it"),
+                         ({"touch": stray}, "assets/made/mine.png: not listed"), ({"change": ask}, rf"assets/made/{first}: no agent made it"),
                          ({"change_asked": digest}, rf"assets/made/{first}: no agent made it")):
             code, out = self.judge(**how)
             self.assertEqual(code, 1, out)
