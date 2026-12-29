@@ -14,33 +14,33 @@
     "command": "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
     "ran": "9c04a2369e47af43af77ed1adcb4c686c922c5c5e6ce2b1b4d2db3042af04f5e",
     "commits": {
-      "ontology-anything": "2720274a770a2f660070a8c0644ffaad52756a79"
+      "ontology-anything": "cebf3b5ef81552807b9db7a55de7bc97ef8e8197"
     },
-    "date": "2026-12-25"
+    "date": "2026-12-29"
   },
   "meta-ontology-lean": {
     "command": "lake exe meta-ontology check demo",
     "ran": "ce7f75aa3c0b486921ce4e24aef8b3676db9e635b523fd3ecc99ddc5981e5ec0",
     "commits": {
-      "meta-ontology-lean": "acca817f30250b53634d5d7cd16279f6ffb01bbd"
+      "meta-ontology-lean": "1f95ad1e70801153b7d3419c873cee366a013222"
     },
-    "date": "2026-12-25"
+    "date": "2026-12-29"
   },
   "auto-ontology-mcp": {
     "command": "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
     "ran": "b288b2750dc1f5fafbbda90e74b846bd6830be8208663836128b6a0086ffefb5",
     "commits": {
-      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924"
+      "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8"
     },
-    "date": "2026-12-28"
+    "date": "2026-12-29"
   },
   "git-ontology-agent": {
     "command": "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
     "ran": "4fdeb82ea8a0c2d69eccb0311b274e5fea712e3314ef3f8aced3cca44c922e4d",
     "commits": {
-      "git-ontology-agent": "4ec4f109afc0a144eb85065c251320a77c7b6c02"
+      "git-ontology-agent": "606bae71452491ed2b79b863f0ef957099e4f7bb"
     },
-    "date": "2026-12-28"
+    "date": "2026-12-29"
   },
   "drawing-mcp": {
     "command": "git clone https://github.com/gogoymh/drawing-mcp.git",
@@ -48,7 +48,7 @@
     "commits": {
       "drawing-mcp": "4f0eb47cf65ef4c56fe6e2983010847407f788a8"
     },
-    "date": "2026-12-26"
+    "date": "2026-12-29"
   },
   "composing-mcp": {
     "command": "git clone https://github.com/gogoymh/composing-mcp.git",
@@ -56,7 +56,7 @@
     "commits": {
       "composing-mcp": "be1f658eafe2fa4a548d95bc4678ec70919a700d"
     },
-    "date": "2026-12-26"
+    "date": "2026-12-29"
   },
   "drawing": {
     "command": "npx meta-agentic-mcp add drawing --command node --args \"/path/to/drawing-mcp/src/server.js\"",
@@ -68,7 +68,7 @@
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-26"
+    "date": "2026-12-29"
   },
   "composing": {
     "command": "npx meta-agentic-mcp add composing --command uv --args \"--directory,/path/to/composing-mcp,run,composing-mcp\"",
@@ -80,31 +80,31 @@
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-26"
+    "date": "2026-12-29"
   },
   "knowledge": {
     "command": "npx meta-agentic-mcp add knowledge --command uvx --args \"--from,git+https://github.com/gogoymh/auto-ontology-mcp,auto-ontology-mcp\"",
     "ran": "f736a0c4d099880b7da039d4caac59fa4d607d15d33c15d4c36a6ca853f38c75",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924"
+      "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-28"
+    "date": "2026-12-29"
   },
   "goa": {
     "command": "npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args \"mcp,--repo,/path/to/goa-conversation,--llm,offline,--decision,local\"",
     "ran": "49e5c65cd649095169c205e40485669a8fcf816a3d94183e3184e602bcdeef1e",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "git-ontology-agent": "4ec4f109afc0a144eb85065c251320a77c7b6c02"
+      "git-ontology-agent": "606bae71452491ed2b79b863f0ef957099e4f7bb"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-28"
+    "date": "2026-12-29"
   },
   "draw-anything": {
     "command": "Using the drawing server of my MCP hub, draw {a cat} and save it as a PNG.",
@@ -183,48 +183,48 @@
     "ran": "8aa453b46b0d02d671240ef7ec590417a1266cd7cbbee885be215544d1486c33",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924"
+      "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-25"
+    "date": "2026-12-29"
   },
   "join-two-tables": {
     "command": "Using the knowledge server of my MCP hub, load members.csv and visits.csv as one data source, join them and answer: {which plan trained the most minutes in all, and how many?}",
     "ran": "2702977516b45b68a4abccc318bfd04ce7d123ee2a2d95de755f8ab4844d01f5",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924"
+      "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-26"
+    "date": "2026-12-29"
   },
   "remember-anything": {
     "command": "Using the knowledge server of my MCP hub, remember this with the source team wiki: {the office printer is called Gutenberg}. Then search for it and read it back to me with its source.",
     "ran": "86dd0c997922b03144e93c89d72bb6cfe3678f640ac5e91ac1c01f29b8c62bdd",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924"
+      "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-25"
+    "date": "2026-12-29"
   },
   "decision-and-why": {
     "command": "Using the knowledge server of my MCP hub, record this decision and its reason with the source decision log: {we use SQLite because it needs no server}. Then look it up and tell me what we decided and why.",
     "ran": "7ebdc6fa75272337abb9359a6ad1bc32df92ef626b231cafbd3da575f17555a5",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924"
+      "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-26"
+    "date": "2026-12-29"
   },
   "poster-with-my-words": {
     "command": "Using the drawing server of my MCP hub, design a poster that says {Grand Opening} in large letters, with a border and one decoration. Save it as a vector SVG in which the words are still text.",
@@ -267,12 +267,12 @@
     "ran": "cab720c10fe4bb13a31371b8ebe6341f5a72d5f7bd51361954e422bd889dff28",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "git-ontology-agent": "4ec4f109afc0a144eb85065c251320a77c7b6c02"
+      "git-ontology-agent": "606bae71452491ed2b79b863f0ef957099e4f7bb"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-28"
+    "date": "2026-12-29"
   },
   "background-music": {
     "command": "Using the composing server of my MCP hub, write about 30 seconds of {calm} background music for a video. Save it as WAV.",
@@ -303,117 +303,117 @@
     "ran": "9baf105b8d85d23d5554c5ca8a7f617624ec3a8473c8ea64c19963e542941249",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924",
+      "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8",
       "drawing-mcp": "4f0eb47cf65ef4c56fe6e2983010847407f788a8"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-26"
+    "date": "2026-12-29"
   },
   "knowledge-to-goa": {
     "command": "Using my MCP hub, save the decision rule Merge Gate (run every check on a branch before merging it) with the knowledge server and search for it. Then tell me which branch the goa server is on and whether a request is open.",
     "ran": "f8a575d8985aad8f78b37566b083fdf5228a7f8ed9f64c8d80b2e6ba5a257c49",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924",
-      "git-ontology-agent": "4ec4f109afc0a144eb85065c251320a77c7b6c02"
+      "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8",
+      "git-ontology-agent": "606bae71452491ed2b79b863f0ef957099e4f7bb"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-28"
+    "date": "2026-12-29"
   },
   "concept-to-music": {
     "command": "Using my MCP hub, save the musical motif Nocturne (a quiet melody over a slow accompaniment) with the knowledge server and search for it. Then list the instrument presets of the composing server.",
     "ran": "4711ebe6c831662dd41008d2558f1262b574408b97005f8fbd80bf9224f6a5c9",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924",
+      "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8",
       "composing-mcp": "be1f658eafe2fa4a548d95bc4678ec70919a700d"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-25"
+    "date": "2026-12-29"
   },
   "settle-conflict": {
     "command": "Using the knowledge server of my MCP hub, record that Harbor Clinic opens at 09:00 according to its website of 2026-01-05 and at 10:00 according to a notice of 2026-12-01, flagging the second as a conflict instead of overwriting the first. Then settle the conflict in favor of the notice, and tell me the opening time with its source.",
     "ran": "3bf967498798d3b978ce270df7982a443166ff8f3d8b9cfde1f6cef00abdb036",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924"
+      "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-25"
+    "date": "2026-12-29"
   },
   "note-to-animation-and-music": {
     "command": "Using my MCP hub, save the song note Low Tide with its chords Am7 and Fmaj7 in the knowledge server and search for it. Then draw its title and chords as a two-frame GIF with the drawing server, and play the chords as an arpeggio over drums with the composing server, saved as WAV and MIDI.",
     "ran": "d7058209e77f6290d1b28107600f65093c0601fb476949fb8d69bc43eb827298",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924",
+      "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8",
       "drawing-mcp": "4f0eb47cf65ef4c56fe6e2983010847407f788a8",
       "composing-mcp": "be1f658eafe2fa4a548d95bc4678ec70919a700d"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-25"
+    "date": "2026-12-29"
   },
   "review-before-merge": {
     "command": "Using the goa server of my MCP hub, send goa two messages in one go: \"Plan my Busan business trip next week\" and \"Remember to bring umbrella\". While goa waits for my answer, show me what the merge would change, then answer \"yes, apply it\" and audit the merged result.",
     "ran": "8918ec5e19ca295f13d18790dbe670c52e142f6b27c7a47309fcaf7b49408f63",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "git-ontology-agent": "4ec4f109afc0a144eb85065c251320a77c7b6c02"
+      "git-ontology-agent": "606bae71452491ed2b79b863f0ef957099e4f7bb"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-28"
+    "date": "2026-12-29"
   },
   "file-to-drawing": {
     "command": "Make a CSV of moons and the planets they orbit, turn it into an ontology with ontology-anything, save it in knowledge, search for Titan, then draw its planet with drawing and save it as an SVG.",
     "ran": "b531d9b56904ddde386fe467d364419ada41cdab747fad6fcc61312219fb556d",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "ontology-anything": "2720274a770a2f660070a8c0644ffaad52756a79",
-      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924",
+      "ontology-anything": "cebf3b5ef81552807b9db7a55de7bc97ef8e8197",
+      "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8",
       "drawing-mcp": "4f0eb47cf65ef4c56fe6e2983010847407f788a8"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-25"
+    "date": "2026-12-29"
   },
   "file-to-music": {
     "command": "Make a CSV of tunes with an opening and a closing chord, turn it into an ontology with ontology-anything, save it in knowledge, search for Tidewater, then play its chords with composing and save them as WAV and MIDI.",
     "ran": "2aca48559bec98fb3ddbe894604921bcc6d680f90316dfcea7361d163e934f8b",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "ontology-anything": "2720274a770a2f660070a8c0644ffaad52756a79",
-      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924",
+      "ontology-anything": "cebf3b5ef81552807b9db7a55de7bc97ef8e8197",
+      "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8",
       "composing-mcp": "be1f658eafe2fa4a548d95bc4678ec70919a700d"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-25"
+    "date": "2026-12-29"
   },
   "two-files-one-answer": {
     "command": "Using the knowledge server of my MCP hub, load customers.csv and orders.csv as one data source and join them. Tell me which city spent the most and how much, and check the answer against the rows.",
     "ran": "7646702a85c59d001330903ef348acf3f1ab1844b98dc395658e5d6c1fabca3a",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924"
+      "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-25"
+    "date": "2026-12-29"
   },
   "bouncing-ball": {
     "command": "Using the drawing server of my MCP hub, animate a bouncing ball. Save it as an MP4 video, a GIF and single PNG frames, and save a timelapse of the drawing as a second GIF.",
@@ -432,36 +432,36 @@
     "ran": "8de11385dc1e1ccdd638e0814476c106ec6d0f8f21c6c9fa7248b57dbc03191f",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924"
+      "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-25"
+    "date": "2026-12-29"
   },
   "new-column-in-a-file": {
     "command": "The file orders.csv in the shop folder has a new column. Using the knowledge server of my MCP hub, read the shop data again, then tell me which column is new and which saved report uses that table.",
     "ran": "0a0764ad715e7190017258c73c53e7a5180d11342c56c719c65f0f3ea612b863",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924"
+      "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-25"
+    "date": "2026-12-29"
   },
   "find-the-bad-receipt": {
     "command": "Using the knowledge server of my MCP hub, save three receipts as records whose status may only be open or paid: R-1 is paid, R-2 is lost, R-3 is open. Find the one that breaks this rule and set it to open.",
     "ran": "5bdab5c8845327d740afdfeaf8a152b6af020809695ff6940d9497023d055465",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924"
+      "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-25"
+    "date": "2026-12-29"
   },
   "night-market-poster": {
     "command": "Using the drawing server of my MCP hub, draw a night market poster with a sunset sky, a crescent moon and two mirrored lanterns that have a shadow. Save it as a PNG.",
@@ -516,24 +516,24 @@
     "ran": "9cace7ab2780d7cae4a90fbff09610996bd1493091dd868f47c34057d458b668",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "git-ontology-agent": "4ec4f109afc0a144eb85065c251320a77c7b6c02"
+      "git-ontology-agent": "606bae71452491ed2b79b863f0ef957099e4f7bb"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-28"
+    "date": "2026-12-29"
   },
   "what-if-the-city-changes": {
     "command": "Using the goa server of my MCP hub, tell me what in my trip plan would break if the city changed to Jeju. Also tell me which request set the city, and which assumptions are risky.",
     "ran": "2e52397f8c2abd769735e7dc2cda7e099704b9cd17defe86b991f9f390018082",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "git-ontology-agent": "4ec4f109afc0a144eb85065c251320a77c7b6c02"
+      "git-ontology-agent": "606bae71452491ed2b79b863f0ef957099e4f7bb"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-28"
+    "date": "2026-12-29"
   },
   "attach-a-server": {
     "command": "Add a server called sketchpad to my MCP hub that starts with node /path/to/drawing-mcp/src/server.js, show me its state and one of its tools, then remove it again. I approve both changes.",
@@ -552,21 +552,21 @@
     "ran": "7fd7091f7556d54b081c892b4802e2924aa516aaeb5936df40742e8958805e36",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924"
+      "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8"
     },
-    "date": "2026-12-25"
+    "date": "2026-12-29"
   },
   "index-my-notes": {
     "command": "Using the vault server of my MCP hub, index my Obsidian vault, find the note that mentions the lighthouse and tell me the time it gives. Then export everything as a wiki.",
     "ran": "5c30e32e2768f110483a9b621afc724b737e50c2f388ff4fd03628094ae30a02",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924"
+      "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-25"
+    "date": "2026-12-29"
   },
   "misty-forest": {
     "command": "Using the drawing server of my MCP hub, paint a misty forest with leafy texture, a glowing sun behind the trees and scattered leaves. Save it as a PNG.",
@@ -609,34 +609,34 @@
     "ran": "d39ac824a2d126d901846c41657e2fa2fc986e5a03ae740e94b9c764dd840bea",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924"
+      "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-25"
+    "date": "2026-12-29"
   },
   "proved-mappings": {
     "command": "Check the demo ontologies with meta-ontology-lean, save the mappings it proved in knowledge, then show me what Core Place is a kind of.",
     "ran": "b30a3e39125d216ad5057b65122215af6a0b38eff0c87dc8516ad3a0456bbdcf",
     "commits": {
       "meta-agentic-mcp": "2e7de68f2180356ca2e1d19484754d2b71fa3abd",
-      "meta-ontology-lean": "acca817f30250b53634d5d7cd16279f6ffb01bbd",
-      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924"
+      "meta-ontology-lean": "1f95ad1e70801153b7d3419c873cee366a013222",
+      "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8"
     },
     "packages": {
       "meta-agentic-mcp": "0.1.0"
     },
-    "date": "2026-12-25"
+    "date": "2026-12-29"
   },
   "trilogy": {
     "command": "sh meta-ontology-lean/scripts/trilogy.sh ~/.cargo/bin/ontology-anything \"$PWD/aom/bin/python\" \"$PWD/trilogy\"",
     "ran": "84e6e63962ed5cb37914950a56ce9036d578e6ce757a97b56b2117fb6609c345",
     "commits": {
-      "ontology-anything": "2720274a770a2f660070a8c0644ffaad52756a79",
-      "meta-ontology-lean": "acca817f30250b53634d5d7cd16279f6ffb01bbd",
-      "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924"
+      "ontology-anything": "cebf3b5ef81552807b9db7a55de7bc97ef8e8197",
+      "meta-ontology-lean": "1f95ad1e70801153b7d3419c873cee366a013222",
+      "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8"
     },
-    "date": "2026-12-25"
+    "date": "2026-12-29"
   }
 }

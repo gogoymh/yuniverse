@@ -110,7 +110,7 @@ flowchart LR
 
 | | 프로젝트 | 하는 일 | 넘겨주는 것 |
 |:-:|---|---|---|
-| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 폴더를 병합하지 않고 추출하면 파일별 출처를 보존합니다. | II에 `property_graph`, III에 레코드와 파티션 키 |
+| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 열을 키로 쓰기 전에 모든 행에서 누락된 값이나 중복된 값이 있는지 확인합니다. | II에 `property_graph`, III에 레코드와 파티션 키 |
 | II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Meta Ontology Lean GitHub Action은 온톨로지 버전을 비교하고 호환성을 깨는 변경을 풀 리퀘스트에 표시합니다. | III에 검증한 매핑과 진단 결과, I에 수정한 스키마 |
 | III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | 값이 적용되는 날짜와 출처의 기록 시점을 지정하면 당시 알려진 값과 그 근거를 돌려줍니다. | I에 스키마와 기존 키, II에 다시 검증할 온톨로지 |
 
@@ -180,10 +180,10 @@ npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path
 | --- | --- | --- | --- |
 | **Command & Hub** | [**preconquer**](https://goyodrive.com/product/preconquer/) | AI 에이전트를 위한 엔드투엔드 워크플레이스 ([GitHub 프로필](https://github.com/preconquer)) | [Website ↗](https://goyodrive.com/product/preconquer/) |
 | **Command & Hub** | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | 여러 MCP 서버에 요청을 보내고, 서로 독립적인 조회를 동시에 실행하며, 오래 걸리는 호출은 작업 ID로 진행 상황을 확인할 수 있습니다. | [Public Repo ↗](https://github.com/gogoymh/meta-agentic-mcp) |
-| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 직접 만든 스키마나 ohi.dev 카탈로그에서 이름으로 고른 스키마에 맞춰 파일에서 사실을 추출합니다. 표는 모델 없이 읽고, Ollama 같은 로컬 모델로도 돌아가며, 사실마다 출처를 보존합니다. | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
-| **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | 온톨로지 매핑을 이전 검사와 비교하고, 문제의 원인으로 지목한 규칙이 모두 필요한지 Lean 커널에서 증명합니다. | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
-| **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | MCP로 지식 베이스를 조회할 때 SQL 필터가 ‘미완료 수리’ 같은 조건을 빠뜨리거나 반대로 적용하면 알려 줍니다. | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
-| **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | 작업 중인 에이전트에 새 요청을 Git 브랜치로 보낼 수 있고, 모델을 연결하면 Git이 없는 폴더에서도 내 변경을 유지하며 에이전트의 파일 수정을 미리 보거나 적용하거나 되돌릴 수 있습니다. | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
+| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | 파일에서 출처와 함께 사실을 추출하고 ODCS 데이터 계약과 Unity Catalog 스키마를 비교합니다. | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
+| **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Lean으로 온톨로지 매핑을 검증하고 속성 그래프를 조회할 때 큰 정수 ID도 정확히 구분합니다. | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
+| **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | AI 비서가 MCP로 데이터를 조회할 수 있고, 기본 키를 추론할 때는 모든 행을 확인합니다. | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
+| **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | 요청마다 Git 브랜치를 만들고 이전 요청을 검색하거나 여러 가정에 따른 결과를 비교할 수 있습니다. | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
 | **Creative & Visual** | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | 레이어, 브러시, 대칭, SVG 내보내기, 애니메이션을 지원하는 AI 에이전트용 MCP 페인트 스튜디오 | [Public Repo ↗](https://github.com/gogoymh/drawing-mcp) |
 | **Creative & Visual** | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | 멀티트랙 작곡, 신시시스, DSP 믹싱, 하이브리드 청음 오디오 분석을 지원하는 자체 완결형 MCP 서버 ([샘플 듣기](https://gogoymh.github.io/composing-mcp/)) | [Public Repo ↗](https://github.com/gogoymh/composing-mcp) |
 | **Creative & Visual** | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | 퓨샷(Few-shot) AI 기반으로 사진과 시각 자료를 자동 분류하는 도구 | [Public Repo ↗](https://github.com/gogoymh/fewshot-ai-photo-sorter) · [App Store ↗](https://apps.apple.com/app/fewshot-ai-photo-sorter/id6824167683) |
@@ -273,7 +273,7 @@ flowchart LR
 - **오케스트레이션:** `preconquer`에서 여러 에이전트 세션을 한눈에 관리합니다.
 - **라우팅:** `meta-agentic-mcp`를 단일 진입점으로 삼아 4개 메타 툴, 무재시작 핫스왑, 시크릿 격리로 모든 하위 MCP를 연결합니다.
 - **컨텍스트 주입:** `auto-ontology-mcp`에서 프로젝트와 개인 지식 컨텍스트를 공급합니다.
-- **브랜치·병합 제어:** `git-ontology-agent`로 작업 중인 에이전트에 요청을 보내고 온톨로지로 다시 할 일과 병합할 결과를 정합니다. 모델을 연결하면 적용 전에 파일 변경 내용을 보거나 적용 후 어떤 파일이 왜 바뀌었는지 물을 수 있습니다. GOA는 적용하지 않았거나 취소한 수정도 보관하므로 나중에 다시 확인할 수 있습니다.
+- **브랜치·병합 제어:** `git-ontology-agent`로 작업 중인 에이전트에 요청을 보내고 온톨로지로 다시 할 일과 병합할 결과를 정합니다. 모델을 연결하면 적용 전에 파일 변경 내용을 보거나 적용 후 어떤 파일이 왜 바뀌었는지 물을 수 있습니다. GOA는 적용하지 않았거나 취소한 수정도 보관하므로 나중에 다시 확인할 수 있습니다. GOA는 단위를 맞춰 계산하므로 작업마다 소요 시간을 시간이나 분으로 다르게 기록해도 합계를 구할 수 있습니다.
 
 ### 3. 시각 데이터 분류·지식 구조화 → 창작·시각화
 

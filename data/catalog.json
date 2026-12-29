@@ -88,8 +88,8 @@
         "ko": "I. 관계 추출"
       },
       "role": {
-        "en": "Extracts facts from files into your schema or one named from the ohi.dev catalog, reads tables without a model, runs on local models such as Ollama, and keeps each fact's source.",
-        "ko": "직접 만든 스키마나 ohi.dev 카탈로그에서 이름으로 고른 스키마에 맞춰 파일에서 사실을 추출합니다. 표는 모델 없이 읽고, Ollama 같은 로컬 모델로도 돌아가며, 사실마다 출처를 보존합니다."
+        "en": "Extracts facts from files with source references and compares ODCS contracts with Unity Catalog schemas.",
+        "ko": "파일에서 출처와 함께 사실을 추출하고 ODCS 데이터 계약과 Unity Catalog 스키마를 비교합니다."
       },
       "start": {
         "kind": "command",
@@ -104,7 +104,7 @@
         "passed": true,
         "command": "cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything",
         "commits": {
-          "ontology-anything": "2720274a770a2f660070a8c0644ffaad52756a79"
+          "ontology-anything": "cebf3b5ef81552807b9db7a55de7bc97ef8e8197"
         }
       }
     },
@@ -119,8 +119,8 @@
         "ko": "II. 질의 결과 비교"
       },
       "role": {
-        "en": "Checks ontology mappings against a baseline and proves in the Lean kernel that each rule it blames is needed.",
-        "ko": "온톨로지 매핑을 이전 검사와 비교하고, 문제의 원인으로 지목한 규칙이 모두 필요한지 Lean 커널에서 증명합니다."
+        "en": "Checks ontology mappings in Lean and keeps large integer IDs distinct in property graph queries.",
+        "ko": "Lean으로 온톨로지 매핑을 검증하고 속성 그래프를 조회할 때 큰 정수 ID도 정확히 구분합니다."
       },
       "start": {
         "kind": "command",
@@ -139,7 +139,7 @@
         "passed": true,
         "command": "lake exe meta-ontology check demo",
         "commits": {
-          "meta-ontology-lean": "acca817f30250b53634d5d7cd16279f6ffb01bbd"
+          "meta-ontology-lean": "1f95ad1e70801153b7d3419c873cee366a013222"
         }
       }
     },
@@ -154,8 +154,8 @@
         "ko": "III. MCP로 조회"
       },
       "role": {
-        "en": "Lets you query a knowledge base over MCP and warns when a SQL filter misses or reverses a condition such as “unfinished repairs.”",
-        "ko": "MCP로 지식 베이스를 조회할 때 SQL 필터가 ‘미완료 수리’ 같은 조건을 빠뜨리거나 반대로 적용하면 알려 줍니다."
+        "en": "Lets AI assistants query data over MCP and checks every row before choosing a primary key.",
+        "ko": "AI 비서가 MCP로 데이터를 조회할 수 있고, 기본 키를 추론할 때는 모든 행을 확인합니다."
       },
       "start": {
         "kind": "command",
@@ -175,7 +175,7 @@
         "passed": true,
         "command": "claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp",
         "commits": {
-          "auto-ontology-mcp": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924"
+          "auto-ontology-mcp": "cfb3598833c95b35ba30e2dd0719916ed9880ae8"
         }
       }
     },
@@ -190,8 +190,8 @@
         "ko": "브랜치·병합 에이전트"
       },
       "role": {
-        "en": "Lets you steer an agent mid-task on Git branches and, with a model connected, preview, apply, or undo its file edits while keeping your own changes, even in folders without Git.",
-        "ko": "작업 중인 에이전트에 새 요청을 Git 브랜치로 보낼 수 있고, 모델을 연결하면 Git이 없는 폴더에서도 내 변경을 유지하며 에이전트의 파일 수정을 미리 보거나 적용하거나 되돌릴 수 있습니다."
+        "en": "Tracks requests on Git branches and lets you search past requests or compare what-if scenarios.",
+        "ko": "요청마다 Git 브랜치를 만들고 이전 요청을 검색하거나 여러 가정에 따른 결과를 비교할 수 있습니다."
       },
       "start": {
         "kind": "command",
@@ -206,7 +206,7 @@
         "passed": true,
         "command": "git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install",
         "commits": {
-          "git-ontology-agent": "4ec4f109afc0a144eb85065c251320a77c7b6c02"
+          "git-ontology-agent": "606bae71452491ed2b79b863f0ef957099e4f7bb"
         }
       }
     },

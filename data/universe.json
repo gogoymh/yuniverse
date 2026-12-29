@@ -143,8 +143,8 @@
         "ko": "I. 관계 추출"
       },
       "role": {
-        "en": "Extracts facts from files into your schema or one named from the ohi.dev catalog, reads tables without a model, runs on local models such as Ollama, and keeps each fact's source.",
-        "ko": "직접 만든 스키마나 ohi.dev 카탈로그에서 이름으로 고른 스키마에 맞춰 파일에서 사실을 추출합니다. 표는 모델 없이 읽고, Ollama 같은 로컬 모델로도 돌아가며, 사실마다 출처를 보존합니다."
+        "en": "Extracts facts from files with source references and compares ODCS contracts with Unity Catalog schemas.",
+        "ko": "파일에서 출처와 함께 사실을 추출하고 ODCS 데이터 계약과 Unity Catalog 스키마를 비교합니다."
       },
       "trilogy": {
         "chapter": "I",
@@ -153,16 +153,16 @@
           "ko": "관계 추출"
         },
         "does": {
-          "en": "Keeps a separate source for each file when you extract a folder without merging it.",
-          "ko": "폴더를 병합하지 않고 추출하면 파일별 출처를 보존합니다."
+          "en": "Checks every row for missing or duplicate values before using a column as a key.",
+          "ko": "열을 키로 쓰기 전에 모든 행에서 누락된 값이나 중복된 값이 있는지 확인합니다."
         },
         "passes": {
           "en": "`property_graph` to II, records and partition keys to III",
           "ko": "II에 `property_graph`, III에 레코드와 파티션 키"
         },
-        "profile": "Keeps a separate source for each file when you extract a folder without merging it."
+        "profile": "Checks every row for missing or duplicate values before using a column as a key."
       },
-      "preconquer": "Extracts facts from files into your schema or one named from the ohi.dev catalog, reads tables without a model, and keeps each fact's source.",
+      "preconquer": "Extracts facts from files with source references and compares ODCS contracts with Unity Catalog schemas.",
       "preconquer_order": 3,
       "task": {
         "en": "Turn files into an ontology",
@@ -200,8 +200,8 @@
         "ko": "II. 질의 결과 비교"
       },
       "role": {
-        "en": "Checks ontology mappings against a baseline and proves in the Lean kernel that each rule it blames is needed.",
-        "ko": "온톨로지 매핑을 이전 검사와 비교하고, 문제의 원인으로 지목한 규칙이 모두 필요한지 Lean 커널에서 증명합니다."
+        "en": "Checks ontology mappings in Lean and keeps large integer IDs distinct in property graph queries.",
+        "ko": "Lean으로 온톨로지 매핑을 검증하고 속성 그래프를 조회할 때 큰 정수 ID도 정확히 구분합니다."
       },
       "trilogy": {
         "chapter": "II",
@@ -219,7 +219,7 @@
         },
         "profile": "The Meta Ontology Lean GitHub Action compares ontology versions and reports breaking changes on pull requests."
       },
-      "preconquer": "Checks ontology mappings against a baseline and proves in the Lean kernel that each rule it blames is needed.",
+      "preconquer": "Checks ontology mappings in Lean and keeps large integer IDs distinct in property graph queries.",
       "preconquer_order": 4,
       "task": {
         "en": "Check mappings between ontologies",
@@ -261,8 +261,8 @@
         "ko": "III. MCP로 조회"
       },
       "role": {
-        "en": "Lets you query a knowledge base over MCP and warns when a SQL filter misses or reverses a condition such as “unfinished repairs.”",
-        "ko": "MCP로 지식 베이스를 조회할 때 SQL 필터가 ‘미완료 수리’ 같은 조건을 빠뜨리거나 반대로 적용하면 알려 줍니다."
+        "en": "Lets AI assistants query data over MCP and checks every row before choosing a primary key.",
+        "ko": "AI 비서가 MCP로 데이터를 조회할 수 있고, 기본 키를 추론할 때는 모든 행을 확인합니다."
       },
       "trilogy": {
         "chapter": "III",
@@ -280,7 +280,7 @@
         },
         "profile": "Returns the cited value that applied on a given date, using only what the source knew at the time you choose."
       },
-      "preconquer": "Lets you query a knowledge base over MCP and warns when a SQL filter misses or reverses a condition such as “unfinished repairs.”",
+      "preconquer": "Lets AI assistants query data over MCP and checks every row before choosing a primary key.",
       "preconquer_order": 2,
       "task": {
         "en": "Let an AI assistant query and cite your knowledge",
@@ -339,11 +339,11 @@
         "ko": "브랜치·병합 에이전트"
       },
       "role": {
-        "en": "Lets you steer an agent mid-task on Git branches and, with a model connected, preview, apply, or undo its file edits while keeping your own changes, even in folders without Git.",
-        "ko": "작업 중인 에이전트에 새 요청을 Git 브랜치로 보낼 수 있고, 모델을 연결하면 Git이 없는 폴더에서도 내 변경을 유지하며 에이전트의 파일 수정을 미리 보거나 적용하거나 되돌릴 수 있습니다."
+        "en": "Tracks requests on Git branches and lets you search past requests or compare what-if scenarios.",
+        "ko": "요청마다 Git 브랜치를 만들고 이전 요청을 검색하거나 여러 가정에 따른 결과를 비교할 수 있습니다."
       },
-      "profile": "Lets you steer an agent mid-task on Git branches and, with a model connected, preview, apply, or undo its file edits while keeping your own changes, even in folders without Git.",
-      "preconquer": "Lets you steer an agent mid-task on Git branches and, with a model connected, preview, apply, or undo its file edits while keeping your own changes, even in folders without Git.",
+      "profile": "Tracks requests on Git branches and lets you search past requests or compare what-if scenarios.",
+      "preconquer": "Tracks requests on Git branches and lets you search past requests or compare what-if scenarios.",
       "preconquer_order": 5,
       "task": {
         "en": "Change or add requests while an agent works",
@@ -7680,8 +7680,8 @@
             "ko": "브랜치·병합 제어"
           },
           "text": {
-            "en": "Steer agents mid-task with `git-ontology-agent` and use the ontology to decide what to redo and merge. With a model connected, preview the file diff before applying it or ask what changed after it lands. GOA keeps unapplied or cancelled edits so you can return to them later.",
-            "ko": "`git-ontology-agent`로 작업 중인 에이전트에 요청을 보내고 온톨로지로 다시 할 일과 병합할 결과를 정합니다. 모델을 연결하면 적용 전에 파일 변경 내용을 보거나 적용 후 어떤 파일이 왜 바뀌었는지 물을 수 있습니다. GOA는 적용하지 않았거나 취소한 수정도 보관하므로 나중에 다시 확인할 수 있습니다."
+            "en": "Steer agents mid-task with `git-ontology-agent` and use the ontology to decide what to redo and merge. With a model connected, preview the file diff before applying it or ask what changed after it lands. GOA keeps unapplied or cancelled edits so you can return to them later. GOA converts compatible units before adding saved results, so you can total hours and minutes across tasks.",
+            "ko": "`git-ontology-agent`로 작업 중인 에이전트에 요청을 보내고 온톨로지로 다시 할 일과 병합할 결과를 정합니다. 모델을 연결하면 적용 전에 파일 변경 내용을 보거나 적용 후 어떤 파일이 왜 바뀌었는지 물을 수 있습니다. GOA는 적용하지 않았거나 취소한 수정도 보관하므로 나중에 다시 확인할 수 있습니다. GOA는 단위를 맞춰 계산하므로 작업마다 소요 시간을 시간이나 분으로 다르게 기록해도 합계를 구할 수 있습니다."
           },
           "edges": [
             "preconquer <-> git-ontology-agent",

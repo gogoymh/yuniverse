@@ -110,7 +110,7 @@ flowchart LR
 
 | | Project | What it does | Passes on |
 |:-:|---|---|---|
-| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Keeps a separate source for each file when you extract a folder without merging it. | `property_graph` to II, records and partition keys to III |
+| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Checks every row for missing or duplicate values before using a column as a key. | `property_graph` to II, records and partition keys to III |
 | II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | The Meta Ontology Lean GitHub Action compares ontology versions and reports breaking changes on pull requests. | checked mappings and diagnostics to III, revised schemas to I |
 | III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Returns the cited value that applied on a given date, using only what the source knew at the time you choose. | schemas and known keys back to I, the edited ontology back to II |
 
@@ -180,10 +180,10 @@ Then ask your agent: "Using the `drawing` server of my MCP hub, draw {a cat} and
 | --- | --- | --- | --- |
 | **Command & Hub** | [**preconquer**](https://goyodrive.com/product/preconquer/) | The end-to-end workplace for AI agents ([GitHub profile](https://github.com/preconquer)) | [Website ↗](https://goyodrive.com/product/preconquer/) |
 | **Command & Hub** | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | Routes requests across MCP servers, runs independent reads together and gives you a job ID to check on long calls. | [Public Repo ↗](https://github.com/gogoymh/meta-agentic-mcp) |
-| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Extracts facts from files into your schema or one named from the ohi.dev catalog, reads tables without a model, runs on local models such as Ollama, and keeps each fact's source. | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
-| **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Checks ontology mappings against a baseline and proves in the Lean kernel that each rule it blames is needed. | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
-| **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Lets you query a knowledge base over MCP and warns when a SQL filter misses or reverses a condition such as “unfinished repairs.” | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
-| **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Lets you steer an agent mid-task on Git branches and, with a model connected, preview, apply, or undo its file edits while keeping your own changes, even in folders without Git. | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
+| **Ontology & Agent Core** | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Extracts facts from files with source references and compares ODCS contracts with Unity Catalog schemas. | [Public Repo ↗](https://github.com/gogoymh/ontology-anything) |
+| **Ontology & Agent Core** | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Checks ontology mappings in Lean and keeps large integer IDs distinct in property graph queries. | [Public Repo ↗](https://github.com/gogoymh/meta-ontology-lean) |
+| **Ontology & Agent Core** | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Lets AI assistants query data over MCP and checks every row before choosing a primary key. | [Public Repo ↗](https://github.com/gogoymh/auto-ontology-mcp) |
+| **Ontology & Agent Core** | [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Tracks requests on Git branches and lets you search past requests or compare what-if scenarios. | [Public Repo ↗](https://github.com/gogoymh/git-ontology-agent) |
 | **Creative & Visual** | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | MCP paint studio for AI agents with layers, brushes, symmetry, SVG export, and animation | [Public Repo ↗](https://github.com/gogoymh/drawing-mcp) |
 | **Creative & Visual** | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis ([listen to samples](https://gogoymh.github.io/composing-mcp/)) | [Public Repo ↗](https://github.com/gogoymh/composing-mcp) |
 | **Creative & Visual** | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | Few-shot AI image and photo classification tool for organizing visual collections | [Public Repo ↗](https://github.com/gogoymh/fewshot-ai-photo-sorter) · [App Store ↗](https://apps.apple.com/app/fewshot-ai-photo-sorter/id6824167683) |
@@ -273,7 +273,7 @@ flowchart LR
 - **Orchestrate:** Launch and monitor agent sessions in `preconquer`.
 - **Route:** Connect every sub-MCP through `meta-agentic-mcp` with 4 meta-tools, zero-restart hot-swap, and isolated secrets.
 - **Ground:** Inject personal and project ontology context from `auto-ontology-mcp`.
-- **Branch & Merge:** Steer agents mid-task with `git-ontology-agent` and use the ontology to decide what to redo and merge. With a model connected, preview the file diff before applying it or ask what changed after it lands. GOA keeps unapplied or cancelled edits so you can return to them later.
+- **Branch & Merge:** Steer agents mid-task with `git-ontology-agent` and use the ontology to decide what to redo and merge. With a model connected, preview the file diff before applying it or ask what changed after it lands. GOA keeps unapplied or cancelled edits so you can return to them later. GOA converts compatible units before adding saved results, so you can total hours and minutes across tasks.
 
 ### 3. Visual Sorting & Knowledge → Creative Output
 
