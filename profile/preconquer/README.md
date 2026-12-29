@@ -39,7 +39,7 @@ Preconquer is a desktop workspace for running AI agents across projects. Give th
 
 Agents write fast. Checking is the slow part. Ten agents means ten terminals, ten sets of changes, and no easy way to tell which one is waiting for you. Preconquer moves the checking into the app, so your time goes to the few decisions that are really yours.
 
-The name is the promise: conquer the work before it reaches you. The black helm stands for aura and power.
+The name is the promise: conquer the work before it reaches you. The black helm stands for authority and power.
 
 - **Read less.** Every result arrives graded against criteria you already agreed to.
 - **Decide less.** Agents take the recommended option and report it in one line, stepping back only when a choice is truly yours.
@@ -312,6 +312,7 @@ The iOS and Android companion apps are coming soon. The preview pairs with your 
 **Workflows** chain shell commands and agent instructions into steps you run with one click, on a routine, or on a trigger.
 
 - **See why a run failed.** On macOS, Windows, and Linux, the workflow session shows the output of a failed step. If you press **Run** there and the workflow cannot start, the error appears below the run controls.
+- On macOS, Windows, and Linux, Preconquer automatically retries a blocked workflow step when the usage limit resets. On Windows and Linux, the agent can pick up where it left off in the same conversation.
 - **One line makes one.** Pick an everyday job, such as finding leads, preparing for a meeting, sorting the inbox, or writing the weekly report, and type one line on what it is for. It suggests a schedule but never turns one on by itself.
 - **Judged by what it leaves behind.** These ready-made jobs put their result in a note, the CRM, or the issue board. A run that left nothing there counts as failed, whatever the agent says. They draft replies but never send them.
 - **Triggers that cost nothing to watch.** Watch a folder, a branch, a channel, or a page and run when it changes, with no model call spent on checking.
