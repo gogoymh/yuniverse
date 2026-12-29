@@ -448,10 +448,10 @@ Preconquer is the **Command & Hub** of **[Yuniverse](https://github.com/gogoymh/
 | Open-source project | Role in the ecosystem |
 | --- | --- |
 | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | Routes requests across MCP servers, runs independent reads together and gives you a job ID to check on long calls. |
-| [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Lets you query a knowledge base over MCP and warns when a SQL filter misses or reverses a condition such as “unfinished repairs.” |
-| [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Extracts facts from files into your schema or one named from the ohi.dev catalog, reads tables without a model, and keeps each fact's source. |
-| [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Checks ontology mappings against a baseline and proves in the Lean kernel that each rule it blames is needed. |
-| [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Lets you steer an agent mid-task on Git branches and, with a model connected, preview, apply, or undo its file edits while keeping your own changes, even in folders without Git. |
+| [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Lets AI assistants query data over MCP and checks every row before choosing a primary key. |
+| [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Extracts facts from files with source references and compares ODCS contracts with Unity Catalog schemas. |
+| [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Checks ontology mappings in Lean and keeps large integer IDs distinct in property graph queries. |
+| [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Tracks requests on Git branches and lets you search past requests or compare what-if scenarios. |
 | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | MCP paint studio for AI agents with layers, brushes, symmetry, SVG export, and animation |
 | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis |
 

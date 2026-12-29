@@ -15,10 +15,10 @@ Each command was tried in an empty home folder before it was published, without 
 
 ### Ontology & Agent Core
 
-- [ontology-anything](https://github.com/gogoymh/ontology-anything): Extracts facts from files into your schema or one named from the ohi.dev catalog, reads tables without a model, runs on local models such as Ollama, and keeps each fact's source. Public repo. Start: `cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything`
-- [meta-ontology-lean](https://github.com/gogoymh/meta-ontology-lean): Checks ontology mappings against a baseline and proves in the Lean kernel that each rule it blames is needed. Public repo. Start: `lake exe meta-ontology check demo` (inside a clone of the repo)
-- [auto-ontology-mcp](https://github.com/gogoymh/auto-ontology-mcp): Lets you query a knowledge base over MCP and warns when a SQL filter misses or reverses a condition such as “unfinished repairs.” Public repo. Start: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp` (for Claude Code; other clients are in its README)
-- [git-ontology-agent](https://github.com/gogoymh/git-ontology-agent): Lets you steer an agent mid-task on Git branches and, with a model connected, preview, apply, or undo its file edits while keeping your own changes, even in folders without Git. Public repo. Start: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`
+- [ontology-anything](https://github.com/gogoymh/ontology-anything): Extracts facts from files with source references and compares ODCS contracts with Unity Catalog schemas. Public repo. Start: `cargo install --git https://github.com/gogoymh/ontology-anything ontology-anything`
+- [meta-ontology-lean](https://github.com/gogoymh/meta-ontology-lean): Checks ontology mappings in Lean and keeps large integer IDs distinct in property graph queries. Public repo. Start: `lake exe meta-ontology check demo` (inside a clone of the repo)
+- [auto-ontology-mcp](https://github.com/gogoymh/auto-ontology-mcp): Lets AI assistants query data over MCP and checks every row before choosing a primary key. Public repo. Start: `claude mcp add auto-ontology -- uvx --from git+https://github.com/gogoymh/auto-ontology-mcp auto-ontology-mcp` (for Claude Code; other clients are in its README)
+- [git-ontology-agent](https://github.com/gogoymh/git-ontology-agent): Tracks requests on Git branches and lets you search past requests or compare what-if scenarios. Public repo. Start: `git clone https://github.com/gogoymh/git-ontology-agent && cd git-ontology-agent && python3 -m goa install`
 
 ### Creative & Visual
 
@@ -73,8 +73,9 @@ Run `npx meta-agentic-mcp init` once, set up each tool you want with its Quick s
 - Using the composing server of my MCP hub, write a short {jazz} song with at least two instruments and save it as WAV and MIDI. (composing-mcp; 2026-12-25)
 - Using the composing server of my MCP hub, write a {cheerful} ringtone of about 8 seconds with a melody that is easy to recognize. Save it as WAV and MIDI. (composing-mcp; 2026-12-26)
 - Using the knowledge server of my MCP hub, load sales.csv as a data source and answer from it: {which month had the most revenue, and how much?} (auto-ontology-mcp; 2026-12-25)
+- Using the knowledge server of my MCP hub, load members.csv and visits.csv as one data source, join them and answer: {which plan trained the most minutes in all, and how many?} (auto-ontology-mcp; 2026-12-26)
 
-32 more were done the same way; `find` prints one with each tool it finds.
+31 more were done the same way; `find` prints one with each tool it finds.
 
 ### Paths whose links are each proved, not run as a whole
 

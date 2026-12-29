@@ -85,7 +85,7 @@ Three of these projects form the **[Ontology Trilogy](https://github.com/gogoymh
 
 | | Project | Role |
 | :-: | --- | --- |
-| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Keeps a separate source for each file when you extract a folder without merging it. |
+| I | [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Checks every row for missing or duplicate values before using a column as a key. |
 | II | [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | The Meta Ontology Lean GitHub Action compares ontology versions and reports breaking changes on pull requests. |
 | III | [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Returns the cited value that applied on a given date, using only what the source knew at the time you choose. |
 
@@ -98,10 +98,10 @@ Three of these projects form the **[Ontology Trilogy](https://github.com/gogoymh
 | Project | What it does |
 | --- | --- |
 | [**meta-agentic-mcp**](https://github.com/gogoymh/meta-agentic-mcp) | Routes requests across MCP servers, runs independent reads together and gives you a job ID to check on long calls. |
-| [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Extracts facts from files into your schema or one named from the ohi.dev catalog, reads tables without a model, runs on local models such as Ollama, and keeps each fact's source. |
-| [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Checks ontology mappings against a baseline and proves in the Lean kernel that each rule it blames is needed. |
-| [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Lets you query a knowledge base over MCP and warns when a SQL filter misses or reverses a condition such as “unfinished repairs.” |
-| [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Lets you steer an agent mid-task on Git branches and, with a model connected, preview, apply, or undo its file edits while keeping your own changes, even in folders without Git. |
+| [**ontology-anything**](https://github.com/gogoymh/ontology-anything) | Extracts facts from files with source references and compares ODCS contracts with Unity Catalog schemas. |
+| [**meta-ontology-lean**](https://github.com/gogoymh/meta-ontology-lean) | Checks ontology mappings in Lean and keeps large integer IDs distinct in property graph queries. |
+| [**auto-ontology-mcp**](https://github.com/gogoymh/auto-ontology-mcp) | Lets AI assistants query data over MCP and checks every row before choosing a primary key. |
+| [**git-ontology-agent**](https://github.com/gogoymh/git-ontology-agent) | Tracks requests on Git branches and lets you search past requests or compare what-if scenarios. |
 | [**drawing-mcp**](https://github.com/gogoymh/drawing-mcp) | A canvas and brushes for agents over MCP, with layers, pressure, symmetry, SVG export and animation |
 | [**composing-mcp**](https://github.com/gogoymh/composing-mcp) | Self-contained MCP server for human-like multitrack composition, synthesis, DSP mixing, and hybrid-ear audio analysis ([listen to samples](https://gogoymh.github.io/composing-mcp/)) |
 | [**fewshot-ai-photo-sorter**](https://github.com/gogoymh/fewshot-ai-photo-sorter) | Sort a few photos by hand, and the AI on your iPhone sorts the rest ([App Store](https://apps.apple.com/app/fewshot-ai-photo-sorter/id6824167683)) |

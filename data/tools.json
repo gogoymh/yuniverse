@@ -49,7 +49,7 @@
   ]
  },
  "auto-ontology-mcp": {
-  "commit": "b794ce5efbca76c5ca3bc5acb8b60eee0eef1924",
+  "commit": "cfb3598833c95b35ba30e2dd0719916ed9880ae8",
   "tools": [
    {
     "name": "check_readiness",
@@ -633,7 +633,7 @@
   ]
  },
  "git-ontology-agent": {
-  "commit": "4ec4f109afc0a144eb85065c251320a77c7b6c02",
+  "commit": "606bae71452491ed2b79b863f0ef957099e4f7bb",
   "tools": [
    {
     "name": "goa_ask",
@@ -744,14 +744,12 @@
    {
     "name": "goa_simulate",
     "about": "Run a read-only counterfactual ontology change simulation at a ref or commit without modifying Git refs, returning applied changes, invalidated and kept…",
-    "needs": [
-     "changes"
-    ],
+    "needs": [],
     "digest": {
      "description": "88410e09cb8e",
-     "arguments": "e8dba3364bf3"
+     "arguments": "89be20cc442b"
     },
-    "words": "assumption claims conflicts constraint correct decision dependency depends diagnostics finding label merge mode optional preview semantic supplement type value way"
+    "words": "alternatives assumption claims conflicts constraint correct decision dependency depends diagnostics finding label merge mode name optional preview semantic supplement type value way"
    },
    {
     "name": "goa_trace",
