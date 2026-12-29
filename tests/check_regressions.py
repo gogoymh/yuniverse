@@ -1594,6 +1594,45 @@ class FindBatchTest(Case):
                               env={**os.environ, "YUNIVERSE_ROOT": root}, capture_output=True,
                               text=True, encoding="utf-8")
 
+    def stdin_find(self, payload, *extra, root=REPO):
+        return subprocess.run([sys.executable, "-I", UNIVERSE, "find", "--batch", "--json", "--stdin", *extra],
+                              env={**os.environ, "YUNIVERSE_ROOT": root}, input=payload, capture_output=True)
+
+    def test_stdin_order_duplicates_and_limits(self):
+        queries = ["draw a cat", "은행에서 내 통장 잔액 알려 줘", "레이어를 합치기", "draw a cat", "고양이 그려 줘"]
+        expected = json.loads(self.run_find("--batch", "--json", *queries).stdout)
+        run = self.stdin_find(json.dumps(queries * 40, ensure_ascii=False).encode())
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout), expected * 40)
+        for queries in [["draw a cat"], ["😀" * 500] * 200]:
+            run = self.stdin_find(json.dumps(queries).encode())
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertEqual([row["query"] for row in json.loads(run.stdout)], queries)
+
+    def test_stdin_documented(self):
+        for name in ("README.md", "README.ko.md", "llms.txt"):
+            with self.subTest(name=name), open(os.path.join(REPO, name), encoding="utf-8") as page:
+                text = page.read()
+                self.assertIn("find --batch --json --stdin", text)
+                self.assertIn("1,250,000", text)
+
+    def test_stdin_rejected_before_loading_data(self):
+        invalid = [b"", b"[", b'["bad\xff"]', b"[" * 3000 + b"]" * 3000, b"[" + b"9" * 6000 + b"]",
+                   b'["cat"]' + b" " * 1250000]
+        invalid.extend(json.dumps(value).encode() for value in [
+            {}, "cat", [], ["cat"] * 201, ["cat", ["dog"]], ["cat", None], ["cat", 2],
+            ["cat", True], ["cat", "  "], ["cat", "가" * 501], ["cat", "\ud800"],
+            ["cat", "a\n"], ["cat", "\u202eabc"], ["cat", "a\x00b"]])
+        cases = [(payload, ()) for payload in invalid]
+        cases.extend([(b'["cat"]', ("dog",)), (b'["cat"]', ("--", "dog"))])
+        with tempfile.TemporaryDirectory() as root:
+            for payload, args in cases:
+                with self.subTest(size=len(payload), args=args):
+                    run = self.stdin_find(payload, *args, root=root)
+                    self.assertEqual((run.returncode, run.stdout), (2, b""), run.stderr)
+                    self.assertTrue(run.stderr)
+                    self.assertNotIn(b"Traceback", run.stderr)
+
     def test_batch_bilingual_capacity(self):
         cases = [
             ("rename layer", "tool", "set_layer"),
@@ -1660,6 +1699,33 @@ class FindBatchTest(Case):
 # --- YUN-110: find names the tool for a job ------------------------------------------------------
 
 class FindTests(Case):
+    def test_drawing_idioms_and_literal_subjects(self):
+        idioms = ["draw a conclusion", "draw the line", "draw a blank", "draw conclusions from the data",
+                  "draw attention to this", "draw the line at lying", "큰 그림을 그려 줘", "사업의 큰 그림을 그려 줘",
+                  "머릿속에 그림을 그려 줘", "마음속에 그려 줘", "눈에 그려져", "그 사람과 선을 그어 줘"]
+        literal = ["draw a line", "가로선을 그려 줘", "큰 고양이 그림을 그려 줘",
+                   'draw a poster saying "draw a blank"', '“큰 그림을 그려 줘”라는 문구를 그려 줘']
+        run = subprocess.run([sys.executable, "-I", UNIVERSE, "find", "--batch", "--json", "--stdin"],
+                             input=json.dumps(idioms + literal).encode(), capture_output=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        rows = json.loads(run.stdout)
+        self.assertEqual([row["query"] for row in rows], idioms + literal)
+        for row in rows:
+            query = row["query"]
+            with self.subTest(query=query):
+                code, out, err = self.find(query)
+                if query in idioms:
+                    self.assertEqual((code, json.loads(out)), (1, []), err)
+                    self.assertEqual((row["status"], row["results"]), ("no_match", []))
+                else:
+                    self.assertEqual(code, 0, err)
+                    self.assertEqual(row["status"], "found")
+                    for first in (json.loads(out)[0], row["results"][0]):
+                        if query == "draw a line":
+                            self.assertEqual(first["service"], "drawing-mcp")
+                        else:
+                            self.assertIn(first["recipe"], ("draw-anything", "poster-with-my-words"))
+
     def test_find_names_the_tool_for_a_job(self):
         def tool(name, about, *needs):
             return {"name": name, "about": about, "needs": list(needs)}

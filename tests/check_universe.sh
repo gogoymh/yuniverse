@@ -852,7 +852,8 @@ for page, lang in (("README.md", "en"), ("README.ko.md", "ko")):
         if record.get("command") == r["ask"]["en"] and all(heads.get(n) == sha for n, sha in record["commits"].items()):
             fresh.append((r["ask"][lang], asked[r["id"]]["claude"]["date"]))
     rows = [x.strip("| ").split(" | ") for x in block.splitlines() if x.startswith("| ")][2:]
-    assert [(row[0], row[-1]) for row in rows] == fresh[:10], (page, rows)  # the first ten, in the order of the data
+    # The README marks the drawing server as code. Compare its plain text with the recorded prompt.
+    assert [(row[0].replace("`drawing`", "drawing"), row[-1]) for row in rows] == fresh[:10], (page, rows)  # the first ten, in the order of the data
     assert (f"did {len(fresh) - 10} more the same way" in block or f"부탁이 {len(fresh) - 10}개 더" in block) == (len(fresh) > 10), page
     commands = re.search(r"<!-- universe:recipes:start\b.*?-->(.*)<!-- universe:recipes:end -->", read(f"{root}/{page}"), re.S).group(1)
     assert sum(1 for r in data["recipes"] if r.get("ask") and r["ask"][lang] in commands) <= 2, page  # the table has them already

@@ -24,6 +24,7 @@ Usage:
                               # is known by takes any object: `draw a cat` answers a request with a cat in its blank.
                               # Exit 1 and one line when nothing here does it
   scripts/universe.py find --batch --json <request> ...
+  scripts/universe.py find --batch --json --stdin
                               # search 1 to 20 quoted requests independently and return JSON in input order.
                               # Use -- before requests beginning with a hyphen. Invalid input exits 2.
   scripts/universe.py try [--quick] [--no-record] [--unsafe] [name ...]
@@ -227,10 +228,12 @@ TEXT = {
         "jobs_more": "An agent did {more} more the same way. Find a request to paste, a service or one of {n} tools for a job with "
                      "`python3 scripts/universe.py find preview merge`. It says so when nothing here does the job.",
         "jobs_batch": "Search offline with `python3 scripts/universe.py find --batch --json 'draw a cat' '레이어를 합치기'`. "
-                      "Quote 1–20 nonblank requests of up to 500 characters each, with no line breaks or control characters. "
+                      "Quote 1–20 requests. Each must be nonblank, up to 500 characters, without line breaks or controls. "
+                      "For 1–200 requests, use `python3 scripts/universe.py find --batch --json --stdin < requests.json` "
+                      "with a UTF-8 JSON string array (max 1,250,000 bytes). Each distinct request is searched once. "
                       "The JSON array keeps input order and duplicates. Each row has `query`, `status` (`found` or `no_match`) and `results`. "
                       "A valid batch exits 0 even with misses. Invalid input exits 2 with empty stdout. "
-                      "Tool rows have `ask: null`. Request rows give an `ask` suggestion. The evidence describes earlier runs. "
+                      "Tool rows have `ask: null`. Request rows give an `ask` suggestion. Evidence covers past runs. "
                       "The search only reads local records and does not run the requests or verify them against current HEAD.",
         "jobs_older": "Tried at an older commit, so not listed: ",
         "jobs_moved": "{repo} (tried `{tried}`, now `{head}`)",
@@ -257,6 +260,8 @@ TEXT = {
                      "붙여 넣을 부탁 문장과 서비스, 도구 {n}개 중 맞는 것을 찾아 주고, 할 수 있는 것이 없으면 없다고 답합니다.",
         "jobs_batch": "`python3 scripts/universe.py find --batch --json 'draw a cat' '레이어를 합치기'`로 오프라인에서 일괄 검색할 수 있습니다. "
                       "요청을 하나씩 따옴표로 감싸 1~20개를 입력하세요. 요청당 최대 500자이며 빈 요청과 줄바꿈, 제어 문자는 허용하지 않습니다. "
+                      "요청 1~200개를 UTF-8 JSON 문자열 배열로 저장한 뒤 `python3 scripts/universe.py find --batch --json --stdin < requests.json`으로 검색하세요. "
+                      "파일 크기는 최대 1,250,000바이트입니다. 같은 요청은 한 번만 검색합니다. "
                       "JSON 배열은 입력 순서와 중복을 보존합니다. 각 항목에는 `query`, `status`(`found` 또는 `no_match`), `results`가 들어 있습니다. "
                       "결과가 없는 요청이 있어도 종료 코드는 0입니다. 잘못된 입력은 표준 출력 없이 종료 코드 2를 반환합니다. "
                       "도구 항목의 `ask`는 `null`이고 요청 항목의 `ask`는 제안입니다. 근거는 이전 실행의 기록입니다. "
@@ -3051,10 +3056,24 @@ def open_answers(data, fits, entries):
     return sorted(out, key=lambda o: -o[1])
 
 
+# Match the whole action before both open-ended recipe filling and vocabulary scoring.
+# A quoted idiom inside a poster or drawing request is still a valid subject.
+DRAW_IDIOM = re.compile(
+    r"(?:(?:please |can you |could you )?draw (?:"
+    r"(?:a conclusion|conclusions)(?: from .+)?|the line(?: at .+)?|a blank|attention to .+)"
+    r"(?: please)?|"
+    r"(?:(?:(?:사업|프로젝트|전략)의 )?큰 ?그림을?|(?:머릿속|마음속)에(?: 그림을?)?) ?"
+    r"그려(?: ?(?:줘|주세요|봐|보자))?|눈에 ?그려져(?:요)?)"
+)
+
+
 def find_all(data, query):
     """The requests, services and tools that answer the words of a query, best first, each with its score. A rare word
     counts for more than a common one. Nothing is found when a word that says what the job is about is known nowhere, and
     an answer that has only a small part of those words, by their rarity, is left out."""
+    action = " ".join(" ".join(query).casefold().split()).rstrip(".!?。！？")
+    if DRAW_IDIOM.fullmatch(action):
+        return []
     asked = [(meanings(q), is_broad(q)) for q in dedup(words(TIMES.sub(" ", " ".join(query))))]
     entries, fits, built = find_entries(data), open_jobs(data, query), phrase(query, korean_acts(data))
 
@@ -3144,24 +3163,49 @@ def find_command(data, query, as_json=False):
 def find_batch_command(data, queries):
     in_hub = {service: name for name, service in reversed(hub_names(data).items())}
     out = []
+    cache = {}
     for query in queries:
-        results = find_results(data, [query], in_hub)
+        if query not in cache:
+            cache[query] = find_results(data, [query], in_hub)
+        results = cache[query]
         out.append({"query": query, "status": "found" if results else "no_match", "results": results})
     sys.stdout.write(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
     return 0
 
 
+# Even 200 × 500 non-BMP characters escaped as JSON surrogate pairs fit (12 bytes each).
+FIND_INPUT_BYTES = 1_250_000
+
+
 def parse_find_batch_args(args):
     end = args.index("--") if "--" in args else len(args)
     flags = {arg for arg in args[:end] if arg.startswith("-")}
-    if flags != {"--batch", "--json"}:
-        log("find: --batch requires --json and accepts no other options")
+    stdin = "--stdin" in flags
+    if flags - {"--stdin"} != {"--batch", "--json"}:
+        log("find: --batch requires --json and allows only --stdin")
         return None
     queries = [arg for arg in args[:end] if arg not in flags] + args[end + 1:]
-    if not 1 <= len(queries) <= 20:
-        log("find: --batch requires 1 to 20 requests")
+    if stdin:
+        if queries:
+            log("find: do not mix --stdin with request arguments")
+            return None
+        try:
+            raw = sys.stdin.buffer.read(FIND_INPUT_BYTES + 1)
+            if len(raw) > FIND_INPUT_BYTES:
+                log(f"find: input exceeds {FIND_INPUT_BYTES} bytes")
+                return None
+            queries = json.loads(raw.decode("utf-8"))
+        except (ValueError, RecursionError, OSError):
+            log("find: expected a UTF-8 JSON array of strings")
+            return None
+    limit = 200 if stdin else 20
+    if not isinstance(queries, list) or not 1 <= len(queries) <= limit:
+        log(f"find: --batch requires 1 to {limit} requests")
         return None
     for index, query in enumerate(queries, 1):
+        if not isinstance(query, str):
+            log(f"find: request {index} must be a string")
+            return None
         has_control = any(unicodedata.category(c) in {"Cc", "Cf", "Cs", "Zl", "Zp"} for c in query)
         if not query.strip() or len(query) > 500 or has_control:
             log(f"find: request {index} must have 1 to 500 characters, contain non-whitespace text and have no line breaks or control characters")
