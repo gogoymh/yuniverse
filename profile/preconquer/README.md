@@ -10,12 +10,7 @@ Preconquer is a desktop workspace for running AI agents across projects. Give th
 
 [Download Preconquer for macOS, Windows, or Linux](https://goyodrive.com/product/preconquer/) · [See how work flows](#two-ways-to-use-preconquer)
 
-<p>
-  <a href="https://goyodrive.com/product/preconquer/"><img src="https://img.shields.io/badge/Download-macOS_%C2%B7_Windows_%C2%B7_Linux-0F172A?style=flat-square&logo=google-chrome&logoColor=white" alt="Download Preconquer"></a>
-  <a href="https://github.com/gogoymh/yuniverse"><img src="https://img.shields.io/badge/Yuniverse-ecosystem-A78BFA?style=flat-square" alt="Yuniverse"></a>
-  <a href="https://github.com/gogoymh"><img src="https://img.shields.io/badge/Creator-gogoymh-181717?style=flat-square&logo=github" alt="Creator"></a>
-  <a href="https://goyodrive.com"><img src="https://img.shields.io/badge/GoyoDrive-goyodrive.com-334155?style=flat-square&logo=google-chrome&logoColor=white" alt="GoyoDrive"></a>
-</p>
+[Download](https://goyodrive.com/product/preconquer/) · [Yuniverse](https://github.com/gogoymh/yuniverse) · [Creator](https://github.com/gogoymh) · [GoyoDrive](https://goyodrive.com)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/preconquer/preconquer/main/assets/hero-dark.png">
@@ -311,7 +306,8 @@ The iOS and Android companion apps are coming soon. The preview pairs with your 
 
 **Workflows** chain shell commands and agent instructions into steps you run with one click, on a routine, or on a trigger.
 
-- **See why a run failed.** On macOS, Windows, and Linux, the workflow session shows the output of a failed step. If you press **Run** there and the workflow cannot start, the error appears below the run controls.
+- **Read the run history.** If a workflow picks up where it left off after an app restart, the earlier run and the interrupted step show **Resumed after restart**. If the workflow doesn’t resume, the earlier run shows **Stopped**.
+- **Find the cause of a failure.** On macOS, Windows, and Linux, look for the step marked **Failed** and read its output in the workflow session. If you press **Run** there and the workflow cannot start, the error appears below the run controls.
 - On macOS, Windows, and Linux, Preconquer automatically retries a blocked workflow step when the usage limit resets. On Windows and Linux, the agent can pick up where it left off in the same conversation.
 - **One line makes one.** Pick an everyday job, such as finding leads, preparing for a meeting, sorting the inbox, or writing the weekly report, and type one line on what it is for. It suggests a schedule but never turns one on by itself.
 - **Judged by what it leaves behind.** These ready-made jobs put their result in a note, the CRM, or the issue board. A run that left nothing there counts as failed, whatever the agent says. They draft replies but never send them.
@@ -328,7 +324,7 @@ The iOS and Android companion apps are coming soon. The preview pairs with your 
 - **Run the moment a mission ends.** Attach a workflow to a mission as an end hook and it runs once, right after that mission's work is taken in.
 - **Steps that wake bots.** An emit step posts an event to the project, and the bots listening for it start.
 - **Clean stops from agents too.** Agents can stop a running workflow through its own tool, recording the run as stopped instead of leaving a false failure ticket.
-- **Runs that finish.** Workflows run even while the app is closed. News that arrives during a run is gathered into one follow-up run, and a run cut short by a restart picks up from the step it was on.
+- **Runs that finish.** Workflows run even while the app is closed. News that arrives during a run is gathered into one follow-up run.
 - **Agents work through updates.** Open agent sessions, helper agents, and agent steps in saved workflows keep running across app updates, and read-only page batches resume where they left off. On Windows, the restart waits up to 15 minutes for active workflow steps.
 - **Guided start.** **Show me** points to the new workflow button, the name field, the schedule, or the latest run, whichever is on screen.
 - **One file to share.** Send a workflow and the bots it calls as a single `.preconquer` file.
