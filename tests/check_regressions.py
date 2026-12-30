@@ -1604,23 +1604,40 @@ class FindBatchTest(Case):
         run = self.stdin_find(json.dumps(queries * 40, ensure_ascii=False).encode())
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(json.loads(run.stdout), expected * 40)
-        for queries in [["draw a cat"], ["😀" * 500] * 200]:
+        for queries in [["draw a cat"], ["😀" * 500] * 2000]:
             run = self.stdin_find(json.dumps(queries).encode())
             self.assertEqual(run.returncode, 0, run.stderr)
             self.assertEqual([row["query"] for row in json.loads(run.stdout)], queries)
+
+    def test_distinct_stdin_capacity(self):
+        queries = [f"draw a cat sample{i}" if i % 2 else f"은행 잔액 sample{i}" for i in range(2000)]
+        run = self.stdin_find(json.dumps(queries, ensure_ascii=False).encode().ljust(12_500_000))
+        self.assertEqual(run.returncode, 0, run.stderr)
+        rows = json.loads(run.stdout)
+        self.assertEqual([row["query"] for row in rows], queries)
+        for i, row in enumerate(rows):
+            self.assertEqual(set(row), {"query", "status", "results"})
+            self.assertEqual(row["status"], "found" if i % 2 else "no_match")
+            if i % 2:
+                self.assertIn(f"cat sample{i}", row["results"][0]["ask"])
+            else:
+                self.assertEqual(row["results"], [])
 
     def test_stdin_documented(self):
         for name in ("README.md", "README.ko.md", "llms.txt"):
             with self.subTest(name=name), open(os.path.join(REPO, name), encoding="utf-8") as page:
                 text = page.read()
                 self.assertIn("find --batch --json --stdin", text)
-                self.assertIn("1,250,000", text)
+                self.assertIn("2,000", text)
+                self.assertIn("12,500,000", text)
+        help_run = subprocess.run([sys.executable, "-I", UNIVERSE, "--help"], text=True, capture_output=True)
+        self.assertIn("12,500,000", help_run.stderr + help_run.stdout)
 
     def test_stdin_rejected_before_loading_data(self):
         invalid = [b"", b"[", b'["bad\xff"]', b"[" * 3000 + b"]" * 3000, b"[" + b"9" * 6000 + b"]",
-                   b'["cat"]' + b" " * 1250000]
+                   b'["cat"]'.ljust(12_500_001)]
         invalid.extend(json.dumps(value).encode() for value in [
-            {}, "cat", [], ["cat"] * 201, ["cat", ["dog"]], ["cat", None], ["cat", 2],
+            {}, "cat", [], ["cat"] * 2001, ["cat", ["dog"]], ["cat", None], ["cat", 2],
             ["cat", True], ["cat", "  "], ["cat", "가" * 501], ["cat", "\ud800"],
             ["cat", "a\n"], ["cat", "\u202eabc"], ["cat", "a\x00b"]])
         cases = [(payload, ()) for payload in invalid]
@@ -1699,6 +1716,43 @@ class FindBatchTest(Case):
 # --- YUN-110: find names the tool for a job ------------------------------------------------------
 
 class FindTests(Case):
+    def test_negated_actions_and_literal_subjects(self):
+        blocked = ["never draw a cat", "do not animate a ball", "do not make a logo",
+                   "do not merge layers", "do not rename the layer", "고양이 그리지 마",
+                   "레이어를 합치지 마", "do not draw a cat", "Please, don’t draw a cat!",
+                   "don't merge layers", "고양이를 그리지마세요", "레이어를 합치지 말아 줘"]
+        allowed = ['draw a poster saying "do not draw a cat"', "draw a cat, do not add text",
+                   "고양이를 그려 줘", "‘그리지 마’라는 문구를 그려 줘", "고양이를 그려 줘, 글자는 넣지 마"]
+        queries = blocked + allowed
+        run = subprocess.run([sys.executable, "-I", UNIVERSE, "find", "--batch", "--json", "--stdin"],
+                             input=json.dumps(queries).encode(), capture_output=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        rows = json.loads(run.stdout)
+        self.assertEqual([r["query"] for r in rows], queries)
+        for row in rows:
+            query = row["query"]
+            with self.subTest(query=query):
+                code, out, err = self.find(query)
+                if query in blocked:
+                    self.assertEqual((code, json.loads(out)), (1, []), err)
+                    self.assertEqual((row["status"], row["results"]), ("no_match", []))
+                else:
+                    self.assertEqual(code, 0, err)
+                    self.assertTrue(json.loads(out))
+                    self.assertEqual(row["status"], "found")
+                    self.assertTrue(row["results"])
+
+    def test_word_cache_limits(self):
+        u = self.universe
+        data = u.load()
+        for i in range(2500):
+            u.find_all(data, [f"token{i}"])
+        for cached, limit in ((u.stem, 2048), (u.find_entries(data)[1], 512)):
+            info = cached.cache_info()
+            self.assertIsNotNone(info.maxsize)
+            self.assertLessEqual(info.currsize, limit)
+            self.assertLessEqual(info.maxsize, limit)
+
     def test_drawing_idioms_and_literal_subjects(self):
         idioms = ["draw a conclusion", "draw the line", "draw a blank", "draw conclusions from the data",
                   "draw attention to this", "draw the line at lying", "큰 그림을 그려 줘", "사업의 큰 그림을 그려 줘",

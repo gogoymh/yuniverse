@@ -25,7 +25,8 @@ Usage:
                               # Exit 1 and one line when nothing here does it
   scripts/universe.py find --batch --json <request> ...
   scripts/universe.py find --batch --json --stdin
-                              # search 1 to 20 quoted requests independently and return JSON in input order.
+                              # search 1 to 20 quoted arguments or 1 to 2,000 strings in a UTF-8 JSON array
+                              # on stdin (12,500,000 bytes max). Up to 500 characters each, in input order.
                               # Use -- before requests beginning with a hyphen. Invalid input exits 2.
   scripts/universe.py try [--quick] [--no-record] [--unsafe] [name ...]
                               # run the start commands and recipes for real, up to 4 at once, in a throwaway folder.
@@ -229,8 +230,8 @@ TEXT = {
                      "`python3 scripts/universe.py find preview merge`. It says so when nothing here does the job.",
         "jobs_batch": "Search offline with `python3 scripts/universe.py find --batch --json 'draw a cat' '레이어를 합치기'`. "
                       "Quote 1–20 requests. Each must be nonblank, up to 500 characters, without line breaks or controls. "
-                      "For 1–200 requests, use `python3 scripts/universe.py find --batch --json --stdin < requests.json` "
-                      "with a UTF-8 JSON string array (max 1,250,000 bytes). Each distinct request is searched once. "
+                      "For 1–2,000 requests, use `python3 scripts/universe.py find --batch --json --stdin < requests.json` "
+                      "with a UTF-8 JSON string array (max 12,500,000 bytes). Duplicates share one search. "
                       "The JSON array keeps input order and duplicates. Each row has `query`, `status` (`found` or `no_match`) and `results`. "
                       "A valid batch exits 0 even with misses. Invalid input exits 2 with empty stdout. "
                       "Tool rows have `ask: null`. Request rows give an `ask` suggestion. Evidence covers past runs. "
@@ -260,8 +261,8 @@ TEXT = {
                      "붙여 넣을 부탁 문장과 서비스, 도구 {n}개 중 맞는 것을 찾아 주고, 할 수 있는 것이 없으면 없다고 답합니다.",
         "jobs_batch": "`python3 scripts/universe.py find --batch --json 'draw a cat' '레이어를 합치기'`로 오프라인에서 일괄 검색할 수 있습니다. "
                       "요청을 하나씩 따옴표로 감싸 1~20개를 입력하세요. 요청당 최대 500자이며 빈 요청과 줄바꿈, 제어 문자는 허용하지 않습니다. "
-                      "요청 1~200개를 UTF-8 JSON 문자열 배열로 저장한 뒤 `python3 scripts/universe.py find --batch --json --stdin < requests.json`으로 검색하세요. "
-                      "파일 크기는 최대 1,250,000바이트입니다. 같은 요청은 한 번만 검색합니다. "
+                      "요청 1~2,000개를 UTF-8 JSON 문자열 배열로 저장한 뒤 `python3 scripts/universe.py find --batch --json --stdin < requests.json`으로 검색하세요. "
+                      "파일 크기는 최대 12,500,000바이트입니다. 같은 요청은 한 번만 검색합니다. "
                       "JSON 배열은 입력 순서와 중복을 보존합니다. 각 항목에는 `query`, `status`(`found` 또는 `no_match`), `results`가 들어 있습니다. "
                       "결과가 없는 요청이 있어도 종료 코드는 0입니다. 잘못된 입력은 표준 출력 없이 종료 코드 2를 반환합니다. "
                       "도구 항목의 `ask`는 `null`이고 요청 항목의 `ask`는 제안입니다. 근거는 이전 실행의 기록입니다. "
@@ -2854,7 +2855,7 @@ def words(text):
     return [w for w in re.findall(r"[^\W_]+", re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Za-z0-9])(?=[\uac00-\ud7a3])", " ", text).lower()) if w not in SMALL_WORDS]
 
 
-@functools.lru_cache(maxsize=None)
+@functools.lru_cache(maxsize=2048)
 def stem(word):
     """An English word without its ending: change, changes, changed and changing are one."""
     for ending in ("ings", "ing", "ed", "es", "s", "e"):
@@ -2868,7 +2869,6 @@ def with_particle(word, noun):
     return word == noun or (len(word) == 2 and word[0] == noun and word[1] in PARTICLES)
 
 
-@functools.lru_cache(maxsize=None)
 def alike(asked, word):
     """How well a word of a text answers an asked one: 1 for the same, less for one that begins like it."""
     if asked == word:
@@ -2899,9 +2899,38 @@ def meanings(word):
 ENTRIES = [None, []]  # as PUBLISHED: the data asked about last and all that `find` can answer with
 
 
+def word_scores(entries):
+    """Index each spelling once with its strongest weight per entry."""
+    index = {}
+
+    def bucket(word):
+        # Korean particle matches can share just one syllable. English stems
+        # retain at least three letters and prefix matches require four.
+        return word[:1] if HANGUL.match(word) else word[:3]
+
+    for i, entry in enumerate(entries):
+        for weight, field in entry["fields"]:
+            for word in field:
+                postings = index.setdefault(bucket(word), {}).setdefault(word, {})
+                postings[i] = max(weight, postings.get(i, 0))
+
+    @functools.lru_cache(maxsize=512)
+    def scores(asked):
+        hits = [0.0] * len(entries)
+        for word, postings in index.get(bucket(asked), {}).items():
+            match = alike(asked, word)
+            if match:
+                for i, weight in postings.items():
+                    hits[i] = max(hits[i], weight * match)
+        return hits
+
+    return scores
+
+
 def find_entries(data):
     if ENTRIES[0] is not data:
-        ENTRIES[:] = data, all_entries(data)
+        entries = all_entries(data)
+        ENTRIES[:] = data, (entries, word_scores(entries))
     return ENTRIES[1]
 
 
@@ -3014,10 +3043,9 @@ def filling(how, recipe, thing, noun):
     return " ".join(w for w in thing[:at] if w.lower() not in ARTICLES | POINTERS | template)
 
 
-def open_jobs(data, query):
+def open_jobs(data, built):
     """[(service, how, what to put in the blank of its request)] of the services that do what a request says, whatever it is
     about: the data has the verbs of each and, where not anything will do, the things they go with."""
-    built = phrase(query, korean_acts(data))
     if not built or not built[2]:
         return []
     (verb, thing, noun), out = built, []
@@ -3067,22 +3095,41 @@ DRAW_IDIOM = re.compile(
 )
 
 
+# Match an English opening or a Korean sentence ending, not a prohibition
+# quoted as the subject or appended to a positive instruction.
+PROHIBITION_EN = re.compile(
+    r"(?:(?:please|kindly|can you|could you|would you),? )*(?:never|do not|don['’]t)\b"
+)
+PROHIBITION_KO = re.compile(
+    r"지 ?(?:마(?:요|세요|십시오|라)?|말(?:자|라|아(?:요|라| ?(?:줘요?|주세요|주십시오))?)|맙시다)$"
+)
+
+
 def find_all(data, query):
     """The requests, services and tools that answer the words of a query, best first, each with its score. A rare word
     counts for more than a common one. Nothing is found when a word that says what the job is about is known nowhere, and
     an answer that has only a small part of those words, by their rarity, is left out."""
     action = " ".join(" ".join(query).casefold().split()).rstrip(".!?。！？")
-    if DRAW_IDIOM.fullmatch(action):
+    if DRAW_IDIOM.fullmatch(action) or PROHIBITION_EN.match(action):
+        return []
+    if PROHIBITION_KO.search(action) and not re.search(r"(?:(?:줘요?|주세요|주십시오)[,.!?，。！？ ]|해[,.!?，。！？])", action):
         return []
     asked = [(meanings(q), is_broad(q)) for q in dedup(words(TIMES.sub(" ", " ".join(query))))]
-    entries, fits, built = find_entries(data), open_jobs(data, query), phrase(query, korean_acts(data))
-
-    def hit(entry, way):
-        return max(weight * alike(way, w) for weight, ws in entry["fields"] for w in ["", *ws])
-    hits = [[max(sum(hit(e, w) for w in way) / len(way) for way in ways) for ways, _ in asked] for e in entries]
-    common = [sum(1 for h in hits if h[i]) for i in range(len(asked))]
-    if any(not n and not broad for n, (_, broad) in zip(common, asked)):
-        return open_answers(data, fits, entries)
+    entries, scores = find_entries(data)
+    built = phrase(query, korean_acts(data))
+    fits = open_jobs(data, built)
+    columns, common = [], []
+    for ways, broad in asked:
+        column = scores(ways[0][0])
+        for way in ways[1:]:
+            parts = [scores(w) for w in way]
+            column = [max(old, sum(values) / len(way)) for old, values in zip(column, zip(*parts))]
+        count = sum(map(bool, column))
+        if not count and not broad:
+            return open_answers(data, fits, entries)
+        columns.append(column)
+        common.append(count)
+    hits = zip(*columns)
     rare = [math.log(1 + len(entries) / n) if n else 0 for n in common]
     topic = [0 if broad else r for r, (_, broad) in zip(rare, asked)]
     rare = [t or r * FAINT for t, r in zip(topic, rare)]
@@ -3173,8 +3220,8 @@ def find_batch_command(data, queries):
     return 0
 
 
-# Even 200 × 500 non-BMP characters escaped as JSON surrogate pairs fit (12 bytes each).
-FIND_INPUT_BYTES = 1_250_000
+# Even 2,000 × 500 non-BMP characters escaped as JSON surrogate pairs fit (12 bytes each).
+FIND_INPUT_BYTES = 12_500_000
 
 
 def parse_find_batch_args(args):
@@ -3198,7 +3245,7 @@ def parse_find_batch_args(args):
         except (ValueError, RecursionError, OSError):
             log("find: expected a UTF-8 JSON array of strings")
             return None
-    limit = 200 if stdin else 20
+    limit = 2000 if stdin else 20
     if not isinstance(queries, list) or not 1 <= len(queries) <= limit:
         log(f"find: --batch requires 1 to {limit} requests")
         return None
