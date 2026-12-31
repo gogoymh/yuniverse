@@ -25,7 +25,7 @@ Usage:
                               # Exit 1 and one line when nothing here does it
   scripts/universe.py find --batch --json <request> ...
   scripts/universe.py find --batch --json --stdin
-                              # search 1 to 20 quoted arguments or 1 to 2,000 strings in a UTF-8 JSON array
+                              # search 1 to 20 quoted arguments or 1 to 20,000 strings in a UTF-8 JSON array
                               # on stdin (12,500,000 bytes max). Up to 500 characters each, in input order.
                               # Use -- before requests beginning with a hyphen. Invalid input exits 2.
   scripts/universe.py try [--quick] [--no-record] [--unsafe] [name ...]
@@ -230,12 +230,12 @@ TEXT = {
                      "`python3 scripts/universe.py find preview merge`. It says so when nothing here does the job.",
         "jobs_batch": "Search offline with `python3 scripts/universe.py find --batch --json 'draw a cat' '레이어를 합치기'`. "
                       "Quote 1–20 requests. Each must be nonblank, up to 500 characters, without line breaks or controls. "
-                      "For 1–2,000 requests, use `python3 scripts/universe.py find --batch --json --stdin < requests.json` "
-                      "with a UTF-8 JSON string array (max 12,500,000 bytes). Duplicates share one search. "
+                      "For 1–20,000 requests, use `python3 scripts/universe.py find --batch --json --stdin < requests.json` "
+                      "with a UTF-8 JSON string array (max 12,500,000 bytes). Each batch caches the last 512 distinct requests. "
                       "The JSON array keeps input order and duplicates. Each row has `query`, `status` (`found` or `no_match`) and `results`. "
                       "A valid batch exits 0 even with misses. Invalid input exits 2 with empty stdout. "
                       "Tool rows have `ask: null`. Request rows give an `ask` suggestion. Evidence covers past runs. "
-                      "The search only reads local records and does not run the requests or verify them against current HEAD.",
+                      "Search reads local records without running requests or checking current HEAD.",
         "jobs_older": "Tried at an older commit, so not listed: ",
         "jobs_moved": "{repo} (tried `{tried}`, now `{head}`)",
         "jobs_no_head": "not recorded",
@@ -261,8 +261,8 @@ TEXT = {
                      "붙여 넣을 부탁 문장과 서비스, 도구 {n}개 중 맞는 것을 찾아 주고, 할 수 있는 것이 없으면 없다고 답합니다.",
         "jobs_batch": "`python3 scripts/universe.py find --batch --json 'draw a cat' '레이어를 합치기'`로 오프라인에서 일괄 검색할 수 있습니다. "
                       "요청을 하나씩 따옴표로 감싸 1~20개를 입력하세요. 요청당 최대 500자이며 빈 요청과 줄바꿈, 제어 문자는 허용하지 않습니다. "
-                      "요청 1~2,000개를 UTF-8 JSON 문자열 배열로 저장한 뒤 `python3 scripts/universe.py find --batch --json --stdin < requests.json`으로 검색하세요. "
-                      "파일 크기는 최대 12,500,000바이트입니다. 같은 요청은 한 번만 검색합니다. "
+                      "요청 1~20,000개를 UTF-8 JSON 문자열 배열로 저장한 뒤 `python3 scripts/universe.py find --batch --json --stdin < requests.json`으로 검색하세요. "
+                      "파일 크기는 최대 12,500,000바이트입니다. 최근 검색한 서로 다른 요청 512개까지 결과를 재사용합니다. "
                       "JSON 배열은 입력 순서와 중복을 보존합니다. 각 항목에는 `query`, `status`(`found` 또는 `no_match`), `results`가 들어 있습니다. "
                       "결과가 없는 요청이 있어도 종료 코드는 0입니다. 잘못된 입력은 표준 출력 없이 종료 코드 2를 반환합니다. "
                       "도구 항목의 `ask`는 `null`이고 요청 항목의 `ask`는 제안입니다. 근거는 이전 실행의 기록입니다. "
@@ -3095,10 +3095,17 @@ DRAW_IDIOM = re.compile(
 )
 
 
-# Match an English opening or a Korean sentence ending, not a prohibition
-# quoted as the subject or appended to a positive instruction.
+# Anchor prohibitions so quoted poster text remains a valid drawing subject.
+POLITE_EN = r"(?:(?:please|kindly|can you|could you|would you),? )*"
+NEGATIVE_EN = r"(?:never|do not|don['’]t)\b"
 PROHIBITION_EN = re.compile(
-    r"(?:(?:please|kindly|can you|could you|would you),? )*(?:never|do not|don['’]t)\b"
+    rf"{POLITE_EN}(?:{NEGATIVE_EN}|avoid [a-z]+ing\b)|[a-z]+ing\b.* is prohibited$"
+)
+# A second clause can cancel the original verb or just constrain a different
+# action ("draw a cat, do not add text").
+CANCELLATION_EN = re.compile(
+    POLITE_EN + r"(?P<verb>[a-z]+)\b[^\"'“‘]*?[,?!;.—–] *(?:(?:no|but|actually),? )*"
+    + NEGATIVE_EN + r" (?P=verb)\b"
 )
 PROHIBITION_KO = re.compile(
     r"지 ?(?:마(?:요|세요|십시오|라)?|말(?:자|라|아(?:요|라| ?(?:줘요?|주세요|주십시오))?)|맙시다)$"
@@ -3110,7 +3117,7 @@ def find_all(data, query):
     counts for more than a common one. Nothing is found when a word that says what the job is about is known nowhere, and
     an answer that has only a small part of those words, by their rarity, is left out."""
     action = " ".join(" ".join(query).casefold().split()).rstrip(".!?。！？")
-    if DRAW_IDIOM.fullmatch(action) or PROHIBITION_EN.match(action):
+    if DRAW_IDIOM.fullmatch(action) or PROHIBITION_EN.match(action) or CANCELLATION_EN.match(action):
         return []
     if PROHIBITION_KO.search(action) and not re.search(r"(?:(?:줘요?|주세요|주십시오)[,.!?，。！？ ]|해[,.!?，。！？])", action):
         return []
@@ -3209,18 +3216,23 @@ def find_command(data, query, as_json=False):
 
 def find_batch_command(data, queries):
     in_hub = {service: name for name, service in reversed(hub_names(data).items())}
-    out = []
-    cache = {}
-    for query in queries:
-        if query not in cache:
-            cache[query] = find_results(data, [query], in_hub)
-        results = cache[query]
-        out.append({"query": query, "status": "found" if results else "no_match", "results": results})
-    sys.stdout.write(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
+
+    @functools.lru_cache(maxsize=512)
+    def encode_row(query):
+        results = find_results(data, [query], in_hub)
+        return json.dumps({"query": query, "status": "found" if results else "no_match", "results": results},
+                          ensure_ascii=False)
+
+    # parse_find_batch_args has validated every request before the first write.
+    sys.stdout.write("[\n")
+    for index, query in enumerate(queries):
+        if index:
+            sys.stdout.write(",\n")
+        sys.stdout.write(encode_row(query))
+    sys.stdout.write("\n]\n")
     return 0
 
 
-# Even 2,000 × 500 non-BMP characters escaped as JSON surrogate pairs fit (12 bytes each).
 FIND_INPUT_BYTES = 12_500_000
 
 
@@ -3245,7 +3257,7 @@ def parse_find_batch_args(args):
         except (ValueError, RecursionError, OSError):
             log("find: expected a UTF-8 JSON array of strings")
             return None
-    limit = 2000 if stdin else 20
+    limit = 20_000 if stdin else 20
     if not isinstance(queries, list) or not 1 <= len(queries) <= limit:
         log(f"find: --batch requires 1 to {limit} requests")
         return None
