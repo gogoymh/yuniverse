@@ -34,7 +34,7 @@ Preconquer is a desktop workspace for running AI agents across projects. Give th
 
 Agents write fast. Checking is the slow part. Ten agents means ten terminals, ten sets of changes, and no easy way to tell which one is waiting for you. Preconquer moves the checking into the app, so your time goes to the few decisions that are really yours.
 
-The name is the promise: conquer the work before it reaches you. The black helm stands for authority and power.
+The name is the promise: conquer the work before it reaches you. The black helm evokes an aura of authority and power.
 
 - **Read less.** Every result arrives graded against criteria you already agreed to.
 - **Decide less.** Agents take the recommended option and report it in one line, stepping back only when a choice is truly yours.
@@ -174,7 +174,8 @@ One calendar for the whole app, as a week by the hour, a month, or a list of the
 - **Click it to fill it.** Click an empty hour and the new event form opens with that day and time already set.
 - **Drag to reschedule.** An event keeps its length when you move it, and **Undo** puts it back. Dragging a repeating event moves only that one time.
 - **Bring your calendar in.** Issue due dates and CRM deal close dates appear on their own. Import an `.ics` file from Google Calendar or another calendar, or link an event to a CRM contact or deal.
-- **Whole schedules at once.** Agents add every event in an `.ics` file or a mailed invite in one go. Events you already have are updated, and cancelled ones are removed. They can also save any range of dates as an `.ics` file.
+- **Whole schedules at once.** Agents add every event in an `.ics` file or a mailed invite in one go. Events you already have are updated, and cancelled ones are removed.
+- **Recurring events and export.** On macOS, Windows, and Linux, ask an agent to schedule a weekly review and export this month’s events as an `.ics` file.
 
 </details>
 
