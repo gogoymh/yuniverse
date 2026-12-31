@@ -217,7 +217,7 @@ npx meta-agentic-mcp add goa --command ~/.local/bin/goa --args "mcp,--repo,/path
 
 에이전트가 같은 방식으로 해낸 부탁이 29개 더 있습니다. 할 일을 `python3 scripts/universe.py find 병합 미리`처럼 적으면 붙여 넣을 부탁 문장과 서비스, 도구 140개 중 맞는 것을 찾아 주고, 할 수 있는 것이 없으면 없다고 답합니다.
 
-`python3 scripts/universe.py find --batch --json 'draw a cat' '레이어를 합치기'`로 오프라인에서 일괄 검색할 수 있습니다. 요청을 하나씩 따옴표로 감싸 1~20개를 입력하세요. 요청당 최대 500자이며 빈 요청과 줄바꿈, 제어 문자는 허용하지 않습니다. 요청 1~2,000개를 UTF-8 JSON 문자열 배열로 저장한 뒤 `python3 scripts/universe.py find --batch --json --stdin < requests.json`으로 검색하세요. 파일 크기는 최대 12,500,000바이트입니다. 같은 요청은 한 번만 검색합니다. JSON 배열은 입력 순서와 중복을 보존합니다. 각 항목에는 `query`, `status`(`found` 또는 `no_match`), `results`가 들어 있습니다. 결과가 없는 요청이 있어도 종료 코드는 0입니다. 잘못된 입력은 표준 출력 없이 종료 코드 2를 반환합니다. 도구 항목의 `ask`는 `null`이고 요청 항목의 `ask`는 제안입니다. 근거는 이전 실행의 기록입니다. 검색은 로컬 기록만 읽으며 입력한 요청을 실행하거나 현재 HEAD에서 검증하지 않습니다.
+`python3 scripts/universe.py find --batch --json 'draw a cat' '레이어를 합치기'`로 오프라인에서 일괄 검색할 수 있습니다. 요청을 하나씩 따옴표로 감싸 1~20개를 입력하세요. 요청당 최대 500자이며 빈 요청과 줄바꿈, 제어 문자는 허용하지 않습니다. 요청 1~20,000개를 UTF-8 JSON 문자열 배열로 저장한 뒤 `python3 scripts/universe.py find --batch --json --stdin < requests.json`으로 검색하세요. 파일 크기는 최대 12,500,000바이트입니다. 최근 검색한 서로 다른 요청 512개까지 결과를 재사용합니다. JSON 배열은 입력 순서와 중복을 보존합니다. 각 항목에는 `query`, `status`(`found` 또는 `no_match`), `results`가 들어 있습니다. 결과가 없는 요청이 있어도 종료 코드는 0입니다. 잘못된 입력은 표준 출력 없이 종료 코드 2를 반환합니다. 도구 항목의 `ask`는 `null`이고 요청 항목의 `ask`는 제안입니다. 근거는 이전 실행의 기록입니다. 검색은 로컬 기록만 읽으며 입력한 요청을 실행하거나 현재 HEAD에서 검증하지 않습니다.
 
 <!-- universe:jobs:end -->
 

@@ -1601,16 +1601,16 @@ class FindBatchTest(Case):
     def test_stdin_order_duplicates_and_limits(self):
         queries = ["draw a cat", "은행에서 내 통장 잔액 알려 줘", "레이어를 합치기", "draw a cat", "고양이 그려 줘"]
         expected = json.loads(self.run_find("--batch", "--json", *queries).stdout)
-        run = self.stdin_find(json.dumps(queries * 40, ensure_ascii=False).encode())
+        run = self.stdin_find(json.dumps(queries * 4000, ensure_ascii=False).encode())
         self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertEqual(json.loads(run.stdout), expected * 40)
+        self.assertEqual(json.loads(run.stdout), expected * 4000)
         for queries in [["draw a cat"], ["😀" * 500] * 2000]:
             run = self.stdin_find(json.dumps(queries).encode())
             self.assertEqual(run.returncode, 0, run.stderr)
             self.assertEqual([row["query"] for row in json.loads(run.stdout)], queries)
 
     def test_distinct_stdin_capacity(self):
-        queries = [f"draw a cat sample{i}" if i % 2 else f"은행 잔액 sample{i}" for i in range(2000)]
+        queries = [f"draw a cat sample{i}" if i % 2 else f"은행 잔액 sample{i}" for i in range(20_000)]
         run = self.stdin_find(json.dumps(queries, ensure_ascii=False).encode().ljust(12_500_000))
         self.assertEqual(run.returncode, 0, run.stderr)
         rows = json.loads(run.stdout)
@@ -1623,21 +1623,37 @@ class FindBatchTest(Case):
             else:
                 self.assertEqual(row["results"], [])
 
+    def test_stdin_duplicate_after_eviction(self):
+        queries = ["레이어를 합치기"] + [f"draw a cat {i}" for i in range(600)] + ["은행 잔액"] * 19_398 + ["레이어를 합치기"]
+        run = self.stdin_find(json.dumps(queries).encode())
+        self.assertEqual(run.returncode, 0, run.stderr)
+        rows = json.loads(run.stdout)
+        self.assertEqual(rows[0], rows[-1])
+        self.assertEqual(rows[-1]["results"][0]["tool"], "merge_layers")
+        self.assertIsNone(rows[-1]["results"][0]["ask"])
+
     def test_stdin_documented(self):
         for name in ("README.md", "README.ko.md", "llms.txt"):
             with self.subTest(name=name), open(os.path.join(REPO, name), encoding="utf-8") as page:
                 text = page.read()
                 self.assertIn("find --batch --json --stdin", text)
-                self.assertIn("2,000", text)
+                self.assertIn("20,000", text)
                 self.assertIn("12,500,000", text)
         help_run = subprocess.run([sys.executable, "-I", UNIVERSE, "--help"], text=True, capture_output=True)
+        self.assertIn("20,000", help_run.stderr + help_run.stdout)
         self.assertIn("12,500,000", help_run.stderr + help_run.stdout)
+
+    def test_stdin_invalid_last_of_twenty_thousand(self):
+        for last in ("bad\n", "bad\x00", "bad\u202e"):
+            run = self.stdin_find(json.dumps(["draw a cat"] * 19_999 + [last]).encode())
+            self.assertEqual((run.returncode, run.stdout), (2, b""), run.stderr)
+            self.assertIn(b"request 20000", run.stderr)
 
     def test_stdin_rejected_before_loading_data(self):
         invalid = [b"", b"[", b'["bad\xff"]', b"[" * 3000 + b"]" * 3000, b"[" + b"9" * 6000 + b"]",
                    b'["cat"]'.ljust(12_500_001)]
         invalid.extend(json.dumps(value).encode() for value in [
-            {}, "cat", [], ["cat"] * 2001, ["cat", ["dog"]], ["cat", None], ["cat", 2],
+            {}, "cat", [], ["cat"] * 20_001, ["cat", ["dog"]], ["cat", None], ["cat", 2],
             ["cat", True], ["cat", "  "], ["cat", "가" * 501], ["cat", "\ud800"],
             ["cat", "a\n"], ["cat", "\u202eabc"], ["cat", "a\x00b"]])
         cases = [(payload, ()) for payload in invalid]
@@ -1716,6 +1732,12 @@ class FindBatchTest(Case):
 # --- YUN-110: find names the tool for a job ------------------------------------------------------
 
 class FindTests(Case):
+    def test_cancelled_action(self):
+        self.check_actions(["avoid drawing a cat", "Draw a cat? No, don't draw a cat.",
+                            "draw a cat, but do not draw it", "drawing a cat is prohibited",
+                            "draw a cat — actually, don't draw a cat"],
+                           ['draw a poster saying "avoid drawing a cat"', 'draw a poster saying "drawing a cat is prohibited"'])
+
     def test_negated_actions_and_literal_subjects(self):
         blocked = ["never draw a cat", "do not animate a ball", "do not make a logo",
                    "do not merge layers", "do not rename the layer", "고양이 그리지 마",
@@ -1723,6 +1745,9 @@ class FindTests(Case):
                    "don't merge layers", "고양이를 그리지마세요", "레이어를 합치지 말아 줘"]
         allowed = ['draw a poster saying "do not draw a cat"', "draw a cat, do not add text",
                    "고양이를 그려 줘", "‘그리지 마’라는 문구를 그려 줘", "고양이를 그려 줘, 글자는 넣지 마"]
+        self.check_actions(blocked, allowed)
+
+    def check_actions(self, blocked, allowed):
         queries = blocked + allowed
         run = subprocess.run([sys.executable, "-I", UNIVERSE, "find", "--batch", "--json", "--stdin"],
                              input=json.dumps(queries).encode(), capture_output=True)
