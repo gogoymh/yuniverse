@@ -266,6 +266,10 @@ The iOS and Android companion apps are coming soon. The preview pairs with your 
 
 **Missions** start from one sentence and end with a verified result.
 
+Give your agent a roadmap such as “Build search first, then add filters.” Independent missions can run in parallel, but work on filters waits until search is part of the project.
+
+While the agent builds the filters, ask it to test them on two pages. Open the mission to see the latest instruction number and status. **Accepted** means the agent took your request. **1/2 verified** means the filters passed the test on one page so far.
+
 <img src="https://raw.githubusercontent.com/preconquer/preconquer/main/assets/demo.gif" width="100%" alt="A mission in the real app: one sentence, agents working in parallel, and the app running the checks">
 
 - **Asked once, up front.** The app looks up what it can in saved info, memory, and notes, then asks you for the rest in one short message.
@@ -282,7 +286,7 @@ The iOS and Android companion apps are coming soon. The preview pairs with your 
 - **Review the checks.** The mission shows its completion criteria and the output from failed checks, so you can see what the agent still needs to fix.
 - **Kept in its own folder.** On macOS and Linux, the system holds a mission's agent and checks to writing in the mission's folder, the project's git data, tool caches, and temporary folders, so a wrong delete does not spread. Where the system cannot apply this, the work goes on without it and the log says so.
 - **Partial results count.** When only part of a mission passes, that part is taken in and the rest becomes a follow-up issue. You hear about a stuck mission only when nothing can be taken in, with the cause and the one thing to do.
-- **Side by side, not on top of each other.** A large job becomes several missions. Those that look set to change different files start together, and one that would touch the same files as a running mission waits for it.
+- **Side by side, not on top of each other.** A large job becomes several missions. Independent missions that look set to change different files can start together. A mission that would touch the same files as a running mission waits for it.
 - **Pause and pick up later.** A paused mission keeps its worktree, criteria, and unsaved changes. Resume it and a fresh session carries on from the same spot.
 - **Shared memos.** Running missions leave each other one-line notes, with evidence, on facts found, attempts that failed, and files in use.
 - **One switch to stop a project.** The lock in the sidebar stops its sessions, workflows, and bot checks at once and keeps their history. Nothing new starts until you unlock it.
