@@ -2181,7 +2181,10 @@ def run_together():
     def one(name):
         return subprocess.run([sys.executable, "-I", os.path.abspath(__file__), name], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
-        done = list(pool.map(one, names))
+        # Start the 200,000-request batch alongside the other classes, but report in file order.
+        order = sorted(names, key=lambda name: name != "FindBatchTest")
+        pending = {name: pool.submit(one, name) for name in order}
+        done = [pending[name].result() for name in names]
     for run in done:
         sys.stderr.write(run.stdout)
     failed = [name for name, run in zip(names, done) if run.returncode]
