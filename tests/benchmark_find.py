@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import platform
 import statistics
 import subprocess
 import sys
@@ -28,9 +29,46 @@ def run(script, queries):
     return elapsed, rows
 
 
+def measure_capacity(old, current):
+    """Time one invocation per size against the same local records, excluding input generation."""
+    print(platform.platform(), "Python", platform.python_version())
+    frames = ["I said", "Note", "For this request", "What I said", "As I said", "One note",
+              "Please note", "Please remember", "To remember", "New note", "Keep in mind",
+              "One thing", "Caution", "Reminder", "FYI"]
+    actions = ["do not draw a cat", "do not animate a ball", "do not merge layers",
+               "don't make a logo", "never draw a cat"]
+    queries = [f"{frame}: {action}" for frame in frames for action in actions]
+    for label, script in [("baseline", old), ("current", current)]:
+        rows = run(script, queries)[1]
+        print(label, "framed prohibitions:", sum(r["status"] == "found" for r in rows), "/", len(rows))
+
+    requests = [f"draw a cat sample{i}" if i % 2 else f"은행 잔액 sample{i}" for i in range(200_001)]
+    env = {**os.environ, "YUNIVERSE_ROOT": str(ROOT)}
+    for label, script, flag, sizes in [
+        ("baseline", old, "--stdin", (20_000, 20_001, 200_000)),
+        ("current", current, "--stdin", (20_000, 20_001)),
+        ("current", current, "--ndjson", (200_000, 200_001)),
+    ]:
+        for size in sizes:
+            batch = requests[:size]
+            if flag == "--stdin":
+                payload = json.dumps(batch, ensure_ascii=False).encode()
+            else:
+                payload = "".join(json.dumps(q, ensure_ascii=False) + "\n" for q in batch).encode()
+            start = time.perf_counter()
+            result = subprocess.run([sys.executable, "-I", script, "find", "--batch", "--json", flag],
+                                    input=payload, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, env=env)
+            elapsed = time.perf_counter() - start
+            print(label, flag, size, "exit", result.returncode, f"{elapsed:.3f}s", flush=True)
+            limit = 20_000 if flag == "--stdin" else 200_000
+            if result.returncode != (0 if size <= limit else 2):
+                raise SystemExit(result.stderr.decode())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", required=True)
+    parser.add_argument("--capacity", action="store_true", help="measure batch limits and framed prohibitions")
     parser.add_argument("--min-speedup", type=float, default=10)
     args = parser.parse_args()
     queries = [f"{BASE[i % len(BASE)]} {i}" for i in range(200)]
@@ -38,6 +76,8 @@ def main():
         old = Path(tmp) / "universe.py"
         old.write_bytes(subprocess.check_output(["git", "show", args.baseline + ":scripts/universe.py"], cwd=ROOT))
         scripts = [old, ROOT / "scripts/universe.py"]
+        if args.capacity:
+            return measure_capacity(*scripts)
         samples = {script: [] for script in scripts}
         expected = None
         for _ in range(3):
