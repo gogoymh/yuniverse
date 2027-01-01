@@ -26,8 +26,14 @@ Usage:
   scripts/universe.py find --batch --json <request> ...
   scripts/universe.py find --batch --json --stdin
                               # search 1 to 20 quoted arguments or 1 to 20,000 strings in a UTF-8 JSON array
-                              # on stdin (12,500,000 bytes max). Up to 500 characters each, in input order.
-                              # Use -- before requests beginning with a hyphen. Invalid input exits 2.
+                              # on stdin (12,500,000 bytes max). Use -- before arguments starting with a hyphen.
+  scripts/universe.py find --batch --json --ndjson < requests.ndjson
+                              # one UTF-8 JSON string per line, 1 to 200,000 requests. Including line endings,
+                              # max 6,100 bytes per line and 125,000,000 bytes total. Uses a private temporary file.
+                              # All batches search offline after validation. Each request must be nonblank,
+                              # up to 500 characters without controls or line breaks. The output JSON array
+                              # preserves order and duplicates (found or no_match). A valid batch exits 0.
+                              # Invalid input or temporary storage failure exits 2 with empty stdout.
   scripts/universe.py try [--quick] [--no-record] [--unsafe] [name ...]
                               # run the start commands and recipes for real, up to 4 at once, in a throwaway folder.
                               # On macOS sandbox-exec lets them write in that folder only, and keeps your home (but for
@@ -228,14 +234,15 @@ TEXT = {
         "jobs_find": "Find a request, a service or one of {n} tools for a job: `python3 scripts/universe.py find preview merge`.",
         "jobs_more": "An agent did {more} more the same way. Find a request to paste, a service or one of {n} tools for a job with "
                      "`python3 scripts/universe.py find preview merge`. It says so when nothing here does the job.",
-        "jobs_batch": "Search offline with `python3 scripts/universe.py find --batch --json 'draw a cat' '레이어를 합치기'`. "
-                      "Quote 1–20 requests. Each must be nonblank, up to 500 characters, without line breaks or controls. "
-                      "For 1–20,000 requests, use `python3 scripts/universe.py find --batch --json --stdin < requests.json` "
-                      "with a UTF-8 JSON string array (max 12,500,000 bytes). Each batch caches the last 512 distinct requests. "
-                      "The JSON array keeps input order and duplicates. Each row has `query`, `status` (`found` or `no_match`) and `results`. "
-                      "A valid batch exits 0 even with misses. Invalid input exits 2 with empty stdout. "
-                      "Tool rows have `ask: null`. Request rows give an `ask` suggestion. Evidence covers past runs. "
-                      "Search reads local records without running requests or checking current HEAD.",
+        "jobs_batch": "Search offline with `python3 scripts/universe.py find --batch --json 'draw a cat' '레이어를 합치기'` (1–20 requests). "
+                      "Nonblank, up to 500 characters each, no controls or line breaks.\n\n"
+                      "- `find --batch --json --stdin` reads a UTF-8 JSON array of 1–20,000 strings (12,500,000 bytes max).\n"
+                      "- `find --batch --json --ndjson` reads one UTF-8 JSON string per line "
+                      "(1–200,000 lines, 6,100 bytes each, 125,000,000 total including line endings).\n\n"
+                      "The JSON array keeps order and duplicates. Rows have `query`, `status` (`found` or `no_match`) and `results`. "
+                      "A valid batch exits 0. Invalid input or temporary storage failure exits 2 with empty stdout. "
+                      "Search caches 512 distinct requests and uses past runs without executing requests or checking HEAD. "
+                      "Tools have `ask: null`. Requests suggest an `ask`.",
         "jobs_older": "Tried at an older commit, so not listed: ",
         "jobs_moved": "{repo} (tried `{tried}`, now `{head}`)",
         "jobs_no_head": "not recorded",
@@ -262,9 +269,14 @@ TEXT = {
         "jobs_batch": "`python3 scripts/universe.py find --batch --json 'draw a cat' '레이어를 합치기'`로 오프라인에서 일괄 검색할 수 있습니다. "
                       "요청을 하나씩 따옴표로 감싸 1~20개를 입력하세요. 요청당 최대 500자이며 빈 요청과 줄바꿈, 제어 문자는 허용하지 않습니다. "
                       "요청 1~20,000개를 UTF-8 JSON 문자열 배열로 저장한 뒤 `python3 scripts/universe.py find --batch --json --stdin < requests.json`으로 검색하세요. "
-                      "파일 크기는 최대 12,500,000바이트입니다. 최근 검색한 서로 다른 요청 512개까지 결과를 재사용합니다. "
+                      "파일 크기는 최대 12,500,000바이트입니다.\n\n"
+                      "요청 1~200,000개를 검색하려면 UTF-8 JSON 문자열을 한 줄에 하나씩 저장하고 "
+                      "`python3 scripts/universe.py find --batch --json --ndjson < requests.ndjson`을 실행하세요. "
+                      "줄바꿈을 포함해 한 줄은 최대 6,100바이트, 전체는 최대 125,000,000바이트입니다. "
+                      "검색 전에 모든 요청을 검사하고 비공개 임시 파일에 저장합니다. 검색이 끝나면 파일을 삭제합니다.\n\n"
+                      "최근 검색한 서로 다른 요청 512개까지 결과를 재사용합니다. "
                       "JSON 배열은 입력 순서와 중복을 보존합니다. 각 항목에는 `query`, `status`(`found` 또는 `no_match`), `results`가 들어 있습니다. "
-                      "결과가 없는 요청이 있어도 종료 코드는 0입니다. 잘못된 입력은 표준 출력 없이 종료 코드 2를 반환합니다. "
+                      "결과가 없는 요청이 있어도 종료 코드는 0입니다. 입력이 잘못됐거나 임시 저장에 실패하면 표준 출력 없이 종료 코드 2를 반환합니다. "
                       "도구 항목의 `ask`는 `null`이고 요청 항목의 `ask`는 제안입니다. 근거는 이전 실행의 기록입니다. "
                       "검색은 로컬 기록만 읽으며 입력한 요청을 실행하거나 현재 HEAD에서 검증하지 않습니다.",
         "jobs_older": "예전 커밋에서 실행해 목록에서 뺀 도구: ",
@@ -3098,8 +3110,12 @@ DRAW_IDIOM = re.compile(
 # Anchor prohibitions so quoted poster text remains a valid drawing subject.
 POLITE_EN = r"(?:(?:please|kindly|can you|could you|would you),? )*"
 NEGATIVE_EN = r"(?:never|do not|don['’]t)\b"
+# Only discourse markers can precede the command. In "Remember a fact: ...",
+# the text after the colon is the object of a real request.
+FRAME_EN = (r"i said|what i said|as i said|(?:one |new |please )?note|for this request|"
+            r"(?:please|to) remember|keep in mind|one thing|caution|reminder|fyi")
 PROHIBITION_EN = re.compile(
-    rf"{POLITE_EN}(?:{NEGATIVE_EN}|avoid [a-z]+ing\b)|[a-z]+ing\b.* is prohibited$"
+    rf"(?:(?:{FRAME_EN}) ?: ?)?{POLITE_EN}(?:{NEGATIVE_EN}|avoid [a-z]+ing\b)|[a-z]+ing\b.* is prohibited$"
 )
 # A second clause can cancel the original verb or just constrain a different
 # action ("draw a cat, do not add text").
@@ -3234,20 +3250,78 @@ def find_batch_command(data, queries):
 
 
 FIND_INPUT_BYTES = 12_500_000
+NDJSON_LINE_BYTES = 6_100  # 500 escaped surrogate pairs plus quotes and line ending
+NDJSON_INPUT_BYTES = 125_000_000
+NDJSON_REQUESTS = 200_000
 
 
-def parse_find_batch_args(args):
+def valid_find_request(index, query):
+    if not isinstance(query, str):
+        log(f"find: request {index} must be a string")
+        return False
+    if (len(query) > 500 or not query.strip()
+            or any(unicodedata.category(c) in {"Cc", "Cf", "Cs", "Zl", "Zp"} for c in query)):
+        log(f"find: request {index} must have 1 to 500 characters, contain non-whitespace text and have no line breaks or control characters")
+        return False
+    return True
+
+
+def read_find_ndjson(files):
+    def close_input(saved):
+        # A failed flush may be retried on close. Keep the original input error.
+        with contextlib.suppress(OSError):
+            saved.close()
+
+    # Validated strings contain no line breaks, so replay needs no second JSON parse.
+    total = count = 0
+    try:
+        saved = tempfile.TemporaryFile(mode="w+", encoding="utf-8", newline="\n")
+        files.callback(close_input, saved)
+        while True:
+            raw = sys.stdin.buffer.readline(NDJSON_LINE_BYTES + 1)
+            if not raw:
+                break
+            count += 1
+            total += len(raw)
+            if count > NDJSON_REQUESTS:
+                log(f"find: --ndjson accepts at most {NDJSON_REQUESTS} requests")
+                return None
+            if len(raw) > NDJSON_LINE_BYTES or total > NDJSON_INPUT_BYTES:
+                log(f"find: input exceeds {NDJSON_LINE_BYTES} bytes per line or {NDJSON_INPUT_BYTES} bytes total")
+                return None
+            query = json.loads(raw.decode("utf-8"))
+            if not valid_find_request(count, query):
+                return None
+            saved.write(query + "\n")
+        if not count:
+            log("find: --ndjson requires at least one request")
+            return None
+        saved.flush()
+        saved.seek(0)
+    except (ValueError, RecursionError):
+        log(f"find: expected a UTF-8 JSON string on line {count}")
+        return None
+    except OSError:
+        log("find: cannot read or temporarily store --ndjson input")
+        return None
+    return (line[:-1] for line in saved)
+
+
+def parse_find_batch_args(args, files):
     end = args.index("--") if "--" in args else len(args)
     flags = {arg for arg in args[:end] if arg.startswith("-")}
     stdin = "--stdin" in flags
-    if flags - {"--stdin"} != {"--batch", "--json"}:
-        log("find: --batch requires --json and allows only --stdin")
+    sources = flags & {"--stdin", "--ndjson"}
+    if flags - sources != {"--batch", "--json"} or len(sources) > 1:
+        log("find: --batch requires --json and accepts only one of --stdin or --ndjson")
         return None
     queries = [arg for arg in args[:end] if arg not in flags] + args[end + 1:]
+    if sources and queries:
+        log("find: do not mix standard input with request arguments")
+        return None
+    if "--ndjson" in sources:
+        return read_find_ndjson(files)
     if stdin:
-        if queries:
-            log("find: do not mix --stdin with request arguments")
-            return None
         try:
             raw = sys.stdin.buffer.read(FIND_INPUT_BYTES + 1)
             if len(raw) > FIND_INPUT_BYTES:
@@ -3262,12 +3336,7 @@ def parse_find_batch_args(args):
         log(f"find: --batch requires 1 to {limit} requests")
         return None
     for index, query in enumerate(queries, 1):
-        if not isinstance(query, str):
-            log(f"find: request {index} must be a string")
-            return None
-        has_control = any(unicodedata.category(c) in {"Cc", "Cf", "Cs", "Zl", "Zp"} for c in query)
-        if not query.strip() or len(query) > 500 or has_control:
-            log(f"find: request {index} must have 1 to 500 characters, contain non-whitespace text and have no line breaks or control characters")
+        if not valid_find_request(index, query):
             return None
     return queries
 
@@ -4889,10 +4958,15 @@ def parse_plan_args(rest):
 
 
 def main(argv):
+    with contextlib.ExitStack() as files:
+        return run_cli(argv, files)
+
+
+def run_cli(argv, files):
     command, rest = (argv[1] if len(argv) > 1 else ""), argv[2:]
     batch = command == "find" and "--batch" in rest
     if batch:
-        names = parse_find_batch_args(rest)
+        names = parse_find_batch_args(rest, files)
         if names is None:
             return 2
     elif command == "plan":

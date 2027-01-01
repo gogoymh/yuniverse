@@ -217,7 +217,12 @@ Each link of 73 more paths is proved on its own, not the path as a whole: `pytho
 
 An agent did 29 more the same way. Find a request to paste, a service or one of 140 tools for a job with `python3 scripts/universe.py find preview merge`. It says so when nothing here does the job.
 
-Search offline with `python3 scripts/universe.py find --batch --json 'draw a cat' '레이어를 합치기'`. Quote 1–20 requests. Each must be nonblank, up to 500 characters, without line breaks or controls. For 1–20,000 requests, use `python3 scripts/universe.py find --batch --json --stdin < requests.json` with a UTF-8 JSON string array (max 12,500,000 bytes). Each batch caches the last 512 distinct requests. The JSON array keeps input order and duplicates. Each row has `query`, `status` (`found` or `no_match`) and `results`. A valid batch exits 0 even with misses. Invalid input exits 2 with empty stdout. Tool rows have `ask: null`. Request rows give an `ask` suggestion. Evidence covers past runs. Search reads local records without running requests or checking current HEAD.
+Search offline with `python3 scripts/universe.py find --batch --json 'draw a cat' '레이어를 합치기'` (1–20 requests). Nonblank, up to 500 characters each, no controls or line breaks.
+
+- `find --batch --json --stdin` reads a UTF-8 JSON array of 1–20,000 strings (12,500,000 bytes max).
+- `find --batch --json --ndjson` reads one UTF-8 JSON string per line (1–200,000 lines, 6,100 bytes each, 125,000,000 total including line endings).
+
+The JSON array keeps order and duplicates. Rows have `query`, `status` (`found` or `no_match`) and `results`. A valid batch exits 0. Invalid input or temporary storage failure exits 2 with empty stdout. Search caches 512 distinct requests and uses past runs without executing requests or checking HEAD. Tools have `ask: null`. Requests suggest an `ask`.
 
 <!-- universe:jobs:end -->
 
