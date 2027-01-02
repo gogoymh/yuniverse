@@ -2,6 +2,8 @@
 
 <img src="assets/yuniverse-banner.svg" alt="Yuniverse — AI 에이전트, 온톨로지, 창작·학습 도구의 연결된 세계관" width="100%">
 
+<h3 align="center"><a href="https://goyodrive.com/product/preconquer/"><img src="https://raw.githubusercontent.com/preconquer/preconquer/main/assets/icon.png" width="44" align="absmiddle" alt="Preconquer helm">&ensp; Built with Preconquer</a></h3>
+
 <p>
   <a href="README.md">English</a> &nbsp;|&nbsp; <strong>한국어</strong>
 </p>
