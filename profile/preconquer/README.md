@@ -192,6 +192,8 @@ Inspect your project's structured data in one place: unified tables for contacts
 
 The helm in the sidebar opens the Supreme HQ, the layer above all your projects. Type an order in plain words. It answers in the chat, does a quick task at once, or turns the order into one mission for each project it concerns.
 
+From your laptop, ask Supreme HQ to list issues for a project that’s only on your desktop. With **See the work** enabled for both [connected computers](#all-your-computers-one-desk), HQ shows issue titles and statuses. You can then assign a new mission to that project if your laptop has **Send work** and your desktop has **Be given work**.
+
 - **Only what needs you.** On the desktop, **Approvals** opens over the whole HQ chat to gather what is stuck across your projects: sample batches, safety pauses, external actions waiting for permission, and missions that kept failing their checks. Decide straight from the keyboard: focus starts on the first waiting item, moves to the next as you act, and returns to the chat box once the list is clear. Work that passes never appears there.
 - **Keep talking while it works.** Ask the next question without waiting for the last answer. Add to an order, correct it, or start something unrelated, and each reply quotes the question it belongs to. Stopping one leaves the others running.
 - **One endless conversation.** Your orders, the answers, and the alerts your bots raise sit in one thread. Behind it runs git-ontology-agent, which keeps each conversation as its own history. When a mission ends, a line lands under the order that started it, with a ticket that opens the mission.
