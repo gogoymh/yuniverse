@@ -220,9 +220,9 @@ An agent did 29 more the same way. Find a request to paste, a service or one of 
 Search offline with `python3 scripts/universe.py find --batch --json 'draw a cat' '레이어를 합치기'` (1–20 requests). Nonblank, up to 500 characters each, no controls or line breaks.
 
 - `find --batch --json --stdin` reads a UTF-8 JSON array of 1–20,000 strings (12,500,000 bytes max).
-- `find --batch --json --ndjson` reads one UTF-8 JSON string per line (1–200,000 lines, 6,100 bytes each, 125,000,000 total including line endings).
+- `find --batch --json --ndjson` reads one UTF-8 JSON string per line (1–2,000,000 lines, 6,100 bytes each, 125,000,000 total including line endings).
 
-The JSON array keeps order and duplicates. Rows have `query`, `status` (`found` or `no_match`) and `results`. A valid batch exits 0. Invalid input or temporary storage failure exits 2 with empty stdout. Search caches 512 distinct requests and uses past runs without executing requests or checking HEAD. Tools have `ask: null`. Requests suggest an `ask`.
+Output is a UTF-8 JSON array in input order with duplicates. Rows have `query`, `status` (`found` or `no_match`) and `results`. Success exits 0. Bad input or temporary storage failure exits 2 with empty stdout. Batches cache 4,096 queries and use past runs without running requests or checking HEAD. Tools have `ask: null`. Requests suggest an `ask`.
 
 <!-- universe:jobs:end -->
 
