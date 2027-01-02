@@ -28,11 +28,11 @@ Usage:
                               # search 1 to 20 quoted arguments or 1 to 20,000 strings in a UTF-8 JSON array
                               # on stdin (12,500,000 bytes max). Use -- before arguments starting with a hyphen.
   scripts/universe.py find --batch --json --ndjson < requests.ndjson
-                              # one UTF-8 JSON string per line, 1 to 200,000 requests. Including line endings,
+                              # one UTF-8 JSON string per line, 1 to 2,000,000 requests. Including line endings,
                               # max 6,100 bytes per line and 125,000,000 bytes total. Uses a private temporary file.
                               # All batches search offline after validation. Each request must be nonblank,
-                              # up to 500 characters without controls or line breaks. The output JSON array
-                              # preserves order and duplicates (found or no_match). A valid batch exits 0.
+                              # up to 500 characters without controls or line breaks. The output is a UTF-8 JSON array
+                              # that preserves order and duplicates (found or no_match). A valid batch exits 0.
                               # Invalid input or temporary storage failure exits 2 with empty stdout.
   scripts/universe.py try [--quick] [--no-record] [--unsafe] [name ...]
                               # run the start commands and recipes for real, up to 4 at once, in a throwaway folder.
@@ -238,10 +238,10 @@ TEXT = {
                       "Nonblank, up to 500 characters each, no controls or line breaks.\n\n"
                       "- `find --batch --json --stdin` reads a UTF-8 JSON array of 1–20,000 strings (12,500,000 bytes max).\n"
                       "- `find --batch --json --ndjson` reads one UTF-8 JSON string per line "
-                      "(1–200,000 lines, 6,100 bytes each, 125,000,000 total including line endings).\n\n"
-                      "The JSON array keeps order and duplicates. Rows have `query`, `status` (`found` or `no_match`) and `results`. "
-                      "A valid batch exits 0. Invalid input or temporary storage failure exits 2 with empty stdout. "
-                      "Search caches 512 distinct requests and uses past runs without executing requests or checking HEAD. "
+                      "(1–2,000,000 lines, 6,100 bytes each, 125,000,000 total including line endings).\n\n"
+                      "Output is a UTF-8 JSON array in input order with duplicates. Rows have `query`, `status` (`found` or `no_match`) and `results`. "
+                      "Success exits 0. Bad input or temporary storage failure exits 2 with empty stdout. "
+                      "Batches cache 4,096 queries and use past runs without running requests or checking HEAD. "
                       "Tools have `ask: null`. Requests suggest an `ask`.",
         "jobs_older": "Tried at an older commit, so not listed: ",
         "jobs_moved": "{repo} (tried `{tried}`, now `{head}`)",
@@ -270,12 +270,12 @@ TEXT = {
                       "요청을 하나씩 따옴표로 감싸 1~20개를 입력하세요. 요청당 최대 500자이며 빈 요청과 줄바꿈, 제어 문자는 허용하지 않습니다. "
                       "요청 1~20,000개를 UTF-8 JSON 문자열 배열로 저장한 뒤 `python3 scripts/universe.py find --batch --json --stdin < requests.json`으로 검색하세요. "
                       "파일 크기는 최대 12,500,000바이트입니다.\n\n"
-                      "요청 1~200,000개를 검색하려면 UTF-8 JSON 문자열을 한 줄에 하나씩 저장하고 "
+                      "요청 1~2,000,000개를 검색하려면 UTF-8 JSON 문자열을 한 줄에 하나씩 저장하고 "
                       "`python3 scripts/universe.py find --batch --json --ndjson < requests.ndjson`을 실행하세요. "
                       "줄바꿈을 포함해 한 줄은 최대 6,100바이트, 전체는 최대 125,000,000바이트입니다. "
                       "검색 전에 모든 요청을 검사하고 비공개 임시 파일에 저장합니다. 검색이 끝나면 파일을 삭제합니다.\n\n"
-                      "최근 검색한 서로 다른 요청 512개까지 결과를 재사용합니다. "
-                      "JSON 배열은 입력 순서와 중복을 보존합니다. 각 항목에는 `query`, `status`(`found` 또는 `no_match`), `results`가 들어 있습니다. "
+                      "일괄 검색마다 최근 요청 4,096개까지 결과를 재사용합니다. "
+                      "결과는 입력 순서와 중복을 유지한 UTF-8 JSON 배열로 출력합니다. 각 항목에는 `query`, `status`(`found` 또는 `no_match`), `results`가 들어 있습니다. "
                       "결과가 없는 요청이 있어도 종료 코드는 0입니다. 입력이 잘못됐거나 임시 저장에 실패하면 표준 출력 없이 종료 코드 2를 반환합니다. "
                       "도구 항목의 `ask`는 `null`이고 요청 항목의 `ask`는 제안입니다. 근거는 이전 실행의 기록입니다. "
                       "검색은 로컬 기록만 읽으며 입력한 요청을 실행하거나 현재 HEAD에서 검증하지 않습니다.",
@@ -3117,26 +3117,53 @@ FRAME_EN = (r"i said|what i said|as i said|(?:one |new |please )?note|for this r
 PROHIBITION_EN = re.compile(
     rf"(?:(?:{FRAME_EN}) ?: ?)?{POLITE_EN}(?:{NEGATIVE_EN}|avoid [a-z]+ing\b)|[a-z]+ing\b.* is prohibited$"
 )
-# A second clause can cancel the original verb or just constrain a different
-# action ("draw a cat, do not add text").
-CANCELLATION_EN = re.compile(
-    POLITE_EN + r"(?P<verb>[a-z]+)\b[^\"'“‘]*?[,?!;.—–] *(?:(?:no|but|actually),? )*"
-    + NEGATIVE_EN + r" (?P=verb)\b"
+# Keep a quoted command inside the subject of a drawing, outside this split.
+RESTRICTION_EN = re.compile(
+    rf"(?P<request>{POLITE_EN}(?P<verb>[a-z]+)\b(?P<object>[^\"'“‘]*?))[,?!;.—–] *"
+    r"(?:(?:no|but|actually|then|instead|however|on second thought|correction|wait)[:,]? )*"
+    rf"{POLITE_EN}(?P<limit>{NEGATIVE_EN} (?P<blocked>[a-z]+)\b(?P<target>.*))", re.I
 )
 PROHIBITION_KO = re.compile(
     r"지 ?(?:마(?:요|세요|십시오|라)?|말(?:자|라|아(?:요|라| ?(?:줘요?|주세요|주십시오))?)|맙시다)$"
 )
 
 
+def cancels_request(clause):
+    """'Do not draw it' and 'do not draw the cat' cancel 'draw a cat', unlike 'do not draw a dog'."""
+    if clause["verb"].casefold() != clause["blocked"].casefold():
+        return False
+    target = re.sub(r",? please$", "", clause["target"].strip().casefold())
+    if target in {"", "it", "them", "this", "that", "these", "those"}:
+        return True
+    article = r"^(?:a|an|the) "
+    return re.sub(article, "", target) == re.sub(article, "", clause["object"].strip().casefold())
+
+
 def find_all(data, query):
     """The requests, services and tools that answer the words of a query, best first, each with its score. A rare word
     counts for more than a common one. Nothing is found when a word that says what the job is about is known nowhere, and
     an answer that has only a small part of those words, by their rarity, is left out."""
-    action = " ".join(" ".join(query).casefold().split()).rstrip(".!?。！？")
-    if DRAW_IDIOM.fullmatch(action) or PROHIBITION_EN.match(action) or CANCELLATION_EN.match(action):
+    text = " ".join(" ".join(query).split()).rstrip(".!?。！？")
+    clause = RESTRICTION_EN.fullmatch(text)
+    if clause:
+        if cancels_request(clause):
+            return []
+        # Rank the requested job alone. A prohibited tool should not win on its name.
+        text = clause["request"].rstrip()
+        query = [text]
+    action = text.casefold()
+    if DRAW_IDIOM.fullmatch(action) or PROHIBITION_EN.match(action):
         return []
     if PROHIBITION_KO.search(action) and not re.search(r"(?:(?:줘요?|주세요|주십시오)[,.!?，。！？ ]|해[,.!?，。！？])", action):
         return []
+    matches = rank_answers(data, query)
+    if clause:
+        # Preserve the restriction in the request the user can paste.
+        return [({**e, "restriction": clause["limit"]} if e["kind"] == "request" else e, score) for e, score in matches]
+    return matches
+
+
+def rank_answers(data, query):
     asked = [(meanings(q), is_broad(q)) for q in dedup(words(TIMES.sub(" ", " ".join(query))))]
     entries, scores = find_entries(data)
     built = phrase(query, korean_acts(data))
@@ -3191,6 +3218,8 @@ def find_results(data, query, in_hub, called=None):
         if e["kind"] == "request":
             r = e["recipe"]
             ask = BLANK.sub(lambda m: e.get("value") or m.group(1), r["ask"][lang])
+            if "restriction" in e:
+                ask += " " + e["restriction"] + "."
             one.update(recipe=r["id"], ask=ask, uses=[s for s in r["services"] if s != HUB] or [HUB], date=tried()[r["id"]].get("date"),
                        agent=" and ".join(record_of(r["id"], a)["agent"] for a in ASK_MODELS if agent_did(data, r["id"], a)) or None)
         else:
@@ -3233,26 +3262,28 @@ def find_command(data, query, as_json=False):
 def find_batch_command(data, queries):
     in_hub = {service: name for name, service in reversed(hub_names(data).items())}
 
-    @functools.lru_cache(maxsize=512)
+    # Bound the cache per batch, independent of the number of input lines.
+    @functools.lru_cache(maxsize=4096)
     def encode_row(query):
         results = find_results(data, [query], in_hub)
         return json.dumps({"query": query, "status": "found" if results else "no_match", "results": results},
-                          ensure_ascii=False)
+                          ensure_ascii=False).encode("utf-8")
 
     # parse_find_batch_args has validated every request before the first write.
-    sys.stdout.write("[\n")
+    output = sys.stdout.buffer
+    output.write(b"[\n")
     for index, query in enumerate(queries):
         if index:
-            sys.stdout.write(",\n")
-        sys.stdout.write(encode_row(query))
-    sys.stdout.write("\n]\n")
+            output.write(b",\n")
+        output.write(encode_row(query))
+    output.write(b"\n]\n")
     return 0
 
 
 FIND_INPUT_BYTES = 12_500_000
 NDJSON_LINE_BYTES = 6_100  # 500 escaped surrogate pairs plus quotes and line ending
 NDJSON_INPUT_BYTES = 125_000_000
-NDJSON_REQUESTS = 200_000
+NDJSON_REQUESTS = 2_000_000
 
 
 def valid_find_request(index, query):
@@ -3331,6 +3362,10 @@ def parse_find_batch_args(args, files):
         except (ValueError, RecursionError, OSError):
             log("find: expected a UTF-8 JSON array of strings")
             return None
+    elif sys.getfilesystemencoding() == "ascii":
+        # POSIX may have decoded UTF-8 argv bytes as surrogates in the C locale.
+        # Invalid UTF-8 stays a surrogate and fails valid_find_request below.
+        queries = [os.fsencode(q).decode("utf-8", "surrogateescape") for q in queries]
     limit = 20_000 if stdin else 20
     if not isinstance(queries, list) or not 1 <= len(queries) <= limit:
         log(f"find: --batch requires 1 to {limit} requests")

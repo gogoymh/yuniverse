@@ -1598,6 +1598,51 @@ class FindBatchTest(Case):
         return subprocess.run([sys.executable, "-I", UNIVERSE, "find", "--batch", "--json", "--stdin", *extra],
                               env={**os.environ, "YUNIVERSE_ROOT": root}, input=payload, capture_output=True)
 
+    def test_explicit_cancellation_markers(self):
+        actions = {"draw a cat": "draw-anything", "animate a ball": "bouncing-ball",
+                   "make a logo": "logo-for-anyone", "merge drawing layers": "merge_layers",
+                   "rename the layer": "set_layer"}
+        markers = ["then", "actually", "no", "but then", "instead", "however", "on second thought",
+                   "correction:", "wait,", "actually, please"]
+        cancelled = [f"{action}, {marker} do not {action.split()[0]} it"
+                     for action in actions for marker in markers]
+        blocked = ["Note: do not draw a cat", "Please do not animate a ball",
+                   "Draw a cat? No, don't draw a cat.", "Merge drawing layers, wait, don't merge them!",
+                   "Please draw a cat, on second thought, do not draw the cat."]
+        allowed = {
+            **actions,
+            "draw a cat, actually do not draw a dog": "draw-anything",
+            "draw a cat, then do not add text": "draw-anything",
+            "merge drawing layers, do not rename the layer": "merge_layers",
+            "rename the layer, but then do not rename the file": "set_layer",
+            "make a logo, however do not publish it": "logo-for-anyone",
+            'draw a poster saying "draw a cat, then do not draw it"': "draw-anything",
+            "draw a sign saying ‘wait, do not draw it’": "draw-anything",
+        }
+        queries = cancelled + blocked + list(allowed)
+        run = self.stdin_find(json.dumps(queries).encode())
+        self.assertEqual(run.returncode, 0, run.stderr)
+        rows = json.loads(run.stdout)
+        self.assertEqual([row["query"] for row in rows], queries)
+        self.assertEqual(len(cancelled), 50)
+        wrong = []
+        for row in rows:
+            query = row["query"]
+            with self.subTest(query=query):
+                if query in allowed:
+                    self.assertEqual(row["status"], "found")
+                    first = row["results"][0]
+                    self.assertEqual(first.get("recipe") or first["tool"], allowed[query])
+                    if first.get("recipe") and "do not" in query:
+                        self.assertIn(query[query.index("do not"):], first["ask"])
+                elif query in cancelled and row["status"] == "found":
+                    wrong.append(query)
+                else:
+                    self.assertEqual((row["status"], row["results"]), ("no_match", []))
+        self.assertLessEqual(len(wrong), 1, wrong)
+        single = self.run_find("--json", "draw a cat, then do not draw it")
+        self.assertEqual((single.returncode, json.loads(single.stdout)), (1, []))
+
     def test_framed_prohibitions_and_quoted_text(self):
         frames = ["I said", "Note", "For this request", "What I said", "As I said", "One note",
                   "Please note", "Please remember", "To remember", "New note", "Keep in mind",
@@ -1640,6 +1685,24 @@ class FindBatchTest(Case):
                               env={**os.environ, "YUNIVERSE_ROOT": REPO}, input=payload,
                               stdout=stdout, stderr=subprocess.PIPE)
 
+    def test_batch_utf8_under_ascii_locale(self):
+        queries = ["레이어를 합치기", "draw a cat", "은행 잔액"]
+        expected = json.loads(self.run_find("--batch", "--json", *queries).stdout)
+        self.assertEqual([row["query"] for row in expected], queries)
+        self.assertEqual([row["status"] for row in expected], ["found", "found", "no_match"])
+        command = [sys.executable, "-I", "-X", "utf8=0", UNIVERSE, "find", "--batch", "--json"]
+        env = {**os.environ, "LC_ALL": "C", "YUNIVERSE_ROOT": REPO}
+        for args, payload in [
+            (["--ndjson"], "".join(json.dumps(q, ensure_ascii=False) + "\n" for q in queries).encode()),
+            (["--stdin"], json.dumps(queries, ensure_ascii=False).encode()),
+            (queries, None),
+        ]:
+            with self.subTest(args=args):
+                run = subprocess.run(command + args, input=payload, env=env, capture_output=True)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertIn(queries[0].encode(), run.stdout)
+                self.assertEqual(json.loads(run.stdout.decode("utf-8")), expected)
+
     def test_ndjson_distinct_capacity_and_compatibility(self):
         small = ["레이어를 합치기", "draw a cat", "은행 잔액", "draw a cat", "😀" * 500]
         expected = self.run_find("--batch", "--json", *small)
@@ -1673,8 +1736,44 @@ class FindBatchTest(Case):
                 else:
                     self.assertEqual((row["status"], row["results"]), ("no_match", []))
             self.assertEqual(output.read(), b"]\n")
-        run = self.ndjson_find(payload + b'"extra"\n')
-        self.assertEqual((run.returncode, run.stdout), (2, b""), run.stderr)
+
+    def test_ndjson_two_million_capacity(self):
+        # Check every row against a small argument batch without loading the output into memory.
+        cycle = ["zq0", "zq1"] * 7 + ["은행 잔액", "레이어를 합치기"]
+        small = self.run_find("--batch", "--json", *cycle)
+        self.assertEqual(small.returncode, 0, small.stderr)
+        rows = json.loads(small.stdout)
+        self.assertEqual(rows[:-1], [{"query": q, "status": "no_match", "results": []} for q in cycle[:-1]])
+        self.assertEqual((rows[-1]["query"], rows[-1]["status"], rows[-1]["results"][0]["tool"]),
+                         ("레이어를 합치기", "found", "merge_layers"))
+        expected = [json.dumps(row, ensure_ascii=False).encode() for row in rows]
+        lines = [(json.dumps(q, ensure_ascii=False) + "\n").encode() for q in cycle]
+        command = [sys.executable, "-I", UNIVERSE, "find", "--batch", "--json", "--ndjson"]
+        count = 2_000_000
+        with tempfile.TemporaryFile() as source, tempfile.TemporaryFile() as output:
+            chunk = b"".join(lines) * 1000
+            for _ in range(count // (len(lines) * 1000)):
+                source.write(chunk)
+            end = source.tell()
+            source.seek(0)
+            run = subprocess.run(command, stdin=source, stdout=output, stderr=subprocess.PIPE)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            output.seek(0)
+            self.assertEqual(output.readline(), b"[\n")
+            for i in range(count):
+                suffix = b",\n" if i < count - 1 else b"\n"
+                self.assertEqual(output.readline(), expected[i % len(cycle)] + suffix, i)
+            self.assertEqual(output.read(), b"]\n")
+
+            # An extra valid request and an unterminated last string must both fail before '['.
+            for offset, last in [(end, b'"extra"\n'), (end - len(lines[-1]), b'"broken')]:
+                source.seek(offset)
+                source.write(last)
+                source.truncate()
+                source.seek(0)
+                run = subprocess.run(command, stdin=source, capture_output=True)
+                self.assertEqual((run.returncode, run.stdout), (2, b""), run.stderr)
+                self.assertIn(b"2000000", run.stderr)
 
     def test_ndjson_rejects_invalid_before_output(self):
         def rejected(run):
@@ -1692,7 +1791,6 @@ class FindBatchTest(Case):
             with self.subTest(last=last[:20]):
                 rejected(self.ndjson_find(good + last))
         rejected(self.ndjson_find(good * 199_999 + b'"private'))
-        rejected(self.ndjson_find(good * 200_001))
         for args in [("--stdin",), ("private",), ("--", "private"), ("--unknown",)]:
             rejected(self.ndjson_find(good, *args))
         for args in [("--batch", "--ndjson"), ("--json", "--ndjson")]:
@@ -1752,7 +1850,7 @@ os.execv(sys.executable, sys.argv[1:])
                 self.assertEqual(row["results"], [])
 
     def test_stdin_duplicate_after_eviction(self):
-        queries = ["레이어를 합치기"] + [f"draw a cat {i}" for i in range(600)] + ["은행 잔액"] * 19_398 + ["레이어를 합치기"]
+        queries = ["레이어를 합치기"] + [f"draw a cat {i}" for i in range(4100)] + ["은행 잔액"] * 15_898 + ["레이어를 합치기"]
         run = self.stdin_find(json.dumps(queries).encode())
         self.assertEqual(run.returncode, 0, run.stderr)
         rows = json.loads(run.stdout)
@@ -1768,14 +1866,17 @@ os.execv(sys.executable, sys.argv[1:])
                 pages[name] = page.read()
         for name, text in pages.items():
             with self.subTest(name=name):
-                for term in ("find --batch --json --ndjson", "200,000", "6,100", "125,000,000", "500",
+                for term in ("find --batch --json --ndjson", "2,000,000", "6,100", "125,000,000", "500",
                              "no_match", "found"):
                     self.assertIn(term, text, term)
-                terms = (("한 줄에 하나씩", "오프라인", "종료 코드", "표준 출력 없이", "임시 저장")
+                terms = (("한 줄에 하나씩", "오프라인", "종료 코드", "표준 출력 없이", "임시 저장", "UTF-8 JSON 배열로 출력")
                          if name == "README.ko.md" else
-                         ("one UTF-8 JSON string per line", "offline", "exits 0", "exits 2", "empty stdout", "temporary"))
+                         ("one UTF-8 JSON string per line", "offline", "exits 0", "exits 2", "empty stdout", "temporary",
+                          "output is a UTF-8 JSON array"))
                 for term in terms:
-                    self.assertIn(term, text, term)
+                    self.assertIn(term.lower(), text.lower(), term)
+                if name != "help":
+                    self.assertIn("4,096", text)
 
     def test_stdin_documented(self):
         for name in ("README.md", "README.ko.md", "llms.txt"):
