@@ -2,7 +2,7 @@
 
 <img src="assets/yuniverse-banner.svg" alt="Yuniverse — A Connected Universe of AI Agents, Ontology & Creative Tools" width="100%">
 
-<h3 align="center"><a href="https://goyodrive.com/product/preconquer/"><img src="https://raw.githubusercontent.com/preconquer/preconquer/main/assets/icon.png" width="44" align="absmiddle" alt="Preconquer helm">&ensp; Built with Preconquer</a></h3>
+<h3 align="center"><a href="https://goyodrive.com/product/preconquer/"><img src="https://raw.githubusercontent.com/preconquer/preconquer/main/assets/icon.png" width="44" align="absmiddle" alt="Preconquer helm"></a>&ensp; Built with <a href="https://goyodrive.com/product/preconquer/">Preconquer</a></h3>
 
 <p>
   <strong>English</strong> &nbsp;|&nbsp; <a href="README.ko.md">한국어</a>
