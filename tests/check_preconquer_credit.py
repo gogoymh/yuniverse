@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Check the linked English Preconquer heading in hub and member READMEs."""
+import argparse
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,10 +33,29 @@ def check(name, text):
     raise ValueError(f"{name}: expected a centered heading linking the 44px helm and spaced credit")
 
 
+def check_ontology_anything():
+    """Check the source behind the rendered GitHub heading against the hub format."""
+    page = subprocess.check_output([
+        "gh", "api", "repos/gogoymh/ontology-anything/readme",
+        "-H", "Accept: application/vnd.github.raw+json",
+    ]).decode("utf-8")
+    check("Ontology Anything", page)
+    banner = page.index("docs/assets/banner.gif")
+    intro = page.index("Turn any data into a verified ontology")
+    if not banner < page.index(HTML) < intro:
+        raise ValueError("Ontology Anything: place the credit between the banner and introduction")
+    print("Ontology Anything: OK")
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ontology-anything", action="store_true", help="also check the live GitHub README")
+    args = parser.parse_args()
     for filename in ("README.md", "README.ko.md"):
         page = (ROOT / filename).read_text(encoding="utf-8")
         check(filename, page)
         if not page.index("assets/yuniverse-banner.svg") < page.index(HTML) < page.index("English"):
             raise ValueError(f"{filename}: place the credit between the banner and language switch")
         print(f"{filename}: OK")
+    if args.ontology_anything:
+        check_ontology_anything()
