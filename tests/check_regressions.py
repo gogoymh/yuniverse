@@ -2273,17 +2273,24 @@ class ProbeTests(Case):
 
 
 def run_together():
-    """Every class in a process of its own, up to 4 at once, and each test of TryTests, the longest one, by itself.
-    What each prints comes whole, in the order of the file."""
+    """Run up to four processes, splitting long test classes into independent cases.
+    Report results in file order regardless of the order in which they finish."""
     classes = [value for value in globals().values() if isinstance(value, type) and issubclass(value, Case) and value is not Case]
-    names = [n for c in classes for n in ([f"TryTests.{t}" for t in unittest.defaultTestLoader.getTestCaseNames(c)]
-                                          if c is TryTests else [c.__name__])]
+    names = []
+    for cls in classes:
+        if cls in (TryTests, FindBatchTest):
+            names.extend(f"{cls.__name__}.{test}" for test in unittest.defaultTestLoader.getTestCaseNames(cls))
+        else:
+            names.append(cls.__name__)
 
     def one(name):
         return subprocess.run([sys.executable, "-I", os.path.abspath(__file__), name], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
-        # Start the 200,000-request batch alongside the other classes, but report in file order.
-        order = sorted(names, key=lambda name: name != "FindBatchTest")
+        # Overlap both large input files and the real timeout with the agent tests.
+        first = {"AskTests", "TryTests.test_try_runs_a_timed_out_item_again",
+                 "FindBatchTest.test_ndjson_distinct_capacity_and_compatibility",
+                 "FindBatchTest.test_ndjson_two_million_capacity"}
+        order = sorted(names, key=lambda name: name not in first)
         pending = {name: pool.submit(one, name) for name in order}
         done = [pending[name].result() for name in names]
     for run in done:
